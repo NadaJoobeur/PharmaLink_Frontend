@@ -164,6 +164,7 @@ Le contrôle d'accès par rôle est appliqué côté client — guards de route 
 
 ## Repos associés
 
-- **[pharmalink-backend](../pharmalink-backend)** — API REST Spring Boot
-- **[pharmalink-ai](../pharmalink-ai)** — Microservice de lecture d'ordonnances (Python, OpenCV, PaddleOCR)
+- **[Medfinder-backend](https://github.com/ChadhaCap/MedFinder_Backend)** — API REST Spring Boot
+- **[Medfinder-ai](https://github.com/ChadhaCap/MedFinder_AI)** — Microservice de lecture d'ordonnances (Python, OpenCV, PaddleOCR)
+
 

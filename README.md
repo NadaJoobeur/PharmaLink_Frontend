@@ -1,170 +1,205 @@
-# PharmaLink — Frontend
+# MedFinder Frontend
 
-PharmaLink est une app web et mobile conçue pour faciliter l'accès aux médicaments dans les pharmacies. Face aux difficultés rencontrées par de nombreux patients pour trouver leurs traitements, PharmaLink met en relation les patients avec les pharmacies proches qui ont les médicaments disponibles, en temps réel.
+![Angular](https://img.shields.io/badge/Angular-17-red)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
+![SCSS](https://img.shields.io/badge/Style-SCSS-pink)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-Ce Repo regroupe les deux interfaces clientes de la plateforme : une application web Angular pour les pharmaciens, les assistants et les administrateurs, et une application mobile Flutter pour les patients.
+MedFinder est une **plateforme digitale de recherche et de réservation de médicaments** permettant aux patients de trouver rapidement leurs médicaments dans les pharmacies proches et de les réserver en ligne.
+
+Le projet vise à :
+- faciliter l'accès aux médicaments
+- améliorer la communication entre patients et pharmacies
+- optimiser la gestion des réservations et des ordonnances
+
+Le frontend est développé avec **Angular** et propose plusieurs interfaces adaptées aux différents rôles de la plateforme : Patient, Pharmacien, Assistant Pharmacien et Administrateur.
+
+L'interface patient est conçue comme une **application web responsive (mobile-first)**. Dans une phase ultérieure, cette interface sera étendue avec **Ionic** afin de proposer une **application mobile avec notifications en temps réel**.
 
 ---
 
-## Structure du Repo
+## Table of Contents
 
-```
-pharmalink-frontend/
-├── web/        # Application Angular — Pharmacien / Assistant / Admin
-└── mobile/     # Application Flutter — Patient
-```
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Application Modules](#application-modules)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Authentication](#authentication)
+- [Related Repositories](#related-repositories)
+- [Future Improvements](#future-improvements)
 
 ---
 
-## Application Web (Angular)
+## Architecture
 
-L'application web est l'outil de travail quotidien du personnel de pharmacie. Elle est conçue pour des utilisateurs qui gèrent un stock, traitent des réservations et suivent des notifications — pas pour naviguer ou découvrir. La structure reflète ça : chaque rôle arrive sur son espace propre, avec exactement ce dont il a besoin.
-
-### Stack technique
-
-- **Framework** : Angular 17+
-- **Langage** : TypeScript
-- **Styles** : Angular Material + SCSS personnalisé
-- **Gestion d'état** : RxJS / Services Angular
-- **HTTP** : Angular HttpClient avec intercepteur JWT
-- **Cartographie** : Leaflet.js
-
-### Fonctionnalités par rôle
-
-**Pharmacien**
-- Gestion du profil de la pharmacie : coordonnées, horaires
-- Gestion complète du stock : ajout, mise à jour des quantités, suppression d'un médicament
-- Traitement des réservations : accepter ou refuser, consulter l'ordonnance jointe
-- Gestion des comptes assistants : création, modification, suppression
-- Réception des notifications : nouvelles réservations, annulations, expirations
-
-**Assistant**
-- Accès au stock avec le même périmètre que le pharmacien, sans la gestion des comptes
-- Traitement des réservations et envoi de notifications aux patients
-
-**Administrateur**
-- Validation ou rejet des inscriptions de nouvelles pharmacies
-- Gestion des comptes pharmaciens et patients
-- Configuration des paramètres système : rayon de recherche minimal, rayon maximal, nombre maximum de résultats retournés
-- Consultation du tableau de bord statistiques
-
-### Installation
-
-**Prérequis**
-- Node.js 18+
-- Angular CLI 17+
+Le projet suit une **architecture modulaire orientée fonctionnalités**, permettant :
+- une meilleure maintenabilité
+- une organisation claire du code
+- une séparation logique des responsabilités
+- une réutilisation des composants
 
 ```bash
-cd web
+medfinder-frontend/
+│
+├── src/
+│   ├── app/
+│   │   ├── core/        # services globaux, guards, interceptors
+│   │   ├── shared/      # composants et utilitaires réutilisables
+│   │   ├── layout/      # layouts des différentes interfaces
+│   │   └── features/    # modules fonctionnels
+│   │       ├── auth/
+│   │       ├── patient/
+│   │       ├── pharmacist/
+│   │       ├── assistant/
+│   │       └── admin/
+│   │
+│   ├── assets/
+│   └── environments/
+│
+└── angular.json
+```
+
+---
+
+## Tech Stack
+
+| Technology | Purpose |
+|------------|---------|
+| Angular 17+ | Frontend framework |
+| TypeScript | Main programming language |
+| Angular Material | UI components |
+| SCSS | Styling |
+| RxJS | Reactive programming |
+| Angular Router | Navigation |
+| HttpClient | API communication |
+| JWT | Authentication |
+| Leaflet / Google Maps | Map and geolocation |
+| Ionic *(future phase)* | Mobile application |
+
+---
+
+## Application Modules
+
+### Patient Space
+
+Interface destinée aux patients pour **rechercher et réserver des médicaments**.
+
+**Fonctionnalités :**
+- recherche de médicaments
+- scan ou upload d'ordonnance
+- reconnaissance automatique via **OCR**
+- affichage des pharmacies proches
+- réservation de médicaments
+- suivi des réservations
+- historique des commandes
+- notifications
+
+Cette interface est **mobile-first** et optimisée pour les smartphones.
+
+Une **version mobile Ionic** est prévue afin de permettre :
+- notifications push en temps réel
+- meilleure expérience mobile
+- accès rapide aux réservations
+
+---
+
+### Pharmacist Space
+
+Interface permettant au pharmacien de gérer son activité.
+
+**Fonctionnalités :**
+- gestion du stock de médicaments
+- traitement des réservations
+- consultation des ordonnances
+- gestion des assistants
+- gestion du profil de la pharmacie
+
+---
+
+### Assistant Pharmacist Space
+
+Interface simplifiée pour assister le pharmacien.
+
+**Fonctionnalités :**
+- consultation du stock
+- traitement des réservations
+- consultation des ordonnances
+
+---
+
+### Administrator Space
+
+Interface de gestion globale de la plateforme.
+
+**Fonctionnalités :**
+- gestion des comptes utilisateurs
+- validation des pharmacies
+- gestion des règles système
+- consultation des statistiques
+
+---
+
+## Installation
+
+### Prérequis
+
+- Node.js 18+
+- Angular CLI
+
+```bash
+npm install -g @angular/cli
+```
+
+### Installation des dépendances
+
+```bash
 npm install
 ```
 
-**Configuration**
-
-Renommer `src/environments/environment.example.ts` en `environment.ts` et renseigner :
-
-```typescript
-export const environment = {
-  production: false,
-  apiBaseUrl: 'http://localhost:8080/api',
-  mapTileUrl: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-};
-```
-
-**Lancement en développement**
+### Lancement du serveur de développement
 
 ```bash
 ng serve
 ```
 
-Accessible sur `http://localhost:4200`.
+Application accessible sur : [http://localhost:4200](http://localhost:4200)
 
-**Build de production**
+---
 
-```bash
-ng build --configuration production
+## Configuration
+
+Créer le fichier `src/environments/environment.ts` :
+
+```typescript
+export const environment = {
+  production: false,
+  apiUrl: "http://localhost:8080/api"
+};
 ```
 
 ---
 
-## Application Mobile (Flutter)
+## Authentication
 
-L'application mobile est l'interface du patient. Le parcours est volontairement court : scanner une ordonnance, voir les pharmacies proches qui ont ce qu'il faut, réserver. Le reste — les notifications, l'historique, les suggestions de génériques — est là quand c'est utile, sans encombrer le chemin principal.
+L'application utilise **JWT (JSON Web Token)** pour sécuriser la communication avec le backend.
 
-### Stack technique
-
-- **Framework** : Flutter 3.x
-- **Langage** : Dart
-- **Gestion d'état** : BLoC / Cubit
-- **HTTP** : Dio
-- **Cartes et géolocalisation** : Google Maps Flutter + Geolocator
-- **Stockage local** : Flutter Secure Storage
-- **Caméra** : packages `camera` et `image_picker`
-- **Notifications push** : Firebase Cloud Messaging (FCM)
-
-### Fonctionnalités
-
-- Recherche manuelle de médicaments par nom commercial ou DCI, avec autocomplétion
-- Scan d'ordonnance via la caméra ou une image importée depuis la galerie
-- Affichage des pharmacies proches avec filtrage par rayon de distance
-- Réservation avec deadline de récupération
-- Envoi de l'ordonnance scannée au moment de la réservation
-- Annulation de réservation
-- Historique des réservations avec suivi des statuts
-- Notifications push pour les confirmations, refus et expirations
-- Suggestions d'équivalents génériques lors de la recherche (réservé aux patients)
-
-### Installation
-
-**Prérequis**
-- Flutter SDK 3.x
-- Dart 3.x
-- Android Studio ou Xcode selon la plateforme
-
-```bash
-cd mobile
-flutter pub get
-```
-
-**Configuration**
-
-Créer un fichier `.env` à la racine du dossier `mobile/` :
-
-```
-API_BASE_URL=http://localhost:8080/api
-GOOGLE_MAPS_API_KEY=votre_clé_google_maps
-FCM_SENDER_ID=votre_fcm_sender_id
-```
-
-**Lancement**
-
-```bash
-flutter run
-```
-
-**Build**
-
-```bash
-# Android
-flutter build apk --release
-
-# iOS
-flutter build ios --release
-```
+Un **HTTP Interceptor Angular** ajoute automatiquement le token aux requêtes HTTP.
 
 ---
 
-## Authentification
+## Related Repositories
 
-Les deux applications utilisent des JWT pour communiquer avec le backend. Côté Angular, un intercepteur HTTP attache le token à chaque requête sortante et redirige vers la page de connexion en cas de réponse 401. Côté Flutter, le token est conservé entre les sessions via `flutter_secure_storage`.
-
-Le contrôle d'accès par rôle est appliqué côté client — guards de route Angular, navigation conditionnelle Flutter — et renforcé côté serveur.
+| Repository | Description |
+|------------|-------------|
+| [MedFinder_Backend](https://github.com/MedFinder_Backend) | Backend API (Spring Boot) |
+| [MedFinder_AI](https://github.com/MedFinder_AI) | OCR Service (Python + OpenCV + OCR) |
 
 ---
 
-## Repos associés
+## Future Improvements
 
-- **[Medfinder-backend](https://github.com/ChadhaCap/MedFinder_Backend)** — API REST Spring Boot
-- **[Medfinder-ai](https://github.com/ChadhaCap/MedFinder_AI)** — Microservice de lecture d'ordonnances (Python, OpenCV, PaddleOCR)
-
-
+- Application mobile complète avec Ionic
+- Notifications push en temps réel
+- Amélioration du moteur de recherche de médicaments
+- Amélioration de l'expérience utilisateur

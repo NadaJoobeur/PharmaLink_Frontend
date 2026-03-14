@@ -1,0 +1,200 @@
+@import '../../assets/styles/mixins';
+@import '../../assets/styles/variables';
+
+
+// ============================================
+// FORM PANEL (host container)
+// ============================================
+:host {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.form-panel {
+  width: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+// ============================================
+// MOBILE LOGO
+// ============================================
+.mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+
+  @include respond-to(lg) {
+    display: none;
+  }
+}
+
+.mobile-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: $teal-600;
+  border-radius: $radius-xl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.mobile-logo-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: $gray-900;
+}
+
+// ============================================
+// FORM HEADER
+// ============================================
+.form-header {
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: $gray-900;
+  }
+
+  p {
+    color: $gray-500;
+    margin-top: 0.25rem;
+    font-size: 14px;
+  }
+}
+
+// ============================================
+// FORM
+// ============================================
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-field {
+  label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: $gray-700;
+  }
+
+  input:not([type="checkbox"]) {
+    @include input-base;
+  }
+}
+
+.password-wrapper {
+  position: relative;
+
+  input {
+    @include input-base;
+    padding-right: 3rem;
+  }
+}
+
+.toggle-password {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: $gray-400;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: $gray-600;
+  }
+}
+
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $gray-600;
+  cursor: pointer;
+  font-weight: 400;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid $gray-300;
+    accent-color: $teal-600;
+    cursor: pointer;
+  }
+}
+
+.forgot-password {
+  color: $teal-600;
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    color: $teal-700;
+  }
+}
+
+.error-message {
+  background: $red-50;
+  color: $red-600;
+  font-size: 13px;
+  padding: 0.75rem 1rem;
+  border-radius: $radius-xl;
+  border: 1px solid rgba($red-300, 0.3);
+}
+
+.btn-submit {
+  @include btn-primary;
+}
+
+// ============================================
+// FORM FOOTER
+// ============================================
+.form-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+
+  p {
+    font-size: 13px;
+    color: $gray-500;
+  }
+}
+
+.register-link {
+  color: $teal-600;
+  text-decoration: none;
+  font-weight: 600;
+
+  &:hover {
+    color: $teal-700;
+  }
+}

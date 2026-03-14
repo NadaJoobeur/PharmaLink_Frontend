@@ -1,0 +1,8 @@
+@import '../../../../app/assets/styles/mixins' ;
+
+
+.login-container {
+  min-height: 100vh;
+  display: flex;  // ← indispensable pour que flex:1 fonctionne sur le host
+  background: $gray-50;
+}

@@ -1,0 +1,93 @@
+<div class="form-panel">
+
+  <!-- Logo mobile -->
+  <div class="mobile-logo">
+    <div class="mobile-logo-icon">
+      <!-- SVG logo -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+        <path d="m8.5 8.5 7 7"/>
+      </svg>
+    </div>
+    <span class="mobile-logo-text">PharmaLink</span>
+  </div>
+
+  <!-- Header -->
+  <div class="form-header">
+    <h2>Connexion</h2>
+    <p>Accédez à votre espace de travail</p>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+    <!-- Email -->
+    <div class="form-field">
+      <label>Email</label>
+      <input
+        type="email"
+        formControlName="email"
+        placeholder="votre.email@exemple.com"
+      />
+    </div>
+
+    <!-- Password -->
+    <div class="form-field">
+      <label>Mot de passe</label>
+
+      <div class="password-wrapper">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          formControlName="password"
+          placeholder="Votre mot de passe"
+        />
+
+        <button type="button"
+          class="toggle-password"
+          (click)="togglePassword()">
+
+          👁
+
+        </button>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="form-options">
+      <label class="remember-me">
+        <input type="checkbox" formControlName="rememberMe" />
+        <span>Se souvenir de moi</span>
+      </label>
+
+      <a routerLink="/auth/forgot-password" class="forgot-password">
+        Mot de passe oublié ?
+      </a>
+    </div>
+
+    <!-- Error -->
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- Submit -->
+    <button type="submit"
+      class="btn-submit"
+      [disabled]="loading">
+
+      {{ loading ? 'Connexion...' : 'Se connecter' }}
+
+    </button>
+
+  </form>
+
+  <!-- Footer -->
+  <div class="form-footer">
+    <p>
+      Pas encore de compte ?
+      <a routerLink="/auth/register">Inscrire dans PharmaLink</a>
+    </p>
+  </div>
+
+</div>

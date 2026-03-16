@@ -8,6 +8,16 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./pages/auth/auth.routes').then(m => m.authRoutes)
 },
+{
+    path: 'auth/account-type-selection',
+    loadChildren: () =>
+      import('./pages/auth/auth.routes').then(m => m.authRoutes)
+},
+{
+    path: 'auth/pharmacist-register',
+    loadChildren: () =>
+      import('./pages/auth/auth.routes').then(m => m.authRoutes)
+},
     // Default redirect
     { path: '', redirectTo: 'auth', pathMatch: 'full' }, //URL racine de l app,redirection automatique vers auth
     { path: '**', redirectTo: 'auth' }, // Wildcard pour les routes non définies, redirection vers auth

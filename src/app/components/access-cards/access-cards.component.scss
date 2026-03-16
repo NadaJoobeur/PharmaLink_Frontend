@@ -1,0 +1,163 @@
+@import '../../assets/styles/mixins';
+@import '../../assets/styles/variables';
+
+// ============================================
+// GRID
+// ============================================
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  @include respond-to(md) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+// ============================================
+// CARD BASE
+// ============================================
+.access-card {
+  background: $surface;
+  border-radius: $radius-lg;
+  border: 2px solid $gray-200;
+  padding: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+
+  @include respond-to(sm) {
+    border-radius: 1.5rem;
+    padding: 2rem;
+  }
+
+  // ── Patient variant ──
+  &--patient:hover {
+    border-color: $teal-500;
+    box-shadow: 0 20px 40px rgba($teal-600, 0.12);
+
+    .card-icon--teal {
+      background: $teal-600;
+    }
+
+    .card-icon__emoji {
+      filter: grayscale(1) brightness(10);
+    }
+
+    .card-link--teal {
+      color: $teal-700;
+    }
+
+    .card-link__arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  // ── Pharmacy variant ──
+  &--pharmacy:hover {
+    border-color: $blue-600;
+    box-shadow: 0 20px 40px rgba($blue-600, 0.12);
+
+    .card-icon--blue {
+      background: $blue-600;
+    }
+
+    .card-icon__emoji {
+      filter: grayscale(1) brightness(10);
+    }
+
+    .card-link--blue {
+      color: $blue-700;
+    }
+
+    .card-link__arrow {
+      transform: translateX(4px);
+    }
+  }
+}
+
+// ============================================
+// ICON
+// ============================================
+.card-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: $radius-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  transition: background-color 0.2s ease;
+
+  @include respond-to(sm) {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: $radius-xl;
+    margin-bottom: 1.25rem;
+  }
+
+  &--teal { background: $teal-100; }
+  &--blue { background: $blue-100; }
+}
+
+.card-icon__emoji {
+  font-size: 1.5rem;
+  transition: filter 0.2s ease;
+
+  @include respond-to(sm) {
+    font-size: 1.75rem;
+  }
+}
+
+// ============================================
+// CONTENT
+// ============================================
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $gray-900;
+  margin-bottom: 0.5rem;
+
+  @include respond-to(sm) {
+    font-size: 20px;
+  }
+}
+
+.card-description {
+  font-size: 13px;
+  color: $gray-600;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+
+  @include respond-to(sm) {
+    font-size: 14px;
+    margin-bottom: 1.25rem;
+  }
+}
+
+// ============================================
+// LINK ROW
+// ============================================
+.card-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+
+  @include respond-to(sm) {
+    font-size: 14px;
+  }
+
+  &--teal { color: $teal-600; }
+  &--blue { color: $blue-600; }
+}
+
+.card-link__arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}

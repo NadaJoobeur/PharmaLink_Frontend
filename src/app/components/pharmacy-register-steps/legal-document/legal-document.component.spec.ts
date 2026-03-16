@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RegisterComponent } from './register.component';
+import { LegalDocumentComponent } from './legal-document.component';
 
-describe('RegisterComponent', () => {
-  let component: RegisterComponent;
-  let fixture: ComponentFixture<RegisterComponent>;
+describe('LegalDocumentComponent', () => {
+  let component: LegalDocumentComponent;
+  let fixture: ComponentFixture<LegalDocumentComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RegisterComponent]
+      imports: [LegalDocumentComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(RegisterComponent);
+    fixture = TestBed.createComponent(LegalDocumentComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

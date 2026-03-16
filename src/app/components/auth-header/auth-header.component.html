@@ -1,0 +1,29 @@
+<header class="auth-header">
+  <div class="auth-header__inner">
+
+    <div class="auth-header__logo">
+      <div class="auth-header__logo-icon"
+           [class.auth-header__logo-icon--teal]="variant === 'teal'"
+           [class.auth-header__logo-icon--blue]="variant === 'blue'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+          <path d="m8.5 8.5 7 7"/>
+        </svg>
+      </div>
+      <span class="auth-header__logo-text">PharmaLink</span>
+    </div>
+
+    <div class="auth-header__badge">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span>24/7 Disponible</span>
+    </div>
+
+  </div>
+</header>

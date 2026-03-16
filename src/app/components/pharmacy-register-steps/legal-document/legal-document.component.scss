@@ -1,0 +1,85 @@
+@import '../../../assets/styles/forms';
+@import '../../../assets/styles/mixins';
+@import '../../../assets/styles/variables';
+
+:host {
+  display: block;
+}
+
+// ============================================
+// UPLOAD ZONE
+// ============================================
+.upload-zone {
+  border: 2px dashed $gray-200;
+  border-radius: $radius-xl;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $teal-500;
+    background: rgba($teal-50, 0.3);
+  }
+
+  &.uploaded {
+    border-color: rgba($teal-500, 0.5);
+    background: rgba($teal-50, 0.3);
+  }
+
+  &.is-invalid {
+    border-color: $red-300;
+    background: rgba($red-50, 0.3);
+
+    &:hover {
+      border-color: $red-400;
+    }
+  }
+}
+
+.upload-icon {
+  color: $gray-400;
+  margin: 0 auto 0.75rem;
+}
+
+.upload-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-700;
+}
+
+.upload-hint {
+  font-size: 11px;
+  color: $gray-400;
+  margin-top: 0.25rem;
+}
+
+.upload-success-icon {
+  width: 48px;
+  height: 48px;
+  background: $teal-100;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.75rem;
+  color: $teal-600;
+}
+
+.upload-filename {
+  font-size: 12px;
+  color: $teal-600;
+  margin-top: 0.25rem;
+}
+
+// ============================================
+// FIELD ERROR
+// ============================================
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 11px;
+  color: $red-600;
+}

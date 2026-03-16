@@ -1,0 +1,69 @@
+<div class="step-content">
+  <h3>Document justificatif</h3>
+  <p class="step-description">
+    Téléchargez le document nécessaire à la validation de votre pharmacie
+  </p>
+
+  <div class="fields">
+    <div class="field">
+      <label>Papier professionnel légalisé <span class="required">*</span></label>
+
+      <div class="upload-zone"
+           [class.uploaded]="documentUploaded"
+           [class.is-invalid]="isInvalid && !documentUploaded"
+           (click)="fileInput.click()">
+
+        <input #fileInput type="file"
+               accept=".pdf,.jpg,.jpeg,.png"
+               (change)="onFileSelected($event)"
+               hidden />
+
+        <ng-container *ngIf="documentUploaded; else uploadPlaceholder">
+          <div class="upload-success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="upload-label">Document téléchargé</p>
+          <p class="upload-filename">{{ documentName }}</p>
+        </ng-container>
+
+        <ng-template #uploadPlaceholder>
+          <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg"
+            width="32" height="32" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="upload-label">Papier professionnel légalisé</p>
+          <p class="upload-hint">Cliquez pour télécharger - PDF, JPG ou PNG (max 5 Mo)</p>
+        </ng-template>
+
+      </div>
+
+      <p class="field-error" *ngIf="isInvalid && !documentUploaded">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Le document professionnel légalisé est requis
+      </p>
+
+    </div>
+  </div>
+
+  <div class="info-box">
+    <p class="info-box-title">Information</p>
+    <p class="info-box-text">
+      Ce document est obligatoire pour la validation de votre inscription.
+      Il sera vérifié par notre équipe d'administration.
+    </p>
+  </div>
+
+</div>

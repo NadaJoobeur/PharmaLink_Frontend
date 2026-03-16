@@ -1,0 +1,235 @@
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+
+// ============================================
+// SUCCESS STATE
+// ============================================
+.success-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $gray-50;
+  padding: 1.5rem;
+}
+
+.success-card {
+  max-width: 28rem;
+  width: 100%;
+  text-align: center;
+}
+
+.success-icon-wrapper {
+  width: 64px;
+  height: 64px;
+  background: $teal-100;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  color: $blue-600;
+}
+
+.success-card h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: $gray-900;
+  margin-bottom: 0.75rem;
+}
+
+.success-text {
+  color: $gray-500;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+
+  strong {
+    color: $gray-700;
+  }
+}
+
+.info-badge {
+  background: $blue-50;
+  border-radius: $radius-xl;
+  padding: 1rem;
+  margin: 1.5rem 0;
+}
+
+.info-badge-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: $blue-600;
+}
+
+.info-badge-text {
+  font-size: 12px;
+  color: $blue-600;
+  margin-top: 0.25rem;
+}
+
+// ============================================
+// REGISTER CONTAINER
+// ============================================
+
+.step-card {
+  background: $surface;
+  border-radius: 1rem;
+  border: 1px solid $gray-200;
+  padding: 1.5rem;
+
+  @include respond-to(sm) {
+    padding: 2rem;
+  }
+}
+.register-container {
+  min-height: 100vh;
+  background: $gray-50;
+}
+
+// Body
+.register-body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.register-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: $gray-900;
+  margin-bottom: 0.25rem;
+}
+
+.register-subtitle {
+  font-size: 14px;
+  color: $gray-500;
+  margin-bottom: 2rem;
+}
+
+// ============================================
+// PROGRESS BAR
+// ============================================
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: $gray-200;
+  color: $gray-500;
+  transition: all 0.2s ease;
+
+  &.active {
+    background: $blue-600;
+    color: white;
+  }
+}
+
+.step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-400;
+  display: none;
+
+  @include respond-to(sm) {
+    display: inline;
+  }
+
+  &.active {
+    color: $blue-700;
+  }
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: $gray-200;
+  transition: background-color 0.2s ease;
+
+  &.active {
+    background: $blue-600;
+  }
+}
+
+
+// ============================================
+// NAVIGATION BUTTONS
+// ============================================
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: $blue-600;
+  color: white;
+  border: none;
+  border-radius: $radius-xl;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: $blue-700;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: $surface;
+  color: $gray-600;
+  border: 1px solid $gray-200;
+  border-radius: $radius-xl;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: $gray-50;
+    color: $gray-900;
+  }
+}
+
+// ============================================
+// OVERRIDE FOCUS COLOR → blue pour tous les steps
+// ============================================
+.step-card {
+  .field input:not([type="file"]):not([type="checkbox"]) {
+    &:focus {
+      box-shadow:$blue-600;
+    }
+  }
+}

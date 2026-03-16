@@ -1,0 +1,86 @@
+@import '../../../../app/assets/styles/mixins' ;
+@import '../../../../app/assets/styles/variables';
+
+// ============================================
+// PAGE WRAPPER
+// min-h-screen + bg-gradient-to-br from-teal-50 via-white to-blue-50 + flex flex-col
+// ============================================
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, $teal-50 0%, #ffffff 50%, $blue-50 100%);
+}
+
+// ============================================
+// MAIN CONTENT
+// flex-1 + flex items-center justify-center + px-4 sm:px-6 + py-8 sm:py-12
+// ============================================
+.main-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+
+  @include respond-to(sm) {
+    padding: 3rem 1.5rem;
+  }
+}
+
+// max-w-4xl w-full
+.content-container {
+  max-width: 56rem;
+  width: 100%;
+}
+
+// ============================================
+// HERO
+// text-center + mb-8 sm:mb-12
+// ============================================
+.hero {
+  text-align: center;
+  margin-bottom: 2rem;
+
+  @include respond-to(sm) {
+    margin-bottom: 3rem;
+  }
+}
+
+// text-[28px] sm:text-[36px] lg:text-[42px] + text-gray-900 + font-bold
+// leading-[1.2] + mb-3 sm:mb-4
+.hero__title {
+  font-size: 28px;
+  font-weight: 700;
+  color: $gray-900;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+
+  @include respond-to(sm) {
+    font-size: 36px;
+    margin-bottom: 1rem;
+  }
+
+  @include respond-to(lg) {
+    font-size: 42px;
+  }
+}
+
+// text-[14px] sm:text-[16px] lg:text-[18px] + text-gray-600
+// max-w-2xl mx-auto + leading-[1.6]
+.hero__subtitle {
+  font-size: 14px;
+  color: $gray-600;
+  line-height: 1.6;
+  max-width: 42rem;
+  margin: 0 auto;
+
+  @include respond-to(sm) {
+    font-size: 16px;
+  }
+
+  @include respond-to(lg) {
+    font-size: 18px;
+  }
+}
+

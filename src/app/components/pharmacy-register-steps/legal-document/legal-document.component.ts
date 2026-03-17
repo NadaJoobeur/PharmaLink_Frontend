@@ -14,42 +14,73 @@ export class LegalDocumentComponent implements OnInit {
   @Output() formReady = new EventEmitter<FormGroup>();
 
   documentForm!: FormGroup;
-  documentUploaded = false;
-  documentName     = '';
-  isInvalid        = false;
+
+  // ── CNOPT
+  cnoptUploaded    = false;
+  cnoptFileName    = '';
+  isInvalidCnopt   = false;
+  cnoptSizeError   = false;
+
+  // ── Autorisation
+  autorisationUploaded    = false;
+  autorisationFileName    = '';
+  isInvalidAutorisation   = false;
+  autorisationSizeError   = false;
 
   constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
     this.documentForm = this.fb.group({
-      document: [null, Validators.required]
+      cnopt:        [null, Validators.required],
+      autorisation: [null, Validators.required]
     });
 
     this.formReady.emit(this.documentForm);
   }
 
-  onFileSelected(event: Event): void {
+  onFileSelected(event: Event, type: 'cnopt' | 'autorisation'): void {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
 
-    const file = input.files[0];
+    const file  = input.files[0];
+    const maxSize = 5 * 1024 * 1024; // 5 Mo
 
-    // validation taille 5 Mo max
-    if (file.size > 5 * 1024 * 1024) {
-      this.isInvalid = true;
+    // reset erreurs
+    if (type === 'cnopt') {
+      this.cnoptSizeError = false;
+      this.isInvalidCnopt = false;
+    } else {
+      this.autorisationSizeError = false;
+      this.isInvalidAutorisation = false;
+    }
+
+    // validation taille
+    if (file.size > maxSize) {
+      if (type === 'cnopt') this.cnoptSizeError = true;
+      else this.autorisationSizeError = true;
       return;
     }
 
-    this.documentName     = file.name;
-    this.documentUploaded = true;
-    this.isInvalid        = false;
+    // validation format
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) return;
 
-    this.documentForm.patchValue({ document: file });
-    this.documentForm.get('document')?.markAsTouched();
+    // mise à jour état
+    if (type === 'cnopt') {
+      this.cnoptFileName    = file.name;
+      this.cnoptUploaded    = true;
+      this.documentForm.patchValue({ cnopt: file });
+      this.documentForm.get('cnopt')?.markAsTouched();
+    } else {
+      this.autorisationFileName  = file.name;
+      this.autorisationUploaded  = true;
+      this.documentForm.patchValue({ autorisation: file });
+      this.documentForm.get('autorisation')?.markAsTouched();
+    }
   }
 
-  // appelé par le parent via handleNext() pour déclencher l'erreur visuellement
   markInvalid(): void {
-    this.isInvalid = !this.documentUploaded;
+    this.isInvalidCnopt        = !this.cnoptUploaded;
+    this.isInvalidAutorisation = !this.autorisationUploaded;
   }
 }

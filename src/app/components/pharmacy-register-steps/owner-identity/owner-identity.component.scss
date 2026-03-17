@@ -1,2 +1,89 @@
 @import '../../../assets/styles/forms';
-:host { display: block; }
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+:host { display: block; position: relative; }
+// ============================================
+// PASSWORD WRAPPER
+// ============================================
+.password-wrapper {
+  position: relative;
+}
+
+// ============================================
+// PASSWORD POPUP
+// ============================================
+.password-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: $surface;
+  border: 1px solid $gray-200;
+  border-radius: $radius-lg;
+  padding: 0.875rem 1rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+
+  // petite flèche en haut
+  &::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 1.25rem;
+    width: 10px;
+    height: 10px;
+    background: $surface;
+    border-left: 1px solid $gray-200;
+    border-top: 1px solid $gray-200;
+    transform: rotate(45deg);
+  }
+}
+
+.password-popup__title {
+  font-size: 11px;
+  font-weight: 600;
+  color: $gray-600;
+  margin-bottom: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.password-popup__rules {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 12px;
+    color: $gray-400;
+    transition: color 0.2s ease;
+
+    // ── règle validée
+    &.valid {
+      color: $gray-700;
+
+      .rule-icon {
+        background: $teal-100;
+        color: $teal-600;
+      }
+    }
+  }
+}
+
+.rule-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: $gray-100;
+  color: $gray-400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}

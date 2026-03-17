@@ -1,24 +1,70 @@
 <div class="step-content">
-  <h3>Document justificatif</h3>
+  <h3>Documents justificatifs</h3>
   <p class="step-description">
-    Téléchargez le document nécessaire à la validation de votre pharmacie
+    Téléchargez les deux documents obligatoires pour valider votre inscription
   </p>
 
+  <!-- ============================================ -->
+  <!-- CONSEILS PHOTO — affichés une seule fois    -->
+  <!-- ============================================ -->
+  <div class="photo-tips">
+    <p class="photo-tips__title">Recommandations pour un document conforme</p>
+    <div class="photo-tips__list">
+      <div class="photo-tip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Document clair, net et parfaitement lisible</span>
+      </div>
+      <div class="photo-tip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M3 9h18M9 21V9"/>
+        </svg>
+        <span>Tous les bords du document doivent être visibles (non coupés)</span>
+      </div>
+      <div class="photo-tip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        </svg>
+        <span>Aucun reflet, ombre ou flou ne doit altérer la visibilité</span>
+      </div>
+    </div>
+  </div>
+
   <div class="fields">
+
+    <!-- ============================================ -->
+    <!-- DOCUMENT 1 : Attestation CNOPT              -->
+    <!-- ============================================ -->
     <div class="field">
-      <label>Papier professionnel légalisé <span class="required">*</span></label>
+      <label>
+        Attestation d'inscription au CNOPT
+        <span class="required">*</span>
+      </label>
+      <p class="field-hint">
+        Délivrée par le Conseil National de l'Ordre des Pharmaciens de Tunisie
+      </p>
 
       <div class="upload-zone"
-           [class.uploaded]="documentUploaded"
-           [class.is-invalid]="isInvalid && !documentUploaded"
-           (click)="fileInput.click()">
+           [class.uploaded]="cnoptUploaded"
+           [class.is-invalid]="isInvalidCnopt && !cnoptUploaded"
+           (click)="cnoptInput.click()">
 
-        <input #fileInput type="file"
+        <input #cnoptInput type="file"
                accept=".pdf,.jpg,.jpeg,.png"
-               (change)="onFileSelected($event)"
+               (change)="onFileSelected($event, 'cnopt')"
                hidden />
 
-        <ng-container *ngIf="documentUploaded; else uploadPlaceholder">
+        <ng-container *ngIf="cnoptUploaded; else cnoptPlaceholder">
           <div class="upload-success-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
               viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -26,11 +72,12 @@
               <path d="M20 6 9 17l-5-5"/>
             </svg>
           </div>
-          <p class="upload-label">Document téléchargé</p>
-          <p class="upload-filename">{{ documentName }}</p>
+          <p class="upload-label">Attestation CNOPT téléchargée</p>
+          <p class="upload-filename">{{ cnoptFileName }}</p>
+          <p class="upload-change">Cliquer pour changer</p>
         </ng-container>
 
-        <ng-template #uploadPlaceholder>
+        <ng-template #cnoptPlaceholder>
           <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg"
             width="32" height="32" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2"
@@ -39,30 +86,124 @@
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
-          <p class="upload-label">Papier professionnel légalisé</p>
-          <p class="upload-hint">Cliquez pour télécharger - PDF, JPG ou PNG (max 5 Mo)</p>
+          <p class="upload-label">Attestation CNOPT</p>
+          <p class="upload-hint">PDF, JPG, JPEG ou PNG — max 5 Mo</p>
         </ng-template>
 
       </div>
 
-      <p class="field-error" *ngIf="isInvalid && !documentUploaded">
+      <p class="field-error" *ngIf="isInvalidCnopt && !cnoptUploaded">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"/>
           <line x1="12" y1="8" x2="12" y2="12"/>
           <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
-        Le document professionnel légalisé est requis
+        L'attestation CNOPT est obligatoire
+      </p>
+
+      <p class="field-error" *ngIf="cnoptSizeError">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Fichier trop volumineux — maximum 5 Mo
       </p>
 
     </div>
+
+    <!-- ============================================ -->
+    <!-- DOCUMENT 2 : Autorisation Ministère Santé   -->
+    <!-- ============================================ -->
+    <div class="field">
+      <label>
+        Autorisation d'ouverture de pharmacie
+        <span class="required">*</span>
+      </label>
+      <p class="field-hint">
+        Délivrée par le Ministère de la Santé Publique de Tunisie
+      </p>
+
+      <div class="upload-zone"
+           [class.uploaded]="autorisationUploaded"
+           [class.is-invalid]="isInvalidAutorisation && !autorisationUploaded"
+           (click)="autorisationInput.click()">
+
+        <input #autorisationInput type="file"
+               accept=".pdf,.jpg,.jpeg,.png"
+               (change)="onFileSelected($event, 'autorisation')"
+               hidden />
+
+        <ng-container *ngIf="autorisationUploaded; else autorisationPlaceholder">
+          <div class="upload-success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="upload-label">Autorisation téléchargée</p>
+          <p class="upload-filename">{{ autorisationFileName }}</p>
+          <p class="upload-change">Cliquer pour changer</p>
+        </ng-container>
+
+        <ng-template #autorisationPlaceholder>
+          <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg"
+            width="32" height="32" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="upload-label">Autorisation d'ouverture</p>
+          <p class="upload-hint">PDF, JPG, JPEG ou PNG — max 5 Mo</p>
+        </ng-template>
+
+      </div>
+
+      <p class="field-error" *ngIf="isInvalidAutorisation && !autorisationUploaded">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        L'autorisation d'ouverture est obligatoire
+      </p>
+
+      <p class="field-error" *ngIf="autorisationSizeError">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Fichier trop volumineux — maximum 5 Mo
+      </p>
+
+    </div>
+
   </div>
 
+  <!-- Info box -->
   <div class="info-box">
-    <p class="info-box-title">Information</p>
+    <p class="info-box-title">Pourquoi ces deux documents ?</p>
+    <ul class="info-box-list">
+      <li>
+        <strong>Attestation CNOPT</strong> — confirme votre droit légal
+        d'exercer la pharmacie en Tunisie
+      </li>
+      <li>
+        <strong>Autorisation d'ouverture</strong> — confirme l'existence
+        officielle de votre pharmacie auprès du Ministère de la Santé
+      </li>
+    </ul>
     <p class="info-box-text">
-      Ce document est obligatoire pour la validation de votre inscription.
-      Il sera vérifié par notre équipe d'administration.
+      Ces documents seront vérifiés par notre équipe sous
+      <strong>24 à 48 heures</strong>.
     </p>
   </div>
 

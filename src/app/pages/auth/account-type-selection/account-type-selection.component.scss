@@ -11,7 +11,30 @@
   flex-direction: column;
   background: linear-gradient(135deg, $teal-50 0%, #ffffff 50%, $blue-50 100%);
 }
+// ============================================
+// BACK NAV
+// ============================================
+.back-nav {
+  max-width: 72rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.875rem 2rem 0;
+}
 
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-400;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $gray-700;
+  }
+}
 // ============================================
 // MAIN CONTENT
 // flex-1 + flex items-center justify-center + px-4 sm:px-6 + py-8 sm:py-12

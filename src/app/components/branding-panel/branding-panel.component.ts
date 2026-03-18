@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-branding-panel',
@@ -8,5 +8,6 @@ import { CommonModule } from '@angular/common';
   styleUrl: './branding-panel.component.scss'
 })
 export class BrandingPanelComponent {
+  @Input() iconType: 'capsule' | 'pill' = 'capsule';
 
 }

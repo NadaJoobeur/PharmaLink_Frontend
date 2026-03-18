@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 
 export const routes: Routes = [
 
@@ -17,6 +18,10 @@ export const routes: Routes = [
     path: 'auth/pharmacist-register',
     loadChildren: () =>
       import('./pages/auth/auth.routes').then(m => m.authRoutes)
+},
+{
+  path: 'auth/reset-password/:token',
+  component: ResetPasswordComponent
 },
     // Default redirect
     { path: '', redirectTo: 'auth', pathMatch: 'full' }, //URL racine de l app,redirection automatique vers auth

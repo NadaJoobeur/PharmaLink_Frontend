@@ -1,0 +1,50 @@
+@import '../../assets/styles/mixins';
+@import '../../assets/styles/variables';
+
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  background: $gray-50;
+}
+
+.auth-shell-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.auth-shell-content {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+
+  @include respond-to(lg) {
+    display: none;
+  }
+}
+
+.mobile-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: $teal-600;
+  border-radius: $radius-xl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.mobile-logo-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: $gray-900;
+}

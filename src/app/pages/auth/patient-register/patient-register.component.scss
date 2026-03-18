@@ -71,7 +71,7 @@
 .intro-icon {
   width: 40px;
   height: 40px;
-  border-radius: 0.75rem;
+  border-radius: $radius-xl;
   background: $teal-100;
   color: $teal-600;
   display: flex;
@@ -136,7 +136,7 @@
 
 .btn-primary,
 .btn-secondary {
-  border-radius: 0.75rem;
+  border-radius: $radius-xl;
   font-size: 14px;
   transition: all 0.2s ease;
   display: inline-flex;

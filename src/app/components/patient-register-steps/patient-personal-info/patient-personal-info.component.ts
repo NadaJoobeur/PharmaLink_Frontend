@@ -1,11 +1,14 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
+import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
+import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
 
 @Component({
   selector: 'app-patient-personal-info',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PasswordRulesComponent],
   templateUrl: './patient-personal-info.component.html',
   styleUrl: './patient-personal-info.component.scss',
 })
@@ -13,6 +16,7 @@ export class PatientPersonalInfoComponent implements OnInit {
   @Output() formReady = new EventEmitter<FormGroup>();
 
   personalForm!: FormGroup;
+  showPasswordPopup = false;
 
   constructor(private fb: FormBuilder) {}
 
@@ -23,10 +27,10 @@ export class PatientPersonalInfoComponent implements OnInit {
         lastName: ['', [Validators.required]],
         email: ['', [Validators.required, Validators.email]],
         phone: ['', [Validators.required]],
-        password: ['', [Validators.required, Validators.minLength(8)]],
+        password: ['', [Validators.required, passwordStrengthValidator]],
         confirmPassword: ['', [Validators.required]],
       },
-      { validators: [this.passwordsMatchValidator] }
+      { validators: [passwordsMatchValidator('password', 'confirmPassword')] }
     );
 
     this.formReady.emit(this.personalForm);
@@ -34,7 +38,24 @@ export class PatientPersonalInfoComponent implements OnInit {
 
   isFieldInvalid(field: string): boolean {
     const control = this.personalForm.get(field);
+
+    if (field === 'confirmPassword' && this.personalForm.errors?.['passwordMismatch'] && control?.touched) {
+      return true;
+    }
+
     return !!(control && control.invalid && control.touched);
+  }
+
+  onPasswordFocus(): void {
+    this.showPasswordPopup = true;
+  }
+
+  onPasswordBlur(): void {
+    this.showPasswordPopup = false;
+  }
+
+  get passwordValue(): string {
+    return this.personalForm.get('password')?.value || '';
   }
 
   getFieldError(field: string): string {
@@ -64,21 +85,10 @@ export class PatientPersonalInfoComponent implements OnInit {
       return 'Email invalide';
     }
 
-    if (control.errors['minlength'] && field === 'password') {
-      return 'Minimum 8 caractères';
+    if (field === 'password' && hasPasswordStrengthErrors(control.errors)) {
+      return 'Le mot de passe ne respecte pas toutes les règles';
     }
 
     return 'Champ invalide';
-  }
-
-  private passwordsMatchValidator(form: FormGroup): null | { passwordMismatch: true } {
-    const password = form.get('password')?.value;
-    const confirmPassword = form.get('confirmPassword')?.value;
-
-    if (!password || !confirmPassword) {
-      return null;
-    }
-
-    return password === confirmPassword ? null : { passwordMismatch: true };
   }
 }

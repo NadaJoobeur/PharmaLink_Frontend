@@ -1,28 +1,14 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
-
-// ── Validateur personnalisé hors de la classe
-function passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
-  const value: string = control.value || '';
-
-  if (!value) return null; // laisse Validators.required gérer le cas vide
-
-  const errors: ValidationErrors = {};
-
-  if (value.length < 8)                          errors['minLength']    = true;
-  if (!/[A-Z]/.test(value))                      errors['uppercase']    = true;
-  if (!/[a-z]/.test(value))                      errors['lowercase']    = true;
-  if (!/\d/.test(value))                         errors['number']       = true;
-  if (!/[@$!%*?&._\-#]/.test(value))             errors['specialChar']  = true;
-
-  return Object.keys(errors).length > 0 ? errors : null;
-}
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
+import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
+import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
 
 @Component({
   selector: 'app-owner-identity',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PasswordRulesComponent],
   templateUrl: './owner-identity.component.html',
   styleUrl: './owner-identity.component.scss'
 })
@@ -42,8 +28,11 @@ export class OwnerIdentityComponent implements OnInit {
       phone:     ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
       password:  ['', [
         Validators.required,
-        passwordStrengthValidator   // ← un seul validateur custom
-      ]]
+        passwordStrengthValidator
+      ]],
+      confirmPassword: ['', [Validators.required]]
+    }, {
+      validators: [passwordsMatchValidator('password', 'confirmPassword')]
     });
 
     this.formReady.emit(this.identityForm);
@@ -56,30 +45,25 @@ export class OwnerIdentityComponent implements OnInit {
     return this.identityForm.get('password')?.value || '';
   }
 
-  // ── checkers individuels basés sur la valeur live
-  get hasMinLength():   boolean { return this.passwordValue.length >= 8; }
-  get hasUppercase():   boolean { return /[A-Z]/.test(this.passwordValue); }
-  get hasLowercase():   boolean { return /[a-z]/.test(this.passwordValue); }
-  get hasNumber():      boolean { return /\d/.test(this.passwordValue); }
-  get hasSpecialChar(): boolean { return /[@$!%*?&._\-#]/.test(this.passwordValue); }
-
-  // ── password entièrement valide
-  get isPasswordValid(): boolean {
-    return this.hasMinLength &&
-           this.hasUppercase &&
-           this.hasLowercase &&
-           this.hasNumber    &&
-           this.hasSpecialChar;
-  }
-
   isFieldInvalid(field: string): boolean {
     const control = this.identityForm.get(field);
+
+    if (field === 'confirmPassword' && this.identityForm.errors?.['passwordMismatch'] && control?.touched) {
+      return true;
+    }
+
     return !!(control && control.invalid && control.touched);
   }
 
   getFieldError(field: string): string {
     const control = this.identityForm.get(field);
-    if (!control || !control.errors) return '';
+    if (!control) return '';
+
+    if (field === 'confirmPassword' && this.identityForm.errors?.['passwordMismatch'] && control.touched) {
+      return 'Les mots de passe ne correspondent pas';
+    }
+
+    if (!control.errors) return '';
 
     if (control.errors['required'])  return 'Ce champ est obligatoire';
     if (control.errors['email'])     return 'Email invalide';
@@ -88,14 +72,7 @@ export class OwnerIdentityComponent implements OnInit {
       if (field === 'phone') return 'Numéro de téléphone invalide (8 chiffres)';
     }
 
-    // erreurs du validateur custom password
-    if (field === 'password' && (
-      control.errors['minLength']   ||
-      control.errors['uppercase']   ||
-      control.errors['lowercase']   ||
-      control.errors['number']      ||
-      control.errors['specialChar']
-    )) {
+    if (field === 'password' && hasPasswordStrengthErrors(control.errors)) {
       return 'Le mot de passe ne respecte pas toutes les règles';
     }
 

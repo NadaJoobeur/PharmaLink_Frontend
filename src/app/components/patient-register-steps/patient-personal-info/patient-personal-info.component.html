@@ -60,7 +60,7 @@
       <input
         type="tel"
         formControlName="phone"
-        placeholder="06XXXXXXXX"
+        placeholder="XXXXXXXX"
         [class.is-invalid]="isFieldInvalid('phone')" />
       <p class="field-error" *ngIf="isFieldInvalid('phone')">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -78,7 +78,12 @@
         type="password"
         formControlName="password"
         placeholder="Min. 8 caractères"
-        [class.is-invalid]="isFieldInvalid('password')" />
+        [class.is-invalid]="isFieldInvalid('password')"
+        (focus)="onPasswordFocus()"
+        (blur)="onPasswordBlur()" />
+
+      <app-password-rules [passwordValue]="passwordValue" [visible]="showPasswordPopup"></app-password-rules>
+
       <p class="field-error" *ngIf="isFieldInvalid('password')">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10" />

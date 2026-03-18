@@ -51,105 +51,105 @@
       </p>
     </div>
 
+    <!-- PASSWORD -->
     <div class="field">
-  <label>Mot de passe <span class="required">*</span></label>
+      <label>Mot de passe <span class="required">*</span></label>
 
-  <div class="password-wrapper">
-    <input type="password"
-           formControlName="password"
-           placeholder="Min. 8 caractères"
-           [class.is-invalid]="isFieldInvalid('password')"
-           (focus)="onPasswordFocus()"
-           (blur)="onPasswordBlur()" />
+      <input type="password"
+             formControlName="password"
+             placeholder="Min. 8 caractères"
+             [class.is-invalid]="isFieldInvalid('password')"
+             (focus)="onPasswordFocus()"
+             (blur)="onPasswordBlur()" />
 
-    <!-- Popup règles -->
-    <div class="password-popup" *ngIf="showPasswordPopup" (mousedown)="$event.preventDefault()">
-      <p class="password-popup__title">Votre mot de passe doit contenir :</p>
-      <ul class="password-popup__rules">
-        <li [class.valid]="hasMinLength">
-          <span class="rule-icon">
-            <svg *ngIf="hasMinLength" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M20 6 9 17l-5-5"/>
-            </svg>
-            <svg *ngIf="!hasMinLength" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </span>
-          Au moins 8 caractères
-        </li>
+      <!-- Règles inline — s'affiche sous l'input, pousse le contenu -->
+      <div class="password-rules" *ngIf="showPasswordPopup">
+        <ul class="password-rules__list">
 
-        <li [class.valid]="hasUppercase">
-          <span class="rule-icon">
-            <svg *ngIf="hasUppercase" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M20 6 9 17l-5-5"/>
-            </svg>
-            <svg *ngIf="!hasUppercase" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </span>
-          Une lettre majuscule (A-Z)
-        </li>
+          <li [class.valid]="hasMinLength">
+            <span class="rule-icon">
+              <svg *ngIf="hasMinLength" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <svg *ngIf="!hasMinLength" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </span>
+            8 caractères minimum
+          </li>
 
-        <li [class.valid]="hasLowercase">
-          <span class="rule-icon">
-            <svg *ngIf="hasLowercase" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M20 6 9 17l-5-5"/>
-            </svg>
-            <svg *ngIf="!hasLowercase" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </span>
-          Une lettre minuscule (a-z)
-        </li>
+          <li [class.valid]="hasUppercase">
+            <span class="rule-icon">
+              <svg *ngIf="hasUppercase" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <svg *ngIf="!hasUppercase" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </span>
+            Une majuscule (A-Z)
+          </li>
 
-        <li [class.valid]="hasNumber">
-          <span class="rule-icon">
-            <svg *ngIf="hasNumber" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M20 6 9 17l-5-5"/>
-            </svg>
-            <svg *ngIf="!hasNumber" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </span>
-          Un chiffre (0-9)
-        </li>
+          <li [class.valid]="hasLowercase">
+            <span class="rule-icon">
+              <svg *ngIf="hasLowercase" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <svg *ngIf="!hasLowercase" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </span>
+            Une minuscule (a-z)
+          </li>
 
-        <li [class.valid]="hasSpecialChar">
-          <span class="rule-icon">
-            <svg *ngIf="hasSpecialChar" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M20 6 9 17l-5-5"/>
-            </svg>
-            <svg *ngIf="!hasSpecialChar" width="12" height="12" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </span>
-          Un caractère spécial (&#64;$!%*?&._-#)
-        </li>
+          <li [class.valid]="hasNumber">
+            <span class="rule-icon">
+              <svg *ngIf="hasNumber" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <svg *ngIf="!hasNumber" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </span>
+            Un chiffre (0-9)
+          </li>
 
-      </ul>
+          <li [class.valid]="hasSpecialChar">
+            <span class="rule-icon">
+              <svg *ngIf="hasSpecialChar" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <svg *ngIf="!hasSpecialChar" width="10" height="10"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </span>
+            Un caractère spécial (&#64;$!%*?&._-#)
+          </li>
+
+        </ul>
+      </div>
+
+      <p class="field-error" *ngIf="isFieldInvalid('password')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ getFieldError('password') }}
+      </p>
+
     </div>
-  </div>
-
-  <p class="field-error" *ngIf="isFieldInvalid('password')">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="10"/>
-      <line x1="12" y1="8" x2="12" y2="12"/>
-      <line x1="12" y1="16" x2="12.01" y2="16"/>
-    </svg>
-    {{ getFieldError('password') }}
-  </p>
-</div>
 
   </div>
 </div>

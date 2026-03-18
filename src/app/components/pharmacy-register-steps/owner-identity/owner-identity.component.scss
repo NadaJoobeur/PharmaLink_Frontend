@@ -3,67 +3,50 @@
 @import '../../../assets/styles/mixins';
 
 :host { display: block; position: relative; }
+
 // ============================================
-// PASSWORD WRAPPER
+// PASSWORD RULES — inline, pousse le contenu
 // ============================================
-.password-wrapper {
-  position: relative;
+.password-rules {
+  margin-top: 0.5rem;
+  background: $gray-50;
+  border: 1px solid $gray-100;
+  border-radius: $radius-lg;
+  padding: 0.75rem 0.875rem;
+
+  // animation d'apparition
+  animation: slideDown 0.15s ease;
 }
 
-// ============================================
-// PASSWORD POPUP
-// ============================================
-.password-popup {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  background: $surface;
-  border: 1px solid $gray-200;
-  border-radius: $radius-lg;
-  padding: 0.875rem 1rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  z-index: 100;
-
-  // petite flèche en haut
-  &::before {
-    content: '';
-    position: absolute;
-    top: -6px;
-    left: 1.25rem;
-    width: 10px;
-    height: 10px;
-    background: $surface;
-    border-left: 1px solid $gray-200;
-    border-top: 1px solid $gray-200;
-    transform: rotate(45deg);
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.password-popup__title {
-  font-size: 11px;
-  font-weight: 600;
-  color: $gray-600;
-  margin-bottom: 0.625rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.password-popup__rules {
+.password-rules__list {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem 1rem;
+
+  @include respond-to(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
 
   li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 12px;
+    gap: 0.375rem;
+    font-size: 11px;
     color: $gray-400;
     transition: color 0.2s ease;
 
-    // ── règle validée
     &.valid {
       color: $gray-700;
 
@@ -76,10 +59,10 @@
 }
 
 .rule-icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: $gray-100;
+  background: $gray-200;
   color: $gray-400;
   display: flex;
   align-items: center;

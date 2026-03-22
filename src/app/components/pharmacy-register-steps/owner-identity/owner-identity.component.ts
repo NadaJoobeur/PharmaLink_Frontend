@@ -1,39 +1,71 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
-import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
-import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
+
+function passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
+  const value: string = control.value || '';
+  if (!value) return null;
+
+  const errors: ValidationErrors = {};
+  if (value.length < 8)              errors['minLength']   = true;
+  if (!/[A-Z]/.test(value))          errors['uppercase']   = true;
+  if (!/[a-z]/.test(value))          errors['lowercase']   = true;
+  if (!/\d/.test(value))             errors['number']      = true;
+  if (!/[@$!%*?&._\-#]/.test(value)) errors['specialChar'] = true;
+
+  return Object.keys(errors).length > 0 ? errors : null;
+}
+
+function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
+  const password        = group.get('password')?.value;
+  const confirmPassword = group.get('confirmPassword')?.value;
+  if (!password || !confirmPassword) return null;
+  return password === confirmPassword ? null : { passwordMismatch: true };
+}
 
 @Component({
   selector: 'app-owner-identity',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PasswordRulesComponent],
+  imports: [ReactiveFormsModule, PasswordRulesComponent],
   templateUrl: './owner-identity.component.html',
-  styleUrl: './owner-identity.component.scss'
+  styleUrl: './owner-identity.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OwnerIdentityComponent implements OnInit {
 
   @Output() formReady = new EventEmitter<FormGroup>();
 
+  private readonly fb = inject(FormBuilder);
+
   identityForm!: FormGroup;
   showPasswordPopup = false;
 
-  constructor(private fb: FormBuilder) {}
-
   ngOnInit(): void {
     this.identityForm = this.fb.group({
-      ownerName: ['', [Validators.required, Validators.minLength(3)]],
-      email:     ['', [Validators.required, Validators.email]],
-      phone:     ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
-      password:  ['', [
+      ownerName: ['', [
         Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(60),
+        Validators.pattern(/^[a-zA-Z\u00C0-\u017F\s''\-]+$/)
+      ]],
+      email: ['', [
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/)
+      ]],
+      phone: ['', [
+        Validators.required,
+        Validators.pattern(/^[24579][0-9]{7}$/)
+      ]],
+      password: ['', [
+        Validators.required,
+        Validators.maxLength(64),
         passwordStrengthValidator
       ]],
-      confirmPassword: ['', [Validators.required]]
-    }, {
-      validators: [passwordsMatchValidator('password', 'confirmPassword')]
-    });
+      confirmPassword: ['', [
+        Validators.required,
+        Validators.minLength(8)
+      ]]
+    }, { validators: passwordMatchValidator });
 
     this.formReady.emit(this.identityForm);
   }
@@ -45,36 +77,43 @@ export class OwnerIdentityComponent implements OnInit {
     return this.identityForm.get('password')?.value || '';
   }
 
+  get hasMinLength():   boolean { return this.passwordValue.length >= 8; }
+  get hasUppercase():   boolean { return /[A-Z]/.test(this.passwordValue); }
+  get hasLowercase():   boolean { return /[a-z]/.test(this.passwordValue); }
+  get hasNumber():      boolean { return /\d/.test(this.passwordValue); }
+  get hasSpecialChar(): boolean { return /[@$!%*?&._\-#]/.test(this.passwordValue); }
+
+  get isPasswordMismatch(): boolean {
+    return !!(
+      this.identityForm.errors?.['passwordMismatch'] &&
+      this.identityForm.get('confirmPassword')?.touched
+    );
+  }
+
   isFieldInvalid(field: string): boolean {
     const control = this.identityForm.get(field);
-
-    if (field === 'confirmPassword' && this.identityForm.errors?.['passwordMismatch'] && control?.touched) {
-      return true;
-    }
-
-    return !!(control && control.invalid && control.touched);
+    if (field === 'confirmPassword' && this.isPasswordMismatch) return true;
+    return !!(control?.invalid && control?.touched);
   }
 
   getFieldError(field: string): string {
-    const control = this.identityForm.get(field);
-    if (!control) return '';
+    const errors = this.identityForm.get(field)?.errors;
+    if (!errors) return '';
 
-    if (field === 'confirmPassword' && this.identityForm.errors?.['passwordMismatch'] && control.touched) {
-      return 'Les mots de passe ne correspondent pas';
+    if (errors['required'])   return 'Ce champ est obligatoire';
+    if (errors['minlength'])  return `Minimum ${errors['minlength'].requiredLength} caractères`;
+    if (errors['maxlength'])  return `Maximum ${errors['maxlength'].requiredLength} caractères`;
+
+    if (errors['pattern']) {
+      if (field === 'email')     return 'Email invalide (ex: nom@domaine.com)';
+      if (field === 'phone')     return 'Numéro invalide (8 chiffres, commence par 2, 4, 5, 7 ou 9)';
+      if (field === 'ownerName') return 'Le nom ne doit contenir que des lettres';
     }
 
-    if (!control.errors) return '';
-
-    if (control.errors['required'])  return 'Ce champ est obligatoire';
-    if (control.errors['email'])     return 'Email invalide';
-    if (control.errors['minlength']) return `Minimum ${control.errors['minlength'].requiredLength} caractères`;
-    if (control.errors['pattern']) {
-      if (field === 'phone') return 'Numéro de téléphone invalide (8 chiffres)';
-    }
-
-    if (field === 'password' && hasPasswordStrengthErrors(control.errors)) {
-      return 'Le mot de passe ne respecte pas toutes les règles';
-    }
+    if (field === 'password' && (
+      errors['minLength']  || errors['uppercase'] || errors['lowercase'] ||
+      errors['number']     || errors['specialChar']
+    )) return 'Le mot de passe ne respecte pas toutes les règles';
 
     return 'Champ invalide';
   }

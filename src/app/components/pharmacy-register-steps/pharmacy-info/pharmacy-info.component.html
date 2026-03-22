@@ -3,52 +3,75 @@
 
   <div class="fields">
 
+    <!-- Nom de la pharmacie -->
     <div class="field">
       <label>Nom de la pharmacie <span class="required">*</span></label>
       <input type="text" formControlName="pharmacyName"
              placeholder="Pharmacie ..."
              [class.is-invalid]="isFieldInvalid('pharmacyName')" />
-      <p class="field-error" *ngIf="isFieldInvalid('pharmacyName')">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        {{ getFieldError('pharmacyName') }}
-      </p>
+      @if (isFieldInvalid('pharmacyName')) {
+        <p class="field-error">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {{ getFieldError('pharmacyName') }}
+        </p>
+      }
     </div>
 
+    <!-- Téléphone -->
     <div class="field">
       <label>Téléphone pharmacie <span class="required">*</span></label>
       <input type="tel" formControlName="pharmacyPhone"
              placeholder="XXXXXXXX"
              [class.is-invalid]="isFieldInvalid('pharmacyPhone')" />
-      <p class="field-error" *ngIf="isFieldInvalid('pharmacyPhone')">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        {{ getFieldError('pharmacyPhone') }}
-      </p>
+      @if (isFieldInvalid('pharmacyPhone')) {
+        <p class="field-error">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {{ getFieldError('pharmacyPhone') }}
+        </p>
+      }
     </div>
 
+    <!-- Horaires -->
     <div class="field">
       <label>Horaires d'ouverture <span class="required">*</span></label>
-      <input type="text" formControlName="openingHours"
-             placeholder="08:00 - 22:00"
-             [class.is-invalid]="isFieldInvalid('openingHours')" />
-      <p class="field-error" *ngIf="isFieldInvalid('openingHours')">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        {{ getFieldError('openingHours') }}
-      </p>
+
+      <div class="time-range-row">
+        <div class="time-field-wrap">
+          <span class="sub-label">Ouverture</span>
+          <input type="time" formControlName="openingTime"
+                 [class.is-invalid]="isTimeRangeInvalid()" />
+        </div>
+
+        <span class="time-separator">→</span>
+
+        <div class="time-field-wrap">
+          <span class="sub-label">Fermeture</span>
+          <input type="time" formControlName="closingTime"
+                 [class.is-invalid]="isTimeRangeInvalid()" />
+        </div>
+      </div>
+
+      @if (isTimeRangeInvalid()) {
+        <p class="field-error">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          L'heure de fermeture doit être après l'heure d'ouverture
+        </p>
+      }
     </div>
 
   </div>

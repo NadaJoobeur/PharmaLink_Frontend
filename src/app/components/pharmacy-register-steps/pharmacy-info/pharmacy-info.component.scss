@@ -1,2 +1,39 @@
 @import '../../../assets/styles/forms';
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
 :host { display: block; }
+
+.time-range-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+}
+
+.time-separator {
+  font-size: 16px;
+  color: $gray-400;
+  text-align: center;
+  padding-bottom: 11px;
+  user-select: none;
+  line-height: 1;
+}
+
+.sub-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: $gray-400;
+  margin-bottom: 6px;
+}
+
+.time-field-wrap {
+  input[type="time"] {
+    @include input-base;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+}

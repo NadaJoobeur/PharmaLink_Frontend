@@ -1,0 +1,67 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+:host {
+  display: block;
+  width: 100%;
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 560px;
+  &__wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  &__icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 40px 10px 40px;
+    background: $surface;
+    border: 1px solid $gray-200;
+    border-radius: $radius-xl;
+    font-size: 13px;
+    color: $text-primary;
+    line-height: 1.5;
+    outline: none;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      border-color: transparent;
+      box-shadow: 0 0 0 2px $teal-500;
+    }
+  }
+
+  &__clear {
+    @include flex-center;
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: $gray-400;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: $gray-100;
+      color: $text-primary;
+    }
+  }
+}

@@ -1,0 +1,84 @@
+<div class="reservation-list">
+  @if (reservations().length > 0) {
+    <div class="reservation-list__items">
+      @for (reservation of reservations(); track reservation.id) {
+        <button
+          type="button"
+          class="reservation-item"
+          (click)="navigateToDetail(reservation.id)"
+        >
+          <div class="reservation-item__avatar">
+            <span class="reservation-item__avatar-text">
+              {{ getInitials(reservation.patientName) }}
+            </span>
+          </div>
+
+          <div class="reservation-item__content">
+            <div class="reservation-item__header">
+              <span class="reservation-item__patient-name">
+                {{ reservation.patientName }}
+              </span>
+
+              @if (reservation.hasOrdonnance) {
+                <span class="reservation-item__ordonnance">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  Ordonnance
+                </span>
+              }
+            </div>
+
+            <p class="reservation-item__medications">
+              {{ getMedNames(reservation) }}
+            </p>
+          </div>
+
+          <div class="reservation-item__meta">
+            <span
+              class="reservation-item__status"
+              [style.background-color]="getStatusColors(reservation).bg"
+              [style.color]="getStatusColors(reservation).text"
+            >
+              <span
+                class="reservation-item__status-dot"
+                [style.background-color]="getStatusColors(reservation).dot"
+              ></span>
+              {{ getStatusLabel(reservation.status) }}
+            </span>
+
+            <span class="reservation-item__time">
+              {{ timeAgo(reservation.createdAt) }}
+            </span>
+          </div>
+
+          <span class="reservation-item__arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="reservation-list__empty">
+      <div class="reservation-list__empty-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+      </div>
+
+      <p class="reservation-list__empty-title">Aucune réservation trouvée</p>
+      <p class="reservation-list__empty-subtitle">
+        Essayez de modifier vos filtres de recherche
+      </p>
+    </div>
+  }
+</div>

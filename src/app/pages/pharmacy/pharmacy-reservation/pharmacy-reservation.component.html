@@ -1,0 +1,16 @@
+<div class="pharmacy-reservations">
+  <app-reservation-page-header />
+  <app-reservation-search-bar
+  [value]="searchTerm()"
+  (valueChange)="searchTerm.set($event)"
+  />
+  <app-reservation-status-tabs
+    [activeStatus]="activeStatus()"
+    [counts]="reservationCounts()"
+    (statusChange)="activeStatus.set($event)"
+  />
+  <app-reservation-list
+  [reservations]="filteredReservations()"
+  />
+</div>
+

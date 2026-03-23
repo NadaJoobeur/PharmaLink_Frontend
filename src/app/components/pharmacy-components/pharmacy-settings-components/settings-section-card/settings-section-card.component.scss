@@ -1,0 +1,54 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.settings-card {
+  @include card-style;
+  border: 1px solid $gray-200;
+  box-shadow: none;
+  padding: 1.25rem;
+}
+
+@include respond-to(sm) {
+  .settings-card {
+    padding: 1.5rem;
+  }
+}
+
+.settings-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.settings-card__icon {
+  width: 1rem;
+  height: 1rem;
+  color: $gray-400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+}
+
+.settings-card__title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: $gray-900;
+}
+
+.settings-card__content {
+  display: block;
+}

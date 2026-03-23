@@ -1,0 +1,68 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="onCancel()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal__icon-wrap modal__icon-wrap--danger">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+
+      <h3 class="modal__title">Refuser la réservation ?</h3>
+      <p class="modal__desc">
+        Sélectionnez un motif de refus ou rédigez un message personnalisé.
+      </p>
+
+      <form class="modal__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="modal__section">
+          <p class="modal__section-label">Motifs prédéfinis</p>
+          <div class="modal__reasons">
+            @for (reason of predefinedReasons; track reason) {
+              <button
+                type="button"
+                class="reason-btn"
+                [class.reason-btn--selected]="form.get('selectedReason')?.value === reason"
+                (click)="selectReason(reason)"
+              >
+                {{ reason }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="modal__section">
+          <p class="modal__section-label">Message personnalisé (optionnel)</p>
+          <textarea
+            class="modal__textarea"
+            formControlName="customMessage"
+            placeholder="Ajoutez des précisions si nécessaire..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="modal__actions">
+          <button
+            type="button"
+            class="modal__btn modal__btn--cancel"
+            (click)="onCancel()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="modal__btn modal__btn--refuse"
+            [disabled]="isSubmitDisabled"
+          >
+            Refuser
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,35 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { StockFacade } from './stock.facade';
+import { StockAlertBannerComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-alert-banner/stock-alert-banner.component';
+import { StockSearchFilterBarComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-search-filter-bar/stock-search-filter-bar.component';
+import { StockFilterTabsComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-filter-tabs/stock-filter-tabs.component';
+import { StockTableComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-table/stock-table.component';
+import { StockDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-detail-modal/stock-detail-modal.component';
+import { StockFormModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-form-modal/stock-form-modal.component';
+import { PageTitleService } from '../../../services/page-title.service';
+
+@Component({
+  selector: 'app-pharmacy-stock',
+  standalone: true,
+  imports: [
+    StockAlertBannerComponent,
+    StockSearchFilterBarComponent,
+    StockFilterTabsComponent,
+    StockTableComponent,
+    StockDetailModalComponent,
+    StockFormModalComponent,
+  ],
+  templateUrl: './pharmacy-stock.component.html',
+  styleUrl: './pharmacy-stock.component.scss',
+  providers: [StockFacade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PharmacyStockComponent implements OnInit {
+  readonly facade = inject(StockFacade);
+  private readonly titleService = inject(PageTitleService);
+
+  ngOnInit(): void {
+    this.facade.loadAll();
+    this.titleService.set('Stock médicaments');
+  }
+}

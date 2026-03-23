@@ -1,0 +1,22 @@
+<div class="stock-filter-tabs">
+  @for (filter of filters; track filter.key) {
+    <button
+      type="button"
+      class="stock-filter-tabs__btn"
+      [class.stock-filter-tabs__btn--active]="isActive(filter.key)"
+      (click)="selectFilter(filter.key)"
+    >
+      <span class="stock-filter-tabs__label">{{ filter.label }}</span>
+      <span
+        class="stock-filter-tabs__count"
+        [class.stock-filter-tabs__count--active]="isActive(filter.key)"
+        [class.stock-filter-tabs__count--disponible]="!isActive(filter.key) && filter.key === 'disponible'"
+        [class.stock-filter-tabs__count--faible]="!isActive(filter.key) && filter.key === 'faible'"
+        [class.stock-filter-tabs__count--rupture]="!isActive(filter.key) && filter.key === 'rupture'"
+        [class.stock-filter-tabs__count--all]="!isActive(filter.key) && filter.key === 'all'"
+      >
+        {{ getCount(filter.key) }}
+      </span>
+    </button>
+  }
+</div>

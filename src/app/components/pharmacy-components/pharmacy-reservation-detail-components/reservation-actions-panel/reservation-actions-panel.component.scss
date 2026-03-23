@@ -1,0 +1,63 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.actions-panel {
+  @include card-style;
+  border: 1px solid $border-color;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0 0 $spacing-md;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-sm;
+    padding: 10px;
+    border-radius: $radius-xl;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s, color 0.2s;
+
+    &--accept {
+      background: $teal-600;
+      color: #fff;
+
+      &:hover { background: $teal-700; }
+    }
+
+    &--refuse {
+      background: #fff;
+      color: $warn;
+      border: 1px solid $red-300;
+
+      &:hover { background: $red-50; }
+    }
+  }
+
+  &__closed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-sm;
+    padding: 10px;
+    border-radius: $radius-lg;
+    background: $gray-100;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}

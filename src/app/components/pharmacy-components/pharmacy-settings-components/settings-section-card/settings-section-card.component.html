@@ -1,0 +1,36 @@
+<section class="settings-card">
+  <header class="settings-card__header">
+    <span class="settings-card__icon" aria-hidden="true">
+      @switch (icon()) {
+        @case ('building') {
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 21H20M7 21V6.2C7 5.08 7 4.52 7.218 4.092C7.41 3.715 7.715 3.41 8.092 3.218C8.52 3 9.08 3 10.2 3H13.8C14.92 3 15.48 3 15.908 3.218C16.285 3.41 16.59 3.715 16.782 4.092C17 4.52 17 5.08 17 6.2V21M10 7H14M10 11H14M10 15H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        }
+        @case ('phone') {
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M22 16.92V19.92C22 20.47 21.55 20.92 21 20.92C10.51 20.92 2 12.41 2 1.92C2 1.37 2.45 0.92 3 0.92H6C6.48 0.92 6.89 1.26 6.97 1.73L7.93 7.49C8 7.91 7.86 8.33 7.56 8.63L5.71 10.48C7.06 13.55 9.37 15.86 12.44 17.21L14.29 15.36C14.59 15.06 15.01 14.92 15.43 14.99L21.19 15.95C21.66 16.03 22 16.44 22 16.92Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        }
+        @case ('map-pin') {
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 21C12 21 19 14.5 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        }
+        @case ('clock') {
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        }
+      }
+    </span>
+
+    <h2 class="settings-card__title">{{ title() }}</h2>
+  </header>
+
+  <div class="settings-card__content">
+    <ng-content />
+  </div>
+</section>

@@ -1,0 +1,19 @@
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.pharmacy-reservations {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pharmacy-reservations__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+

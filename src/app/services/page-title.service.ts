@@ -1,27 +1,15 @@
-import { Injectable, signal, computed } from '@angular/core';
-
-export interface PageTitle {
-  title: string;
-  subtitle?: string;
-}
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class PageTitleService {
+  private readonly _title    = signal('Tableau de bord');
+  private readonly _subtitle = signal('');
 
-  private readonly _title    = signal<string>('');
-  private readonly _subtitle = signal<string>('');
+  readonly title    = this._title.asReadonly();
+  readonly subtitle = this._subtitle.asReadonly();
 
-  // Signals publics en lecture seule
-  readonly title    = computed(() => this._title());
-  readonly subtitle = computed(() => this._subtitle());
-
-  setTitle(title: string, subtitle = ''): void {
+  set(title: string, subtitle = ''): void {
     this._title.set(title);
     this._subtitle.set(subtitle);
-  }
-
-  clearTitle(): void {
-    this._title.set('');
-    this._subtitle.set('');
   }
 }

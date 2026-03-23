@@ -1,0 +1,68 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.timeline-card {
+  @include card-style;
+  border: 1px solid $border-color;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0 0 $spacing-md;
+  }
+
+  &__list { display: flex; flex-direction: column; }
+}
+
+.timeline-item {
+  display: flex;
+  gap: 12px;
+
+  &__track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: $teal-600;
+    flex-shrink: 0;
+
+    &--current {
+      background: $blue-500;
+      box-shadow: 0 0 0 4px $blue-100;
+    }
+  }
+
+  &__line {
+    width: 1px;
+    flex: 1;
+    background: $gray-200;
+    margin: 4px 0;
+    min-height: 16px;
+  }
+
+  &__content {
+    padding-bottom: $spacing-md;
+
+    &--last { padding-bottom: 0; }
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: $text-primary;
+    margin: 0 0 2px;
+  }
+
+  &__time {
+    font-size: 11px;
+    color: $text-muted;
+    margin: 0;
+  }
+}

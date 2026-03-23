@@ -1,0 +1,12 @@
+<div class="notif-tabs">
+  @for (tab of allTabs; track tab.value) {
+    <button
+      type="button"
+      class="notif-tabs__btn"
+      [class.notif-tabs__btn--active]="activeFilter() === tab.value"
+      (click)="select(tab.value)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</div>

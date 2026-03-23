@@ -1,0 +1,42 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { AssistantsFacade } from './assistants.facade';
+import { AssistantCardComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/assistant-card/assistant-card.component';
+import { AssistantFormModalComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/assistant-form-modal/assistant-form-modal.component';
+import { DeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/delete-confirm-modal/delete-confirm-modal.component';
+import { Assistant } from '../../../models/assistant.model';
+import { AssistantFormValue } from '../../../models/assistant-form.model';
+import { PageTitleService } from '../../../services/page-title.service';
+
+@Component({
+  selector: 'app-pharmacy-assistants',
+  standalone: true,
+  imports: [
+    AssistantCardComponent,
+    AssistantFormModalComponent,
+    DeleteConfirmModalComponent,
+  ],
+  templateUrl: './pharmacy-assistants.component.html',
+  styleUrl: './pharmacy-assistants.component.scss',
+  providers: [AssistantsFacade],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PharmacyAssistantsComponent implements OnInit {
+  readonly facade = inject(AssistantsFacade);
+  private readonly titleService = inject(PageTitleService);
+  ngOnInit(): void {
+    this.facade.loadAll();
+    this.titleService.set('Assisants');
+  }
+
+  onEdit(assistant: Assistant): void {
+    this.facade.openEdit(assistant);
+  }
+
+  onDelete(assistant: Assistant): void {
+    this.facade.openDelete(assistant);
+  }
+
+  onSave(value: AssistantFormValue): void {
+    this.facade.save(value);
+  }
+}

@@ -1,0 +1,116 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host { display: block; }
+
+// ── Grille des cards ───────────────────────────────────────
+.stat-cards-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  @include respond-to(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @include respond-to(lg) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+// ── Card ───────────────────────────────────────────────────
+.stat-card {
+  position: relative;
+  background: $surface;
+  border: 1px solid $gray-100;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-color: $gray-200;
+
+      .stat-card__footer {
+        background: $gray-50;
+      }
+    }
+  }
+}
+
+// ── Accent bar gauche ──────────────────────────────────────
+.stat-card__accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+}
+
+// ── Body ───────────────────────────────────────────────────
+.stat-card__body {
+  padding: 1rem 1rem 1rem 1.25rem;
+}
+
+.stat-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.stat-card__label {
+  font-size: 10px;
+  font-weight: 700;
+  color: $gray-400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+  padding-top: 2px;
+}
+
+.stat-card__icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card__value {
+  font-size: 32px;
+  font-weight: 700;
+  color: $gray-900;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.stat-card__sublabel {
+  font-size: 11px;
+  color: $gray-400;
+  margin: 0;
+  line-height: 1.4;
+}
+
+// ── Footer "Voir le détail" ────────────────────────────────
+.stat-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem 0.5rem 1.25rem;
+  border-top: 1px solid $gray-50;
+  background: rgba($gray-50, 0.5);
+  transition: background-color 0.2s ease;
+}
+
+.stat-card__footer-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: $teal-600;
+}

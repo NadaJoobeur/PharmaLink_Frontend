@@ -1,0 +1,28 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-md;
+  padding: $spacing-sm 0;
+  border-bottom: 1px solid $gray-100;
+}
+
+.info-row__label {
+  color: $text-secondary;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.info-row__value {
+  color: $text-primary;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.info-row--highlight .info-row__value {
+  color: $teal-700;
+}

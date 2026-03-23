@@ -83,3 +83,14 @@ $radius-sm: 0.5rem;
 $radius-md: 0.625rem;
 $radius-lg: 0.75rem;
 $radius-xl: 1rem;
+
+// Semantic colors — alignés avec le theme React
+$warning-bg:  #FEF3C7;   // --color-warning-bg
+$success-bg:  #DCFCE7;   // --color-success-bg
+$danger-bg:   #FEE2E2;   // --color-danger-bg
+$info-bg:     #DBEAFE;   // --color-info-bg
+$neutral-bg:  #F3F4F6;   // --color-neutral-bg
+
+// Orange palette — pour les bordures warning
+$orange-200:  #FED7AA;
+$orange-800:  #9A3412;

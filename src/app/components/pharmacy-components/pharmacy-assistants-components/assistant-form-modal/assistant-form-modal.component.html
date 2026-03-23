@@ -1,0 +1,97 @@
+@if (visible()) {
+  <div class="ast-modal" (click)="onCancel()">
+    <div class="ast-modal__dialog" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="ast-modal__header">
+        <h3 class="ast-modal__title">{{ modalTitle() }}</h3>
+        <button type="button" class="ast-modal__close" (click)="onCancel()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form class="ast-modal__body" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <!-- Nom + Prénom -->
+        <div class="ast-modal__row">
+          <div class="ast-modal__field">
+            <label class="ast-modal__label" for="nom">Nom</label>
+            <input id="nom" type="text" class="ast-modal__input"
+                   [class.is-invalid]="isInvalid('nom')"
+                   formControlName="nom" placeholder="Nom"/>
+          </div>
+          <div class="ast-modal__field">
+            <label class="ast-modal__label" for="prenom">Prénom</label>
+            <input id="prenom" type="text" class="ast-modal__input"
+                   [class.is-invalid]="isInvalid('prenom')"
+                   formControlName="prenom" placeholder="Prénom"/>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="ast-modal__field">
+          <label class="ast-modal__label" for="email">Email</label>
+          <input id="email" type="email" class="ast-modal__input"
+                 [class.is-invalid]="isInvalid('email')"
+                 formControlName="email" placeholder="email@pharma.com"/>
+        </div>
+
+        <!-- Téléphone -->
+        <div class="ast-modal__field">
+          <label class="ast-modal__label" for="phone">Téléphone</label>
+          <input id="phone" type="tel" class="ast-modal__input"
+                 [class.is-invalid]="isInvalid('phone')"
+                 formControlName="phone" placeholder="+216 XX XXX XXX"/>
+        </div>
+
+        <!-- Permissions -->
+        <div class="ast-modal__field">
+          <label class="ast-modal__label">Permissions</label>
+          <div class="ast-modal__permissions">
+            @for (perm of allPermissions; track perm.key) {
+              <label
+                class="ast-modal__perm-item"
+                [class.ast-modal__perm-item--checked]="hasPermission(perm.key)"
+              >
+                <input
+                  type="checkbox"
+                  class="ast-modal__checkbox"
+                  [checked]="hasPermission(perm.key)"
+                  (change)="togglePermission(perm.key)"
+                />
+                <div class="ast-modal__perm-info">
+                  <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                  <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                </div>
+              </label>
+            }
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="ast-modal__actions">
+          <button type="button" class="ast-modal__btn ast-modal__btn--cancel"
+                  (click)="onCancel()">
+            Annuler
+          </button>
+          <button type="submit" class="ast-modal__btn ast-modal__btn--submit">
+            {{ submitLabel() }}
+          </button>
+        </div>
+
+        @if (isNew()) {
+          <p class="ast-modal__hint">
+            Un email de création de compte sera envoyé à l'assistant.
+          </p>
+        }
+
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,29 @@
+@import '../../../../assets/styles/variables' ;
+@import '../../../../assets/styles/mixins';
+
+.stock-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: $spacing-md;
+  background-color: $warning-bg;   // #FEF3C7 ✓
+  border: 1px solid $orange-200;   // #FED7AA ✓
+  border-radius: $radius-lg;
+
+  &__icon {
+    flex-shrink: 0;
+    color: $warning;               // #D97706
+  }
+
+  &__message {
+    margin: 0;
+    font-size: 13px;
+    color: $amber-700;             // #B45309
+    line-height: 1.5;
+
+    strong {
+      font-weight: 700;
+      color: $amber-700;
+    }
+  }
+}

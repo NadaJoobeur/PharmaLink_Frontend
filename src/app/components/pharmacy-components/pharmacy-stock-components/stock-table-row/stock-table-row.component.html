@@ -1,0 +1,65 @@
+<div class="stock-row" (click)="onView()">
+
+  <div class="stock-row__cell">
+    <span class="stock-row__name">{{ medication().name }}</span>
+    <span class="stock-row__meta">
+      {{ medication().dosage }} · {{ medication().forme }}
+    </span>
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--secondary">
+    {{ medication().dci }}
+  </div>
+
+  <div class="stock-row__cell">
+    <span class="stock-row__lab-badge">{{ medication().laboratoire }}</span>
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--center stock-row__cell--bold">
+    {{ medication().quantity }}
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--center stock-row__cell--muted">
+    {{ medication().threshold }}
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--right">
+    {{ medication().price | number:'1.2-2' }} TND
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--center">
+    <app-stock-status-badge [level]="medication().stockLevel" />
+  </div>
+
+  <div class="stock-row__cell stock-row__cell--center stock-row__actions">
+    <button
+      type="button"
+      class="stock-row__icon-btn stock-row__icon-btn--view"
+      title="Voir le détail"
+      (click)="onView(); $event.stopPropagation()"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="stock-row__icon-btn stock-row__icon-btn--edit"
+      title="Modifier"
+      (click)="onEdit(); $event.stopPropagation()"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14
+                 a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+    </button>
+  </div>
+
+</div>

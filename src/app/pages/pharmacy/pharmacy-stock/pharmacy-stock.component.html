@@ -1,0 +1,76 @@
+<div class="stock-page">
+
+  <!-- Header -->
+  <div class="stock-page__header">
+    <div>
+      <h1 class="stock-page__title">Stock médicaments</h1>
+      <p class="stock-page__subtitle">Gérez votre inventaire de médicaments</p>
+    </div>
+
+    <button type="button" class="stock-page__add-btn" (click)="facade.openAdd()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Ajouter
+    </button>
+  </div>
+
+  <!-- Error -->
+  @if (facade.error(); as errorMessage) {
+    <div class="stock-page__error">{{ errorMessage }}</div>
+  }
+
+  <!-- Alert banner -->
+  @if (facade.hasAlerts()) {
+    <app-stock-alert-banner
+      [ruptureCount]="facade.stockCounts().rupture"
+      [faibleCount]="facade.stockCounts().faible"
+    />
+  }
+
+  <!-- Search + Filter tabs sur la même ligne -->
+  <div class="stock-page__filters">
+    <app-stock-search-filter-bar
+      [value]="facade.searchTerm()"
+      (valueChange)="facade.setSearchTerm($event)"
+    />
+    <app-stock-filter-tabs
+      [activeFilter]="facade.activeFilter()"
+      [counts]="facade.stockCounts()"
+      (filterChange)="facade.setFilter($event)"
+    />
+  </div>
+
+  <!-- Table / Loading -->
+  @if (facade.loading()) {
+    <div class="stock-page__loading">
+      <div class="stock-page__spinner"></div>
+    </div>
+  } @else {
+    <app-stock-table
+      [medications]="facade.filteredMedications()"
+      (view)="facade.openDetail($event)"
+      (edit)="facade.openEdit($event)"
+    />
+  }
+
+  <!-- Modals -->
+  <app-stock-detail-modal
+    [visible]="facade.showDetailModal()"
+    [medication]="facade.selectedMedication()"
+    (closed)="facade.closeDetail()"
+    (openEdit)="facade.openEdit($event)"
+  />
+
+  <app-stock-form-modal
+    [visible]="facade.showFormModal()"
+    [medication]="facade.selectedMedication()"
+    [isNew]="facade.isNew()"
+    (saved)="facade.save($event)"
+    (cancelled)="facade.closeForm()"
+  />
+
+</div>

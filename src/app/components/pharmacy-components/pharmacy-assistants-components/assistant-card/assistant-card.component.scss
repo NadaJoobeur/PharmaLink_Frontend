@@ -1,0 +1,139 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.assistant-card {
+  background: $surface;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  transition: opacity 0.2s;
+
+  &--inactive { opacity: 0.6; }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-md;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    @include flex-center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+
+    &--active   { background: $teal-100;  color: $teal-600;  }
+    &--inactive { background: $gray-100;  color: $gray-500;  }
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 500;
+    color: $text-primary;
+    margin: 0 0 4px;
+  }
+
+  &__status-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+
+    &--active   { background: $success-bg; color: $success;      }
+    &--inactive { background: $gray-100;   color: $text-muted;   }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__action-btn {
+    @include flex-center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: $radius-md;
+    background: transparent;
+    color: $gray-300;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover         { color: $teal-600;  background: $teal-50;    }
+    &--delete:hover { color: $warn;      background: $danger-bg;  }
+
+    &--toggle {
+      color: $gray-400;
+      &:hover       { background: $gray-100; color: $gray-600; }
+      &.assistant-card__action-btn--active {
+        color: $success;
+        &:hover { background: $success-bg; }
+      }
+    }
+  }
+
+  &__infos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: $text-secondary;
+
+    svg { color: $text-muted; flex-shrink: 0; }
+
+    &--muted { color: $text-muted; }
+  }
+
+  &__permissions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__permissions-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: $text-muted;
+    margin: 0;
+
+    svg { color: $text-muted; }
+  }
+
+  &__permissions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__perm-badge {
+    padding: 2px 8px;
+    background: $blue-50;
+    color: $blue-700;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+}

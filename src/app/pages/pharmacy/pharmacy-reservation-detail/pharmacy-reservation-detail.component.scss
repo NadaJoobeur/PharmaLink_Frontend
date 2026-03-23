@@ -1,0 +1,128 @@
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+.detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+  padding: $spacing-lg;
+
+  &__loading {
+    @include flex-center;
+    padding: $spacing-xl * 2;
+  }
+
+  &__spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid $gray-200;
+    border-top-color: $teal-600;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  &__error {
+    @include flex-center;
+    flex-direction: column;
+    gap: $spacing-md;
+    padding: $spacing-xl * 2;
+    text-align: center;
+  }
+
+  &__error-text {
+    font-size: 14px;
+    color: $text-secondary;
+  }
+
+  &__error-btn {
+    font-size: 13px;
+    color: $teal-600;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// ── Header ──────────────────────────────────────────────────────────────────
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: $surface;
+    border: 1px solid $border-color;
+    border-radius: $radius-lg;
+    color: $text-secondary;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+
+    &:hover { background: $gray-50; }
+  }
+
+  &__info { flex: 1; }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+
+  &__date {
+    font-size: 13px;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+}
+
+// ── Grid ─────────────────────────────────────────────────────────────────────
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-lg;
+
+  @include respond-to(lg) {
+    grid-template-columns: 1fr 360px;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+  }
+
+  &__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-lg;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

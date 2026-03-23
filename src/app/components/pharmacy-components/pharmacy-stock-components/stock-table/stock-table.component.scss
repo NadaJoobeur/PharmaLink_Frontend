@@ -1,0 +1,44 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.stock-table {
+  background: $surface;
+  border: 1px solid $border-color;
+  border-radius: $radius-lg;
+  overflow: hidden;
+
+  &__scroll {
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  &__header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr 1fr 1fr 0.9fr;
+    align-items: center;
+    padding: 0 $spacing-lg;
+    background-color: $gray-50;
+    border-bottom: 1px solid $gray-200;
+    min-width: 720px;
+  }
+
+  &__head-cell {
+    padding: 12px 0;
+    color: $text-muted;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+
+    &--center { text-align: center; }
+    &--right  { text-align: right;  }
+    &--med    { padding-left: 0;    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 720px;
+  }
+}

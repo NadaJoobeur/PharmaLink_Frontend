@@ -1,0 +1,150 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  @include flex-center;
+  padding: $spacing-md;
+}
+
+.modal {
+  background: $surface;
+  border-radius: $radius-xl;
+  padding: $spacing-lg;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+
+  &__icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    @include flex-center;
+    flex-shrink: 0;
+
+    &--danger {
+      background: $red-50;
+      color: $warn;
+    }
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+    text-align: center;
+  }
+
+  &__desc {
+    font-size: 13px;
+    color: $text-secondary;
+    margin: 0;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  &__form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+  }
+
+  &__section-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  &__reasons {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+  }
+
+  &__textarea {
+    @include input-base;
+    resize: none;
+    border-radius: $radius-lg;
+    font-family: inherit;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+
+  &__btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: $radius-xl;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s, opacity 0.2s;
+
+    &--cancel {
+      background: $surface;
+      color: $gray-600;
+      border: 1px solid $gray-200;
+
+      &:hover { background: $gray-50; }
+    }
+
+    &--refuse {
+      background: $warn;
+      color: #fff;
+
+      &:hover:not(:disabled) { background: $red-600; }
+
+      &:disabled {
+        background: $gray-200;
+        color: $gray-400;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+.reason-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: $radius-xl;
+  border: 1px solid $gray-200;
+  background: $surface;
+  font-size: 13px;
+  color: $gray-700;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: $gray-50;
+    border-color: $gray-300;
+  }
+
+  &--selected {
+    border-color: $red-300;
+    background: $red-50;
+    color: $red-600;
+    font-weight: 500;
+  }
+}

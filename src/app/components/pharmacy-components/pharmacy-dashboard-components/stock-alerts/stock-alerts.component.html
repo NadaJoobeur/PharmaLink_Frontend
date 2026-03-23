@@ -1,0 +1,58 @@
+@if (hasAlerts()) {
+  <section class="stock-alerts">
+    <div class="stock-alerts__header">
+      <div class="stock-alerts__header-left">
+        <div class="stock-alerts__icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </div>
+
+        <h3 class="stock-alerts__title">Alertes stock</h3>
+
+        <span class="stock-alerts__badge">{{ totalAlertsCount() }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="stock-alerts__view-all"
+        (click)="onViewAll()"
+      >
+        Gérer le stock
+      </button>
+    </div>
+
+    <div class="stock-alerts__list">
+      @for (med of stockAlerts(); track med.id) {
+        <article class="stock-alert-item">
+          <div class="stock-alert-item__content">
+            <span class="stock-alert-item__name">
+              {{ med.name }} {{ med.dosage }}
+            </span>
+
+            <p class="stock-alert-item__details">
+              {{ med.dci }} — {{ med.laboratoire }}
+            </p>
+          </div>
+
+          <div class="stock-alert-item__right">
+            <div class="stock-alert-item__quantity">
+              <span class="stock-alert-item__units">{{ med.quantity }} unités</span>
+              <p class="stock-alert-item__threshold">seuil : {{ med.threshold }}</p>
+            </div>
+
+            <span
+              class="stock-alert-item__status"
+              [attr.data-level]="med.stockLevel"
+            >
+              {{ getStockLevelLabel(med.stockLevel) }}
+            </span>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+}

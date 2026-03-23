@@ -1,0 +1,69 @@
+<div class="med-card">
+  <h3 class="med-card__title">
+    <svg class="med-card__icon" width="16" height="16" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8
+               a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+    </svg>
+    Médicaments demandés
+  </h3>
+
+  <div class="med-card__list">
+    @for (med of medications(); track med.medicationId) {
+      @let stock = getStockForMed(med.medicationId);
+      <div class="med-item">
+        <div class="med-item__left">
+          <div class="med-item__avatar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4
+                       A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0
+                       l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </div>
+          <div class="med-item__info">
+            <p class="med-item__name">{{ med.name }}</p>
+            <p class="med-item__dosage">Dosage : {{ med.dosage }}</p>
+          </div>
+        </div>
+
+        <div class="med-item__right">
+          @if (stock) {
+            <button
+              type="button"
+              class="stock-badge"
+              [class]="'stock-badge ' + getStockClasses(stock.stockLevel).bg"
+              (click)="onNavigateToStock($event)"
+              title="Voir dans le stock"
+            >
+              {{ getStockClasses(stock.stockLevel).text }}
+              ({{ stock.quantity }})
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8
+                         a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </button>
+          }
+          <span class="med-item__qty">x{{ med.quantity }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <button type="button" class="med-card__stock-link" (click)="onNavigateToStock($event)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      <polyline points="15 3 21 3 21 9"/>
+      <line x1="10" y1="14" x2="21" y2="3"/>
+    </svg>
+    Voir le stock complet
+  </button>
+</div>

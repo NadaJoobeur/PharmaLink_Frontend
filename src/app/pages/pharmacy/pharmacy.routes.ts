@@ -1,0 +1,51 @@
+import { Routes } from '@angular/router';
+import { PharmacyLayoutComponent } from './pharmacy-layout/pharmacy-layout.component';
+import { PharmacyDashboardComponent } from './pharmacy-dashboard/pharmacy-dashboard.component';
+import { PharmacyReservationsComponent } from './pharmacy-reservation/pharmacy-reservation.component';
+import { PharmacyReservationDetailComponent } from './pharmacy-reservation-detail/pharmacy-reservation-detail.component';
+import { PharmacyStockComponent } from './pharmacy-stock/pharmacy-stock.component';
+import { PharmacyNotificationsComponent } from './pharmacy-notifications/pharmacy-notifications.component';
+import { PharmacyAssistantsComponent } from './pharmacy-assistants/pharmacy-assistants.component';
+import { PharmacySettingsComponent } from './pharmacy-settings/pharmacy-settings.component';
+export const PharmacyRoutes: Routes = [
+  {
+    path: '',
+    component: PharmacyLayoutComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        component: PharmacyDashboardComponent
+      },
+      {
+        path: 'reservations',
+        component: PharmacyReservationsComponent
+      },
+      {
+        path: 'reservations/:id',
+        component: PharmacyReservationDetailComponent
+      },
+      {
+    path: 'stock',
+      component: PharmacyStockComponent
+      },
+      {
+    path: 'notifications',
+      component: PharmacyNotificationsComponent
+      },
+      {
+    path: 'assistants',
+      component: PharmacyAssistantsComponent
+      },
+      {
+    path: 'settings',
+      component: PharmacySettingsComponent
+      },
+    ]
+  }
+];
+

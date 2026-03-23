@@ -64,92 +64,7 @@
              (focus)="onPasswordFocus()"
              (blur)="onPasswordBlur()" />
 
-<<<<<<< HEAD
       <app-password-rules [passwordValue]="passwordValue" [visible]="showPasswordPopup"></app-password-rules>
-=======
-      @if (showPasswordPopup) {
-        <div class="password-rules">
-          <ul class="password-rules__list">
-
-            <li [class.valid]="hasMinLength">
-              <span class="rule-icon">
-                @if (hasMinLength) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                  </svg>
-                }
-              </span>
-              8 caractères minimum
-            </li>
-
-            <li [class.valid]="hasUppercase">
-              <span class="rule-icon">
-                @if (hasUppercase) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                  </svg>
-                }
-              </span>
-              Une majuscule (A-Z)
-            </li>
-
-            <li [class.valid]="hasLowercase">
-              <span class="rule-icon">
-                @if (hasLowercase) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                  </svg>
-                }
-              </span>
-              Une minuscule (a-z)
-            </li>
-
-            <li [class.valid]="hasNumber">
-              <span class="rule-icon">
-                @if (hasNumber) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                  </svg>
-                }
-              </span>
-              Un chiffre (0-9)
-            </li>
-
-            <li [class.valid]="hasSpecialChar">
-              <span class="rule-icon">
-                @if (hasSpecialChar) {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                } @else {
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                  </svg>
-                }
-              </span>
-              Un caractère spécial (&#64;$!%*?&amp;._-#)
-            </li>
-
-          </ul>
-        </div>
-      }
->>>>>>> ec72810 (fix: add validators to inputs in pharmacy-register forms and enhance form design)
 
       @if (isFieldInvalid('password')) {
         <p class="field-error">
@@ -192,24 +107,7 @@
       }
     </div>
 
-    <div class="field">
-      <label>Confirmer le mot de passe <span class="required">*</span></label>
-      <input type="password"
-             formControlName="confirmPassword"
-             placeholder="Confirmez votre mot de passe"
-             [class.is-invalid]="isFieldInvalid('confirmPassword')" />
-
-      <p class="field-error" *ngIf="isFieldInvalid('confirmPassword')">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        {{ getFieldError('confirmPassword') }}
-      </p>
-
-    </div>
-
   </div>
 </div>
+
+

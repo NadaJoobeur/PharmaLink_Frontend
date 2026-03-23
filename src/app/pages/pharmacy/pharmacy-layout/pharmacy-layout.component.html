@@ -1,0 +1,14 @@
+<div class="pharmacy-shell">
+  <app-sidebar
+    [isOpen]="sidebarOpen()"
+    (closeSidebar)="closeSidebar()"
+  />
+
+  <div class="pharmacy-shell__main">
+    <app-topbar (menuToggle)="toggleSidebar()" />
+
+    <main class="pharmacy-shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

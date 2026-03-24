@@ -1,0 +1,10 @@
+<div class="system-rule-row">
+  <div>
+    <p>{{ rule().label }}</p>
+    <small>{{ rule().description }}</small>
+  </div>
+  <div class="system-rule-row__input">
+    <input type="number" [value]="value()" [formControlName]="controlName()" min="0" (input)="onInput($event)" />
+    <span>{{ rule().unit }}</span>
+  </div>
+</div>

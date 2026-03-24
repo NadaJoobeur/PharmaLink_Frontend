@@ -1,0 +1,29 @@
+.statistics-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.statistics-main-grid__panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.statistics-main-grid__panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 16px;
+}
+
+.statistics-main-grid__chart {
+  height: 256px;
+}
+
+@media (max-width: 1024px) {
+  .statistics-main-grid {
+    grid-template-columns: 1fr;
+  }
+}

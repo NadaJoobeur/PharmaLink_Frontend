@@ -1,0 +1,28 @@
+<div class="users-page">
+  <app-admin-page-header title="Gestion des utilisateurs" subtitle="Gerez les comptes pharmaciens et patients de la plateforme" />
+
+  <app-user-summary-cards [all]="counts().all" [pharmacists]="counts().pharmacien" [patients]="counts().patient" />
+
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par nom ou email..."
+    [searchValue]="search()"
+    [selectedFilter]="roleFilter()"
+    [filters]="roleFilterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
+
+  <section class="users-page__table-card">
+    @if (filteredUsers().length === 0) {
+      <app-admin-empty-state message="Aucun utilisateur trouve" />
+    } @else {
+      <div class="users-page__desktop-table">
+        <app-user-table [users]="filteredUsers()" (toggle)="toggleUser($event)" />
+      </div>
+
+      <div class="users-page__mobile-list">
+        <app-user-mobile-list [users]="filteredUsers()" (toggle)="toggleUser($event)" />
+      </div>
+    }
+  </section>
+</div>

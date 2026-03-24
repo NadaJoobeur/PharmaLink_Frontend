@@ -1,0 +1,45 @@
+<div class="system-rules-page">
+  <app-admin-page-header title="Regles systeme" subtitle="Configurez les parametres de recherche de la plateforme" />
+
+  @if (success()) {
+    <app-admin-alert-banner type="success" message="Parametres enregistres avec succes" />
+  }
+
+  @if (error()) {
+    <app-admin-alert-banner type="error" [message]="error() ?? ''" />
+  }
+
+  <section class="system-rules-page__card">
+    <h3>Parametres de recherche</h3>
+
+    @if (rules(); as rulesList) {
+      <form [formGroup]="rulesForm" class="system-rules-page__rules-list">
+        @for (rule of rulesList; track rule.id; let index = $index) {
+          @if (index === 0) {
+            <app-system-rule-row [rule]="rule" controlName="r1" [value]="rulesForm.controls.r1.value" (changed)="onRuleInput('r1', $event)" />
+          }
+          @if (index === 1) {
+            <app-system-rule-row [rule]="rule" controlName="r2" [value]="rulesForm.controls.r2.value" (changed)="onRuleInput('r2', $event)" />
+          }
+          @if (index === 2) {
+            <app-system-rule-row [rule]="rule" controlName="r3" [value]="rulesForm.controls.r3.value" (changed)="onRuleInput('r3', $event)" />
+          }
+        }
+      </form>
+    }
+  </section>
+
+  <div class="system-rules-page__actions">
+    <button type="button" [disabled]="!canSubmit()" (click)="openConfirmModal()">Enregistrer les modifications</button>
+  </div>
+
+  <app-admin-confirm-modal
+    [visible]="showConfirmModal()"
+    title="Confirmer les modifications ?"
+    message="Ces modifications affecteront tous les utilisateurs de la plateforme."
+    cancelLabel="Annuler"
+    confirmLabel="Confirmer"
+    (cancel)="closeConfirmModal()"
+    (confirm)="confirmSave()"
+  />
+</div>

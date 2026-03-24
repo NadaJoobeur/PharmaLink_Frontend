@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.pharmacy-page {
+  display: grid;
+  gap: 20px;
+}
+
+.pharmacy-page__table-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}

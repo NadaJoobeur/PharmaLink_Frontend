@@ -1,0 +1,59 @@
+@if (pharmacy(); as selected) {
+  <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
+    <div class="pharmacy-detail-modal__panel">
+      <header>
+        <h3>Detail pharmacie</h3>
+        <button type="button" (click)="close.emit()" aria-label="Fermer">x</button>
+      </header>
+
+      <div class="pharmacy-detail-modal__intro">
+        <p class="pharmacy-detail-modal__name">{{ selected.name }}</p>
+        <p class="pharmacy-detail-modal__status">{{ selected.status | pharmacyStatusLabel }}</p>
+      </div>
+
+      <div class="pharmacy-detail-modal__details-grid">
+        <article>
+          <small>Proprietaire</small>
+          <p>{{ selected.owner }}</p>
+        </article>
+        <article>
+          <small>Ville</small>
+          <p>{{ selected.city }}</p>
+        </article>
+        <article>
+          <small>Telephone</small>
+          <p>{{ selected.phone }}</p>
+        </article>
+        <article>
+          <small>Email</small>
+          <p>{{ selected.email }}</p>
+        </article>
+      </div>
+
+      <div class="pharmacy-detail-modal__details">
+        <article>
+          <small>Adresse</small>
+          <p>{{ selected.address }}, {{ selected.city }}</p>
+        </article>
+        <article>
+          <small>Horaires</small>
+          <p>{{ selected.openingHours }}</p>
+        </article>
+        <article>
+          <small>Document justificatif ({{ selected.documentsCount }})</small>
+          <div class="pharmacy-detail-modal__doc-row">
+            <span>Papier_professionnel_legalise.pdf</span>
+            <button type="button">Voir</button>
+          </div>
+        </article>
+      </div>
+
+      @if (selected.status === 'pending') {
+        <div class="pharmacy-detail-modal__actions">
+          <button type="button" (click)="reject.emit(selected)">Rejeter</button>
+          <button type="button" (click)="approve.emit(selected.id)">Approuver</button>
+        </div>
+      }
+    </div>
+  </section>
+}

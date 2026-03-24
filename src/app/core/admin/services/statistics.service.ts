@@ -1,0 +1,68 @@
+import { Injectable, inject } from '@angular/core';
+import { catchError, combineLatest, map, Observable, of } from 'rxjs';
+
+import { AdminDashboardRepository } from '../repositories/admin-dashboard.repository';
+import { StatisticsRepository } from '../repositories/statistics.repository';
+import { AdminStats, CityStatPoint, MonthlyStatPoint, ReservationStatPoint, ReservationStatusDistribution, TopMedication } from '../models/statistics.model';
+
+export interface StatisticsData {
+  readonly stats: AdminStats;
+  readonly monthlyStats: ReadonlyArray<MonthlyStatPoint>;
+  readonly reservationStatusDistribution: ReadonlyArray<ReservationStatusDistribution>;
+  readonly cityStats: ReadonlyArray<CityStatPoint>;
+  readonly topMedications: ReadonlyArray<TopMedication>;
+  readonly reservationWeeklyStats: ReadonlyArray<ReservationStatPoint>;
+}
+
+@Injectable({ providedIn: 'root' })
+export class StatisticsService {
+  private readonly statsRepository = inject(StatisticsRepository);
+  private readonly dashboardRepository = inject(AdminDashboardRepository);
+
+  getStatisticsData(): Observable<StatisticsData> {
+    return combineLatest([
+      this.dashboardRepository.getPharmacies(),
+      this.dashboardRepository.getUsers(),
+      this.statsRepository.getMonthlyStats(),
+      this.statsRepository.getReservationStatusDistribution(),
+      this.statsRepository.getCityStats(),
+      this.statsRepository.getTopMedications(),
+      this.statsRepository.getReservationWeeklyStats()
+    ]).pipe(
+      map(([pharmacies, users, monthlyStats, reservationStatusDistribution, cityStats, topMedications, reservationWeeklyStats]) => {
+        const stats: AdminStats = {
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'approved').length,
+          pendingPharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'pending').length,
+          totalPatients: users.filter((user) => user.role === 'patient').length,
+          totalReservations: 1248,
+          confirmationRate: 78
+        };
+
+        return {
+          stats,
+          monthlyStats,
+          reservationStatusDistribution,
+          cityStats,
+          topMedications,
+          reservationWeeklyStats
+        };
+      }),
+      catchError(() =>
+        of({
+          stats: {
+            activePharmacies: 0,
+            pendingPharmacies: 0,
+            totalPatients: 0,
+            totalReservations: 0,
+            confirmationRate: 0
+          },
+          monthlyStats: [],
+          reservationStatusDistribution: [],
+          cityStats: [],
+          topMedications: [],
+          reservationWeeklyStats: []
+        })
+      )
+    );
+  }
+}

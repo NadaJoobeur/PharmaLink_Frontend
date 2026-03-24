@@ -1,0 +1,47 @@
+.system-rule-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.system-rule-row p {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.system-rule-row small {
+  margin-top: 2px;
+  display: inline-block;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.system-rule-row__input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.system-rule-row__input input {
+  width: 88px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.system-rule-row__input span {
+  min-width: 70px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+@media (max-width: 768px) {
+  .system-rule-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

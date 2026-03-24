@@ -1,0 +1,6 @@
+<section class="statistics-kpi-grid">
+  <app-admin-stat-card label="Total reservations" [value]="stats().totalReservations" trend="+12%" icon="RS" />
+  <app-admin-stat-card label="Taux de confirmation" [value]="stats().confirmationRate + '%'" trend="+3%" icon="CF" />
+  <app-admin-stat-card label="Pharmacies actives" [value]="stats().activePharmacies" trend="+4" icon="PH" />
+  <app-admin-stat-card label="Patients inscrits" [value]="stats().totalPatients" trend="+8" icon="PT" />
+</section>

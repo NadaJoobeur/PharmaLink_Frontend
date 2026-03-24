@@ -1,0 +1,39 @@
+.user-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.user-summary-cards__card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.user-summary-cards__card strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.user-summary-cards__card span {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.user-summary-cards__card--teal {
+  border-color: #99f6e4;
+}
+
+.user-summary-cards__card--blue {
+  border-color: #bfdbfe;
+}
+
+@media (max-width: 640px) {
+  .user-summary-cards {
+    grid-template-columns: 1fr;
+  }
+}

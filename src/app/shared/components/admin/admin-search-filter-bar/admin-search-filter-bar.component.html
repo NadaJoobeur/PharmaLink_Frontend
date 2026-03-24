@@ -1,0 +1,24 @@
+<section class="admin-search-filter-bar">
+  <div class="admin-search-filter-bar__search-field">
+    <span class="admin-search-filter-bar__search-icon" aria-hidden="true"></span>
+    <input
+      type="text"
+      [value]="searchValue()"
+      [placeholder]="placeholder()"
+      (input)="onSearchInput($event)"
+    />
+  </div>
+
+  <div class="admin-search-filter-bar__filters">
+    @for (filter of filters(); track filter.value) {
+      <button
+        type="button"
+        [class.admin-search-filter-bar__filter--selected]="selectedFilter() === filter.value"
+        (click)="filterChange.emit(filter.value)"
+      >
+        {{ filter.label }}
+        <span>{{ filter.count }}</span>
+      </button>
+    }
+  </div>
+</section>

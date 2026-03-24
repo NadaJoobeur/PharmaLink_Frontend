@@ -1,0 +1,29 @@
+<section class="statistics-main-grid">
+  <article class="statistics-main-grid__panel">
+    <h3>Evolution des reservations</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="areaData()" [options]="chartOptions()" [type]="'line'"></canvas>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Repartition par statut</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="pieData()" [type]="'doughnut'"></canvas>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Activite par ville</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="cityBarData()" [options]="chartOptions()" [type]="'bar'"></canvas>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Top medicaments recherches</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="medicationBarData()" [options]="chartOptions()" [type]="'bar'"></canvas>
+    </div>
+  </article>
+</section>

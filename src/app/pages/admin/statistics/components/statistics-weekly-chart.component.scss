@@ -1,0 +1,17 @@
+.statistics-weekly-chart {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.statistics-weekly-chart h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 16px;
+}
+
+.statistics-weekly-chart__canvas {
+  height: 256px;
+}

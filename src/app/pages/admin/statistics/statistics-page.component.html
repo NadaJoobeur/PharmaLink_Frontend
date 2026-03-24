@@ -1,0 +1,17 @@
+<div class="statistics-page">
+  <app-admin-page-header title="Statistiques & Rapports" subtitle="Analysez les performances de la plateforme" />
+
+  @if (statisticsData(); as data) {
+    <app-statistics-kpi-grid [stats]="data.stats" />
+
+    <app-statistics-main-grid
+      [areaData]="areaData()"
+      [pieData]="pieData()"
+      [cityBarData]="cityBarData()"
+      [medicationBarData]="medicationBarData()"
+      [chartOptions]="chartOptions"
+    />
+
+    <app-statistics-weekly-chart [data]="weeklyBarData()" [options]="chartOptions" />
+  }
+</div>

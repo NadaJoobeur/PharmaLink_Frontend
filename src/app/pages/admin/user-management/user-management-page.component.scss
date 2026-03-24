@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.users-page {
+  display: grid;
+  gap: 20px;
+}
+
+.users-page__table-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.users-page__mobile-list {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .users-page__desktop-table {
+    display: none;
+  }
+
+  .users-page__mobile-list {
+    display: block;
+  }
+}

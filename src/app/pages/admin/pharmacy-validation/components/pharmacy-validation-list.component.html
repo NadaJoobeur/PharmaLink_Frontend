@@ -1,0 +1,63 @@
+<div class="pharmacy-validation-list">
+  <div class="pharmacy-validation-list__desktop-table">
+    <table>
+      <thead>
+        <tr>
+          <th>PHARMACIE</th>
+          <th>PROPRIETAIRE</th>
+          <th>VILLE</th>
+          <th>DOCUMENTS</th>
+          <th>STATUT</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pharmacy of pharmacies(); track pharmacy.id) {
+          <tr>
+            <td>
+              <div class="pharmacy-validation-list__pharmacy-cell">
+                <p>{{ pharmacy.name }}</p>
+                <small>{{ pharmacy.createdAt | formatDate }}</small>
+              </div>
+            </td>
+            <td>{{ pharmacy.owner }}</td>
+            <td>{{ pharmacy.city }}</td>
+            <td class="center">{{ pharmacy.documentsCount }} doc(s)</td>
+            <td class="center">
+              <app-admin-status-badge
+                [label]="pharmacy.status | pharmacyStatusLabel"
+                [bgClass]="getStatusClass(pharmacy.status)"
+                [textClass]="getStatusTextClass(pharmacy.status)"
+              />
+            </td>
+            <td class="center">
+              <div class="pharmacy-validation-list__actions">
+                <button type="button" (click)="view.emit(pharmacy)">Voir</button>
+                @if (pharmacy.status === 'pending') {
+                  <button type="button" (click)="approve.emit(pharmacy.id)">Approuver</button>
+                  <button type="button" (click)="reject.emit(pharmacy)">Rejeter</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pharmacy-validation-list__mobile-list">
+    @for (pharmacy of pharmacies(); track pharmacy.id) {
+      <article class="pharmacy-validation-list__mobile-item" (click)="view.emit(pharmacy)">
+        <div>
+          <p>{{ pharmacy.name }}</p>
+          <small>{{ pharmacy.owner }}</small>
+        </div>
+        <app-admin-status-badge
+          [label]="pharmacy.status | pharmacyStatusLabel"
+          [bgClass]="getStatusClass(pharmacy.status)"
+          [textClass]="getStatusTextClass(pharmacy.status)"
+        />
+      </article>
+    }
+  </div>
+</div>

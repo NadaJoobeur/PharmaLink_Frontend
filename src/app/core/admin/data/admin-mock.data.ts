@@ -1,0 +1,171 @@
+import { CityStatPoint, MonthlyStatPoint, ReservationStatPoint, ReservationStatusDistribution, TopMedication } from '../models/statistics.model';
+import { Pharmacy } from '../models/pharmacy.model';
+import { SystemRule } from '../models/system-rule.model';
+import { AppUser } from '../models/user.model';
+
+export const PHARMACY_DATA: Pharmacy[] = [
+  {
+    id: 'ph-1',
+    name: 'Pharmacie Centrale',
+    owner: 'Yassine El Fassi',
+    city: 'Casablanca',
+    phone: '0522-000111',
+    email: 'centrale@pharmalink.ma',
+    address: '12 Boulevard Hassan II',
+    openingHours: '08:00 - 22:00',
+    documentsCount: 1,
+    createdAt: '2026-01-12',
+    status: 'approved'
+  },
+  {
+    id: 'ph-2',
+    name: 'Pharmacie Palmier',
+    owner: 'Samira Benali',
+    city: 'Rabat',
+    phone: '0537-111222',
+    email: 'palmier@pharmalink.ma',
+    address: '77 Avenue Mohammed V',
+    openingHours: '09:00 - 20:00',
+    documentsCount: 1,
+    createdAt: '2026-02-02',
+    status: 'pending'
+  },
+  {
+    id: 'ph-3',
+    name: 'Pharmacie Atlas',
+    owner: 'Hicham Kadiri',
+    city: 'Marrakech',
+    phone: '0524-111333',
+    email: 'atlas@pharmalink.ma',
+    address: '5 Rue Imlil',
+    openingHours: '08:30 - 21:30',
+    documentsCount: 2,
+    createdAt: '2026-02-18',
+    status: 'pending'
+  },
+  {
+    id: 'ph-4',
+    name: 'Pharmacie Medina',
+    owner: 'Rachid Alami',
+    city: 'Fes',
+    phone: '0535-444555',
+    email: 'medina@pharmalink.ma',
+    address: '15 Rue des Andalous',
+    openingHours: '08:00 - 21:00',
+    documentsCount: 1,
+    createdAt: '2026-01-22',
+    status: 'rejected'
+  }
+];
+
+export const USER_DATA: AppUser[] = [
+  {
+    id: 'u-1',
+    prenom: 'Ayoub',
+    nom: 'Mansouri',
+    email: 'ayoub.mansouri@mail.com',
+    telephone: '0661-111111',
+    adresse: 'Casablanca',
+    role: 'patient',
+    createdAt: '2026-01-04',
+    isActive: true
+  },
+  {
+    id: 'u-2',
+    prenom: 'Laila',
+    nom: 'Bennani',
+    email: 'laila.bennani@mail.com',
+    telephone: '0661-222222',
+    adresse: 'Rabat',
+    role: 'patient',
+    createdAt: '2026-02-05',
+    isActive: true
+  },
+  {
+    id: 'u-3',
+    prenom: 'Mina',
+    nom: 'Ait Ali',
+    email: 'mina.aitali@mail.com',
+    telephone: '0661-333333',
+    adresse: 'Marrakech',
+    role: 'pharmacien',
+    createdAt: '2026-01-15',
+    isActive: true
+  },
+  {
+    id: 'u-4',
+    prenom: 'Nabil',
+    nom: 'Idrissi',
+    email: 'nabil.idrissi@mail.com',
+    role: 'pharmacien',
+    createdAt: '2026-02-25',
+    isActive: false
+  }
+];
+
+export const MONTHLY_STATS: MonthlyStatPoint[] = [
+  { month: 'Oct', reservations: 130, pharmacies: 6 },
+  { month: 'Nov', reservations: 165, pharmacies: 8 },
+  { month: 'Dec', reservations: 220, pharmacies: 9 },
+  { month: 'Jan', reservations: 248, pharmacies: 11 },
+  { month: 'Fev', reservations: 290, pharmacies: 13 },
+  { month: 'Mar', reservations: 320, pharmacies: 15 }
+];
+
+export const TOP_MEDICATIONS: TopMedication[] = [
+  { name: 'Doliprane', searches: 320 },
+  { name: 'Amoxicilline', searches: 270 },
+  { name: 'Aerius', searches: 180 },
+  { name: 'Efferalgan', searches: 165 },
+  { name: 'Smecta', searches: 120 }
+];
+
+export const RESERVATION_WEEKLY_STATS: ReservationStatPoint[] = [
+  { day: 'Lun', reservations: 68, confirmees: 51, refusees: 8 },
+  { day: 'Mar', reservations: 75, confirmees: 55, refusees: 10 },
+  { day: 'Mer', reservations: 66, confirmees: 49, refusees: 9 },
+  { day: 'Jeu', reservations: 78, confirmees: 59, refusees: 7 },
+  { day: 'Ven', reservations: 88, confirmees: 69, refusees: 6 },
+  { day: 'Sam', reservations: 93, confirmees: 72, refusees: 8 },
+  { day: 'Dim', reservations: 58, confirmees: 44, refusees: 7 }
+];
+
+export const RESERVATION_STATUS_DISTRIBUTION: ReservationStatusDistribution[] = [
+  { name: 'Confirmees', value: 45, color: '#16A34A' },
+  { name: 'En attente', value: 20, color: '#2563EB' },
+  { name: 'Refusees', value: 15, color: '#DC2626' },
+  { name: 'Expirees', value: 12, color: '#D97706' },
+  { name: 'Annulees', value: 8, color: '#6B7280' }
+];
+
+export const CITY_STATS: CityStatPoint[] = [
+  { city: 'Casablanca', pharmacies: 15, reservations: 580 },
+  { city: 'Rabat', pharmacies: 8, reservations: 320 },
+  { city: 'Marrakech', pharmacies: 6, reservations: 240 },
+  { city: 'Fes', pharmacies: 5, reservations: 180 },
+  { city: 'Tanger', pharmacies: 4, reservations: 150 }
+];
+
+export const SYSTEM_RULES: SystemRule[] = [
+  {
+    id: 'r1',
+    label: 'Rayon maximal de recherche',
+    description: 'Distance maximale pour la recherche de pharmacies par les patients',
+    value: 50,
+    unit: 'km'
+  },
+  {
+    id: 'r2',
+    label: 'Rayon minimal de recherche',
+    description: 'Distance minimale pour la recherche de pharmacies par les patients',
+    value: 1,
+    unit: 'km'
+  },
+  {
+    id: 'r3',
+    label: 'Limite de resultats de recherche',
+    description: 'Nombre maximal de pharmacies affichees dans les resultats de recherche',
+    value: 20,
+    unit: 'resultats'
+  }
+];

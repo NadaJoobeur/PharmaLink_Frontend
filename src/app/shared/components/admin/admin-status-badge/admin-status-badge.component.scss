@@ -1,0 +1,23 @@
+:host {
+  display: inline-flex;
+}
+
+.admin-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.status-success-bg { background: #f0fdf4; }
+.status-success-text { color: #166534; }
+.status-warning-bg { background: #fffbeb; }
+.status-warning-text { color: #92400e; }
+.status-danger-bg { background: #fef2f2; }
+.status-danger-text { color: #b91c1c; }
+.status-teal-bg { background: #f0fdfa; }
+.status-teal-text { color: #0f766e; }
+.status-blue-bg { background: #eff6ff; }
+.status-blue-text { color: #1d4ed8; }

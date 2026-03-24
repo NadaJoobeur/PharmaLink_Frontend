@@ -1,0 +1,72 @@
+.admin-stat-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.admin-stat-card--teal {
+  border-color: #99f6e4;
+}
+
+.admin-stat-card--warning {
+  border-color: #fed7aa;
+}
+
+.admin-stat-card--blue {
+  border-color: #bfdbfe;
+}
+
+.admin-stat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.admin-stat-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #4b5563;
+  background: #f3f4f6;
+}
+
+.admin-stat-card--teal .admin-stat-card__icon {
+  color: #0f766e;
+  background: #ccfbf1;
+}
+
+.admin-stat-card--warning .admin-stat-card__icon {
+  color: #c2410c;
+  background: #ffedd5;
+}
+
+.admin-stat-card--blue .admin-stat-card__icon {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.admin-stat-card__trend {
+  font-size: 11px;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.admin-stat-card__value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-stat-card__label {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+}

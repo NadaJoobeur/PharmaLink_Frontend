@@ -1,0 +1,103 @@
+.pharmacy-validation-list__desktop-table {
+  overflow: auto;
+}
+
+.pharmacy-validation-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pharmacy-validation-list thead tr {
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.pharmacy-validation-list th {
+  padding: 12px 16px;
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pharmacy-validation-list td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.pharmacy-validation-list tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.pharmacy-validation-list tbody tr:hover {
+  background: #f9fafb;
+}
+
+.pharmacy-validation-list .center {
+  text-align: center;
+}
+
+.pharmacy-validation-list__pharmacy-cell p {
+  color: #111827;
+  font-weight: 500;
+}
+
+.pharmacy-validation-list__pharmacy-cell small {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.pharmacy-validation-list__actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.pharmacy-validation-list__actions button {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pharmacy-validation-list__mobile-list {
+  display: none;
+}
+
+.pharmacy-validation-list__mobile-item {
+  border: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #ffffff;
+  text-align: left;
+}
+
+.pharmacy-validation-list__mobile-item p {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.pharmacy-validation-list__mobile-item small {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .pharmacy-validation-list__desktop-table {
+    display: none;
+  }
+
+  .pharmacy-validation-list__mobile-list {
+    display: block;
+  }
+}

@@ -1,0 +1,14 @@
+<div class="user-mobile-list">
+  @for (user of users(); track user.id) {
+    <article class="user-mobile-list__item" [class.user-mobile-list__item--inactive]="!user.isActive">
+      <header>
+        <p>{{ user.prenom }} {{ user.nom }}</p>
+        <button type="button" (click)="toggle.emit(user.id)">{{ user.isActive ? 'Desactiver' : 'Activer' }}</button>
+      </header>
+      <div class="user-mobile-list__badges">
+        <app-admin-status-badge [label]="user.role | userRoleLabel" [bgClass]="getRoleBgClass(user.role)" [textClass]="getRoleTextClass(user.role)" />
+        <app-admin-status-badge [label]="getActivityLabel(user.isActive)" [bgClass]="getActivityBgClass(user.isActive)" [textClass]="getActivityTextClass(user.isActive)" />
+      </div>
+    </article>
+  }
+</div>

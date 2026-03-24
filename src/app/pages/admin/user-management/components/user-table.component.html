@@ -1,0 +1,52 @@
+<div class="user-table">
+  <table>
+    <thead>
+      <tr>
+        <th>NOM / PRENOM</th>
+        <th>EMAIL</th>
+        <th>TELEPHONE</th>
+        <th>ROLE</th>
+        <th>INSCRIPTION</th>
+        <th>STATUT</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users(); track user.id) {
+        <tr [class.user-table__row--inactive]="!user.isActive">
+          <td>
+            <div class="user-table__name-cell">
+              <span class="user-table__avatar">{{ user.prenom[0] }}{{ user.nom[0] }}</span>
+              <div>
+                <p>{{ user.prenom }} {{ user.nom }}</p>
+                @if (user.adresse) {
+                  <small>{{ user.adresse }}</small>
+                }
+              </div>
+            </div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.telephone || '-' }}</td>
+          <td>
+            <app-admin-status-badge
+              [label]="user.role | userRoleLabel"
+              [bgClass]="getRoleBgClass(user.role)"
+              [textClass]="getRoleTextClass(user.role)"
+            />
+          </td>
+          <td>{{ user.createdAt | formatDate }}</td>
+          <td>
+            <app-admin-status-badge
+              [label]="getActivityLabel(user.isActive)"
+              [bgClass]="getActivityBgClass(user.isActive)"
+              [textClass]="getActivityTextClass(user.isActive)"
+            />
+          </td>
+          <td>
+            <button type="button" (click)="toggle.emit(user.id)">{{ user.isActive ? 'Desactiver' : 'Activer' }}</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

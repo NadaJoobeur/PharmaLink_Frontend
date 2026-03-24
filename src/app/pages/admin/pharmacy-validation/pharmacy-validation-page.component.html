@@ -1,0 +1,52 @@
+<div class="pharmacy-page">
+  <app-admin-page-header title="Gestion des pharmacies" subtitle="Validez et gerez les pharmacies inscrites sur la plateforme" />
+
+  @if (actionMessage()) {
+    <app-admin-alert-banner type="success" [message]="actionMessage()" />
+  }
+
+  @if (error()) {
+    <app-admin-alert-banner type="error" [message]="error() ?? ''" />
+  }
+
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par nom, ville ou proprietaire..."
+    [searchValue]="search()"
+    [selectedFilter]="statusFilter()"
+    [filters]="filterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
+
+  <section class="pharmacy-page__table-card">
+    @if (filteredPharmacies().length === 0) {
+      <app-admin-empty-state message="Aucune pharmacie trouvee" />
+    } @else {
+      <app-pharmacy-validation-list
+        [pharmacies]="filteredPharmacies()"
+        (view)="openDetail($event)"
+        (approve)="approve($event)"
+        (reject)="openReject($event)"
+      />
+    }
+  </section>
+
+  @if (selectedPharmacy() && !showRejectModal()) {
+    <app-pharmacy-detail-modal
+      [pharmacy]="selectedPharmacy()"
+      (close)="closeDetail()"
+      (approve)="approve($event)"
+      (reject)="openReject($event)"
+    />
+  }
+
+  <app-admin-confirm-modal
+    [visible]="showRejectModal()"
+    title="Rejeter cette pharmacie ?"
+    message="Cette action modifiera le statut de la pharmacie selectionnee."
+    cancelLabel="Annuler"
+    confirmLabel="Rejeter"
+    (cancel)="closeDetail()"
+    (confirm)="selectedPharmacy() && reject(selectedPharmacy()!.id)"
+  />
+</div>

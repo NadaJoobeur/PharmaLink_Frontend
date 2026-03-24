@@ -1,0 +1,15 @@
+<app-auth-header variant="blue" />
+
+<div class="admin-shell">
+  <nav class="admin-shell__nav" aria-label="Admin pages">
+    <a routerLink="/admin/dashboard" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Tableau de bord</a>
+    <a routerLink="/admin/pharmacies" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Pharmacies</a>
+    <a routerLink="/admin/statistics" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Statistiques</a>
+    <a routerLink="/admin/rules" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Regles</a>
+    <a routerLink="/admin/users" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Utilisateurs</a>
+  </nav>
+
+  <main class="admin-shell__content">
+    <router-outlet />
+  </main>
+</div>

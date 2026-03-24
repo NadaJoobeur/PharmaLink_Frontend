@@ -1,0 +1,28 @@
+.dashboard-monthly-chart {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.dashboard-monthly-chart__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dashboard-monthly-chart__header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.dashboard-monthly-chart__header span {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.dashboard-monthly-chart__canvas {
+  height: 256px;
+}

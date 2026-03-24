@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ChartData, ChartOptions } from 'chart.js';
+
+import { AdminDashboardFacade } from '../../../core/admin/facades/admin-dashboard.facade';
+import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
+import { DashboardKpiGridComponent } from './components/dashboard-kpi-grid.component';
+import { DashboardMonthlyChartComponent } from './components/dashboard-monthly-chart.component';
+import { DashboardPendingPharmaciesComponent } from './components/dashboard-pending-pharmacies.component';
+import { DashboardTopMedicationsComponent } from './components/dashboard-top-medications.component';
+
+@Component({
+  selector: 'app-dashboard-page',
+  standalone: true,
+  imports: [
+    AdminPageHeaderComponent,
+    DashboardKpiGridComponent,
+    DashboardMonthlyChartComponent,
+    DashboardPendingPharmaciesComponent,
+    DashboardTopMedicationsComponent
+  ],
+  templateUrl: './dashboard-page.component.html',
+  styleUrl: './dashboard-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class DashboardPageComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly facade = inject(AdminDashboardFacade);
+
+  readonly loading = this.facade.loading;
+  readonly error = this.facade.error;
+  readonly dashboardData = this.facade.dashboardData;
+
+  readonly kpis = computed(() => {
+    const data = this.dashboardData();
+    if (!data) {
+      return [];
+    }
+
+    return [
+      { label: 'Pharmacies actives', value: data.stats.activePharmacies, icon: 'PH', tone: 'teal' as const },
+      { label: 'En attente de validation', value: data.stats.pendingPharmacies, icon: 'AT', tone: 'warning' as const },
+      { label: 'Patients inscrits', value: data.stats.totalPatients, icon: 'PT', tone: 'blue' as const }
+    ];
+  });
+
+  readonly lineChartData = computed<ChartData<'line'>>(() => {
+    const data = this.dashboardData();
+    return {
+      labels: data?.monthlyStats.map((item) => item.month) ?? [],
+      datasets: [
+        {
+          data: data?.monthlyStats.map((item) => item.reservations) ?? [],
+          label: 'Reservations',
+          borderColor: '#0EA5A4',
+          backgroundColor: '#0EA5A420',
+          tension: 0.3
+        },
+        {
+          data: data?.monthlyStats.map((item) => item.pharmacies) ?? [],
+          label: 'Pharmacies',
+          borderColor: '#2563EB',
+          backgroundColor: '#2563EB20',
+          tension: 0.3
+        }
+      ]
+    };
+  });
+
+  readonly lineChartOptions: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: '#6B7280',
+          boxWidth: 8
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: {
+          color: '#F3F4F6'
+        },
+        ticks: {
+          color: '#9CA3AF'
+        }
+      },
+      y: {
+        grid: {
+          color: '#F3F4F6'
+        },
+        ticks: {
+          color: '#9CA3AF'
+        }
+      }
+    }
+  };
+
+  ngOnInit(): void {
+    this.facade.loadDashboard();
+  }
+
+  navigateToPharmacies(): void {
+    this.router.navigate(['/admin/pharmacies']);
+  }
+}

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.system-rules-page {
+  display: grid;
+  gap: 20px;
+  max-width: 768px;
+}
+
+.system-rules-page__card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 24px;
+}
+
+.system-rules-page__card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 24px;
+}
+
+.system-rules-page__rules-list {
+  display: grid;
+  gap: 24px;
+}
+
+.system-rules-page__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.system-rules-page__actions button {
+  border: 0;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.system-rules-page__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

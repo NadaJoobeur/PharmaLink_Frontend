@@ -1,0 +1,16 @@
+@if (visible()) {
+  <div class="admin-confirm-modal__backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-confirm-modal-title">
+    <div class="admin-confirm-modal__panel">
+      <h3 id="admin-confirm-modal-title">{{ title() }}</h3>
+      <p>{{ message() }}</p>
+      <div class="admin-confirm-modal__actions">
+        <button type="button" class="admin-confirm-modal__button admin-confirm-modal__button--secondary" (click)="cancel.emit()">
+          {{ cancelLabel() }}
+        </button>
+        <button type="button" class="admin-confirm-modal__button admin-confirm-modal__button--primary" (click)="confirm.emit()">
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

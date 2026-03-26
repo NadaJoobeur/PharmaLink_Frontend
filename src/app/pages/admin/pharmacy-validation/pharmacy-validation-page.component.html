@@ -55,27 +55,46 @@
       <app-pharmacy-validation-list
         [pharmacies]="filteredPharmacies()"
         (view)="openDetail($event)"
-        (approve)="approve($event)"
-        (reject)="openReject($event)"
       />
     }
   </section>
 
   @if (selectedPharmacy(); as selected) {
-    @if (!showRejectModal()) {
     <app-pharmacy-detail-modal
       [pharmacy]="selected"
+      [docReadState]="selectedPharmacyDocState()"
+      [bothDocsRead]="selectedPharmacyBothDocsRead()"
+      [blockBackdrop]="isSubModalOpen()"
       (close)="closeDetail()"
-      (approve)="approve($event)"
-      (reject)="openReject($event)"
+      (openViewer)="openViewer($event)"
+      (approve)="openApproveConfirm()"
+      (reject)="openRejectConfirm()"
     />
+
+    @if (currentViewerState(); as viewer) {
+      <app-pharmacy-document-viewer-modal
+        [viewerState]="viewer"
+        [pharmacy]="selected"
+        [isAlreadyRead]="selectedPharmacyDocState()[viewer.docType]"
+        (close)="closeViewer()"
+        (checkedChange)="setViewerChecked($event)"
+        (confirmRead)="confirmViewerRead()"
+      />
     }
 
-    @if (showRejectModal()) {
+    @if (showApproveConfirm()) {
+      <app-pharmacy-approve-modal
+        [pharmacy]="selected"
+        (cancel)="closeApproveConfirm()"
+        (confirm)="approve($event)"
+      />
+    }
+
+    @if (showRejectConfirm()) {
     <app-pharmacy-reject-modal
       [pharmacy]="selected"
       [reason]="rejectReason()"
-      (cancel)="closeReject()"
+      (cancel)="closeRejectConfirm()"
       (reasonChange)="setRejectReason($event)"
       (confirm)="reject($event)"
     />

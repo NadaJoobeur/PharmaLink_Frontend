@@ -1,0 +1,19 @@
+<section class="pharmacy-approve-modal" role="dialog" aria-modal="true">
+  <div class="pharmacy-approve-modal__panel">
+    <div class="pharmacy-approve-modal__icon-wrap">
+      <lucide-icon [img]="approveIcon" [size]="28" />
+    </div>
+
+    <h3>Approuver cette pharmacie ?</h3>
+
+    <p>
+      Etes-vous sur d'approuver <strong>{{ pharmacy().name }}</strong> ?
+      Cette action lui accordera l'acces complet a la plateforme.
+    </p>
+
+    <div class="pharmacy-approve-modal__actions">
+      <button type="button" (click)="cancel.emit()">Annuler</button>
+      <button type="button" (click)="onConfirm()">Approuver</button>
+    </div>
+  </div>
+</section>

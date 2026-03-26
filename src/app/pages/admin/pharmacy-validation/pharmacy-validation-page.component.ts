@@ -2,8 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 import { LucideAngularModule, CheckCircle2, Search, Filter } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../core/admin/facades/pharmacy-validation.facade';
+import { PharmacyDocumentType, PharmacyFilter } from '../../../core/admin/models/pharmacy-validation.model';
 import { Pharmacy } from '../../../core/admin/models/pharmacy.model';
+import { PharmacyApproveModalComponent } from './components/pharmacy-approve-modal.component';
 import { PharmacyDetailModalComponent } from './components/pharmacy-detail-modal.component';
+import { PharmacyDocumentViewerModalComponent } from './components/pharmacy-document-viewer-modal.component';
 import { PharmacyRejectModalComponent } from './components/pharmacy-reject-modal.component';
 import { PharmacyValidationListComponent } from './components/pharmacy-validation-list.component';
 
@@ -12,7 +15,9 @@ import { PharmacyValidationListComponent } from './components/pharmacy-validatio
   standalone: true,
   imports: [
     LucideAngularModule,
+    PharmacyApproveModalComponent,
     PharmacyDetailModalComponent,
+    PharmacyDocumentViewerModalComponent,
     PharmacyRejectModalComponent,
     PharmacyValidationListComponent
   ],
@@ -33,13 +38,18 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly filteredPharmacies = this.facade.filteredPharmacies;
   readonly statusCounts = this.facade.statusCounts;
   readonly selectedPharmacy = this.facade.selectedPharmacy;
+  readonly selectedPharmacyDocState = this.facade.selectedPharmacyDocState;
+  readonly selectedPharmacyBothDocsRead = this.facade.selectedPharmacyBothDocsRead;
+  readonly currentViewerState = this.facade.currentViewerState;
+  readonly showApproveConfirm = this.facade.showApproveConfirm;
+  readonly showRejectConfirm = this.facade.showRejectConfirm;
+  readonly isSubModalOpen = this.facade.isSubModalOpen;
   readonly actionMessage = this.facade.actionMessage;
-  readonly showRejectModal = this.facade.showRejectModal;
   readonly rejectReason = this.facade.rejectReason;
   readonly search = this.facade.search;
   readonly statusFilter = this.facade.statusFilter;
 
-  readonly filterOptions = computed(() => [
+  readonly filterOptions = computed<ReadonlyArray<{ value: PharmacyFilter; label: string; count: number }>>(() => [
     { value: 'all', label: 'Toutes', count: this.statusCounts().all },
     { value: 'pending', label: 'En attente', count: this.statusCounts().pending },
     { value: 'approved', label: 'Approuvées', count: this.statusCounts().approved },
@@ -54,33 +64,52 @@ export class PharmacyValidationPageComponent implements OnInit {
     this.facade.setSearch(value);
   }
 
-  setFilter(value: string): void {
-    if (value === 'all' || value === 'pending' || value === 'approved' || value === 'rejected') {
-      this.facade.setStatusFilter(value);
-    }
+  setFilter(value: PharmacyFilter): void {
+    this.facade.setStatusFilter(value);
   }
 
   openDetail(pharmacy: Pharmacy): void {
     this.facade.selectPharmacy(pharmacy);
-    this.facade.closeRejectModal();
   }
 
   closeDetail(): void {
-    this.facade.selectPharmacy(null);
-    this.facade.closeRejectModal();
+    this.facade.closeAllModals();
   }
 
-  closeReject(): void {
-    this.facade.closeRejectModal();
+  openViewer(docType: PharmacyDocumentType): void {
+    this.facade.openViewer(docType);
+  }
+
+  closeViewer(): void {
+    this.facade.closeViewer();
+  }
+
+  setViewerChecked(checked: boolean): void {
+    this.facade.setViewerChecked(checked);
+  }
+
+  confirmViewerRead(): void {
+    this.facade.confirmViewerRead();
+  }
+
+  openApproveConfirm(): void {
+    this.facade.openApproveConfirm();
+  }
+
+  closeApproveConfirm(): void {
+    this.facade.closeApproveConfirm();
+  }
+
+  openRejectConfirm(): void {
+    this.facade.openRejectConfirm();
+  }
+
+  closeRejectConfirm(): void {
+    this.facade.closeRejectConfirm();
   }
 
   approve(id: string): void {
     this.facade.approvePharmacy(id);
-  }
-
-  openReject(pharmacy: Pharmacy): void {
-    this.facade.selectPharmacy(pharmacy);
-    this.facade.openRejectModal();
   }
 
   setRejectReason(value: string): void {

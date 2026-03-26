@@ -1,13 +1,13 @@
 :host {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 60;
 }
 
 .pharmacy-reject-modal {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 40%);
+  background: rgb(0 0 0 / 55%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,12 +19,13 @@
   border-radius: 16px;
   background: #ffffff;
   padding: 24px;
+  box-shadow: 0 24px 50px -24px rgb(15 23 42 / 35%);
 }
 
 .pharmacy-reject-modal__icon-wrap {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: #fef2f2;
   color: #dc2626;
   display: inline-flex;
@@ -45,7 +46,12 @@
   text-align: center;
   color: #6b7280;
   font-size: 13px;
+  line-height: 1.6;
   margin-bottom: 16px;
+}
+
+.pharmacy-reject-modal p strong {
+  color: #1f2937;
 }
 
 .pharmacy-reject-modal textarea {

@@ -22,7 +22,7 @@
 
 .pharmacy-validation-list th:last-child,
 .pharmacy-validation-list td:last-child {
-  min-width: 140px;
+  min-width: 110px;
 }
 
 .pharmacy-validation-list td {
@@ -111,22 +111,13 @@
   border-radius: 8px;
   padding: 6px;
   background: transparent;
-  color: #6b7280;
+  color: #9ca3af;
   cursor: pointer;
 }
 
 .pharmacy-validation-list__actions button:hover {
-  background: #f3f4f6;
-}
-
-.pharmacy-validation-list__actions .pharmacy-validation-list__action-approve:hover {
-  background: #f0fdf4;
-  color: #16a34a;
-}
-
-.pharmacy-validation-list__actions .pharmacy-validation-list__action-reject:hover {
-  background: #fef2f2;
-  color: #dc2626;
+  background: #eff6ff;
+  color: #2563eb;
 }
 
 .pharmacy-validation-list__mobile-list {
@@ -188,28 +179,13 @@
   color: #9ca3af;
 }
 
-.pharmacy-validation-list__mobile-actions {
+.pharmacy-validation-list__mobile-view {
   display: inline-flex;
+  align-items: center;
   gap: 8px;
-}
-
-.pharmacy-validation-list__mobile-actions button {
-  border: 0;
-  border-radius: 8px;
-  padding: 4px 8px;
-  cursor: pointer;
+  color: #2563eb;
   font-size: 11px;
   font-weight: 500;
-}
-
-.pharmacy-validation-list__mobile-actions button:first-child {
-  background: #f0fdf4;
-  color: #16a34a;
-}
-
-.pharmacy-validation-list__mobile-actions button:last-child {
-  background: #fef2f2;
-  color: #dc2626;
 }
 
 @media (max-width: 768px) {

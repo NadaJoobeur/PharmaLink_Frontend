@@ -1,6 +1,10 @@
 @if (pharmacy(); as selected) {
   <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
-    <div class="pharmacy-detail-modal__panel">
+    @if (!blockBackdrop()) {
+      <div class="pharmacy-detail-modal__backdrop" (click)="close.emit()"></div>
+    }
+
+    <div class="pharmacy-detail-modal__panel" (click)="$event.stopPropagation()">
       <header class="pharmacy-detail-modal__header">
         <h3>D&eacute;tail pharmacie</h3>
         <button type="button" (click)="close.emit()" aria-label="Fermer">
@@ -14,7 +18,11 @@
         </span>
         <div>
           <h4>{{ selected.name }}</h4>
-          <span class="pharmacy-detail-modal__status" [ngClass]="[getStatusBgClass(selected.status), getStatusTextClass(selected.status)]">
+                  <span
+                    class="pharmacy-detail-modal__status"
+                    [style.background]="getStatusColor(selected.status).bg"
+                    [style.color]="getStatusColor(selected.status).text"
+                  >
             {{ selected.status | pharmacyStatusLabel }}
           </span>
         </div>
@@ -66,23 +74,82 @@
           </small>
           <p>{{ selected.openingHours }}</p>
         </article>
+
         <article>
-          <small>
+          <div class="pharmacy-detail-modal__section-title">
             <lucide-icon [img]="fileIcon" [size]="14" />
-            Document justificatif ({{ selected.documentsCount }})
-          </small>
-          <div class="pharmacy-detail-modal__doc-row">
-            <lucide-icon [img]="fileIcon" [size]="16" />
-            <span>Papier_professionnel_legalise.pdf</span>
-            <button type="button">Voir</button>
+            <span>DOCUMENTS JUSTIFICATIFS</span>
           </div>
+
+          <div class="pharmacy-detail-modal__doc-list">
+            @for (docType of docs; track docType) {
+              <div class="pharmacy-detail-modal__doc-row" [class.pharmacy-detail-modal__doc-row--read]="isRead(docType)">
+                <span class="pharmacy-detail-modal__doc-icon" [class.pharmacy-detail-modal__doc-icon--read]="isRead(docType)">
+                  <lucide-icon [img]="getDocIcon(docType)" [size]="16" />
+                </span>
+
+                <div class="pharmacy-detail-modal__doc-content">
+                  <p>
+                    {{ docInfo[docType].title }}
+                    <span>*</span>
+                  </p>
+                  <small>PDF, JPG, JPEG ou PNG - max 5 Mo</small>
+
+                  <div class="pharmacy-detail-modal__doc-status" [class.pharmacy-detail-modal__doc-status--read]="isRead(docType)">
+                    <i></i>
+                    <span>{{ isRead(docType) ? 'Lu' : 'Non lu' }}</span>
+                  </div>
+                </div>
+
+                <button type="button" (click)="openViewer.emit(docType)">
+                  <lucide-icon [img]="eyeIcon" [size]="12" />
+                  Voir
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (selected.status === 'pending' && !bothDocsRead()) {
+            <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--warning">
+              <lucide-icon [img]="warningIcon" [size]="16" />
+              <p>Lisez et confirmez les deux documents pour d&eacute;bloquer les boutons d'approbation ou de rejet.</p>
+            </div>
+          }
+
+          @if (selected.status === 'pending' && bothDocsRead()) {
+            <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
+              <lucide-icon [img]="checkIcon" [size]="16" />
+              <p>Les deux documents ont &eacute;t&eacute; lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
+            </div>
+          }
         </article>
       </div>
 
       @if (selected.status === 'pending') {
         <div class="pharmacy-detail-modal__actions">
-          <button type="button" (click)="reject.emit(selected)">Rejeter</button>
-          <button type="button" (click)="approve.emit(selected.id)">Approuver</button>
+          <button
+            type="button"
+            [disabled]="!bothDocsRead()"
+            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            (click)="reject.emit()"
+          >
+            Rejeter
+          </button>
+          <button
+            type="button"
+            class="pharmacy-detail-modal__actions-approve"
+            [disabled]="!bothDocsRead()"
+            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            (click)="approve.emit()"
+          >
+            Approuver
+          </button>
+        </div>
+      }
+
+      @if (selected.status !== 'pending') {
+        <div class="pharmacy-detail-modal__actions">
+          <button type="button" style="grid-column: 1 / -1;" (click)="close.emit()">Fermer</button>
         </div>
       }
     </div>

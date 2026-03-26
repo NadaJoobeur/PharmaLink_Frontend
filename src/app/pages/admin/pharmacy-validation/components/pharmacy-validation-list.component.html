@@ -6,7 +6,6 @@
           <th>PHARMACIE</th>
           <th>PROPRI&Eacute;TAIRE</th>
           <th>VILLE</th>
-          <th>DOCUMENTS</th>
           <th>STATUT</th>
           <th>ACTIONS</th>
         </tr>
@@ -28,9 +27,6 @@
             <td>{{ pharmacy.owner }}</td>
             <td>{{ pharmacy.city }}</td>
             <td class="center">
-              <span class="pharmacy-validation-list__documents-pill">{{ pharmacy.documentsCount }} doc(s)</span>
-            </td>
-            <td class="center">
               <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
                 {{ pharmacy.status | pharmacyStatusLabel }}
               </span>
@@ -40,14 +36,6 @@
                 <button type="button" title="Voir d&eacute;tail" (click)="view.emit(pharmacy)">
                   <lucide-icon [img]="eyeIcon" [size]="16" />
                 </button>
-                @if (pharmacy.status === 'pending') {
-                  <button type="button" class="pharmacy-validation-list__action-approve" title="Approuver" (click)="approve.emit(pharmacy.id)">
-                    <lucide-icon [img]="approveIcon" [size]="16" />
-                  </button>
-                  <button type="button" class="pharmacy-validation-list__action-reject" title="Rejeter" (click)="reject.emit(pharmacy)">
-                    <lucide-icon [img]="rejectIcon" [size]="16" />
-                  </button>
-                }
               </div>
             </td>
           </tr>
@@ -76,13 +64,10 @@
 
         <div class="pharmacy-validation-list__mobile-footer">
           <span>{{ pharmacy.city }} - {{ pharmacy.createdAt | formatDate }}</span>
-
-          @if (pharmacy.status === 'pending') {
-            <div class="pharmacy-validation-list__mobile-actions">
-              <button type="button" (click)="$event.stopPropagation(); approve.emit(pharmacy.id)">Approuver</button>
-              <button type="button" (click)="$event.stopPropagation(); reject.emit(pharmacy)">Rejeter</button>
-            </div>
-          }
+          <span class="pharmacy-validation-list__mobile-view">
+            <lucide-icon [img]="eyeIcon" [size]="14" />
+            Voir
+          </span>
         </div>
       </article>
     }

@@ -1,19 +1,20 @@
 <section class="pharmacy-reject-modal" role="dialog" aria-modal="true">
   <div class="pharmacy-reject-modal__panel">
     <span class="pharmacy-reject-modal__icon-wrap">
-      <lucide-icon [img]="rejectIcon" [size]="24" />
+      <lucide-icon [img]="rejectIcon" [size]="28" />
     </span>
 
     <h3>Rejeter cette pharmacie ?</h3>
 
     <p>
-      Indiquez le motif du rejet pour <strong>{{ pharmacy().name }}</strong>
+      Etes-vous sur de rejeter <strong>{{ pharmacy().name }}</strong> ?
+      Le pharmacien sera notifie.
     </p>
 
     <textarea
       [value]="reason()"
       (input)="onReasonInput($event)"
-      placeholder="Motif du rejet..."
+      placeholder="Motif du rejet (optionnel)..."
       aria-label="Motif du rejet"
     ></textarea>
 

@@ -2,10 +2,16 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
 
+import { DEFAULT_DOCUMENT_READ_STATE } from '../constants/pharmacy-validation.constants';
+import {
+  PharmacyDocumentReadState,
+  PharmacyDocumentType,
+  PharmacyDocumentViewerState,
+  PharmacyFilter,
+  PharmacyStatusCount
+} from '../models/pharmacy-validation.model';
 import { PharmacyStatus, Pharmacy } from '../models/pharmacy.model';
 import { PharmacyValidationService } from '../services/pharmacy-validation.service';
-
-export type PharmacyFilter = PharmacyStatus | 'all';
 
 @Injectable({ providedIn: 'root' })
 export class PharmacyValidationFacade {
@@ -16,7 +22,10 @@ export class PharmacyValidationFacade {
   private readonly searchState = signal<string>('');
   private readonly statusFilterState = signal<PharmacyFilter>('all');
   private readonly selectedPharmacyState = signal<Pharmacy | null>(null);
-  private readonly rejectModalState = signal<boolean>(false);
+  private readonly docReadStatesState = signal<Record<string, PharmacyDocumentReadState>>({});
+  private readonly viewerState = signal<PharmacyDocumentViewerState | null>(null);
+  private readonly showApproveConfirmState = signal<boolean>(false);
+  private readonly showRejectConfirmState = signal<boolean>(false);
   private readonly rejectReasonState = signal<string>('');
   private readonly actionMessageState = signal<string>('');
   private readonly loadingState = signal<boolean>(false);
@@ -26,7 +35,11 @@ export class PharmacyValidationFacade {
   readonly search = computed(() => this.searchState());
   readonly statusFilter = computed(() => this.statusFilterState());
   readonly selectedPharmacy = computed(() => this.selectedPharmacyState());
-  readonly showRejectModal = computed(() => this.rejectModalState());
+  readonly docReadStates = computed(() => this.docReadStatesState());
+  readonly currentViewerState = computed(() => this.viewerState());
+  readonly showApproveConfirm = computed(() => this.showApproveConfirmState());
+  readonly showRejectConfirm = computed(() => this.showRejectConfirmState());
+  readonly isSubModalOpen = computed(() => this.viewerState() !== null || this.showApproveConfirmState() || this.showRejectConfirmState());
   readonly rejectReason = computed(() => this.rejectReasonState());
   readonly actionMessage = computed(() => this.actionMessageState());
   readonly loading = computed(() => this.loadingState());
@@ -47,7 +60,7 @@ export class PharmacyValidationFacade {
     });
   });
 
-  readonly statusCounts = computed(() => {
+  readonly statusCounts = computed<PharmacyStatusCount>(() => {
     const pharmacies = this.pharmaciesState();
     return {
       all: pharmacies.length,
@@ -57,6 +70,24 @@ export class PharmacyValidationFacade {
     };
   });
 
+  readonly selectedPharmacyDocState = computed<PharmacyDocumentReadState>(() => {
+    const selected = this.selectedPharmacyState();
+    if (!selected) {
+      return { ...DEFAULT_DOCUMENT_READ_STATE };
+    }
+
+    return this.getDocState(selected.id);
+  });
+
+  readonly selectedPharmacyBothDocsRead = computed<boolean>(() => {
+    const selected = this.selectedPharmacyState();
+    if (!selected) {
+      return false;
+    }
+
+    return this.bothDocsRead(selected.id);
+  });
+
   loadPharmacies(): void {
     this.loadingState.set(true);
     this.errorState.set(null);
@@ -64,6 +95,7 @@ export class PharmacyValidationFacade {
     this.service.getPharmacies().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
+        this.syncDocReadStates(pharmacies);
         this.loadingState.set(false);
       },
       error: () => {
@@ -85,12 +117,69 @@ export class PharmacyValidationFacade {
     this.selectedPharmacyState.set(pharmacy);
   }
 
-  openRejectModal(): void {
-    this.rejectModalState.set(true);
+  openViewer(docType: PharmacyDocumentType): void {
+    const selected = this.selectedPharmacyState();
+    if (!selected) {
+      return;
+    }
+
+    this.viewerState.set({
+      pharmacyId: selected.id,
+      docType,
+      checked: false
+    });
   }
 
-  closeRejectModal(): void {
-    this.rejectModalState.set(false);
+  closeViewer(): void {
+    this.viewerState.set(null);
+  }
+
+  setViewerChecked(checked: boolean): void {
+    const current = this.viewerState();
+    if (!current) {
+      return;
+    }
+
+    this.viewerState.set({
+      ...current,
+      checked
+    });
+  }
+
+  confirmViewerRead(): void {
+    const current = this.viewerState();
+    if (!current || !current.checked) {
+      return;
+    }
+
+    this.markDocAsRead(current.pharmacyId, current.docType);
+    this.viewerState.set(null);
+  }
+
+  openApproveConfirm(): void {
+    const selected = this.selectedPharmacyState();
+    if (!selected || selected.status !== 'pending' || !this.bothDocsRead(selected.id)) {
+      return;
+    }
+
+    this.showApproveConfirmState.set(true);
+  }
+
+  closeApproveConfirm(): void {
+    this.showApproveConfirmState.set(false);
+  }
+
+  openRejectConfirm(): void {
+    const selected = this.selectedPharmacyState();
+    if (!selected || selected.status !== 'pending' || !this.bothDocsRead(selected.id)) {
+      return;
+    }
+
+    this.showRejectConfirmState.set(true);
+  }
+
+  closeRejectConfirm(): void {
+    this.showRejectConfirmState.set(false);
   }
 
   setRejectReason(reason: string): void {
@@ -103,9 +192,9 @@ export class PharmacyValidationFacade {
     this.service.approvePharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
-        this.selectedPharmacyState.set(null);
-        this.rejectModalState.set(false);
-        this.rejectReasonState.set('');
+        this.syncDocReadStates(pharmacies);
+        this.markAllDocsRead(id);
+        this.closeAllModals();
         this.loadingState.set(false);
         this.setActionMessage('Pharmacie approuvée avec succès');
       },
@@ -122,11 +211,11 @@ export class PharmacyValidationFacade {
     this.service.rejectPharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
-        this.selectedPharmacyState.set(null);
-        this.rejectModalState.set(false);
-        this.rejectReasonState.set('');
+        this.syncDocReadStates(pharmacies);
+        this.markAllDocsRead(id);
+        this.closeAllModals();
         this.loadingState.set(false);
-        this.setActionMessage('Pharmacie rejetee');
+        this.setActionMessage('Pharmacie rejetée');
       },
       error: () => {
         this.loadingState.set(false);
@@ -135,8 +224,66 @@ export class PharmacyValidationFacade {
     });
   }
 
+  closeAllModals(): void {
+    this.selectedPharmacyState.set(null);
+    this.viewerState.set(null);
+    this.showApproveConfirmState.set(false);
+    this.showRejectConfirmState.set(false);
+    this.rejectReasonState.set('');
+  }
+
+  getDocState(pharmacyId: string): PharmacyDocumentReadState {
+    const pharmacy = this.pharmaciesState().find((item) => item.id === pharmacyId);
+    if (pharmacy && pharmacy.status !== 'pending') {
+      return { cnopt: true, autorisation: true };
+    }
+
+    return this.docReadStatesState()[pharmacyId] ?? { ...DEFAULT_DOCUMENT_READ_STATE };
+  }
+
+  bothDocsRead(pharmacyId: string): boolean {
+    const state = this.getDocState(pharmacyId);
+    return state.cnopt && state.autorisation;
+  }
+
+  private markDocAsRead(pharmacyId: string, docType: PharmacyDocumentType): void {
+    this.docReadStatesState.update((current) => ({
+      ...current,
+      [pharmacyId]: {
+        ...(current[pharmacyId] ?? { ...DEFAULT_DOCUMENT_READ_STATE }),
+        [docType]: true
+      }
+    }));
+  }
+
+  private markAllDocsRead(pharmacyId: string): void {
+    this.docReadStatesState.update((current) => ({
+      ...current,
+      [pharmacyId]: {
+        cnopt: true,
+        autorisation: true
+      }
+    }));
+  }
+
+  private syncDocReadStates(pharmacies: ReadonlyArray<Pharmacy>): void {
+    this.docReadStatesState.update((current) => {
+      const nextState: Record<string, PharmacyDocumentReadState> = { ...current };
+      for (const pharmacy of pharmacies) {
+        if (pharmacy.status !== 'pending') {
+          nextState[pharmacy.id] = {
+            cnopt: true,
+            autorisation: true
+          };
+        }
+      }
+
+      return nextState;
+    });
+  }
+
   private setActionMessage(message: string): void {
     this.actionMessageState.set(message);
-    timer(3000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.actionMessageState.set(''));
+    timer(3500).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.actionMessageState.set(''));
   }
 }

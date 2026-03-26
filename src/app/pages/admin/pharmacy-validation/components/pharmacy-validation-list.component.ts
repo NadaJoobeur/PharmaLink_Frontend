@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Building2, CheckCircle2, Eye, LucideAngularModule, XCircle } from 'lucide-angular';
+import { Building2, Eye, LucideAngularModule } from 'lucide-angular';
 
 import { PHARMACY_STATUS_STYLES } from '../../../../core/admin/constants/admin-status.constants';
 import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
@@ -18,14 +18,10 @@ import { PharmacyStatusLabelPipe } from '../../../../shared/pipes/pharmacy-statu
 export class PharmacyValidationListComponent {
   readonly buildingIcon = Building2;
   readonly eyeIcon = Eye;
-  readonly approveIcon = CheckCircle2;
-  readonly rejectIcon = XCircle;
 
   readonly pharmacies = input.required<ReadonlyArray<Pharmacy>>();
 
   readonly view = output<Pharmacy>();
-  readonly approve = output<string>();
-  readonly reject = output<Pharmacy>();
 
   getStatusBgClass(status: Pharmacy['status']): string {
     return PHARMACY_STATUS_STYLES[status].bgClass;

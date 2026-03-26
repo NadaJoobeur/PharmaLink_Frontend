@@ -1,0 +1,63 @@
+<header class="admin-topbar">
+  <div class="admin-topbar__left">
+    <button
+      type="button"
+      class="admin-topbar__menu-btn"
+      aria-label="Ouvrir le menu"
+      (click)="openMenu.emit()"
+    >
+      <lucide-icon [img]="menuIcon" [size]="20" />
+    </button>
+
+    <h1 class="admin-topbar__title">{{ title() }}</h1>
+  </div>
+
+  <div class="admin-topbar__right">
+    <button type="button" class="admin-topbar__bell" aria-label="Notifications">
+      <lucide-icon [img]="bellIcon" [size]="20" />
+      @if (hasNotifications()) {
+        <span class="admin-topbar__bell-dot" aria-hidden="true"></span>
+      }
+    </button>
+
+    <div class="admin-topbar__profile-wrap">
+      <button
+        type="button"
+        class="admin-topbar__profile-btn"
+        aria-label="Ouvrir le menu du profil"
+        (click)="toggleProfileMenu.emit()"
+      >
+        <span class="admin-topbar__avatar" aria-hidden="true">
+          <lucide-icon [img]="userIcon" [size]="16" />
+        </span>
+
+        <span class="admin-topbar__profile-text">
+          <span class="admin-topbar__profile-name">{{ profile().name }}</span>
+          <span class="admin-topbar__profile-role">{{ profile().role }}</span>
+        </span>
+
+        <lucide-icon class="admin-topbar__chevron" [img]="chevronIcon" [size]="14" />
+      </button>
+
+      @if (profileOpen()) {
+        <button
+          type="button"
+          class="admin-topbar__overlay"
+          aria-label="Fermer le menu du profil"
+          (click)="closeProfileMenu.emit()"
+        ></button>
+
+        <div class="admin-topbar__profile-dropdown" role="menu">
+          <div class="admin-topbar__profile-meta">
+            <span class="admin-topbar__dropdown-name">{{ profile().name }}</span>
+            <span class="admin-topbar__dropdown-email">{{ profile().email }}</span>
+          </div>
+
+          <button type="button" class="admin-topbar__logout" role="menuitem" (click)="logout.emit()">
+            Deconnexion
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

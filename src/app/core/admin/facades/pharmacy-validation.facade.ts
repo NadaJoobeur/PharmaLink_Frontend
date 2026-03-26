@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
 
 import { PharmacyStatus, Pharmacy } from '../models/pharmacy.model';
@@ -8,6 +9,7 @@ export type PharmacyFilter = PharmacyStatus | 'all';
 
 @Injectable({ providedIn: 'root' })
 export class PharmacyValidationFacade {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly service = inject(PharmacyValidationService);
 
   private readonly pharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
@@ -59,7 +61,7 @@ export class PharmacyValidationFacade {
     this.loadingState.set(true);
     this.errorState.set(null);
 
-    this.service.getPharmacies().subscribe({
+    this.service.getPharmacies().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
         this.loadingState.set(false);
@@ -98,14 +100,14 @@ export class PharmacyValidationFacade {
   approvePharmacy(id: string): void {
     this.loadingState.set(true);
 
-    this.service.approvePharmacy(this.pharmaciesState(), id).subscribe({
+    this.service.approvePharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
         this.selectedPharmacyState.set(null);
         this.rejectModalState.set(false);
         this.rejectReasonState.set('');
         this.loadingState.set(false);
-        this.setActionMessage('Pharmacie approuvee avec succes');
+        this.setActionMessage('Pharmacie approuvée avec succès');
       },
       error: () => {
         this.loadingState.set(false);
@@ -117,7 +119,7 @@ export class PharmacyValidationFacade {
   rejectPharmacy(id: string): void {
     this.loadingState.set(true);
 
-    this.service.rejectPharmacy(this.pharmaciesState(), id).subscribe({
+    this.service.rejectPharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
         this.selectedPharmacyState.set(null);
@@ -135,6 +137,6 @@ export class PharmacyValidationFacade {
 
   private setActionMessage(message: string): void {
     this.actionMessageState.set(message);
-    timer(3000).subscribe(() => this.actionMessageState.set(''));
+    timer(3000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.actionMessageState.set(''));
   }
 }

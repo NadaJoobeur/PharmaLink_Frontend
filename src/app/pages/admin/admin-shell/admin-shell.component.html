@@ -1,15 +1,35 @@
-<app-auth-header variant="blue" />
-
 <div class="admin-shell">
-  <nav class="admin-shell__nav" aria-label="Admin pages">
-    <a routerLink="/admin/dashboard" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Tableau de bord</a>
-    <a routerLink="/admin/pharmacies" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Pharmacies</a>
-    <a routerLink="/admin/statistics" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Statistiques</a>
-    <a routerLink="/admin/rules" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Regles</a>
-    <a routerLink="/admin/users" routerLinkActive="admin-shell__nav-link--active" class="admin-shell__nav-link">Utilisateurs</a>
-  </nav>
+  @if (showOverlay()) {
+    <button
+      type="button"
+      class="admin-shell__overlay"
+      aria-label="Fermer la navigation"
+      (click)="closeSidebar()"
+    ></button>
+  }
 
-  <main class="admin-shell__content">
-    <router-outlet />
-  </main>
+  <app-admin-sidebar
+    [items]="navItems"
+    [isOpen]="sidebarOpen()"
+    (menuClose)="closeSidebar()"
+    (itemSelected)="closeSidebar()"
+    (logout)="logout()"
+  />
+
+  <div class="admin-shell__main-column">
+    <app-admin-topbar
+      [title]="activeTitle()"
+      [profile]="profile()"
+      [profileOpen]="profileOpen()"
+      [hasNotifications]="hasNotifications()"
+      (openMenu)="openSidebar()"
+      (toggleProfileMenu)="toggleProfile()"
+      (closeProfileMenu)="closeProfile()"
+      (logout)="logout()"
+    />
+
+    <main class="admin-shell__content">
+      <router-outlet />
+    </main>
+  </div>
 </div>

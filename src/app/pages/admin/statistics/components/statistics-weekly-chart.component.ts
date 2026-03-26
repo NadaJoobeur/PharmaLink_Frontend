@@ -12,5 +12,5 @@ import { BaseChartDirective } from 'ng2-charts';
 })
 export class StatisticsWeeklyChartComponent {
   readonly data = input.required<ChartData<'bar'>>();
-  readonly options = input.required<ChartOptions>();
+  readonly options = input.required<ChartOptions<'bar'>>();
 }

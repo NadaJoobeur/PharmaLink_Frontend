@@ -1,14 +1,23 @@
 <section class="user-summary-cards">
   <article class="user-summary-cards__card">
-    <strong>{{ all() }}</strong>
-    <span>Total</span>
+    <lucide-icon [img]="usersIcon" [size]="20" class="user-summary-cards__icon user-summary-cards__icon--gray" />
+    <div>
+      <strong>{{ all() }}</strong>
+      <span>Total</span>
+    </div>
   </article>
   <article class="user-summary-cards__card user-summary-cards__card--teal">
-    <strong>{{ pharmacists() }}</strong>
-    <span>Pharmaciens</span>
+    <lucide-icon [img]="stethoscopeIcon" [size]="20" class="user-summary-cards__icon user-summary-cards__icon--teal" />
+    <div>
+      <strong>{{ pharmacists() }}</strong>
+      <span>Pharmaciens</span>
+    </div>
   </article>
   <article class="user-summary-cards__card user-summary-cards__card--blue">
-    <strong>{{ patients() }}</strong>
-    <span>Patients</span>
+    <lucide-icon [img]="patientIcon" [size]="20" class="user-summary-cards__icon user-summary-cards__icon--blue" />
+    <div>
+      <strong>{{ patients() }}</strong>
+      <span>Patients</span>
+    </div>
   </article>
 </section>

@@ -1,13 +1,34 @@
 <div class="user-mobile-list">
   @for (user of users(); track user.id) {
     <article class="user-mobile-list__item" [class.user-mobile-list__item--inactive]="!user.isActive">
-      <header>
-        <p>{{ user.prenom }} {{ user.nom }}</p>
-        <button type="button" (click)="toggle.emit(user.id)">{{ user.isActive ? 'Desactiver' : 'Activer' }}</button>
-      </header>
-      <div class="user-mobile-list__badges">
-        <app-admin-status-badge [label]="user.role | userRoleLabel" [bgClass]="getRoleBgClass(user.role)" [textClass]="getRoleTextClass(user.role)" />
-        <app-admin-status-badge [label]="getActivityLabel(user.isActive)" [bgClass]="getActivityBgClass(user.isActive)" [textClass]="getActivityTextClass(user.isActive)" />
+      <div class="user-mobile-list__row">
+        <div class="user-mobile-list__identity">
+          <span class="user-mobile-list__avatar">{{ user.prenom[0] }}{{ user.nom[0] }}</span>
+          <div>
+            <p class="user-mobile-list__name">{{ user.prenom }} {{ user.nom }}</p>
+            <div class="user-mobile-list__badges">
+              <span [class]="'user-mobile-list__role-badge ' + getRoleClass(user.role)">
+                {{ getRoleLabel(user.role) }}
+              </span>
+              <span class="user-mobile-list__status-badge" [class.user-mobile-list__status-badge--active]="user.isActive">
+                {{ user.isActive ? 'Actif' : 'Inactif' }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="user-mobile-list__toggle-btn"
+          [class.user-mobile-list__toggle-btn--active]="user.isActive"
+          [attr.aria-label]="user.isActive ? 'Desactiver l utilisateur' : 'Activer l utilisateur'"
+          (click)="toggle.emit(user.id)"
+        >
+          @if (user.isActive) {
+            <lucide-icon [img]="toggleRightIcon" [size]="20" />
+          } @else {
+            <lucide-icon [img]="toggleLeftIcon" [size]="20" />
+          }
+        </button>
       </div>
     </article>
   }

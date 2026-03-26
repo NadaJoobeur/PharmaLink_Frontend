@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 
+import { ReservationStatusDistribution } from '../../../../core/admin/models/statistics.model';
+
 @Component({
   selector: 'app-statistics-main-grid',
   standalone: true,
@@ -15,5 +17,9 @@ export class StatisticsMainGridComponent {
   readonly pieData = input.required<ChartData<'doughnut'>>();
   readonly cityBarData = input.required<ChartData<'bar'>>();
   readonly medicationBarData = input.required<ChartData<'bar'>>();
-  readonly chartOptions = input.required<ChartOptions>();
+  readonly statusDistribution = input.required<ReadonlyArray<ReservationStatusDistribution>>();
+  readonly areaOptions = input.required<ChartOptions<'line'>>();
+  readonly pieOptions = input.required<ChartOptions<'doughnut'>>();
+  readonly cityBarOptions = input.required<ChartOptions<'bar'>>();
+  readonly medicationBarOptions = input.required<ChartOptions<'bar'>>();
 }

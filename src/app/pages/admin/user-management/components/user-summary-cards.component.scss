@@ -9,6 +9,9 @@
   border-radius: 12px;
   background: #ffffff;
   padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-summary-cards__card strong {
@@ -30,6 +33,22 @@
 
 .user-summary-cards__card--blue {
   border-color: #bfdbfe;
+}
+
+.user-summary-cards__icon {
+  flex-shrink: 0;
+}
+
+.user-summary-cards__icon--gray {
+  color: #6b7280;
+}
+
+.user-summary-cards__icon--teal {
+  color: #0d9488;
+}
+
+.user-summary-cards__icon--blue {
+  color: #2563eb;
 }
 
 @media (max-width: 640px) {

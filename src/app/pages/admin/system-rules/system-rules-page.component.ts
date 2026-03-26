@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LucideAngularModule, MapPin, Save } from 'lucide-angular';
 
+import { DEFAULT_SYSTEM_RULES, SystemRuleKey } from '../../../core/admin/constants/system-rules.constants';
 import { SystemRulesFacade } from '../../../core/admin/facades/system-rules.facade';
 import { SystemRule } from '../../../core/admin/models/system-rule.model';
 import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
@@ -8,10 +10,11 @@ import { AdminConfirmModalComponent } from '../../../shared/components/admin/adm
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { SystemRuleRowComponent } from './components/system-rule-row.component';
 
-interface RulesForm {
-  r1: FormControl<number>;
-  r2: FormControl<number>;
-  r3: FormControl<number>;
+type RulesForm = Record<SystemRuleKey, FormControl<number>>;
+
+interface SystemRuleDisplayItem {
+  readonly key: SystemRuleKey;
+  readonly rule: SystemRule;
 }
 
 @Component({
@@ -19,6 +22,7 @@ interface RulesForm {
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    LucideAngularModule,
     AdminAlertBannerComponent,
     AdminConfirmModalComponent,
     AdminPageHeaderComponent,
@@ -29,6 +33,9 @@ interface RulesForm {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SystemRulesPageComponent implements OnInit {
+  readonly mapPinIcon = MapPin;
+  readonly saveIcon = Save;
+
   private readonly facade = inject(SystemRulesFacade);
 
   readonly rules = this.facade.rules;
@@ -45,20 +52,37 @@ export class SystemRulesPageComponent implements OnInit {
   });
 
   readonly canSubmit = computed(() => this.rulesForm.valid && !this.loading());
+  readonly displayRules = computed<ReadonlyArray<SystemRuleDisplayItem>>(() => {
+    const incomingById = new Map(this.rules().map((rule) => [rule.id, rule]));
+
+    return DEFAULT_SYSTEM_RULES.map((baseRule) => {
+      const incomingRule = incomingById.get(baseRule.id);
+      const key = baseRule.id as SystemRuleKey;
+
+      return {
+        key,
+        rule: {
+          ...baseRule,
+          value: Number.isFinite(incomingRule?.value) ? incomingRule!.value : baseRule.value
+        }
+      };
+    });
+  });
+  readonly displayRulesByKey = computed(() => {
+    return new Map(this.displayRules().map((item) => [item.key, item.rule]));
+  });
 
   constructor() {
     effect(() => {
-      const rules = this.rules();
-      if (rules.length >= 3) {
-        this.rulesForm.patchValue(
-          {
-            r1: rules[0].value,
-            r2: rules[1].value,
-            r3: rules[2].value
-          },
-          { emitEvent: false }
-        );
-      }
+      const rulesById = new Map(this.displayRules().map((item) => [item.key, item.rule]));
+      this.rulesForm.patchValue(
+        {
+          r1: rulesById.get('r1')?.value ?? 50,
+          r2: rulesById.get('r2')?.value ?? 1,
+          r3: rulesById.get('r3')?.value ?? 20
+        },
+        { emitEvent: false }
+      );
     });
   }
 
@@ -75,16 +99,10 @@ export class SystemRulesPageComponent implements OnInit {
   }
 
   confirmSave(): void {
-    const currentRules = this.rules();
-    if (currentRules.length < 3) {
-      return;
-    }
-
-    const updatedRules: ReadonlyArray<SystemRule> = [
-      { ...currentRules[0], value: this.rulesForm.controls.r1.value },
-      { ...currentRules[1], value: this.rulesForm.controls.r2.value },
-      { ...currentRules[2], value: this.rulesForm.controls.r3.value }
-    ];
+    const updatedRules: ReadonlyArray<SystemRule> = this.displayRules().map((item) => ({
+      ...item.rule,
+      value: this.controlValueFor(item.key)
+    }));
 
     this.facade.saveRules(updatedRules);
     this.showConfirmModal.set(false);
@@ -92,5 +110,13 @@ export class SystemRulesPageComponent implements OnInit {
 
   onRuleInput(key: 'r1' | 'r2' | 'r3', value: number): void {
     this.rulesForm.controls[key].setValue(Number.isFinite(value) ? value : 0);
+  }
+
+  controlValueFor(key: SystemRuleKey): number {
+    return this.rulesForm.controls[key].value;
+  }
+
+  ruleFor(key: SystemRuleKey): SystemRule {
+    return this.displayRulesByKey().get(key) ?? DEFAULT_SYSTEM_RULES.find((rule) => rule.id === key)!;
   }
 }

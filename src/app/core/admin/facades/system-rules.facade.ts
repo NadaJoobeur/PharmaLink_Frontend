@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { timer } from 'rxjs';
 
+import { DEFAULT_SYSTEM_RULES } from '../constants/system-rules.constants';
 import { SystemRule } from '../models/system-rule.model';
 import { SystemRulesService } from '../services/system-rules.service';
 
@@ -24,7 +25,7 @@ export class SystemRulesFacade {
 
     this.service.getRules().subscribe({
       next: (rules) => {
-        this.rulesState.set(rules);
+        this.rulesState.set(this.normalizeRules(rules));
         this.loadingState.set(false);
       },
       error: () => {
@@ -38,9 +39,11 @@ export class SystemRulesFacade {
     this.loadingState.set(true);
     this.errorState.set(null);
 
-    this.service.saveRules(rules).subscribe({
+    const normalizedRules = this.normalizeRules(rules);
+
+    this.service.saveRules(normalizedRules).subscribe({
       next: (savedRules) => {
-        this.rulesState.set(savedRules);
+        this.rulesState.set(this.normalizeRules(savedRules));
         this.loadingState.set(false);
         this.successState.set(true);
         timer(3000).subscribe(() => this.successState.set(false));
@@ -49,6 +52,22 @@ export class SystemRulesFacade {
         this.loadingState.set(false);
         this.errorState.set('Impossible de sauvegarder les regles systeme.');
       }
+    });
+  }
+
+  private normalizeRules(rules: ReadonlyArray<SystemRule>): ReadonlyArray<SystemRule> {
+    const byId = new Map(rules.map((rule) => [rule.id, rule]));
+
+    return DEFAULT_SYSTEM_RULES.map((baseRule) => {
+      const incoming = byId.get(baseRule.id);
+      if (!incoming) {
+        return { ...baseRule };
+      }
+
+      return {
+        ...baseRule,
+        value: Number.isFinite(incoming.value) ? incoming.value : baseRule.value
+      };
     });
   }
 }

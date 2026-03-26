@@ -13,7 +13,11 @@
   />
 
   <section class="users-page__table-card">
-    @if (filteredUsers().length === 0) {
+    @if (loading()) {
+      <div class="users-page__loading">Chargement...</div>
+    } @else if (error()) {
+      <div class="users-page__error">{{ error() }}</div>
+    } @else if (filteredUsers().length === 0) {
       <app-admin-empty-state message="Aucun utilisateur trouve" />
     } @else {
       <div class="users-page__desktop-table">

@@ -14,7 +14,7 @@
             <small>{{ med.searches }}</small>
           </div>
           <div class="dashboard-top-medications__bar">
-            <div class="dashboard-top-medications__fill" [style.width.%]="(med.searches / medications()[0].searches) * 100"></div>
+            <div class="dashboard-top-medications__fill" [style.width.%]="getBarWidth(med.searches)"></div>
           </div>
         </div>
       </div>

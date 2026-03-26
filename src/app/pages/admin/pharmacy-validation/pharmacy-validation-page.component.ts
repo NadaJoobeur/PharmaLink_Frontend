@@ -1,25 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { LucideAngularModule, CheckCircle2, Search, Filter } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../core/admin/facades/pharmacy-validation.facade';
 import { Pharmacy } from '../../../core/admin/models/pharmacy.model';
-import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
-import { AdminConfirmModalComponent } from '../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
-import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
-import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
-import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';
 import { PharmacyDetailModalComponent } from './components/pharmacy-detail-modal.component';
+import { PharmacyRejectModalComponent } from './components/pharmacy-reject-modal.component';
 import { PharmacyValidationListComponent } from './components/pharmacy-validation-list.component';
 
 @Component({
   selector: 'app-pharmacy-validation-page',
   standalone: true,
   imports: [
-    AdminAlertBannerComponent,
-    AdminConfirmModalComponent,
-    AdminEmptyStateComponent,
-    AdminPageHeaderComponent,
-    AdminSearchFilterBarComponent,
+    LucideAngularModule,
     PharmacyDetailModalComponent,
+    PharmacyRejectModalComponent,
     PharmacyValidationListComponent
   ],
   templateUrl: './pharmacy-validation-page.component.html',
@@ -27,6 +21,10 @@ import { PharmacyValidationListComponent } from './components/pharmacy-validatio
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PharmacyValidationPageComponent implements OnInit {
+  readonly checkCircleIcon = CheckCircle2;
+  readonly searchIcon = Search;
+  readonly filterIcon = Filter;
+
   private readonly facade = inject(PharmacyValidationFacade);
 
   readonly loading = this.facade.loading;
@@ -44,8 +42,8 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly filterOptions = computed(() => [
     { value: 'all', label: 'Toutes', count: this.statusCounts().all },
     { value: 'pending', label: 'En attente', count: this.statusCounts().pending },
-    { value: 'approved', label: 'Approuvees', count: this.statusCounts().approved },
-    { value: 'rejected', label: 'Rejetees', count: this.statusCounts().rejected }
+    { value: 'approved', label: 'Approuvées', count: this.statusCounts().approved },
+    { value: 'rejected', label: 'Rejetées', count: this.statusCounts().rejected }
   ]);
 
   ngOnInit(): void {
@@ -69,6 +67,10 @@ export class PharmacyValidationPageComponent implements OnInit {
 
   closeDetail(): void {
     this.facade.selectPharmacy(null);
+    this.facade.closeRejectModal();
+  }
+
+  closeReject(): void {
     this.facade.closeRejectModal();
   }
 

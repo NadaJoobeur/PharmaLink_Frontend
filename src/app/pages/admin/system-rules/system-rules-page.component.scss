@@ -12,14 +12,21 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #ffffff;
-  padding: 24px;
+  padding: 20px;
 }
 
 .system-rules-page__card h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   font-weight: 600;
   color: #111827;
   margin-bottom: 24px;
+}
+
+.system-rules-page__card h3 lucide-icon {
+  color: #9ca3af;
 }
 
 .system-rules-page__rules-list {
@@ -33,6 +40,9 @@
 }
 
 .system-rules-page__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 0;
   border-radius: 12px;
   background: #2563eb;
@@ -41,9 +51,20 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.system-rules-page__actions button:hover:not(:disabled) {
+  background: #1d4ed8;
 }
 
 .system-rules-page__actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (min-width: 640px) {
+  .system-rules-page__card {
+    padding: 24px;
+  }
 }

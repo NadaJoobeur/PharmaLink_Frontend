@@ -1,47 +1,78 @@
 @if (pharmacy(); as selected) {
   <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
     <div class="pharmacy-detail-modal__panel">
-      <header>
-        <h3>Detail pharmacie</h3>
-        <button type="button" (click)="close.emit()" aria-label="Fermer">x</button>
+      <header class="pharmacy-detail-modal__header">
+        <h3>D&eacute;tail pharmacie</h3>
+        <button type="button" (click)="close.emit()" aria-label="Fermer">
+          <lucide-icon [img]="closeIcon" [size]="20" />
+        </button>
       </header>
 
       <div class="pharmacy-detail-modal__intro">
-        <p class="pharmacy-detail-modal__name">{{ selected.name }}</p>
-        <p class="pharmacy-detail-modal__status">{{ selected.status | pharmacyStatusLabel }}</p>
+        <span class="pharmacy-detail-modal__intro-icon">
+          <lucide-icon [img]="buildingIcon" [size]="24" />
+        </span>
+        <div>
+          <h4>{{ selected.name }}</h4>
+          <span class="pharmacy-detail-modal__status" [ngClass]="[getStatusBgClass(selected.status), getStatusTextClass(selected.status)]">
+            {{ selected.status | pharmacyStatusLabel }}
+          </span>
+        </div>
       </div>
 
       <div class="pharmacy-detail-modal__details-grid">
         <article>
-          <small>Proprietaire</small>
+          <small>
+            <lucide-icon [img]="userIcon" [size]="14" />
+            Propri&eacute;taire
+          </small>
           <p>{{ selected.owner }}</p>
         </article>
         <article>
-          <small>Ville</small>
+          <small>
+            <lucide-icon [img]="mapPinIcon" [size]="14" />
+            Ville
+          </small>
           <p>{{ selected.city }}</p>
         </article>
         <article>
-          <small>Telephone</small>
+          <small>
+            <lucide-icon [img]="phoneIcon" [size]="14" />
+            T&eacute;l&eacute;phone
+          </small>
           <p>{{ selected.phone }}</p>
         </article>
         <article>
-          <small>Email</small>
+          <small>
+            <lucide-icon [img]="mailIcon" [size]="14" />
+            Email
+          </small>
           <p>{{ selected.email }}</p>
         </article>
       </div>
 
       <div class="pharmacy-detail-modal__details">
         <article>
-          <small>Adresse</small>
+          <small>
+            <lucide-icon [img]="mapPinIcon" [size]="14" />
+            Adresse
+          </small>
           <p>{{ selected.address }}, {{ selected.city }}</p>
         </article>
         <article>
-          <small>Horaires</small>
+          <small>
+            <lucide-icon [img]="clockIcon" [size]="14" />
+            Horaires
+          </small>
           <p>{{ selected.openingHours }}</p>
         </article>
         <article>
-          <small>Document justificatif ({{ selected.documentsCount }})</small>
+          <small>
+            <lucide-icon [img]="fileIcon" [size]="14" />
+            Document justificatif ({{ selected.documentsCount }})
+          </small>
           <div class="pharmacy-detail-modal__doc-row">
+            <lucide-icon [img]="fileIcon" [size]="16" />
             <span>Papier_professionnel_legalise.pdf</span>
             <button type="button">Voir</button>
           </div>

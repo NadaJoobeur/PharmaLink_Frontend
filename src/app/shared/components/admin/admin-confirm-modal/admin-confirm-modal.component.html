@@ -1,6 +1,12 @@
 @if (visible()) {
   <div class="admin-confirm-modal__backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-confirm-modal-title">
     <div class="admin-confirm-modal__panel">
+      @if (icon() === 'warning') {
+        <div class="admin-confirm-modal__icon-wrap" aria-hidden="true">
+          <lucide-icon [img]="warningIcon" [size]="24" />
+        </div>
+      }
+
       <h3 id="admin-confirm-modal-title">{{ title() }}</h3>
       <p>{{ message() }}</p>
       <div class="admin-confirm-modal__actions">

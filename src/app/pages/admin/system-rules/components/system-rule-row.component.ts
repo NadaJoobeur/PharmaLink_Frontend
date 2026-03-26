@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
 
 import { SystemRule } from '../../../../core/admin/models/system-rule.model';
 
 @Component({
   selector: 'app-system-rule-row',
   standalone: true,
-  imports: [ReactiveFormsModule],
   templateUrl: './system-rule-row.component.html',
   styleUrl: './system-rule-row.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

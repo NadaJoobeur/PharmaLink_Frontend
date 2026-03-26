@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th>PHARMACIE</th>
-          <th>PROPRIETAIRE</th>
+          <th>PROPRI&Eacute;TAIRE</th>
           <th>VILLE</th>
           <th>DOCUMENTS</th>
           <th>STATUT</th>
@@ -16,26 +16,37 @@
           <tr>
             <td>
               <div class="pharmacy-validation-list__pharmacy-cell">
-                <p>{{ pharmacy.name }}</p>
-                <small>{{ pharmacy.createdAt | formatDate }}</small>
+                <span class="pharmacy-validation-list__pharmacy-icon">
+                  <lucide-icon [img]="buildingIcon" [size]="16" />
+                </span>
+                <div>
+                  <span class="pharmacy-validation-list__name">{{ pharmacy.name }}</span>
+                  <p class="pharmacy-validation-list__date">{{ pharmacy.createdAt | formatDate }}</p>
+                </div>
               </div>
             </td>
             <td>{{ pharmacy.owner }}</td>
             <td>{{ pharmacy.city }}</td>
-            <td class="center">{{ pharmacy.documentsCount }} doc(s)</td>
             <td class="center">
-              <app-admin-status-badge
-                [label]="pharmacy.status | pharmacyStatusLabel"
-                [bgClass]="getStatusClass(pharmacy.status)"
-                [textClass]="getStatusTextClass(pharmacy.status)"
-              />
+              <span class="pharmacy-validation-list__documents-pill">{{ pharmacy.documentsCount }} doc(s)</span>
+            </td>
+            <td class="center">
+              <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
+                {{ pharmacy.status | pharmacyStatusLabel }}
+              </span>
             </td>
             <td class="center">
               <div class="pharmacy-validation-list__actions">
-                <button type="button" (click)="view.emit(pharmacy)">Voir</button>
+                <button type="button" title="Voir d&eacute;tail" (click)="view.emit(pharmacy)">
+                  <lucide-icon [img]="eyeIcon" [size]="16" />
+                </button>
                 @if (pharmacy.status === 'pending') {
-                  <button type="button" (click)="approve.emit(pharmacy.id)">Approuver</button>
-                  <button type="button" (click)="reject.emit(pharmacy)">Rejeter</button>
+                  <button type="button" class="pharmacy-validation-list__action-approve" title="Approuver" (click)="approve.emit(pharmacy.id)">
+                    <lucide-icon [img]="approveIcon" [size]="16" />
+                  </button>
+                  <button type="button" class="pharmacy-validation-list__action-reject" title="Rejeter" (click)="reject.emit(pharmacy)">
+                    <lucide-icon [img]="rejectIcon" [size]="16" />
+                  </button>
                 }
               </div>
             </td>
@@ -48,15 +59,31 @@
   <div class="pharmacy-validation-list__mobile-list">
     @for (pharmacy of pharmacies(); track pharmacy.id) {
       <article class="pharmacy-validation-list__mobile-item" (click)="view.emit(pharmacy)">
-        <div>
-          <p>{{ pharmacy.name }}</p>
-          <small>{{ pharmacy.owner }}</small>
+        <div class="pharmacy-validation-list__mobile-head">
+          <div class="pharmacy-validation-list__mobile-id">
+            <span class="pharmacy-validation-list__mobile-icon">
+              <lucide-icon [img]="buildingIcon" [size]="20" />
+            </span>
+            <div>
+              <span class="pharmacy-validation-list__mobile-name">{{ pharmacy.name }}</span>
+              <p>{{ pharmacy.owner }}</p>
+            </div>
+          </div>
+          <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
+            {{ pharmacy.status | pharmacyStatusLabel }}
+          </span>
         </div>
-        <app-admin-status-badge
-          [label]="pharmacy.status | pharmacyStatusLabel"
-          [bgClass]="getStatusClass(pharmacy.status)"
-          [textClass]="getStatusTextClass(pharmacy.status)"
-        />
+
+        <div class="pharmacy-validation-list__mobile-footer">
+          <span>{{ pharmacy.city }} - {{ pharmacy.createdAt | formatDate }}</span>
+
+          @if (pharmacy.status === 'pending') {
+            <div class="pharmacy-validation-list__mobile-actions">
+              <button type="button" (click)="$event.stopPropagation(); approve.emit(pharmacy.id)">Approuver</button>
+              <button type="button" (click)="$event.stopPropagation(); reject.emit(pharmacy)">Rejeter</button>
+            </div>
+          }
+        </div>
       </article>
     }
   </div>

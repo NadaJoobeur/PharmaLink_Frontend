@@ -12,13 +12,19 @@
   font-size: 11px;
   color: #6b7280;
   font-weight: 600;
-  padding: 12px 16px;
+  padding: 12px 20px;
   border-bottom: 1px solid #e5e7eb;
   background: #f9fafb;
 }
 
+.user-table th:nth-child(5),
+.user-table th:nth-child(6),
+.user-table th:nth-child(7) {
+  text-align: center;
+}
+
 .user-table td {
-  padding: 14px 16px;
+  padding: 14px 20px;
   border-bottom: 1px solid #f3f4f6;
   font-size: 13px;
   color: #4b5563;
@@ -61,17 +67,82 @@
 }
 
 .user-table__name-cell small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   color: #9ca3af;
 }
 
-.user-table td button {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #6b7280;
+.user-table__meta-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.user-table__meta-cell lucide-icon {
+  color: #9ca3af;
+}
+
+.user-table__meta-empty {
+  color: #d1d5db;
+  font-size: 12px;
+}
+
+.user-table__role-badge,
+.user-table__status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
-  padding: 6px 8px;
+  font-weight: 500;
+  padding: 2px 8px;
+}
+
+.user-table__role-badge--pharmacien {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.user-table__role-badge--patient {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.user-table__status-badge {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.user-table__status-badge--active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.user-table__cell--center {
+  text-align: center;
+}
+
+.user-table__toggle-btn {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6b7280;
+  padding: 6px;
   cursor: pointer;
+}
+
+.user-table__toggle-btn--active {
+  color: #16a34a;
+}
+
+.user-table__toggle-btn:hover {
+  background: #f3f4f6;
+}
+
+.user-table__toggle-btn--active:hover {
+  background: #dcfce7;
 }

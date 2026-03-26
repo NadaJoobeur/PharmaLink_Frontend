@@ -5,13 +5,33 @@
   padding: 20px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .statistics-weekly-chart {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: statistics-weekly-fade 420ms ease-out 220ms forwards;
+  }
+}
+
 .statistics-weekly-chart h3 {
+  margin: 0 0 16px;
   font-size: 15px;
   font-weight: 600;
   color: #111827;
-  margin-bottom: 16px;
 }
 
 .statistics-weekly-chart__canvas {
   height: 256px;
+}
+
+@keyframes statistics-weekly-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

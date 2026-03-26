@@ -1,0 +1,48 @@
+<aside class="admin-sidebar" [class.admin-sidebar--open]="isOpen()" aria-label="Navigation administrateur">
+  <div class="admin-sidebar__brand-row">
+    <div class="admin-sidebar__brand-group">
+      <div class="admin-sidebar__brand-icon" aria-hidden="true">
+        <lucide-icon [img]="shieldIcon" [size]="20" />
+      </div>
+
+      <div class="admin-sidebar__brand-text">
+        <span class="admin-sidebar__brand-name">PharmaLink</span>
+        <span class="admin-sidebar__brand-tag">ADMIN</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="admin-sidebar__close-btn"
+      aria-label="Fermer le menu"
+      (click)="menuClose.emit()"
+    >
+      <lucide-icon [img]="closeIcon" [size]="20" />
+    </button>
+  </div>
+
+  <nav class="admin-sidebar__nav" aria-label="Pages administrateur">
+    @for (item of items(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="admin-sidebar__nav-item--active"
+        class="admin-sidebar__nav-item"
+        (click)="itemSelected.emit()"
+      >
+        <lucide-icon [img]="iconFor(item.key)" [size]="18" class="admin-sidebar__nav-icon" />
+        <span class="admin-sidebar__nav-label">{{ item.label }}</span>
+
+        @if (item.badge; as badge) {
+          <span class="admin-sidebar__badge">{{ badge }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="admin-sidebar__footer">
+    <button type="button" class="admin-sidebar__logout" (click)="logout.emit()">
+      <lucide-icon [img]="logoutIcon" [size]="18" />
+      <span>Deconnexion</span>
+    </button>
+  </div>
+</aside>

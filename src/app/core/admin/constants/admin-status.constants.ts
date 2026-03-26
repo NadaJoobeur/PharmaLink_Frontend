@@ -4,8 +4,8 @@ import { UserRole } from '../models/user.model';
 
 export const PHARMACY_STATUS_LABELS: Record<PharmacyStatus, string> = {
   pending: 'En attente',
-  approved: 'Approuvee',
-  rejected: 'Rejetee'
+  approved: 'Approuvée',
+  rejected: 'Rejetée'
 };
 
 export const PHARMACY_STATUS_STYLES: Record<PharmacyStatus, BadgeStyle> = {

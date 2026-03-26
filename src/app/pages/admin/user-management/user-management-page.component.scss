@@ -17,6 +17,22 @@
   display: none;
 }
 
+.users-page__loading,
+.users-page__error {
+  padding: 48px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.users-page__loading {
+  color: #6b7280;
+}
+
+.users-page__error {
+  color: #dc2626;
+}
+
 @media (max-width: 768px) {
   .users-page__desktop-table {
     display: none;

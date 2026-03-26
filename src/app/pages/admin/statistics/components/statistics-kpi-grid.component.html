@@ -1,6 +1,32 @@
-<section class="statistics-kpi-grid">
-  <app-admin-stat-card label="Total reservations" [value]="stats().totalReservations" trend="+12%" icon="RS" />
-  <app-admin-stat-card label="Taux de confirmation" [value]="stats().confirmationRate + '%'" trend="+3%" icon="CF" />
-  <app-admin-stat-card label="Pharmacies actives" [value]="stats().activePharmacies" trend="+4" icon="PH" />
-  <app-admin-stat-card label="Patients inscrits" [value]="stats().totalPatients" trend="+8" icon="PT" />
+<section class="statistics-kpi-grid" aria-label="Indicateurs cles">
+  @for (card of cards(); track card.id) {
+    <article class="statistics-kpi-card" [class.statistics-kpi-card--teal]="card.tone === 'teal'" [class.statistics-kpi-card--green]="card.tone === 'green'" [class.statistics-kpi-card--blue]="card.tone === 'blue'">
+      <header class="statistics-kpi-card__head">
+        <span class="statistics-kpi-card__icon" aria-hidden="true">
+          @switch (card.iconKey) {
+            @case ('calendar') {
+              <lucide-icon [img]="calendarClockIcon" [size]="20" />
+            }
+            @case ('percent') {
+              <lucide-icon [img]="percentIcon" [size]="20" />
+            }
+            @case ('building') {
+              <lucide-icon [img]="buildingIcon" [size]="20" />
+            }
+            @case ('users') {
+              <lucide-icon [img]="usersIcon" [size]="20" />
+            }
+          }
+        </span>
+
+        <span class="statistics-kpi-card__trend">
+          <lucide-icon [img]="arrowUpIcon" [size]="12" />
+          {{ card.trend }}
+        </span>
+      </header>
+
+      <p class="statistics-kpi-card__value">{{ card.value }}</p>
+      <p class="statistics-kpi-card__label">{{ card.label }}</p>
+    </article>
+  }
 </section>

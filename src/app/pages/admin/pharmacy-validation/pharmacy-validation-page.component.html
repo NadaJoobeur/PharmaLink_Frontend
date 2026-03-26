@@ -1,26 +1,56 @@
 <div class="pharmacy-page">
-  <app-admin-page-header title="Gestion des pharmacies" subtitle="Validez et gerez les pharmacies inscrites sur la plateforme" />
+  <div class="pharmacy-page__header">
+    <h1>Gestion des pharmacies</h1>
+    <p>Validez et g&eacute;rez les pharmacies inscrites sur la plateforme</p>
+  </div>
 
   @if (actionMessage()) {
-    <app-admin-alert-banner type="success" [message]="actionMessage()" />
+    <div class="pharmacy-page__alert pharmacy-page__alert--success" role="status" aria-live="polite">
+      <lucide-icon [img]="checkCircleIcon" [size]="20" />
+      <p>{{ actionMessage() }}</p>
+    </div>
   }
 
   @if (error()) {
-    <app-admin-alert-banner type="error" [message]="error() ?? ''" />
+    <div class="pharmacy-page__alert pharmacy-page__alert--error" role="status" aria-live="polite">
+      <lucide-icon [img]="filterIcon" [size]="18" />
+      <p>{{ error() }}</p>
+    </div>
   }
 
-  <app-admin-search-filter-bar
-    placeholder="Rechercher par nom, ville ou proprietaire..."
-    [searchValue]="search()"
-    [selectedFilter]="statusFilter()"
-    [filters]="filterOptions()"
-    (searchChange)="setSearch($event)"
-    (filterChange)="setFilter($event)"
-  />
+  <section class="pharmacy-page__filters" aria-label="Recherche et filtres">
+    <div class="pharmacy-page__search-wrapper">
+      <lucide-icon [img]="searchIcon" [size]="16" />
+      <input
+        type="text"
+        [value]="search()"
+        (input)="setSearch($any($event.target).value)"
+        placeholder="Rechercher par nom, ville ou propri&eacute;taire..."
+        aria-label="Rechercher une pharmacie"
+      />
+    </div>
+
+    <div class="pharmacy-page__filter-buttons" role="group" aria-label="Filtrer par statut">
+      @for (filter of filterOptions(); track filter.value) {
+        <button
+          type="button"
+          class="pharmacy-page__filter-button"
+          [class.pharmacy-page__filter-button--active]="statusFilter() === filter.value"
+          (click)="setFilter(filter.value)"
+        >
+          <span>{{ filter.label }}</span>
+          <span class="pharmacy-page__filter-count">{{ filter.count }}</span>
+        </button>
+      }
+    </div>
+  </section>
 
   <section class="pharmacy-page__table-card">
     @if (filteredPharmacies().length === 0) {
-      <app-admin-empty-state message="Aucune pharmacie trouvee" />
+      <div class="pharmacy-page__empty-state">
+        <lucide-icon [img]="filterIcon" [size]="40" />
+        <p>Aucune pharmacie trouv&eacute;e</p>
+      </div>
     } @else {
       <app-pharmacy-validation-list
         [pharmacies]="filteredPharmacies()"
@@ -31,22 +61,24 @@
     }
   </section>
 
-  @if (selectedPharmacy() && !showRejectModal()) {
+  @if (selectedPharmacy(); as selected) {
+    @if (!showRejectModal()) {
     <app-pharmacy-detail-modal
-      [pharmacy]="selectedPharmacy()"
+      [pharmacy]="selected"
       (close)="closeDetail()"
       (approve)="approve($event)"
       (reject)="openReject($event)"
     />
-  }
+    }
 
-  <app-admin-confirm-modal
-    [visible]="showRejectModal()"
-    title="Rejeter cette pharmacie ?"
-    message="Cette action modifiera le statut de la pharmacie selectionnee."
-    cancelLabel="Annuler"
-    confirmLabel="Rejeter"
-    (cancel)="closeDetail()"
-    (confirm)="selectedPharmacy() && reject(selectedPharmacy()!.id)"
-  />
+    @if (showRejectModal()) {
+    <app-pharmacy-reject-modal
+      [pharmacy]="selected"
+      [reason]="rejectReason()"
+      (cancel)="closeReject()"
+      (reasonChange)="setRejectReason($event)"
+      (confirm)="reject($event)"
+    />
+    }
+  }
 </div>

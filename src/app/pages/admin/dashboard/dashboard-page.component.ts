@@ -38,9 +38,9 @@ export class DashboardPageComponent implements OnInit {
     }
 
     return [
-      { label: 'Pharmacies actives', value: data.stats.activePharmacies, icon: 'PH', tone: 'teal' as const },
-      { label: 'En attente de validation', value: data.stats.pendingPharmacies, icon: 'AT', tone: 'warning' as const },
-      { label: 'Patients inscrits', value: data.stats.totalPatients, icon: 'PT', tone: 'blue' as const }
+      { label: 'Pharmacies actives', value: data.stats.activePharmacies, iconKey: 'building' as const, tone: 'teal' as const },
+      { label: 'En attente de validation', value: data.stats.pendingPharmacies, iconKey: 'clock' as const, tone: 'warning' as const },
+      { label: 'Patients inscrits', value: data.stats.totalPatients, iconKey: 'users' as const, tone: 'blue' as const }
     ];
   });
 
@@ -54,6 +54,9 @@ export class DashboardPageComponent implements OnInit {
           label: 'Reservations',
           borderColor: '#0EA5A4',
           backgroundColor: '#0EA5A420',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#0EA5A4',
           tension: 0.3
         },
         {
@@ -61,6 +64,9 @@ export class DashboardPageComponent implements OnInit {
           label: 'Pharmacies',
           borderColor: '#2563EB',
           backgroundColor: '#2563EB20',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#2563EB',
           tension: 0.3
         }
       ]
@@ -74,25 +80,40 @@ export class DashboardPageComponent implements OnInit {
       legend: {
         labels: {
           color: '#6B7280',
-          boxWidth: 8
+          boxWidth: 8,
+          font: {
+            size: 12
+          }
         }
       }
     },
     scales: {
       x: {
+        border: {
+          display: false
+        },
         grid: {
           color: '#F3F4F6'
         },
         ticks: {
-          color: '#9CA3AF'
+          color: '#9CA3AF',
+          font: {
+            size: 12
+          }
         }
       },
       y: {
+        border: {
+          display: false
+        },
         grid: {
           color: '#F3F4F6'
         },
         ticks: {
-          color: '#9CA3AF'
+          color: '#9CA3AF',
+          font: {
+            size: 12
+          }
         }
       }
     }

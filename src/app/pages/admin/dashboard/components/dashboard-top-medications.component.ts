@@ -11,4 +11,13 @@ import { TopMedication } from '../../../../core/admin/models/statistics.model';
 })
 export class DashboardTopMedicationsComponent {
   readonly medications = input.required<ReadonlyArray<TopMedication>>();
+
+  getBarWidth(searches: number): number {
+    const topSearches = this.medications()[0]?.searches ?? 0;
+    if (topSearches <= 0) {
+      return 0;
+    }
+
+    return (searches / topSearches) * 100;
+  }
 }

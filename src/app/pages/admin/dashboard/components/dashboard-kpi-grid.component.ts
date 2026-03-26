@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { AdminStatCardComponent } from '../../../../shared/components/admin/admin-stat-card/admin-stat-card.component';
+import { AdminStatCardComponent, AdminStatCardIconKey } from '../../../../shared/components/admin/admin-stat-card/admin-stat-card.component';
 
 export interface DashboardKpiItem {
   readonly label: string;
   readonly value: number;
-  readonly icon: string;
+  readonly iconKey: AdminStatCardIconKey;
   readonly tone: 'teal' | 'warning' | 'blue';
 }
 

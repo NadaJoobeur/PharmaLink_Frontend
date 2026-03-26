@@ -1,17 +1,35 @@
 <div class="statistics-page">
   <app-admin-page-header title="Statistiques & Rapports" subtitle="Analysez les performances de la plateforme" />
 
-  @if (statisticsData(); as data) {
-    <app-statistics-kpi-grid [stats]="data.stats" />
+  @if (loading()) {
+    <section class="statistics-page__status-card" aria-live="polite">
+      <h3>Chargement des statistiques...</h3>
+      <p>Veuillez patienter pendant la recuperation des donnees.</p>
+    </section>
+  } @else {
+    @if (error(); as message) {
+      <section class="statistics-page__status-card statistics-page__status-card--error" role="alert">
+        <h3>Une erreur est survenue</h3>
+        <p>{{ message }}</p>
+      </section>
+    } @else {
+      @if (statisticsData(); as data) {
+        <app-statistics-kpi-grid [stats]="data.stats" />
 
-    <app-statistics-main-grid
-      [areaData]="areaData()"
-      [pieData]="pieData()"
-      [cityBarData]="cityBarData()"
-      [medicationBarData]="medicationBarData()"
-      [chartOptions]="chartOptions"
-    />
+        <app-statistics-main-grid
+          [areaData]="areaData()"
+          [pieData]="pieData()"
+          [cityBarData]="cityBarData()"
+          [medicationBarData]="medicationBarData()"
+          [statusDistribution]="data.reservationStatusDistribution"
+          [areaOptions]="areaOptions"
+          [pieOptions]="pieOptions"
+          [cityBarOptions]="cityBarOptions"
+          [medicationBarOptions]="medicationBarOptions"
+        />
 
-    <app-statistics-weekly-chart [data]="weeklyBarData()" [options]="chartOptions" />
+        <app-statistics-weekly-chart [data]="weeklyBarData()" [options]="weeklyOptions" />
+      }
+    }
   }
 </div>

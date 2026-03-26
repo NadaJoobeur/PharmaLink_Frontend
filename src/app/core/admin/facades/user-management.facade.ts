@@ -1,12 +1,13 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { AppUser, UserRole } from '../models/user.model';
+import { AppUser } from '../models/user.model';
+import { UserRoleFilter } from '../models/user-management.model';
 import { UserManagementService } from '../services/user-management.service';
-
-export type UserRoleFilter = UserRole | 'all';
 
 @Injectable({ providedIn: 'root' })
 export class UserManagementFacade {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly service = inject(UserManagementService);
 
   private readonly usersState = signal<ReadonlyArray<AppUser>>([]);
@@ -47,16 +48,13 @@ export class UserManagementFacade {
     this.loadingState.set(true);
     this.errorState.set(null);
 
-    this.service.getUsers().subscribe({
-      next: (users) => {
+    this.service
+      .getUsers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((users) => {
         this.usersState.set(users);
         this.loadingState.set(false);
-      },
-      error: () => {
-        this.loadingState.set(false);
-        this.errorState.set('Impossible de charger les utilisateurs.');
-      }
-    });
+      });
   }
 
   setSearch(value: string): void {
@@ -69,16 +67,14 @@ export class UserManagementFacade {
 
   toggleUserActive(id: string): void {
     this.loadingState.set(true);
+    this.errorState.set(null);
 
-    this.service.toggleUserActive(this.usersState(), id).subscribe({
-      next: (users) => {
+    this.service
+      .toggleUserActive(this.usersState(), id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((users) => {
         this.usersState.set(users);
         this.loadingState.set(false);
-      },
-      error: () => {
-        this.loadingState.set(false);
-        this.errorState.set('Impossible de modifier le statut utilisateur.');
-      }
-    });
+      });
   }
 }

@@ -1,40 +1,34 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { LucideAngularModule, Mail, MapPin, Phone, ToggleLeft, ToggleRight } from 'lucide-angular';
 
 import { AppUser } from '../../../../core/admin/models/user.model';
-import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
+import { USER_ROLE_LABELS } from '../../../../core/admin/models/user-management.model';
 import { FormatDatePipe } from '../../../../shared/pipes/format-date.pipe';
-import { UserRoleLabelPipe } from '../../../../shared/pipes/user-role-label.pipe';
 
 @Component({
   selector: 'app-user-table',
   standalone: true,
-  imports: [AdminStatusBadgeComponent, FormatDatePipe, UserRoleLabelPipe],
+  imports: [FormatDatePipe, LucideAngularModule],
   templateUrl: './user-table.component.html',
   styleUrl: './user-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserTableComponent {
+  readonly mailIcon = Mail;
+  readonly phoneIcon = Phone;
+  readonly mapPinIcon = MapPin;
+  readonly toggleLeftIcon = ToggleLeft;
+  readonly toggleRightIcon = ToggleRight;
+
   readonly users = input.required<ReadonlyArray<AppUser>>();
 
   readonly toggle = output<string>();
 
-  getRoleBgClass(role: AppUser['role']): string {
-    return role === 'pharmacien' ? 'status-teal-bg' : 'status-blue-bg';
+  getRoleClass(role: AppUser['role']): string {
+    return role === 'pharmacien' ? 'user-table__role-badge--pharmacien' : 'user-table__role-badge--patient';
   }
 
-  getRoleTextClass(role: AppUser['role']): string {
-    return role === 'pharmacien' ? 'status-teal-text' : 'status-blue-text';
-  }
-
-  getActivityBgClass(isActive: boolean): string {
-    return isActive ? 'status-success-bg' : 'status-warning-bg';
-  }
-
-  getActivityTextClass(isActive: boolean): string {
-    return isActive ? 'status-success-text' : 'status-warning-text';
-  }
-
-  getActivityLabel(isActive: boolean): string {
-    return isActive ? 'Actif' : 'Inactif';
+  getRoleLabel(role: AppUser['role']): string {
+    return USER_ROLE_LABELS[role];
   }
 }

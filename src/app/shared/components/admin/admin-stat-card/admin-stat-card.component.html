@@ -1,6 +1,18 @@
 <article class="admin-stat-card" [class.admin-stat-card--teal]="tone() === 'teal'" [class.admin-stat-card--warning]="tone() === 'warning'" [class.admin-stat-card--blue]="tone() === 'blue'">
   <div class="admin-stat-card__head">
-    <span class="admin-stat-card__icon" aria-hidden="true">{{ icon() }}</span>
+    <span class="admin-stat-card__icon" aria-hidden="true">
+      @switch (iconKey()) {
+        @case ('building') {
+          <lucide-icon [img]="buildingIcon" [size]="20" />
+        }
+        @case ('clock') {
+          <lucide-icon [img]="clockIcon" [size]="20" />
+        }
+        @case ('users') {
+          <lucide-icon [img]="usersIcon" [size]="20" />
+        }
+      }
+    </span>
     @if (trend()) {
       <span class="admin-stat-card__trend">{{ trend() }}</span>
     }

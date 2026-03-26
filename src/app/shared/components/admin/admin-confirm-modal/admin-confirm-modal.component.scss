@@ -16,11 +16,24 @@
   padding: 24px;
 }
 
+.admin-confirm-modal__icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
 .admin-confirm-modal__panel h3 {
   font-size: 16px;
   font-weight: 600;
   color: #111827;
   margin-bottom: 8px;
+  text-align: center;
 }
 
 .admin-confirm-modal__panel p {
@@ -28,6 +41,7 @@
   font-weight: 500;
   color: #6b7280;
   margin-bottom: 16px;
+  text-align: center;
 }
 
 .admin-confirm-modal__actions {

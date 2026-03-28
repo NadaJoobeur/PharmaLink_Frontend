@@ -1,0 +1,23 @@
+<article class="dashboard-top-medications">
+  <header class="dashboard-top-medications__header">
+    <h3>Top medicaments</h3>
+    <span>Par recherches</span>
+  </header>
+
+  <div class="dashboard-top-medications__list">
+    @for (med of medications(); track med.name; let index = $index) {
+      <div class="dashboard-top-medications__item">
+        <span class="dashboard-top-medications__rank" [class.dashboard-top-medications__rank--top]="index < 3">{{ index + 1 }}</span>
+        <div class="dashboard-top-medications__content">
+          <div class="dashboard-top-medications__head">
+            <span>{{ med.name }}</span>
+            <small>{{ med.searches }}</small>
+          </div>
+          <div class="dashboard-top-medications__bar">
+            <div class="dashboard-top-medications__fill" [style.width.%]="getBarWidth(med.searches)"></div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</article>

@@ -1,0 +1,27 @@
+<div class="dashboard-page">
+  <app-admin-page-header
+    title="Tableau de bord administrateur"
+    subtitle="Vue d'ensemble de la plateforme PharmaLink"
+  />
+
+  @if (error()) {
+    <p class="dashboard-page__error">{{ error() }}</p>
+  }
+
+  @if (dashboardData(); as data) {
+    <app-dashboard-kpi-grid [items]="kpis()" />
+
+    <section class="dashboard-page__charts-grid">
+      <app-dashboard-monthly-chart [data]="lineChartData()" [options]="lineChartOptions" />
+      <app-dashboard-top-medications [medications]="data.topMedications" />
+    </section>
+
+    @if (data.pendingPharmacies.length > 0) {
+      <app-dashboard-pending-pharmacies
+        [pharmacies]="data.pendingPharmacies"
+        (manage)="navigateToPharmacies()"
+        (openItem)="navigateToPharmacies()"
+      />
+    }
+  }
+</div>

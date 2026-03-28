@@ -43,8 +43,9 @@
       background: $teal-600;
     }
 
-    .card-icon__emoji {
-      filter: grayscale(1) brightness(10);
+    .card-icon__icon {
+      color: #ffffff;
+      filter: none;
     }
 
     .card-link--teal {
@@ -65,8 +66,9 @@
       background: $blue-600;
     }
 
-    .card-icon__emoji {
-      filter: grayscale(1) brightness(10);
+    .card-icon__icon {
+      color: #ffffff;
+      filter: none;
     }
 
     .card-link--blue {
@@ -111,6 +113,29 @@
     font-size: 1.75rem;
   }
 }
+
+/* lucide svg sizing and default coloring for icons inside the card */
+.card-icon__icon {
+  color: currentColor;
+  transition: color 0.2s ease, filter 0.2s ease;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    display: block;
+  }
+
+  @include respond-to(sm) {
+    svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+}
+
+/* color the icons based on variant */
+.card-icon--teal .card-icon__icon { color: $teal-600; }
+.card-icon--blue .card-icon__icon { color: $blue-600; }
 
 // ============================================
 // CONTENT

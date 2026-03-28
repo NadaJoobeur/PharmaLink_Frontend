@@ -1,0 +1,83 @@
+.dashboard-top-medications {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.dashboard-top-medications__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dashboard-top-medications__header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.dashboard-top-medications__header span {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.dashboard-top-medications__list {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-top-medications__item {
+  display: flex;
+  gap: 12px;
+}
+
+.dashboard-top-medications__rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.dashboard-top-medications__rank--top {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.dashboard-top-medications__content {
+  flex: 1;
+}
+
+.dashboard-top-medications__head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #111827;
+  font-weight: 500;
+}
+
+.dashboard-top-medications__head small {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.dashboard-top-medications__bar {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.dashboard-top-medications__fill {
+  height: 100%;
+  background: #0ea5a4;
+}

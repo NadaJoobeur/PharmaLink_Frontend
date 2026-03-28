@@ -1,0 +1,59 @@
+<div class="system-rules-page">
+  <app-admin-page-header title="Règles système" subtitle="Configurez les paramètres de recherche de la plateforme" />
+
+  @if (success()) {
+    <app-admin-alert-banner type="success" message="Paramètres enregistrés avec succès" />
+  }
+
+  @if (error()) {
+    <app-admin-alert-banner type="error" [message]="error() ?? ''" />
+  }
+
+  <section class="system-rules-page__card">
+    <h3>
+      <lucide-icon [img]="mapPinIcon" [size]="16" />
+      Paramètres de recherche
+    </h3>
+
+    <form [formGroup]="rulesForm" class="system-rules-page__rules-list">
+      <app-system-rule-row
+        [rule]="ruleFor('r1')"
+        controlName="r1"
+        [value]="controlValueFor('r1')"
+        (changed)="onRuleInput('r1', $event)"
+      />
+
+      <app-system-rule-row
+        [rule]="ruleFor('r2')"
+        controlName="r2"
+        [value]="controlValueFor('r2')"
+        (changed)="onRuleInput('r2', $event)"
+      />
+
+      <app-system-rule-row
+        [rule]="ruleFor('r3')"
+        controlName="r3"
+        [value]="controlValueFor('r3')"
+        (changed)="onRuleInput('r3', $event)"
+      />
+    </form>
+  </section>
+
+  <div class="system-rules-page__actions">
+    <button type="button" [disabled]="!canSubmit()" (click)="openConfirmModal()">
+      <lucide-icon [img]="saveIcon" [size]="16" />
+      Enregistrer les modifications
+    </button>
+  </div>
+
+  <app-admin-confirm-modal
+    [visible]="showConfirmModal()"
+    icon="warning"
+    title="Confirmer les modifications ?"
+    message="Ces modifications affecteront les paramètres de recherche pour l'ensemble des utilisateurs de la plateforme."
+    cancelLabel="Annuler"
+    confirmLabel="Confirmer"
+    (cancel)="closeConfirmModal()"
+    (confirm)="confirmSave()"
+  />
+</div>

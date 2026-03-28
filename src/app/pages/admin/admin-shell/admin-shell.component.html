@@ -1,0 +1,35 @@
+<div class="admin-shell">
+  @if (showOverlay()) {
+    <button
+      type="button"
+      class="admin-shell__overlay"
+      aria-label="Fermer la navigation"
+      (click)="closeSidebar()"
+    ></button>
+  }
+
+  <app-admin-sidebar
+    [items]="navItems"
+    [isOpen]="sidebarOpen()"
+    (menuClose)="closeSidebar()"
+    (itemSelected)="closeSidebar()"
+    (logout)="logout()"
+  />
+
+  <div class="admin-shell__main-column">
+    <app-admin-topbar
+      [title]="activeTitle()"
+      [profile]="profile()"
+      [profileOpen]="profileOpen()"
+      [hasNotifications]="hasNotifications()"
+      (openMenu)="openSidebar()"
+      (toggleProfileMenu)="toggleProfile()"
+      (closeProfileMenu)="closeProfile()"
+      (logout)="logout()"
+    />
+
+    <main class="admin-shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

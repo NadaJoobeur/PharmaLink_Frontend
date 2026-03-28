@@ -1,0 +1,24 @@
+<article class="admin-stat-card" [class.admin-stat-card--teal]="tone() === 'teal'" [class.admin-stat-card--warning]="tone() === 'warning'" [class.admin-stat-card--blue]="tone() === 'blue'">
+  <span class="admin-stat-card__icon" aria-hidden="true">
+    @switch (iconKey()) {
+      @case ('building') {
+        <lucide-icon [img]="buildingIcon" [size]="20" />
+      }
+      @case ('clock') {
+        <lucide-icon [img]="clockIcon" [size]="20" />
+      }
+      @case ('users') {
+        <lucide-icon [img]="usersIcon" [size]="20" />
+      }
+    }
+  </span>
+
+  <div class="admin-stat-card__content">
+    <p class="admin-stat-card__value">{{ value() }}</p>
+    <p class="admin-stat-card__label">{{ label() }}</p>
+
+    @if (trend()) {
+      <span class="admin-stat-card__trend">{{ trend() }}</span>
+    }
+  </div>
+</article>

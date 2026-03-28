@@ -1,0 +1,25 @@
+.admin-alert-banner {
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-alert-banner--success {
+  color: #115e59;
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.admin-alert-banner--warning {
+  color: #92400e;
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+.admin-alert-banner--error {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fef2f2;
+}

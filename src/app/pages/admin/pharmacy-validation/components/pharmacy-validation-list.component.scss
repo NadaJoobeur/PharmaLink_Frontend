@@ -1,0 +1,215 @@
+.pharmacy-validation-list__desktop-table {
+  overflow: auto;
+}
+
+.pharmacy-validation-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pharmacy-validation-list thead tr {
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.pharmacy-validation-list th {
+  padding: 10px 16px;
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 600;
+  text-align: left;
+  letter-spacing: 0.02em;
+}
+
+.pharmacy-validation-list th:last-child,
+.pharmacy-validation-list td:last-child {
+  min-width: 110px;
+}
+
+.pharmacy-validation-list td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.pharmacy-validation-list tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.pharmacy-validation-list__desktop-row {
+  cursor: pointer;
+}
+
+.pharmacy-validation-list tbody tr:hover {
+  background: #f9fafb;
+}
+
+.pharmacy-validation-list .center {
+  text-align: center;
+}
+
+.pharmacy-validation-list__pharmacy-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pharmacy-validation-list__pharmacy-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f0fdfa;
+  color: #0ea5a4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pharmacy-validation-list__pharmacy-cell p {
+  color: #111827;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pharmacy-validation-list__pharmacy-cell small {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.pharmacy-validation-list__name {
+  display: block;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pharmacy-validation-list__date {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.pharmacy-validation-list__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pharmacy-validation-list__status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.pharmacy-validation-list__documents-pill {
+  display: inline-flex;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.pharmacy-validation-list__actions button {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.pharmacy-validation-list__actions button:hover {
+  background: #f0fdfa;
+  color: #0ea5a4;
+}
+
+.pharmacy-validation-list__mobile-list {
+  display: none;
+}
+
+.pharmacy-validation-list__mobile-item {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pharmacy-validation-list__mobile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pharmacy-validation-list__mobile-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pharmacy-validation-list__mobile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f0fdfa;
+  color: #0ea5a4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pharmacy-validation-list__mobile-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.pharmacy-validation-list__mobile-id p {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.pharmacy-validation-list__mobile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.pharmacy-validation-list__mobile-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0ea5a4;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .pharmacy-validation-list__desktop-table {
+    display: none;
+  }
+
+  .pharmacy-validation-list__mobile-list {
+    display: block;
+  }
+}
+
+.status-success-bg { background: #f0fdfa; }
+.status-success-text { color: #115e59; }
+.status-warning-bg { background: #fffbeb; }
+.status-warning-text { color: #92400e; }
+.status-danger-bg { background: #fef2f2; }
+.status-danger-text { color: #b91c1c; }

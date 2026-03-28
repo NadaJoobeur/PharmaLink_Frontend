@@ -1,0 +1,75 @@
+<div class="pharmacy-validation-list">
+  <div class="pharmacy-validation-list__desktop-table">
+    <table>
+      <thead>
+        <tr>
+          <th>PHARMACIE</th>
+          <th>PROPRI&Eacute;TAIRE</th>
+          <th>VILLE</th>
+          <th>STATUT</th>
+          <th class="center">VOIR</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pharmacy of pharmacies(); track pharmacy.id) {
+          <tr class="pharmacy-validation-list__desktop-row" (click)="view.emit(pharmacy)">
+            <td>
+              <div class="pharmacy-validation-list__pharmacy-cell">
+                <span class="pharmacy-validation-list__pharmacy-icon">
+                  <lucide-icon [img]="buildingIcon" [size]="16" />
+                </span>
+                <div>
+                  <span class="pharmacy-validation-list__name">{{ pharmacy.name }}</span>
+                  <p class="pharmacy-validation-list__date">{{ pharmacy.createdAt | formatDate }}</p>
+                </div>
+              </div>
+            </td>
+            <td>{{ pharmacy.owner }}</td>
+            <td>{{ pharmacy.city }}</td>
+            <td class="center">
+              <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
+                {{ pharmacy.status | pharmacyStatusLabel }}
+              </span>
+            </td>
+            <td class="center">
+              <div class="pharmacy-validation-list__actions">
+                <button type="button" title="Voir d&eacute;tail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
+                  <lucide-icon [img]="eyeIcon" [size]="16" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pharmacy-validation-list__mobile-list">
+    @for (pharmacy of pharmacies(); track pharmacy.id) {
+      <article class="pharmacy-validation-list__mobile-item" (click)="view.emit(pharmacy)">
+        <div class="pharmacy-validation-list__mobile-head">
+          <div class="pharmacy-validation-list__mobile-id">
+            <span class="pharmacy-validation-list__mobile-icon">
+              <lucide-icon [img]="buildingIcon" [size]="20" />
+            </span>
+            <div>
+              <span class="pharmacy-validation-list__mobile-name">{{ pharmacy.name }}</span>
+              <p>{{ pharmacy.owner }}</p>
+            </div>
+          </div>
+          <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
+            {{ pharmacy.status | pharmacyStatusLabel }}
+          </span>
+        </div>
+
+        <div class="pharmacy-validation-list__mobile-footer">
+          <span>{{ pharmacy.city }} - {{ pharmacy.createdAt | formatDate }}</span>
+          <span class="pharmacy-validation-list__mobile-view">
+            <lucide-icon [img]="eyeIcon" [size]="14" />
+            Voir
+          </span>
+        </div>
+      </article>
+    }
+  </div>
+</div>

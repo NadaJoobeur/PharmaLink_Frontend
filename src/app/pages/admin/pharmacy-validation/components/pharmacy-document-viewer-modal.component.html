@@ -1,0 +1,103 @@
+<section class="pharmacy-document-viewer" role="dialog" aria-modal="true">
+  <div class="pharmacy-document-viewer__panel">
+    <header class="pharmacy-document-viewer__header">
+      <div class="pharmacy-document-viewer__header-main">
+        <span class="pharmacy-document-viewer__header-icon">
+          <lucide-icon [img]="fileIcon" [size]="16" />
+        </span>
+        <div>
+          <h3>{{ docInfo[viewerState().docType].title }}</h3>
+          <p>{{ docInfo[viewerState().docType].fileName }}</p>
+        </div>
+      </div>
+
+      <button type="button" (click)="close.emit()" aria-label="Fermer">
+        <lucide-icon [img]="closeIcon" [size]="20" />
+      </button>
+    </header>
+
+    <div class="pharmacy-document-viewer__body">
+      <div class="pharmacy-document-viewer__preview-wrap">
+        <article class="pharmacy-document-viewer__preview">
+          <header class="pharmacy-document-viewer__doc-header">
+            <div>
+              <div class="pharmacy-document-viewer__doc-gov">
+                <span>
+                  <lucide-icon [img]="shieldIcon" [size]="14" />
+                </span>
+                <small>{{ ministryLabel }}</small>
+              </div>
+              <h4>{{ docInfo[viewerState().docType].title }}</h4>
+            </div>
+
+            <div class="pharmacy-document-viewer__doc-meta">
+              <p>N° {{ docNumberPrefix }}-2026-{{ docReferenceSuffix }}</p>
+              <p>{{ pharmacy().createdAt | formatDate }}</p>
+            </div>
+          </header>
+
+          <div class="pharmacy-document-viewer__doc-content">
+            <p>{{ simulatedText }}</p>
+
+            <div class="pharmacy-document-viewer__sim-lines">
+              @for (width of [92, 100, 85, 78, 95, 70]; track width) {
+                <span [style.width.%]="width"></span>
+              }
+            </div>
+
+            <div class="pharmacy-document-viewer__doc-info-box">
+              <p>Etablissement : <strong>{{ pharmacy().name }}</strong></p>
+              <p>Responsable : <strong>{{ pharmacy().owner }}</strong></p>
+              <p>Adresse : <strong>{{ pharmacy().address }}, {{ pharmacy().city }}</strong></p>
+              @if (viewerState().docType === 'autorisation') {
+                <p>Horaires autorises : <strong>{{ pharmacy().openingHours }}</strong></p>
+              }
+            </div>
+
+            <div class="pharmacy-document-viewer__sim-lines pharmacy-document-viewer__sim-lines--small">
+              @for (width of [88, 75, 60]; track width) {
+                <span [style.width.%]="width"></span>
+              }
+            </div>
+          </div>
+
+          <footer class="pharmacy-document-viewer__doc-footer">
+            <div>
+              <p>Delivre le : {{ pharmacy().createdAt | formatDate }}</p>
+              <p>Document officiel - ne pas alterer</p>
+              <p>Reference : PL-{{ registrationCode }}-2026</p>
+            </div>
+            <span class="pharmacy-document-viewer__stamp">CACHET OFFICIEL</span>
+          </footer>
+        </article>
+      </div>
+    </div>
+
+    <footer class="pharmacy-document-viewer__confirm-footer">
+      @if (isAlreadyRead()) {
+        <div class="pharmacy-document-viewer__already-read">
+          <div class="pharmacy-document-viewer__already-read-alert">
+            <lucide-icon [img]="checkIcon" [size]="20" />
+            <p>Document confirme comme lu</p>
+          </div>
+          <button type="button" (click)="close.emit()">Fermer</button>
+        </div>
+      } @else {
+        <div class="pharmacy-document-viewer__confirm-read">
+          <label>
+            <input
+              type="checkbox"
+              [checked]="viewerState().checked"
+              (change)="onCheckedChange($event)"
+            />
+            <span>Je confirme que j'ai bien lu ce document</span>
+          </label>
+
+          <button type="button" [disabled]="!viewerState().checked" (click)="confirmRead.emit()">
+            Confirmer la lecture
+          </button>
+        </div>
+      }
+    </footer>
+  </div>
+</section>

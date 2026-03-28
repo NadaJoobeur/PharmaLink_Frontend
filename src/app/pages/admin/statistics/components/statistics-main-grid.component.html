@@ -1,0 +1,40 @@
+<section class="statistics-main-grid">
+  <article class="statistics-main-grid__panel">
+    <h3>Evolution des reservations</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="areaData()" [options]="areaOptions()" [type]="'line'"></canvas>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Repartition par statut</h3>
+    <div class="statistics-main-grid__status-layout">
+      <div class="statistics-main-grid__pie-chart">
+        <canvas baseChart [data]="pieData()" [options]="pieOptions()" [type]="'doughnut'"></canvas>
+      </div>
+      <div class="statistics-main-grid__status-list" role="list" aria-label="Repartition des statuts de reservation">
+        @for (status of statusDistribution(); track status.name) {
+          <div class="statistics-main-grid__status-item" role="listitem">
+            <span class="statistics-main-grid__status-dot" [style.background-color]="status.color" aria-hidden="true"></span>
+            <span class="statistics-main-grid__status-name">{{ status.name }}</span>
+            <span class="statistics-main-grid__status-value">{{ status.value }}%</span>
+          </div>
+        }
+      </div>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Activite par ville</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="cityBarData()" [options]="cityBarOptions()" [type]="'bar'"></canvas>
+    </div>
+  </article>
+
+  <article class="statistics-main-grid__panel">
+    <h3>Top medicaments recherches</h3>
+    <div class="statistics-main-grid__chart">
+      <canvas baseChart [data]="medicationBarData()" [options]="medicationBarOptions()" [type]="'bar'"></canvas>
+    </div>
+  </article>
+</section>

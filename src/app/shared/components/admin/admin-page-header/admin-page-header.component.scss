@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.admin-page-header__title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #111827;
+}
+
+.admin-page-header__subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+@media (max-width: 640px) {
+  .admin-page-header__title {
+    font-size: 22px;
+  }
+
+  .admin-page-header__subtitle {
+    font-size: 13px;
+  }
+}

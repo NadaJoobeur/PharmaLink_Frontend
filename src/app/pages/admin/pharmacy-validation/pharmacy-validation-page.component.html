@@ -1,0 +1,103 @@
+<div class="pharmacy-page">
+  <div class="pharmacy-page__header">
+    <h1>Gestion des pharmacies</h1>
+    <p>Validez et g&eacute;rez les pharmacies inscrites sur la plateforme</p>
+  </div>
+
+  @if (actionMessage()) {
+    <div class="pharmacy-page__alert pharmacy-page__alert--success" role="status" aria-live="polite">
+      <lucide-icon [img]="checkCircleIcon" [size]="20" />
+      <p>{{ actionMessage() }}</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="pharmacy-page__alert pharmacy-page__alert--error" role="status" aria-live="polite">
+      <lucide-icon [img]="filterIcon" [size]="18" />
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  <section class="pharmacy-page__filters" aria-label="Recherche et filtres">
+    <div class="pharmacy-page__search-wrapper">
+      <lucide-icon [img]="searchIcon" [size]="16" />
+      <input
+        type="text"
+        [value]="search()"
+        (input)="setSearch($any($event.target).value)"
+        placeholder="Rechercher par nom, ville ou propri&eacute;taire..."
+        aria-label="Rechercher une pharmacie"
+      />
+    </div>
+
+    <div class="pharmacy-page__filter-buttons" role="group" aria-label="Filtrer par statut">
+      @for (filter of filterOptions(); track filter.value) {
+        <button
+          type="button"
+          class="pharmacy-page__filter-button"
+          [class.pharmacy-page__filter-button--active]="statusFilter() === filter.value"
+          (click)="setFilter(filter.value)"
+        >
+          <span>{{ filter.label }}</span>
+          <span class="pharmacy-page__filter-count">{{ filter.count }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="pharmacy-page__table-card">
+    @if (filteredPharmacies().length === 0) {
+      <div class="pharmacy-page__empty-state">
+        <lucide-icon [img]="filterIcon" [size]="40" />
+        <p>Aucune pharmacie trouv&eacute;e</p>
+      </div>
+    } @else {
+      <app-pharmacy-validation-list
+        [pharmacies]="filteredPharmacies()"
+        (view)="openDetail($event)"
+      />
+    }
+  </section>
+
+  @if (selectedPharmacy(); as selected) {
+    <app-pharmacy-detail-modal
+      [pharmacy]="selected"
+      [docReadState]="selectedPharmacyDocState()"
+      [bothDocsRead]="selectedPharmacyBothDocsRead()"
+      [blockBackdrop]="isSubModalOpen()"
+      (close)="closeDetail()"
+      (openViewer)="openViewer($event)"
+      (approve)="openApproveConfirm()"
+      (reject)="openRejectConfirm()"
+    />
+
+    @if (currentViewerState(); as viewer) {
+      <app-pharmacy-document-viewer-modal
+        [viewerState]="viewer"
+        [pharmacy]="selected"
+        [isAlreadyRead]="selectedPharmacyDocState()[viewer.docType]"
+        (close)="closeViewer()"
+        (checkedChange)="setViewerChecked($event)"
+        (confirmRead)="confirmViewerRead()"
+      />
+    }
+
+    @if (showApproveConfirm()) {
+      <app-pharmacy-approve-modal
+        [pharmacy]="selected"
+        (cancel)="closeApproveConfirm()"
+        (confirm)="approve($event)"
+      />
+    }
+
+    @if (showRejectConfirm()) {
+    <app-pharmacy-reject-modal
+      [pharmacy]="selected"
+      [reason]="rejectReason()"
+      (cancel)="closeRejectConfirm()"
+      (reasonChange)="setRejectReason($event)"
+      (confirm)="reject($event)"
+    />
+    }
+  }
+</div>

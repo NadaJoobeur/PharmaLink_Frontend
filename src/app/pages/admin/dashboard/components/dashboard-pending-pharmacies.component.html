@@ -1,0 +1,29 @@
+<section class="dashboard-pending-pharmacies">
+  <header class="dashboard-pending-pharmacies__header">
+    <h3>
+      <lucide-icon [img]="clockIcon" [size]="16" />
+      Pharmacies en attente de validation ({{ pharmacies().length }})
+    </h3>
+    <button type="button" (click)="manage.emit()">
+      Gerer
+      <lucide-icon [img]="arrowRightIcon" [size]="14" />
+    </button>
+  </header>
+
+  <div class="dashboard-pending-pharmacies__list">
+    @for (pharmacy of pharmacies(); track pharmacy.id) {
+      <button type="button" class="dashboard-pending-pharmacies__item" (click)="openItem.emit()">
+        <div class="dashboard-pending-pharmacies__item-main">
+          <span class="dashboard-pending-pharmacies__item-icon" aria-hidden="true">
+            <lucide-icon [img]="buildingIcon" [size]="20" />
+          </span>
+          <div>
+            <p>{{ pharmacy.name }}</p>
+            <small>{{ pharmacy.owner }} - {{ pharmacy.city }}</small>
+          </div>
+        </div>
+        <span>{{ pharmacy.documentsCount }} document</span>
+      </button>
+    }
+  </div>
+</section>

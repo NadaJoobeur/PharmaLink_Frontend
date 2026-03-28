@@ -20,11 +20,15 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./pages/pharmacy/pharmacy.routes').then(m => m.PharmacyRoutes)
   },
+  {
+        path: 'admin',
+        loadChildren: () =>
+            import('./pages/admin/admin.routes').then(m => m.adminRoutes)
+  },
   // Wildcard — TOUJOURS EN DERNIER
   {
     path: '**',
     redirectTo: 'auth'
-  }
-  
+  },
 ];
 

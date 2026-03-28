@@ -1,0 +1,156 @@
+@if (pharmacy(); as selected) {
+  <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
+    @if (!blockBackdrop()) {
+      <div class="pharmacy-detail-modal__backdrop" (click)="close.emit()"></div>
+    }
+
+    <div class="pharmacy-detail-modal__panel" (click)="$event.stopPropagation()">
+      <header class="pharmacy-detail-modal__header">
+        <h3>D&eacute;tail pharmacie</h3>
+        <button type="button" (click)="close.emit()" aria-label="Fermer">
+          <lucide-icon [img]="closeIcon" [size]="20" />
+        </button>
+      </header>
+
+      <div class="pharmacy-detail-modal__intro">
+        <span class="pharmacy-detail-modal__intro-icon">
+          <lucide-icon [img]="buildingIcon" [size]="24" />
+        </span>
+        <div>
+          <h4>{{ selected.name }}</h4>
+                  <span
+                    class="pharmacy-detail-modal__status"
+                    [style.background]="getStatusColor(selected.status).bg"
+                    [style.color]="getStatusColor(selected.status).text"
+                  >
+            {{ selected.status | pharmacyStatusLabel }}
+          </span>
+        </div>
+      </div>
+
+      <div class="pharmacy-detail-modal__details-grid">
+        <article>
+          <small>
+            <lucide-icon [img]="userIcon" [size]="14" />
+            Propri&eacute;taire
+          </small>
+          <p>{{ selected.owner }}</p>
+        </article>
+        <article>
+          <small>
+            <lucide-icon [img]="mapPinIcon" [size]="14" />
+            Ville
+          </small>
+          <p>{{ selected.city }}</p>
+        </article>
+        <article>
+          <small>
+            <lucide-icon [img]="phoneIcon" [size]="14" />
+            T&eacute;l&eacute;phone
+          </small>
+          <p>{{ selected.phone }}</p>
+        </article>
+        <article>
+          <small>
+            <lucide-icon [img]="mailIcon" [size]="14" />
+            Email
+          </small>
+          <p>{{ selected.email }}</p>
+        </article>
+      </div>
+
+      <div class="pharmacy-detail-modal__details">
+        <article>
+          <small>
+            <lucide-icon [img]="mapPinIcon" [size]="14" />
+            Adresse
+          </small>
+          <p>{{ selected.address }}, {{ selected.city }}</p>
+        </article>
+        <article>
+          <small>
+            <lucide-icon [img]="clockIcon" [size]="14" />
+            Horaires
+          </small>
+          <p>{{ selected.openingHours }}</p>
+        </article>
+
+        <article>
+          <div class="pharmacy-detail-modal__section-title">
+            <lucide-icon [img]="fileIcon" [size]="14" />
+            <span>DOCUMENTS JUSTIFICATIFS</span>
+          </div>
+
+          <div class="pharmacy-detail-modal__doc-list">
+            @for (docType of docs; track docType) {
+              <div class="pharmacy-detail-modal__doc-row" [class.pharmacy-detail-modal__doc-row--read]="isRead(docType)">
+                <span class="pharmacy-detail-modal__doc-icon" [class.pharmacy-detail-modal__doc-icon--read]="isRead(docType)">
+                  <lucide-icon [img]="getDocIcon(docType)" [size]="16" />
+                </span>
+
+                <div class="pharmacy-detail-modal__doc-content">
+                  <p>
+                    {{ docInfo[docType].title }}
+                    <span>*</span>
+                  </p>
+
+                  <div class="pharmacy-detail-modal__doc-status" [class.pharmacy-detail-modal__doc-status--read]="isRead(docType)">
+                    <i></i>
+                    <span>{{ isRead(docType) ? 'Lu' : 'Non lu' }}</span>
+                  </div>
+                </div>
+
+                <button type="button" (click)="openViewer.emit(docType)">
+                  <lucide-icon [img]="eyeIcon" [size]="12" />
+                  Voir
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (selected.status === 'pending' && !bothDocsRead()) {
+            <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--warning">
+              <lucide-icon [img]="warningIcon" [size]="16" />
+              <p>Lisez et confirmez les deux documents pour d&eacute;bloquer les boutons d'approbation ou de rejet.</p>
+            </div>
+          }
+
+          @if (selected.status === 'pending' && bothDocsRead()) {
+            <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
+              <lucide-icon [img]="checkIcon" [size]="16" />
+              <p>Les deux documents ont &eacute;t&eacute; lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
+            </div>
+          }
+        </article>
+      </div>
+
+      @if (selected.status === 'pending') {
+        <div class="pharmacy-detail-modal__actions">
+          <button
+            type="button"
+            [disabled]="!bothDocsRead()"
+            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            (click)="reject.emit()"
+          >
+            Rejeter
+          </button>
+          <button
+            type="button"
+            class="pharmacy-detail-modal__actions-approve"
+            [disabled]="!bothDocsRead()"
+            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            (click)="approve.emit()"
+          >
+            Approuver
+          </button>
+        </div>
+      }
+
+      @if (selected.status !== 'pending') {
+        <div class="pharmacy-detail-modal__actions">
+          <button type="button" style="grid-column: 1 / -1;" (click)="close.emit()">Fermer</button>
+        </div>
+      }
+    </div>
+  </section>
+}

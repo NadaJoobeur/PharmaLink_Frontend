@@ -4,7 +4,7 @@
   <button class="access-card access-card--patient" routerLink="/auth/patient-register">
     
     <div class="card-icon card-icon--teal">
-      <span class="card-icon__emoji">👤</span>
+      <lucide-icon [img]="userIcon" class="card-icon__icon" [size]="24"></lucide-icon>
     </div>
 
     <h3 class="card-title">Espace Patient</h3>
@@ -15,7 +15,7 @@
 
     <div class="card-link card-link--teal">
       Accéder
-      <span class="card-link__arrow">→</span>
+      <lucide-icon [img]="arrowIcon" class="card-link__arrow" [size]="16"></lucide-icon>
     </div>
 
   </button>
@@ -24,7 +24,7 @@
   <button class="access-card access-card--pharmacy" routerLink="/auth/pharmacist-register">
 
     <div class="card-icon card-icon--blue">
-      <span class="card-icon__emoji">🏥</span>
+      <lucide-icon [img]="buildingIcon" class="card-icon__icon" [size]="24"></lucide-icon>
     </div>
 
     <h3 class="card-title">Espace Pharmacie</h3>
@@ -35,7 +35,7 @@
 
     <div class="card-link card-link--blue">
       Accéder
-      <span class="card-link__arrow">→</span>
+      <lucide-icon [img]="arrowIcon" class="card-link__arrow" [size]="16"></lucide-icon>
     </div>
 
   </button>

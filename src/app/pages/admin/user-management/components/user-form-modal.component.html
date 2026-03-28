@@ -1,0 +1,98 @@
+@if (visible()) {
+  <div class="user-form-modal__backdrop" role="dialog" aria-modal="true" aria-labelledby="user-form-modal-title">
+    <section class="user-form-modal__panel">
+      <header class="user-form-modal__header">
+        <h3 id="user-form-modal-title">{{ modalTitle() }}</h3>
+        <button type="button" class="user-form-modal__close-btn" aria-label="Fermer" (click)="cancel.emit()">
+          <lucide-icon [img]="closeIcon" [size]="18" />
+        </button>
+      </header>
+
+      <form class="user-form-modal__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="user-form-modal__field">
+          <label for="user-prenom">Prenom</label>
+          <input id="user-prenom" type="text" formControlName="prenom" placeholder="Entrez le prenom" />
+          @if (form.controls.prenom.touched && form.controls.prenom.invalid) {
+            <small class="user-form-modal__error">Le prenom est requis (minimum 2 caracteres).</small>
+          }
+        </div>
+
+        <div class="user-form-modal__field">
+          <label for="user-nom">Nom</label>
+          <input id="user-nom" type="text" formControlName="nom" placeholder="Entrez le nom" />
+          @if (form.controls.nom.touched && form.controls.nom.invalid) {
+            <small class="user-form-modal__error">Le nom est requis (minimum 2 caracteres).</small>
+          }
+        </div>
+
+        <div class="user-form-modal__field">
+          <label for="user-email">Email</label>
+          <input id="user-email" type="email" formControlName="email" placeholder="exemple@mail.com" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="user-form-modal__error">Un email valide est requis.</small>
+          }
+        </div>
+
+        @if (!isEdit()) {
+          <div class="user-form-modal__field">
+            <label for="user-password">Mot de passe</label>
+            <div class="user-form-modal__password-mode" role="group" aria-label="Mode de mot de passe">
+              <button
+                type="button"
+                class="user-form-modal__mode-btn"
+                [class.user-form-modal__mode-btn--active]="!isManualPassword()"
+                (click)="setGeneratedPasswordMode()"
+              >
+                Generer automatiquement
+              </button>
+              <button
+                type="button"
+                class="user-form-modal__mode-btn"
+                [class.user-form-modal__mode-btn--active]="isManualPassword()"
+                (click)="setManualPasswordMode()"
+              >
+                Saisir manuellement
+              </button>
+            </div>
+
+            <div class="user-form-modal__password-input-row">
+              <input
+                id="user-password"
+                [type]="isManualPassword() ? 'password' : 'text'"
+                formControlName="password"
+                [readonly]="!isManualPassword()"
+                [class.user-form-modal__password--generated]="!isManualPassword()"
+                placeholder="Mot de passe securise"
+              />
+              @if (!isManualPassword()) {
+                <button type="button" class="user-form-modal__regenerate-btn" (click)="useGeneratedPassword()">Regenerer</button>
+              }
+            </div>
+
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <small class="user-form-modal__error">
+                Le mot de passe doit contenir 8 caracteres minimum, une majuscule, une minuscule, un chiffre et un caractere special.
+              </small>
+            }
+          </div>
+        }
+
+        <div class="user-form-modal__field">
+          <label for="user-role">Type d'utilisateur</label>
+          <select id="user-role" formControlName="role">
+            @for (option of roleOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="user-form-modal__actions">
+          <button type="button" class="user-form-modal__btn user-form-modal__btn--secondary" (click)="cancel.emit()">
+            Annuler
+          </button>
+          <button type="submit" class="user-form-modal__btn user-form-modal__btn--primary">{{ submitLabel() }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.statistics-page {
+  display: grid;
+  gap: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .statistics-page > app-statistics-kpi-grid,
+  .statistics-page > app-statistics-main-grid,
+  .statistics-page > app-statistics-weekly-chart,
+  .statistics-page > .statistics-page__status-card {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: statistics-page-fade-up 420ms ease-out forwards;
+  }
+
+  .statistics-page > app-statistics-kpi-grid {
+    animation-delay: 40ms;
+  }
+
+  .statistics-page > app-statistics-main-grid {
+    animation-delay: 120ms;
+  }
+
+  .statistics-page > app-statistics-weekly-chart {
+    animation-delay: 200ms;
+  }
+
+  .statistics-page > .statistics-page__status-card {
+    animation-delay: 60ms;
+  }
+}
+
+.statistics-page__status-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.statistics-page__status-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.statistics-page__status-card p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.statistics-page__status-card--error {
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+@keyframes statistics-page-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

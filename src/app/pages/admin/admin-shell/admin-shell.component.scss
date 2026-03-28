@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.admin-shell {
+  background:
+    radial-gradient(circle at top right, rgb(14 165 164 / 8%), transparent 45%),
+    #f8fafb;
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-shell__overlay {
+  background: rgb(0 0 0 / 0.3);
+  border: 0;
+  inset: 0;
+  position: fixed;
+  z-index: 40;
+}
+
+.admin-shell__main-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-shell__content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+@media (min-width: 576px) {
+  .admin-shell__content {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .admin-shell__overlay {
+    display: none;
+  }
+}

@@ -1,0 +1,26 @@
+<section class="admin-search-filter-bar">
+  <div class="admin-search-filter-bar__search-field">
+    <lucide-icon [img]="searchIcon" [size]="16" class="admin-search-filter-bar__search-icon" aria-hidden="true" />
+    <input
+      type="text"
+      [value]="searchValue()"
+      [placeholder]="placeholder()"
+      aria-label="Recherche utilisateur"
+      (input)="onSearchInput($event)"
+    />
+  </div>
+
+  <div class="admin-search-filter-bar__filters">
+    @for (filter of filters(); track filter.value) {
+      <button
+        type="button"
+        [class.admin-search-filter-bar__filter--selected]="selectedFilter() === filter.value"
+        (click)="filterChange.emit(filter.value)"
+        [attr.aria-pressed]="selectedFilter() === filter.value"
+      >
+        {{ filter.label }}
+        <span>{{ filter.count }}</span>
+      </button>
+    }
+  </div>
+</section>

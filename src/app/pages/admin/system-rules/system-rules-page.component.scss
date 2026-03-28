@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.system-rules-page {
+  display: grid;
+  gap: 16px;
+  max-width: 768px;
+}
+
+.system-rules-page__card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 18px;
+}
+
+.system-rules-page__card h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 18px;
+}
+
+.system-rules-page__card h3 lucide-icon {
+  color: #9ca3af;
+}
+
+.system-rules-page__rules-list {
+  display: grid;
+  gap: 18px;
+}
+
+.system-rules-page__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.system-rules-page__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #0ea5a4;
+  color: #ffffff;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.system-rules-page__actions button:hover:not(:disabled) {
+  background: #0b8c8b;
+}
+
+.system-rules-page__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 640px) {
+  .system-rules-page__card {
+    padding: 20px;
+  }
+}

@@ -63,7 +63,6 @@
              [class.is-invalid]="isFieldInvalid('password')"
              (focus)="onPasswordFocus()"
              (blur)="onPasswordBlur()" />
-
       <app-password-rules [passwordValue]="passwordValue" [visible]="showPasswordPopup"></app-password-rules>
 
       @if (isFieldInvalid('password')) {

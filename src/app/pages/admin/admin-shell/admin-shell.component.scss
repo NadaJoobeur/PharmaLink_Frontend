@@ -3,7 +3,9 @@
 }
 
 .admin-shell {
-  background: #f9fafb;
+  background:
+    radial-gradient(circle at top right, rgb(14 165 164 / 8%), transparent 45%),
+    #f8fafb;
   display: flex;
   min-height: 100vh;
 }
@@ -31,7 +33,7 @@
 
 @media (min-width: 576px) {
   .admin-shell__content {
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }
 

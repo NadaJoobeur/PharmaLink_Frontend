@@ -5,14 +5,15 @@
 .admin-status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
-.status-success-bg { background: #f0fdf4; }
-.status-success-text { color: #166534; }
+.status-success-bg { background: #f0fdfa; }
+.status-success-text { color: #115e59; }
 .status-warning-bg { background: #fffbeb; }
 .status-warning-text { color: #92400e; }
 .status-danger-bg { background: #fef2f2; }

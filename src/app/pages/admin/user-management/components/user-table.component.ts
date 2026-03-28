@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { LucideAngularModule, Mail, MapPin, Phone, ToggleLeft, ToggleRight } from 'lucide-angular';
+import { LucideAngularModule, Mail, MapPin, Pencil, Phone, ToggleLeft, ToggleRight, Trash2 } from 'lucide-angular';
 
 import { AppUser } from '../../../../core/admin/models/user.model';
 import { USER_ROLE_LABELS } from '../../../../core/admin/models/user-management.model';
@@ -17,15 +17,19 @@ export class UserTableComponent {
   readonly mailIcon = Mail;
   readonly phoneIcon = Phone;
   readonly mapPinIcon = MapPin;
+  readonly pencilIcon = Pencil;
   readonly toggleLeftIcon = ToggleLeft;
   readonly toggleRightIcon = ToggleRight;
+  readonly trashIcon = Trash2;
 
   readonly users = input.required<ReadonlyArray<AppUser>>();
 
+  readonly edit = output<AppUser>();
+  readonly delete = output<string>();
   readonly toggle = output<string>();
 
   getRoleClass(role: AppUser['role']): string {
-    return role === 'pharmacien' ? 'user-table__role-badge--pharmacien' : 'user-table__role-badge--patient';
+    return `user-table__role-badge--${role}`;
   }
 
   getRoleLabel(role: AppUser['role']): string {

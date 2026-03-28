@@ -4,7 +4,7 @@
 
 .statistics-page {
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -38,19 +38,19 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #ffffff;
-  padding: 20px;
+  padding: 16px;
 }
 
 .statistics-page__status-card h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #111827;
 }
 
 .statistics-page__status-card p {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 6px 0 0;
+  font-size: 12px;
   font-weight: 400;
   color: #6b7280;
 }

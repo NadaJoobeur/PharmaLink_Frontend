@@ -188,6 +188,7 @@ export class PharmacyValidationFacade {
 
   approvePharmacy(id: string): void {
     this.loadingState.set(true);
+    const selectedName = this.selectedPharmacyState()?.name ?? 'la pharmacie';
 
     this.service.approvePharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
@@ -196,7 +197,7 @@ export class PharmacyValidationFacade {
         this.markAllDocsRead(id);
         this.closeAllModals();
         this.loadingState.set(false);
-        this.setActionMessage('Pharmacie approuvée avec succès');
+        this.setActionMessage(`${selectedName} a ete approuvee avec succes`);
       },
       error: () => {
         this.loadingState.set(false);
@@ -207,6 +208,7 @@ export class PharmacyValidationFacade {
 
   rejectPharmacy(id: string): void {
     this.loadingState.set(true);
+    const selectedName = this.selectedPharmacyState()?.name ?? 'La pharmacie';
 
     this.service.rejectPharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (pharmacies) => {
@@ -215,7 +217,7 @@ export class PharmacyValidationFacade {
         this.markAllDocsRead(id);
         this.closeAllModals();
         this.loadingState.set(false);
-        this.setActionMessage('Pharmacie rejetée');
+        this.setActionMessage(`${selectedName} a ete rejetee`);
       },
       error: () => {
         this.loadingState.set(false);

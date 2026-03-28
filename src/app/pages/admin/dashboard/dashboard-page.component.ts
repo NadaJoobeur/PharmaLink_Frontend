@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ChartData, ChartOptions } from 'chart.js';
+import { Chart, ChartData, ChartOptions } from 'chart.js';
 
 import { AdminDashboardFacade } from '../../../core/admin/facades/admin-dashboard.facade';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
@@ -78,9 +78,20 @@ export class DashboardPageComponent implements OnInit {
     maintainAspectRatio: false,
     plugins: {
       legend: {
+        position: 'top',
         labels: {
           color: '#6B7280',
-          boxWidth: 8,
+          boxWidth: 12,
+          boxHeight: 12,
+          generateLabels: (chart) => {
+            const labels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+            return labels.map((item) => ({
+              ...item,
+              lineWidth: 0,
+              strokeStyle: 'transparent',
+              fillStyle: item.strokeStyle
+            }));
+          },
           font: {
             size: 12
           }

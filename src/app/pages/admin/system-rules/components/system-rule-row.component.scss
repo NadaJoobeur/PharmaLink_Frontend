@@ -8,19 +8,19 @@
   width: 100%;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
 }
 
 .system-rule-row p {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   color: #111827;
 }
 
 .system-rule-row small {
   margin-top: 2px;
   display: inline-block;
-  font-size: 11px;
+  font-size: 10px;
   color: #9ca3af;
 }
 
@@ -34,9 +34,9 @@
   width: 80px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 5px 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #111827;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -44,13 +44,13 @@
 
 .system-rule-row__input input:focus {
   outline: none;
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px #dbeafe;
+  border-color: #5eead4;
+  box-shadow: 0 0 0 3px #ccfbf1;
 }
 
 .system-rule-row__input span {
   min-width: 60px;
-  font-size: 12px;
+  font-size: 11px;
   color: #9ca3af;
 }
 

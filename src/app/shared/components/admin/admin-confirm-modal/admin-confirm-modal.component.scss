@@ -12,6 +12,7 @@
 .admin-confirm-modal__panel {
   width: min(360px, 100%);
   border-radius: 16px;
+  border: 1px solid #e5e7eb;
   background: #ffffff;
   padding: 24px;
 }
@@ -20,8 +21,8 @@
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: #fffbeb;
-  color: #d97706;
+  background: #f0fdfa;
+  color: #0f766e;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,7 +66,15 @@
   background: #ffffff;
 }
 
+.admin-confirm-modal__button--secondary:hover {
+  background: #f8fafc;
+}
+
 .admin-confirm-modal__button--primary {
   color: #ffffff;
-  background: #2563eb;
+  background: #0ea5a4;
+}
+
+.admin-confirm-modal__button--primary:hover {
+  background: #0b8c8b;
 }

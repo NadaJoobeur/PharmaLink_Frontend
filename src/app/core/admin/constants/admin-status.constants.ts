@@ -15,11 +15,15 @@ export const PHARMACY_STATUS_STYLES: Record<PharmacyStatus, BadgeStyle> = {
 };
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  patient: 'Patient',
   pharmacien: 'Pharmacien',
-  patient: 'Patient'
+  assistant: 'Assistant',
+  admin: 'Admin'
 };
 
 export const USER_ROLE_STYLES: Record<UserRole, BadgeStyle> = {
   pharmacien: { bgClass: 'status-teal-bg', textClass: 'status-teal-text' },
-  patient: { bgClass: 'status-blue-bg', textClass: 'status-blue-text' }
+  patient: { bgClass: 'status-blue-bg', textClass: 'status-blue-text' },
+  assistant: { bgClass: 'status-warning-bg', textClass: 'status-warning-text' },
+  admin: { bgClass: 'status-danger-bg', textClass: 'status-danger-text' }
 };

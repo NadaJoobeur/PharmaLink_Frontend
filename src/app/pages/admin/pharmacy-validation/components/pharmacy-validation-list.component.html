@@ -7,12 +7,12 @@
           <th>PROPRI&Eacute;TAIRE</th>
           <th>VILLE</th>
           <th>STATUT</th>
-          <th>ACTIONS</th>
+          <th class="center">VOIR</th>
         </tr>
       </thead>
       <tbody>
         @for (pharmacy of pharmacies(); track pharmacy.id) {
-          <tr>
+          <tr class="pharmacy-validation-list__desktop-row" (click)="view.emit(pharmacy)">
             <td>
               <div class="pharmacy-validation-list__pharmacy-cell">
                 <span class="pharmacy-validation-list__pharmacy-icon">
@@ -33,7 +33,7 @@
             </td>
             <td class="center">
               <div class="pharmacy-validation-list__actions">
-                <button type="button" title="Voir d&eacute;tail" (click)="view.emit(pharmacy)">
+                <button type="button" title="Voir d&eacute;tail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
                   <lucide-icon [img]="eyeIcon" [size]="16" />
                 </button>
               </div>

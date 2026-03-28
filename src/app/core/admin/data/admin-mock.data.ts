@@ -100,6 +100,28 @@ export const USER_DATA: AppUser[] = [
     role: 'pharmacien',
     createdAt: '2026-02-25',
     isActive: false
+  },
+  {
+    id: 'u-5',
+    prenom: 'Salma',
+    nom: 'Khelifi',
+    email: 'salma.khelifi@mail.com',
+    telephone: '24111111',
+    adresse: 'Monastir',
+    role: 'assistant',
+    createdAt: '2026-03-01',
+    isActive: true
+  },
+  {
+    id: 'u-6',
+    prenom: 'Mehdi',
+    nom: 'Bouazizi',
+    email: 'mehdi.bouazizi@mail.com',
+    telephone: '25111111',
+    adresse: 'Tunis',
+    role: 'admin',
+    createdAt: '2026-01-01',
+    isActive: true
   }
 ];
 

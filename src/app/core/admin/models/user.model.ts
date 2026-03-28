@@ -1,4 +1,19 @@
-export type UserRole = 'pharmacien' | 'patient';
+export type UserRole = 'patient' | 'pharmacien' | 'assistant' | 'admin';
+
+export interface CreateUserPayload {
+  readonly prenom: string;
+  readonly nom: string;
+  readonly email: string;
+  readonly password: string;
+  readonly role: UserRole;
+}
+
+export interface UpdateUserPayload {
+  readonly prenom: string;
+  readonly nom: string;
+  readonly email: string;
+  readonly role: UserRole;
+}
 
 export interface AppUser {
   readonly id: string;

@@ -1,7 +1,17 @@
 <div class="users-page">
-  <app-admin-page-header title="Gestion des utilisateurs" subtitle="Gerez les comptes pharmaciens et patients de la plateforme" />
+  <app-admin-page-header title="Gestion des utilisateurs" subtitle="Gerez tous les comptes utilisateurs de la plateforme" />
 
-  <app-user-summary-cards [all]="counts().all" [pharmacists]="counts().pharmacien" [patients]="counts().patient" />
+  <div class="users-page__toolbar">
+    <button type="button" class="users-page__add-btn" (click)="openCreateModal()">+ Ajouter un utilisateur</button>
+  </div>
+
+  <app-user-summary-cards
+    [all]="counts().all"
+    [admins]="counts().admin"
+    [assistants]="counts().assistant"
+    [pharmacists]="counts().pharmacien"
+    [patients]="counts().patient"
+  />
 
   <app-admin-search-filter-bar
     placeholder="Rechercher par nom ou email..."
@@ -12,6 +22,13 @@
     (filterChange)="setFilter($event)"
   />
 
+  @if (success()) {
+    <div class="users-page__success-banner" role="alert">
+      <span>{{ success() }}</span>
+      <button type="button" class="users-page__success-close" aria-label="Fermer" (click)="clearSuccess()">x</button>
+    </div>
+  }
+
   <section class="users-page__table-card">
     @if (loading()) {
       <div class="users-page__loading">Chargement...</div>
@@ -21,12 +38,42 @@
       <app-admin-empty-state message="Aucun utilisateur trouve" />
     } @else {
       <div class="users-page__desktop-table">
-        <app-user-table [users]="filteredUsers()" (toggle)="toggleUser($event)" />
+        <app-user-table
+          [users]="filteredUsers()"
+          (toggle)="toggleUser($event)"
+          (edit)="openEditModal($event)"
+          (delete)="openDeleteConfirm($event)"
+        />
       </div>
 
       <div class="users-page__mobile-list">
-        <app-user-mobile-list [users]="filteredUsers()" (toggle)="toggleUser($event)" />
+        <app-user-mobile-list
+          [users]="filteredUsers()"
+          (toggle)="toggleUser($event)"
+          (edit)="openEditModal($event)"
+          (delete)="openDeleteConfirm($event)"
+        />
       </div>
     }
   </section>
+
+  <app-user-form-modal
+    [visible]="modal().open"
+    [mode]="modal().mode"
+    [user]="modal().user"
+    (cancel)="closeModal()"
+    (create)="onCreateUser($event)"
+    (update)="onUpdateUser($event)"
+  />
+
+  <app-admin-confirm-modal
+    [visible]="deleteConfirm().open"
+    title="Supprimer l'utilisateur"
+    message="Etes-vous sur de vouloir supprimer cet utilisateur ? Cette action est irreversible."
+    icon="warning"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    (cancel)="closeDeleteConfirm()"
+    (confirm)="confirmDelete()"
+  />
 </div>

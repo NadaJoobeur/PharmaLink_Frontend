@@ -30,6 +30,26 @@
           }
         </button>
       </div>
+      <div class="user-mobile-list__actions">
+        <button
+          type="button"
+          class="user-mobile-list__action-btn user-mobile-list__action-btn--edit"
+          aria-label="Modifier l'utilisateur"
+          (click)="edit.emit(user)"
+        >
+          <lucide-icon [img]="pencilIcon" [size]="15" />
+          <span>Modifier</span>
+        </button>
+        <button
+          type="button"
+          class="user-mobile-list__action-btn user-mobile-list__action-btn--delete"
+          aria-label="Supprimer l'utilisateur"
+          (click)="delete.emit(user.id)"
+        >
+          <lucide-icon [img]="trashIcon" [size]="15" />
+          <span>Supprimer</span>
+        </button>
+      </div>
     </article>
   }
 </div>

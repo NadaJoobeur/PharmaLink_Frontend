@@ -1,7 +1,7 @@
 .admin-search-filter-bar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .admin-search-filter-bar__search-field {
@@ -24,7 +24,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #ffffff;
-  padding: 10px 16px 10px 40px;
+  padding: 9px 14px 9px 38px;
   font-size: 13px;
   color: #111827;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -32,8 +32,8 @@
 
 .admin-search-filter-bar input:focus {
   outline: none;
-  border-color: transparent;
-  box-shadow: 0 0 0 2px #3b82f6;
+  border-color: #0ea5a4;
+  box-shadow: 0 0 0 2px #ccfbf1;
 }
 
 .admin-search-filter-bar__filters {
@@ -48,10 +48,15 @@
   color: #6b7280;
   font-size: 12px;
   font-weight: 500;
-  padding: 8px 12px;
+  padding: 7px 11px;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-search-filter-bar__filters button:hover {
+  background: #f8fafc;
+  color: #374151;
 }
 
 .admin-search-filter-bar__filters button span {
@@ -65,13 +70,14 @@
 }
 
 .admin-search-filter-bar__filter--selected {
-  border-color: #bfdbfe !important;
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
+  border-color: #99f6e4 !important;
+  background: #f0fdfa !important;
+  color: #0b8c8b !important;
+  font-weight: 600 !important;
 }
 
 .admin-search-filter-bar__filter--selected span {
-  background: #2563eb !important;
+  background: #0ea5a4 !important;
   color: #ffffff !important;
 }
 

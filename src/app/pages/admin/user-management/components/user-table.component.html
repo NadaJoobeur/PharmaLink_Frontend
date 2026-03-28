@@ -8,6 +8,7 @@
         <th>ROLE</th>
         <th>INSCRIPTION</th>
         <th>STATUT</th>
+        <th>ACTIVER / DESACTIVER</th>
         <th>ACTION</th>
       </tr>
     </thead>
@@ -70,6 +71,28 @@
                 <lucide-icon [img]="toggleLeftIcon" [size]="20" />
               }
             </button>
+          </td>
+          <td class="user-table__cell--center">
+            <div class="user-table__actions">
+              <button
+                type="button"
+                class="user-table__action-btn user-table__action-btn--edit"
+                title="Modifier"
+                aria-label="Modifier l'utilisateur"
+                (click)="edit.emit(user)"
+              >
+                <lucide-icon [img]="pencilIcon" [size]="15" />
+              </button>
+              <button
+                type="button"
+                class="user-table__action-btn user-table__action-btn--delete"
+                title="Supprimer"
+                aria-label="Supprimer l'utilisateur"
+                (click)="delete.emit(user.id)"
+              >
+                <lucide-icon [img]="trashIcon" [size]="15" />
+              </button>
+            </div>
           </td>
         </tr>
       }

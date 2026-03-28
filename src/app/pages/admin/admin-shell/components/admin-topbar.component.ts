@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Bell, ChevronDown, LucideAngularModule, Menu, User } from 'lucide-angular';
+import { ChevronDown, LucideAngularModule, Menu, User } from 'lucide-angular';
 
 import { AdminShellProfile } from '../../../../core/admin/models/admin-shell.model';
 
@@ -24,7 +24,6 @@ export class AdminTopbarComponent {
   readonly logout = output<void>();
 
   readonly menuIcon = Menu;
-  readonly bellIcon = Bell;
   readonly userIcon = User;
   readonly chevronIcon = ChevronDown;
 }

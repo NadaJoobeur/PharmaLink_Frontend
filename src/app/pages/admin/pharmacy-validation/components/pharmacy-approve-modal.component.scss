@@ -26,8 +26,8 @@
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: #f0fdfa;
+  color: #0ea5a4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -80,12 +80,12 @@
 
 .pharmacy-approve-modal__actions button:last-child {
   border: 0;
-  background: #2563eb;
+  background: #0ea5a4;
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 8px 15px -12px rgb(37 99 235 / 80%);
 }
 
 .pharmacy-approve-modal__actions button:last-child:hover {
-  background: #1d4ed8;
+  background: #0b8c8b;
 }

@@ -20,4 +20,18 @@
       <span>Patients</span>
     </div>
   </article>
+  <article class="user-summary-cards__card user-summary-cards__card--amber">
+    <lucide-icon [img]="assistantIcon" [size]="20" class="user-summary-cards__icon user-summary-cards__icon--amber" />
+    <div>
+      <strong>{{ assistants() }}</strong>
+      <span>Assistants</span>
+    </div>
+  </article>
+  <article class="user-summary-cards__card user-summary-cards__card--pink">
+    <lucide-icon [img]="adminIcon" [size]="20" class="user-summary-cards__icon user-summary-cards__icon--pink" />
+    <div>
+      <strong>{{ admins() }}</strong>
+      <span>Admins</span>
+    </div>
+  </article>
 </section>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LucideAngularModule, Stethoscope, User, Users } from 'lucide-angular';
+import { Headset, LucideAngularModule, ShieldCheck, Stethoscope, User, Users } from 'lucide-angular';
 
 @Component({
   selector: 'app-user-summary-cards',
@@ -10,11 +10,15 @@ import { LucideAngularModule, Stethoscope, User, Users } from 'lucide-angular';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserSummaryCardsComponent {
+  readonly adminIcon = ShieldCheck;
+  readonly assistantIcon = Headset;
   readonly usersIcon = Users;
   readonly stethoscopeIcon = Stethoscope;
   readonly patientIcon = User;
 
   readonly all = input.required<number>();
+  readonly admins = input.required<number>();
+  readonly assistants = input.required<number>();
   readonly pharmacists = input.required<number>();
   readonly patients = input.required<number>();
 }

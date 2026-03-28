@@ -27,11 +27,11 @@
 .user-mobile-list__name {
   color: #111827;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .user-mobile-list__item {
-  padding: 16px;
+  padding: 14px;
   border-bottom: 1px solid #f3f4f6;
 }
 
@@ -61,8 +61,18 @@
 }
 
 .user-mobile-list__role-badge--patient {
-  background: #dbeafe;
+  background: #eff6ff;
   color: #1d4ed8;
+}
+
+.user-mobile-list__role-badge--assistant {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.user-mobile-list__role-badge--admin {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .user-mobile-list__status-badge {
@@ -71,8 +81,8 @@
 }
 
 .user-mobile-list__status-badge--active {
-  background: #dcfce7;
-  color: #16a34a;
+  background: #f0fdfa;
+  color: #0f766e;
 }
 
 .user-mobile-list__toggle-btn {
@@ -85,5 +95,42 @@
 }
 
 .user-mobile-list__toggle-btn--active {
-  color: #16a34a;
+  color: #0f766e;
+}
+
+.user-mobile-list__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.user-mobile-list__action-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.user-mobile-list__action-btn--edit {
+  color: #0ea5a4;
+}
+
+.user-mobile-list__action-btn--edit:hover {
+  background: #f0fdfa;
+}
+
+.user-mobile-list__action-btn--delete {
+  color: #dc2626;
+}
+
+.user-mobile-list__action-btn--delete:hover {
+  background: #fef2f2;
 }

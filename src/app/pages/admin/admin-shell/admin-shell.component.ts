@@ -22,9 +22,14 @@ export class AdminShellComponent {
   readonly profile = this.facade.profile;
   readonly profileOpen = this.facade.profileOpen;
   readonly hasNotifications = this.facade.hasNotifications;
-  readonly showOverlay = computed(() => this.sidebarOpen());
+  readonly showOverlay = computed(() => this.sidebarOpen() && !this.isDesktop());
 
   openSidebar(): void {
+    if (this.isDesktop()) {
+      this.facade.toggleSidebar();
+      return;
+    }
+
     this.facade.openSidebar();
   }
 
@@ -42,5 +47,9 @@ export class AdminShellComponent {
 
   logout(): void {
     this.facade.logout();
+  }
+
+  private isDesktop(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
   }
 }

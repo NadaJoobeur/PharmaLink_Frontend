@@ -1,24 +1,46 @@
-<aside class="admin-sidebar" [class.admin-sidebar--open]="isOpen()" aria-label="Navigation administrateur">
-  <div class="admin-sidebar__brand-row">
-    <div class="admin-sidebar__brand-group">
-      <div class="admin-sidebar__brand-icon" aria-hidden="true">
-        <lucide-icon [img]="shieldIcon" [size]="20" />
-      </div>
+@if (showOverlay()) {
+  <button
+    class="admin-sidebar__overlay"
+    type="button"
+    (click)="onClose()"
+    aria-label="Fermer la sidebar"
+  ></button>
+}
 
-      <div class="admin-sidebar__brand-text">
-        <span class="admin-sidebar__brand-name">PharmaLink</span>
-        <span class="admin-sidebar__brand-tag">ADMIN</span>
+<aside
+  class="admin-sidebar"
+  [class.admin-sidebar--open]="isOpen() || isCompact()"
+  [class.admin-sidebar--compact]="isCompact()"
+  [class.admin-sidebar--expanded]="isHoverExpanded()"
+  [attr.aria-hidden]="!isOpen() && !isCompact()"
+  aria-label="Navigation administrateur"
+>
+  <div class="admin-sidebar__top">
+    <div class="admin-sidebar__brand">
+      <div class="admin-sidebar__brand-content">
+        <div class="admin-sidebar__brand-left">
+          <div class="admin-sidebar__brand-icon" aria-hidden="true">
+            <lucide-icon [img]="shieldIcon" [size]="20" />
+          </div>
+
+          <span class="admin-sidebar__brand-name">PharmaLink</span>
+        </div>
+
+        <button
+          type="button"
+          class="admin-sidebar__close-btn"
+          aria-label="Fermer le menu"
+          (click)="onClose()"
+        >
+          <lucide-icon [img]="closeIcon" [size]="18" />
+        </button>
       </div>
     </div>
 
-    <button
-      type="button"
-      class="admin-sidebar__close-btn"
-      aria-label="Fermer le menu"
-      (click)="menuClose.emit()"
-    >
-      <lucide-icon [img]="closeIcon" [size]="20" />
-    </button>
+    <div class="admin-sidebar__context">
+      <span class="admin-sidebar__context-label">Espace admin</span>
+      <span class="admin-sidebar__context-value">ADMIN</span>
+    </div>
   </div>
 
   <nav class="admin-sidebar__nav" aria-label="Pages administrateur">
@@ -27,22 +49,28 @@
         [routerLink]="item.path"
         routerLinkActive="admin-sidebar__nav-item--active"
         class="admin-sidebar__nav-item"
-        (click)="itemSelected.emit()"
+        (click)="onNavigate()"
       >
-        <lucide-icon [img]="iconFor(item.key)" [size]="18" class="admin-sidebar__nav-icon" />
+        <span class="admin-sidebar__nav-icon">
+          <lucide-icon [img]="iconFor(item.key)" [size]="18" />
+        </span>
         <span class="admin-sidebar__nav-label">{{ item.label }}</span>
 
         @if (item.badge; as badge) {
-          <span class="admin-sidebar__badge">{{ badge }}</span>
+          <span class="admin-sidebar__nav-badge">{{ badge }}</span>
         }
       </a>
     }
-  </nav>
 
-  <div class="admin-sidebar__footer">
-    <button type="button" class="admin-sidebar__logout" (click)="logout.emit()">
-      <lucide-icon [img]="logoutIcon" [size]="18" />
-      <span>Deconnexion</span>
+    <button
+      type="button"
+      class="admin-sidebar__nav-item admin-sidebar__nav-item--logout"
+      (click)="onLogout()"
+    >
+      <span class="admin-sidebar__nav-icon">
+        <lucide-icon [img]="logoutIcon" [size]="18" />
+      </span>
+      <span class="admin-sidebar__nav-label">Deconnexion</span>
     </button>
-  </div>
+  </nav>
 </aside>

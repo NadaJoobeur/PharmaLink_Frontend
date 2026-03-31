@@ -1,13 +1,6 @@
 <section class="notif-panel">
   <div class="notif-panel__header">
     <div class="notif-panel__header-left">
-      <div class="notif-panel__icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.5 21a1.5 1.5 0 0 0 3 0" />
-        </svg>
-      </div>
 
       <h3 class="notif-panel__title">Notifications</h3>
 
@@ -15,13 +8,14 @@
         <span class="notif-panel__badge">{{ unreadCount() }}</span>
       }
     </div>
-
-    <button
-      type="button"
-      class="notif-panel__view-all"
-      (click)="onViewAll()"
-    >
-      Voir tout
+    <button class="res-list__see-all" type="button" (click)="onViewAll()">
+      Voir toutes
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+        <path d="m12 5 7 7-7 7"/>
+      </svg>
     </button>
   </div>
 

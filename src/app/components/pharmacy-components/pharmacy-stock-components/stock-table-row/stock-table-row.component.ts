@@ -16,6 +16,7 @@ export class StockTableRowComponent {
 
   readonly view = output<StockAlertItem>();
   readonly edit = output<StockAlertItem>();
+  readonly deleteItem = output<StockAlertItem>();
 
   onView(): void {
     this.view.emit(this.medication());
@@ -23,5 +24,9 @@ export class StockTableRowComponent {
 
   onEdit(): void {
     this.edit.emit(this.medication());
+  }
+
+  onDelete(): void {
+    this.deleteItem.emit(this.medication());
   }
 }

@@ -1,95 +1,139 @@
 <div class="res-list">
-
   <div class="res-list__header">
     <div class="res-list__header-left">
-      <div class="res-list__header-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      </div>
       <h3 class="res-list__title">Réservations en attente</h3>
       @if (pendingCount > 0) {
         <span class="res-list__badge">{{ pendingCount }}</span>
       }
     </div>
+
     <button class="res-list__see-all" type="button" (click)="navigateToAll()">
       Voir toutes
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
       </svg>
     </button>
   </div>
 
   <div class="res-list__body">
-
     @if (reservations.length === 0) {
       <div class="res-list__empty">
         <div class="res-list__empty-icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22 4 12 14.01 9 11.01"/>
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
         <p class="res-list__empty-title">Aucune réservation en attente</p>
         <p class="res-list__empty-sub">Toutes les réservations ont été traitées</p>
       </div>
-    }
+    } @else {
+      <div class="res-table-wrapper">
+        <table class="res-table">
+          <thead class="res-table__head">
+            <tr>
+              <th>Patient</th>
+              <th>Médicaments</th>
+              <th>Ordonnance</th>
+              <th>Reçue depuis</th>
+            </tr>
+          </thead>
 
-    @for (res of reservations; track res.id) {
-      <div class="res-card" (click)="navigateToDetail(res.id)">
+          <tbody class="res-table__body">
+            @for (res of reservations; track res.id) {
+              <tr
+                class="res-table__row"
+                (click)="navigateToDetail(res.id)"
+                tabindex="0"
+                role="button"
+                (keydown.enter)="navigateToDetail(res.id)"
+                (keydown.space)="navigateToDetail(res.id); $event.preventDefault()"
+                [attr.aria-label]="'Ouvrir la réservation de ' + res.patientName"
+              >
+                <td class="res-table__patient-cell">
+                  <div class="res-patient">
+                    <div class="res-patient__avatar" aria-hidden="true">
+                      <svg
+                        class="res-patient__avatar-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 21a8 8 0 0 0-16 0" />
+                        <circle cx="12" cy="8" r="4" />
+                      </svg>
+                    </div>
 
-        <div class="res-card__avatar">
-          {{ getInitials(res.patientName) }}
-        </div>
+                    <div class="res-patient__content">
+                      <span class="res-patient__name">{{ res.patientName }}</span>
+                    </div>
+                  </div>
+                </td>
 
-        <div class="res-card__info">
-          <div class="res-card__name-row">
-            <span class="res-card__name">{{ res.patientName }}</span>
-            @if (res.hasOrdonnance) {
-              <span class="res-card__ordonnance">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                </svg>
-                Ordonnance
-              </span>
+                <td class="res-table__medications-cell">
+                  <span class="res-table__medications">
+                    {{ getMedNames(res) }}
+                  </span>
+                </td>
+
+                <td class="res-table__ordonnance-cell">
+                  <span
+                    class="res-ordonnance"
+                    [class.res-ordonnance--yes]="res.hasOrdonnance"
+                    [class.res-ordonnance--no]="!res.hasOrdonnance"
+                  >
+                    @if (res.hasOrdonnance) {
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                    }
+                    {{ getOrdonnanceLabel(res.hasOrdonnance) }}
+                  </span>
+                </td>
+
+                <td class="res-table__time-cell">
+                  <span class="res-table__time">{{ timeAgo(res.createdAt) }}</span>
+                </td>
+              </tr>
             }
-          </div>
-          <!-- ← getMedNames() au lieu de .map() inline -->
-          <p class="res-card__meds">{{ getMedNames(res) }}</p>
-        </div>
-
-        <div class="res-card__right">
-          <span class="res-card__status"
-                [style.background-color]="getStatusColors(res).bg"
-                [style.color]="getStatusColors(res).text">
-            <span class="res-card__status-dot"
-                  [style.background-color]="getStatusColors(res).dot">
-            </span>
-            {{ getStatusLabel(res.status) }}
-          </span>
-          <p class="res-card__time">{{ timeAgo(res.createdAt) }}</p>
-        </div>
-
-        <svg class="res-card__arrow" width="16" height="16" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-        </svg>
-
+          </tbody>
+        </table>
       </div>
     }
-
   </div>
 </div>

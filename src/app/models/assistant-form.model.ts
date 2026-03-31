@@ -6,4 +6,5 @@ export interface AssistantFormValue {
   email:       string;
   phone:       string;
   permissions: Permission[];
+  isActive:    boolean;
 }

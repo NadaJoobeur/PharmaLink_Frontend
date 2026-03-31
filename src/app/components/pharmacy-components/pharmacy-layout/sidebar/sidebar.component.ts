@@ -1,13 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   inject,
   input,
-  output
+  output,
+  signal
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-/** Identifiant d'icône pour chaque entrée de navigation */
 export type NavIcon =
   | 'dashboard'
   | 'reservations'
@@ -34,30 +35,34 @@ export interface NavItem {
 export class SidebarComponent {
   private readonly router = inject(Router);
 
-  /** Contrôle l'état ouvert/fermé sur mobile */
-  readonly isOpen = input<boolean>(false);
-
-  /** Émis quand l'utilisateur demande la fermeture du sidebar */
+  readonly isOpen       = input<boolean>(false);
+  readonly isCompact    = input<boolean>(false);
   readonly closeSidebar = output<void>();
 
-  readonly pharmacyName = 'Pharmacie Al Amal';
+  readonly pharmacyName    = 'Pharmacie Al Amal';
+  readonly isHoverExpanded = signal(false);
 
   readonly navItems: readonly NavItem[] = [
-    { label: 'Tableau de bord',   route: '/pharmacy/dashboard',     icon: 'dashboard' },
-    { label: 'Réservations',      route: '/pharmacy/reservations',  icon: 'reservations', badge: '3' },
-    { label: 'Stock médicaments', route: '/pharmacy/stock',         icon: 'stock' },
-    { label: 'Notifications',     route: '/pharmacy/notifications', icon: 'notifications', badge: '2' },
-    { label: 'Ma pharmacie',      route: '/pharmacy/settings',      icon: 'pharmacy' },
-    { label: 'Assistants',        route: '/pharmacy/assistants',    icon: 'assistants' }
+    { label: 'Tableau de bord', route: '/pharmacy/dashboard',    icon: 'dashboard' },
+    { label: 'Réservations',    route: '/pharmacy/reservations', icon: 'reservations', badge: '3' },
+    { label: 'Stock',           route: '/pharmacy/stock',        icon: 'stock' },
+    { label: 'Notifications',  route: '/pharmacy/notifications', icon: 'notifications', badge: '2' },
+    { label: 'Ma pharmacie',    route: '/pharmacy/settings',     icon: 'pharmacy' },
+    { label: 'Assistants',      route: '/pharmacy/assistants',   icon: 'assistants' }
   ];
 
-  onNavigate(): void {
-    this.closeSidebar.emit();
+  @HostListener('mouseenter')
+  onMouseEnter(): void {
+    if (this.isCompact()) this.isHoverExpanded.set(true);
   }
 
-  onClose(): void {
-    this.closeSidebar.emit();
+  @HostListener('mouseleave')
+  onMouseLeave(): void {
+    this.isHoverExpanded.set(false);
   }
+
+  onNavigate(): void { this.closeSidebar.emit(); }
+  onClose(): void    { this.closeSidebar.emit(); }
 
   logout(): void {
     this.closeSidebar.emit();

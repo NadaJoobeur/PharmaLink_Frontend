@@ -54,6 +54,7 @@
       [medications]="facade.filteredMedications()"
       (view)="facade.openDetail($event)"
       (edit)="facade.openEdit($event)"
+      (deleteItem)="facade.openDelete($event)"
     />
   }
 
@@ -71,6 +72,13 @@
     [isNew]="facade.isNew()"
     (saved)="facade.save($event)"
     (cancelled)="facade.closeForm()"
+  />
+
+  <app-stock-delete-confirm-modal
+    [visible]="facade.showDeleteModal()"
+    [medication]="facade.selectedMedication()"
+    (cancelled)="facade.closeDelete()"
+    (confirmed)="facade.deleteSelected()"
   />
 
 </div>

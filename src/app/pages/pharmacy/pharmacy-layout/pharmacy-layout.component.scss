@@ -3,79 +3,51 @@
 
 :host {
   display: block;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100vh;
 }
 
 .pharmacy-shell {
-  position: relative;
   display: flex;
-  height: 100dvh;
-  background: $gray-50;
-  overflow: hidden;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(20, 184, 166, 0.07), transparent 24%),
+    linear-gradient(180deg, #f7fbfa 0%, $pharmacy-shell-bg 100%);
 }
 
 .pharmacy-shell__sidebar {
   flex-shrink: 0;
-
-  // Mobile / tablet: sidebar en drawer
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  height: 100dvh;
-  transform: translateX(-100%);
-  transition: transform 0.25s ease;
-
-  &--open {
-    transform: translateX(0);
-  }
-
-  // Desktop
-  @include respond-to(lg) {
-    position: relative;
-    transform: none;
-    height: 100dvh;
-  }
 }
 
 .pharmacy-shell__overlay {
   position: fixed;
   inset: 0;
-  z-index: 30;
-  border: none;
-  background: rgba(15, 23, 42, 0.45);
-  cursor: pointer;
-
-  @include respond-to(lg) {
-    display: none;
-  }
+  z-index: 40;
+  border: 0;
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(3px);
 }
 
 .pharmacy-shell__main {
-  display: flex;
-  flex-direction: column;
   flex: 1;
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at top right, rgba(204, 251, 241, 0.24), transparent 20%),
+    radial-gradient(circle at top left, rgba(191, 219, 254, 0.10), transparent 18%),
+    linear-gradient(180deg, #f8fcfb 0%, $pharmacy-shell-bg 100%);
 }
 
 .pharmacy-shell__content {
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  min-width: 0;
   padding: 1rem;
 
-  @include respond-to(sm) {
-    padding: 1.25rem;
-  }
-
   @include respond-to(md) {
-    padding: 1.5rem;
+    padding: 1.25rem 1.4rem 1.4rem;
   }
 
   @include respond-to(lg) {
-    padding: 2rem;
+    padding: 1.3rem 1.6rem 1.6rem;
   }
 }

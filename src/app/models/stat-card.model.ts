@@ -1,12 +1,15 @@
 export interface StatCard {
-  label:      string;
-  value:      number;
-  subLabel:   string;
-  accentColor: string;
-  iconBg:     string;
-  iconColor:  string;
-  icon:       'clock' | 'check' | 'x-circle' | 'alert';
-  clickable:  boolean;
-  route?:     string;
+  label: string;
+  value: number | string;
+  subLabel: string;
+  icon: 'clock' | 'alert' | 'daily';
+  clickable: boolean;
+  route?: string;
+  details?: ReadonlyArray<{
+    label: string;
+    value: number;
+    tone?: 'neutral' | 'warning' | 'success';
+    route?: string;
+    linkLabel?: string;
+  }>;
 }
-

@@ -16,11 +16,27 @@ export class PharmacyLayoutComponent {
   private readonly pageTitleService = inject(PageTitleService);
 
   readonly sidebarOpen = signal<boolean>(false);
+  readonly sidebarCompact = signal<boolean>(false);
   readonly title       = this.pageTitleService.title;
   readonly subtitle    = this.pageTitleService.subtitle;
 
-  toggleSidebar(): void { this.sidebarOpen.update(open => !open); }
-  closeSidebar(): void  { this.sidebarOpen.set(false); }
-}
+  toggleSidebar(): void {
+    if (this.isDesktop()) {
+      this.sidebarCompact.update(value => !value);
+      return;
+    }
 
+    this.sidebarOpen.update(open => !open);
+  }
+
+  closeSidebar(): void  {
+    if (!this.isDesktop()) {
+      this.sidebarOpen.set(false);
+    }
+  }
+
+  private isDesktop(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
+  }
+}
 

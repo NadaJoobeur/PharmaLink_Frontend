@@ -17,12 +17,20 @@ export class NotificationListItemComponent {
   readonly showDeleteConfirm = signal(false);
   readonly timeAgo = timeAgo;
 
-  getIconColor(type: NotificationType): string {
+  getTypeClass(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
-      reservation: 'notif-item__avatar--reservation',
-      stock: 'notif-item__avatar--stock',
+      reservation: 'notif-item--reservation',
+      stock: 'notif-item--stock',
     };
-    return map[type] ?? 'notif-item__avatar--default';
+    return map[type] ?? 'notif-item--default';
+  }
+
+  getTypeLabel(type: NotificationType): string {
+    const map: Record<NotificationType, string> = {
+      reservation: 'Reservation',
+      stock: 'Stock',
+    };
+    return map[type];
   }
 
   onOpen(): void {

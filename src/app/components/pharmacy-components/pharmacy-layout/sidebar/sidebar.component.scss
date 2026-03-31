@@ -1,9 +1,18 @@
 @import '../../../../assets/styles/variables';
 @import '../../../../assets/styles/mixins';
 
+$sb-base:          #219ca3;
+$sb-hover:         #1e9399;
+$sb-active:        #1a8a91;
+$sb-text:          rgba(255, 255, 255, 0.78);
+$sb-text-on:       #ffffff;
+$sb-muted:         rgba(255, 255, 255, 0.50);
+$sb-divider:       rgba(0, 0, 0, 0.08);
+$sb-width:         15.5rem;
+$sb-compact-w:     4rem;
+
 :host {
   display: block;
-  flex-shrink: 0;
 }
 
 .sidebar-overlay {
@@ -11,29 +20,24 @@
   inset: 0;
   z-index: 40;
   border: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
-
-  @include respond-to(lg) {
-    display: none;
-  }
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 50;
-  width: 16rem;
-  max-width: calc(100vw - 2rem);
-  height: 100dvh;
-  background: $surface;
-  border-right: 1px solid $gray-200;
+  width: $sb-width;
+  max-width: calc(100vw - 1rem);
+  height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: $sb-base;
+  color: $sb-text;
+  border-right: 1px solid $sb-divider;
   transform: translateX(-100%);
-  transition: transform 0.28s ease;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  transition: transform 0.26s ease, width 0.22s ease;
 
   &.sidebar--open {
     transform: translateX(0);
@@ -42,33 +46,27 @@
   @include respond-to(lg) {
     position: sticky;
     top: 0;
-    inset: auto;
-    width: 16rem;
-    max-width: none;
-    height: 100dvh;
     transform: none;
-    transition: none;
-    box-shadow: none;
-    z-index: auto;
+  }
+}
+
+@include respond-to(lg) {
+  .sidebar--compact {
+    width: $sb-compact-w;
+  }
+
+  .sidebar--compact.sidebar--expanded {
+    width: $sb-width;
   }
 }
 
 .sidebar__top {
   flex-shrink: 0;
-  border-bottom: 1px solid $gray-100;
-  background: $surface;
-}
-
-.sidebar__brand {
-  min-height: 4rem;
-  display: flex;
-  align-items: center;
-  padding: 0 1rem;
-  border-bottom: 1px solid $gray-100;
+  padding: 1.1rem 1rem 1rem;
+  border-bottom: 1px solid $sb-divider;
 }
 
 .sidebar__brand-content {
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,49 +76,49 @@
 .sidebar__brand-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   min-width: 0;
 }
 
 .sidebar__brand-icon {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.75rem;
-  background: $teal-600;
-  color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  color: $sb-text-on;
 }
 
 .sidebar__brand-name {
-  font-size: 17px;
+  font-size: 0.975rem;
   font-weight: 700;
-  color: $gray-900;
-  letter-spacing: -0.02em;
+  color: $sb-text-on;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.sidebar__brand-name-accent {
+  color: $sb-text-on;
 }
 
 .sidebar__close {
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  background: transparent;
-  border-radius: 0.625rem;
-  color: $gray-400;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
   flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: $sb-muted;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
 
   &:hover {
-    background: $gray-50;
-    color: $gray-700;
+    background: $sb-hover;
+    color: $sb-text-on;
   }
 
   @include respond-to(lg) {
@@ -129,123 +127,139 @@
 }
 
 .sidebar__pharmacy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.9rem 1rem;
-  background: $surface;
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .sidebar__pharmacy-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: $gray-400;
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: $sb-muted;
 }
 
 .sidebar__pharmacy-name {
-  font-size: 13px;
+  display: block;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: $gray-900;
+  line-height: 1.35;
+  color: $sb-text-on;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.sidebar--compact:not(.sidebar--expanded) {
+  .sidebar__brand-name,
+  .sidebar__pharmacy {
+    display: none;
+  }
+
+  .sidebar__brand-content {
+    justify-content: center;
+  }
+}
+
 .sidebar__nav {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0.9rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem 0.6rem;
+  gap: 0.18rem;
 }
 
 .sidebar__nav-item {
-  width: 100%;
-  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.72rem 0.75rem;
-  border-radius: 0.9rem;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: $sb-text;
   text-decoration: none;
-  color: $gray-600;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.14s ease, color 0.14s ease;
 
   &:hover {
-    background: $gray-50;
-    color: $gray-900;
-
-    .sidebar__nav-icon {
-      color: $gray-500;
-    }
+    color: $sb-text-on;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   }
 
-  &--active {
-    background: rgba($teal-600, 0.08);
-    color: $teal-700;
-    font-weight: 600;
+  &.sidebar__nav-item--active {
+    color: $sb-text-on;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
 
-    .sidebar__nav-icon {
-      color: $teal-600;
+    .sidebar__nav-label {
+      font-weight: 700;
     }
+  }
+}
 
-    .sidebar__nav-badge {
-      background: $teal-600;
-      color: white;
-    }
+.sidebar--compact:not(.sidebar--expanded) .sidebar__nav-item {
+  justify-content: center;
+  padding: 0;
+  width: calc(#{$sb-compact-w} - 1.2rem);
+  align-self: center;
+
+  .sidebar__nav-label,
+  .sidebar__nav-badge {
+    display: none;
   }
 }
 
 .sidebar__nav-icon {
-  width: 18px;
-  height: 18px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: $gray-400;
   flex-shrink: 0;
-  transition: color 0.2s ease;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .sidebar__nav-label {
   flex: 1;
-  min-width: 0;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sidebar__nav-label--logout {
+  flex: 0;
 }
 
 .sidebar__nav-badge {
-  padding: 0.18rem 0.5rem;
-  border-radius: 999px;
-  background: $gray-200;
-  color: $gray-600;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.1;
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  height: 1.2rem;
+  padding: 0 0.38rem;
+  border-radius: 0.45rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: $sb-text-on;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .sidebar__nav-item--logout {
   margin-top: auto;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
+  color: $sb-text;
 
   &:hover {
-    background: rgba($red-50, 0.9);
-    color: $red-600;
-
-    .sidebar__nav-icon {
-      color: $red-600;
-    }
+    color: $sb-text-on;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   }
 }

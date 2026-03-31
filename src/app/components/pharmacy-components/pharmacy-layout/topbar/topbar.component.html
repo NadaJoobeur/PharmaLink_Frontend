@@ -14,8 +14,11 @@
         <line x1="3" y1="18" x2="21" y2="18"></line>
       </svg>
     </button>
-
     <div class="topbar__title-block">
+      <div class="topbar__eyebrow">
+        <span class="topbar__eyebrow-pill">{{ pharmacyName }}</span>
+        <span class="topbar__eyebrow-date">{{ currentDateLabel }}</span>
+      </div>
       <h1 class="topbar__title">{{ title() }}</h1>
       @if (subtitle()) {
         <p class="topbar__subtitle">{{ subtitle() }}</p>
@@ -24,7 +27,6 @@
   </div>
 
   <div class="topbar__actions">
-    <!-- Notifications -->
     <button
       class="topbar__icon-btn"
       type="button"
@@ -43,7 +45,6 @@
       }
     </button>
 
-    <!-- Profil -->
     <div class="topbar__profile-menu">
       <button
         class="topbar__profile-trigger"
@@ -53,14 +54,7 @@
         aria-haspopup="menu"
         aria-label="Ouvrir le menu profil"
       >
-        <div class="topbar__avatar" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21a8 8 0 0 0-16 0"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-        </div>
+        <div class="topbar__avatar" aria-hidden="true">{{ initials() }}</div>
 
         <div class="topbar__profile-info">
           <span class="topbar__profile-name">{{ pharmacistName }}</span>
@@ -103,3 +97,6 @@
     </div>
   </div>
 </header>
+
+
+

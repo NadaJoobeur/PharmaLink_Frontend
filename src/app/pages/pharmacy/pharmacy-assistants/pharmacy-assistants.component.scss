@@ -45,16 +45,6 @@
     &:hover { background: $teal-700; }
   }
 
-  &__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: $spacing-md;
-
-    @include respond-to(lg) {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
   &__loading {
     @include flex-center;
     padding: $spacing-xl * 2;

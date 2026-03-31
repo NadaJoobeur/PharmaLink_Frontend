@@ -5,6 +5,7 @@ import { StockSearchFilterBarComponent } from '../../../components/pharmacy-comp
 import { StockFilterTabsComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-filter-tabs/stock-filter-tabs.component';
 import { StockTableComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-table/stock-table.component';
 import { StockDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-detail-modal/stock-detail-modal.component';
+import { StockDeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-delete-confirm-modal/stock-delete-confirm-modal.component';
 import { StockFormModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-form-modal/stock-form-modal.component';
 import { PageTitleService } from '../../../services/page-title.service';
 
@@ -17,6 +18,7 @@ import { PageTitleService } from '../../../services/page-title.service';
     StockFilterTabsComponent,
     StockTableComponent,
     StockDetailModalComponent,
+    StockDeleteConfirmModalComponent,
     StockFormModalComponent,
   ],
   templateUrl: './pharmacy-stock.component.html',

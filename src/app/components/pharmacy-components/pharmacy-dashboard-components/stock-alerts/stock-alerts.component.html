@@ -2,17 +2,7 @@
   <section class="stock-alerts">
     <div class="stock-alerts__header">
       <div class="stock-alerts__header-left">
-        <div class="stock-alerts__icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-            <path d="M12 9v4" />
-            <path d="M12 17h.01" />
-          </svg>
-        </div>
-
         <h3 class="stock-alerts__title">Alertes stock</h3>
-
         <span class="stock-alerts__badge">{{ totalAlertsCount() }}</span>
       </div>
 
@@ -22,37 +12,89 @@
         (click)="onViewAll()"
       >
         Gérer le stock
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
       </button>
     </div>
 
-    <div class="stock-alerts__list">
-      @for (med of stockAlerts(); track med.id) {
-        <article class="stock-alert-item">
-          <div class="stock-alert-item__content">
-            <span class="stock-alert-item__name">
-              {{ med.name }} {{ med.dosage }}
-            </span>
+    <div class="stock-alerts__body">
+      <div class="stock-alerts__table-wrapper">
+        <table class="stock-alerts__table">
+          <thead class="stock-alerts__thead">
+            <tr>
+              <th>Désignation</th>
+              <th>DCI / Molécule</th>
+              <th>Forme</th>
+              <th>Seuil</th>
+              <th>Qte actuelle</th>
+              <th>Niveau</th>
+            </tr>
+          </thead>
 
-            <p class="stock-alert-item__details">
-              {{ med.dci }} — {{ med.laboratoire }}
-            </p>
-          </div>
+          <tbody class="stock-alerts__tbody">
+            @for (med of stockAlerts(); track med.id) {
+              <tr
+                class="stock-alerts__row"
+                [attr.data-level]="med.stockLevel"
+              >
+                <td class="stock-alerts__designation-cell">
+                  <div class="stock-alerts__designation">
+                    <span class="stock-alerts__name">
+                      {{ med.name }}
+                    </span>
+                    <span class="stock-alerts__dosage">
+                      {{ med.dosage }}
+                    </span>
+                  </div>
+                </td>
 
-          <div class="stock-alert-item__right">
-            <div class="stock-alert-item__quantity">
-              <span class="stock-alert-item__units">{{ med.quantity }} unités</span>
-              <p class="stock-alert-item__threshold">seuil : {{ med.threshold }}</p>
-            </div>
+                <td class="stock-alerts__dci-cell">
+                  <span class="stock-alerts__dci">
+                    {{ med.dci }}
+                  </span>
+                </td>
 
-            <span
-              class="stock-alert-item__status"
-              [attr.data-level]="med.stockLevel"
-            >
-              {{ getStockLevelLabel(med.stockLevel) }}
-            </span>
-          </div>
-        </article>
-      }
+                <td class="stock-alerts__forme-cell">
+                  <span class="stock-alerts__forme">
+                    {{ med.forme }}
+                  </span>
+                </td>
+
+                <td class="stock-alerts__threshold-cell">
+                  <span class="stock-alerts__threshold">
+                    {{ med.threshold }}
+                  </span>
+                </td>
+
+                <td class="stock-alerts__quantity-cell">
+                  <span
+                    class="stock-alerts__quantity"
+                    [class.stock-alerts__quantity--critical]="med.stockLevel === 'rupture'"
+                  >
+                    {{ med.quantity }}
+                  </span>
+                </td>
+
+                <td class="stock-alerts__level-cell">
+                  <app-stock-status-badge [level]="med.stockLevel" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 }

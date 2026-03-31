@@ -56,7 +56,6 @@ export class AssistantService {
       ...payload,
       id:         `ast-${Date.now()}`,
       pharmacyId: 'ph-1',
-      isActive:   true,
       createdAt:  new Date().toISOString(),
     };
     this.items.push(newItem);

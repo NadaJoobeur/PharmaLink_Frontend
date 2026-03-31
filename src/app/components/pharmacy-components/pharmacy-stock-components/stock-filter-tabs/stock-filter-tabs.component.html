@@ -10,10 +10,6 @@
       <span
         class="stock-filter-tabs__count"
         [class.stock-filter-tabs__count--active]="isActive(filter.key)"
-        [class.stock-filter-tabs__count--disponible]="!isActive(filter.key) && filter.key === 'disponible'"
-        [class.stock-filter-tabs__count--faible]="!isActive(filter.key) && filter.key === 'faible'"
-        [class.stock-filter-tabs__count--rupture]="!isActive(filter.key) && filter.key === 'rupture'"
-        [class.stock-filter-tabs__count--all]="!isActive(filter.key) && filter.key === 'all'"
       >
         {{ getCount(filter.key) }}
       </span>

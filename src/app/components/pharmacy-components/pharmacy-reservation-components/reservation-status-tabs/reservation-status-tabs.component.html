@@ -10,7 +10,10 @@
 
       <span
         class="status-tabs__count"
-        [class.status-tabs__count--active]="activeStatus() === tab.value"
+        [ngClass]="[
+          'status-tabs__count--' + tab.value,
+          activeStatus() === tab.value ? 'status-tabs__count--active' : ''
+        ]"
       >
         {{ tab.count }}
       </span>

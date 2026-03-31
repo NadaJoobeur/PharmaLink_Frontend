@@ -14,12 +14,12 @@
 
   &__header {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr 1fr 1fr 0.9fr;
+    grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr 1fr 1fr 1.3fr;
     align-items: center;
     padding: 0 $spacing-lg;
     background-color: $gray-50;
     border-bottom: 1px solid $gray-200;
-    min-width: 720px;
+    min-width: 800px;
   }
 
   &__head-cell {
@@ -39,6 +39,6 @@
   &__body {
     display: flex;
     flex-direction: column;
-    min-width: 720px;
+    min-width: 800px;
   }
 }

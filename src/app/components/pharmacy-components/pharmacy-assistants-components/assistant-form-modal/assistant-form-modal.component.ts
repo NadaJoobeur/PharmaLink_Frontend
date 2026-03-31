@@ -12,6 +12,7 @@ interface AssistantForm {
   prenom:      FormControl<string>;
   email:       FormControl<string>;
   phone:       FormControl<string>;
+  isActive:    FormControl<boolean>;
 }
 
 @Component({
@@ -41,6 +42,7 @@ export class AssistantFormModalComponent {
     prenom: this.fb.nonNullable.control('', Validators.required),
     email:  this.fb.nonNullable.control('', [Validators.required, Validators.email]),
     phone:  this.fb.nonNullable.control('', Validators.required),
+    isActive: this.fb.nonNullable.control(true),
   });
 
   readonly modalTitle  = computed(() => this.isNew() ? 'Nouvel assistant'       : 'Modifier l\'assistant');
@@ -55,7 +57,7 @@ export class AssistantFormModalComponent {
       if (!visible) return;
 
       if (isNew || !ast) {
-        this.form.reset({ nom: '', prenom: '', email: '', phone: '' });
+        this.form.reset({ nom: '', prenom: '', email: '', phone: '', isActive: true });
         this.selectedPermissions = ['reservations', 'notifications'];
         return;
       }
@@ -65,6 +67,7 @@ export class AssistantFormModalComponent {
         prenom: ast.prenom,
         email:  ast.email,
         phone:  ast.phone,
+        isActive: ast.isActive,
       });
       this.selectedPermissions = [...ast.permissions];
     });
@@ -99,6 +102,7 @@ export class AssistantFormModalComponent {
       email:       raw.email.trim(),
       phone:       raw.phone.trim(),
       permissions: [...this.selectedPermissions],
+      isActive:    raw.isActive,
     });
   }
 

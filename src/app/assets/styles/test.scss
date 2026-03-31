@@ -1,0 +1,41 @@
+// ─── Primary (teal) ──────────────────────────────────────────────────────────
+$primary-600:      #219ca3;   // sidebar base, main brand
+$primary-500:      #27b2ba;   // lighter interactive
+$primary-700:      #1a8a91;   // active/pressed
+$primary-100:      #e0f5f6;   // tint backgrounds
+$primary-200:      #b3e5e8;   // borders on tint bg
+
+// ─── Success (confirmed / accepted) ──────────────────────────────────────────
+$success-600:      #2a9d72;   // data ink, badge bg
+$success-700:      #228060;   // pressed / dark label
+$success-100:      #e0f5ed;   // badge / chip background
+$success-200:      #a8dfc8;   // border on tint
+
+// ─── Warning (pending) ────────────────────────────────────────────────────────
+$warning-600:      #d4a843;   // data ink, badge bg
+$warning-700:      #b08a2e;   // dark label
+$warning-100:      #fdf3db;   // badge background
+$warning-200:      #f0d48a;   // border on tint
+
+// ─── Error / cancelled (replaces salmon/red) ──────────────────────────────────
+// Muted violet — complementary to teal, soft, non-aggressive
+$error-600:        #8b7ba8;   // data ink, badge bg  ← replaces #fca5a5
+$error-700:        #6f5f8e;   // dark label
+$error-100:        #ede9f5;   // badge background
+$error-200:        #c9bfe0;   // border on tint
+
+// ─── Neutrals ─────────────────────────────────────────────────────────────────
+$text-primary:     #0f1f2e;
+$text-secondary:   #3d5166;
+$text-muted:       #7a92a8;
+
+$surface:          #ffffff;
+$surface-secondary:#f4f8f9;   // cold blue-gray tint, pairs with teal
+$border-color:     #dce8ea;   // teal-tinted neutral border
+
+$bg-page:          #eef4f5;   // page background, teal-tinted
+
+// ─── Semantic aliases (use these in components) ───────────────────────────────
+$teal-600:         $primary-600;
+$teal-100:         $primary-100;
+

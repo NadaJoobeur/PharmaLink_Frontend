@@ -136,6 +136,55 @@
     margin-top: $spacing-sm;
   }
 
+  &__status-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  &__status-copy {
+    min-width: 0;
+  }
+
+  &__status-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__status-desc {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: $text-muted;
+  }
+
+  &__status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  &__status-radio {
+    accent-color: $teal-600;
+    margin: 0;
+  }
+
+  &__status-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-700;
+  }
+
   &__btn {
     flex: 1;
     padding: 10px;
@@ -165,5 +214,14 @@
     color: $text-muted;
     text-align: center;
     margin: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  .ast-modal {
+    &__row {
+      grid-template-columns: 1fr;
+    }
+
   }
 }

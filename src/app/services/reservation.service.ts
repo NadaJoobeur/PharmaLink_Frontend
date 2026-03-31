@@ -70,7 +70,7 @@ const MOCK_RESERVATIONS: Reservation[] = [
       { medicationId: 'med-1', name: 'Doliprane 1000mg',   dosage: '1000mg', quantity: 2 },
       { medicationId: 'med-2', name: 'Amoxicilline 500mg', dosage: '500mg',  quantity: 1 },
     ],
-    status:        ReservationStatus.EnAttente,
+    status:        ReservationStatus.Recuperee,
     hasOrdonnance: true,
     notes:         'Patient allergique à la pénicilline — vérifier avant dispensation.',
     createdAt:     '2026-03-24T09:15:00.000Z',
@@ -104,7 +104,7 @@ const MOCK_RESERVATIONS: Reservation[] = [
     medications: [
       { medicationId: 'med-3', name: 'Ibuprofène 400mg', dosage: '400mg', quantity: 3 },
     ],
-    status:        ReservationStatus.Refusee,
+    status:        ReservationStatus.Expiree,
     hasOrdonnance: false,
     notes:         null,
     createdAt:     '2026-03-23T14:00:00.000Z',

@@ -49,15 +49,11 @@
   border-radius: 999px;
   font-size: 10px;
   font-weight: 600;
+  background-color: $gray-100;
+  color: $gray-600;
 
-  // État inactif — couleur neutre
-  &--all        { background-color: $gray-100;   color: $gray-600;    }
-
-  // États inactifs — couleurs sémantiques par type
-  &--disponible { background-color: $success-bg; color: $success;     }
-  &--faible     { background-color: $warning-bg; color: $warning;     }
-  &--rupture    { background-color: $danger-bg;  color: $warn;        }
-
-  // État actif — toujours teal peu importe le type
-  &--active     { background-color: $teal-600;   color: #fff;         }
+  &--active {
+    background-color: $teal-600;
+    color: #fff;
+  }
 }

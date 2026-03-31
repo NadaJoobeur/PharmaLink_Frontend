@@ -42,11 +42,15 @@ export class ReservationListComponent {
   }
 
   getMedNames(reservation: Reservation): string {
-    return reservation.medications.map(medication => medication.name).join(' + ');
+    return reservation.medications.map(medication => medication.name).join(' · ');
+  }
+
+  getOrdonnanceLabel(hasOrdonnance: boolean): string {
+    return hasOrdonnance ? 'Avec ordonnance' : 'Sans ordonnance';
   }
 
   timeAgo(isoDate: string): string {
-  return timeAgo(isoDate);
-}
+    return timeAgo(isoDate);
+  }
 }
 

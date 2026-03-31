@@ -26,12 +26,13 @@ export class TopbarComponent {
   readonly unreadCount = input<number>(0);
   readonly menuToggle = output<void>();
 
-  readonly pharmacistName = 'Dr. Hassan El Fassi';
+  readonly pharmacistName = 'Dr. Ahmed Ben Ali';
   readonly pharmacistEmail = 'pharmacien.demo@pharmalink.tn';
   readonly pharmacistRole = 'Pharmacien';
   readonly pharmacyName = 'Pharmacie Al Amal';
 
   readonly profileOpen = signal(false);
+  readonly currentDateLabel = this.formatCurrentDate();
 
   readonly initials = computed(() => {
     const parts = this.pharmacistName.trim().split(' ').filter(Boolean);
@@ -40,6 +41,16 @@ export class TopbarComponent {
       .map(part => part[0]?.toUpperCase() ?? '')
       .join('');
   });
+
+  private formatCurrentDate(): string {
+    const formatted = new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    }).format(new Date());
+
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  }
 
   onMenuToggle(): void {
     this.menuToggle.emit();

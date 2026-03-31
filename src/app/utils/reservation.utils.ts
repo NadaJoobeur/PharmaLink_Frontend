@@ -20,12 +20,12 @@ export interface StatusColors {
 
 export function getStatusColor(status: ReservationStatus): StatusColors {
   const colors: Record<ReservationStatus, StatusColors> = {
-    [ReservationStatus.EnAttente]: { bg: '#EFF6FF', text: '#1D4ED8', dot: '#3B82F6' },
-    [ReservationStatus.Confirmee]: { bg: '#ECFDF5', text: '#15803D', dot: '#22C55E' },
-    [ReservationStatus.Refusee]:   { bg: '#FEF2F2', text: '#B91C1C', dot: '#EF4444' },
-    [ReservationStatus.Recuperee]: { bg: '#F0FDF4', text: '#166534', dot: '#16A34A' },
-    [ReservationStatus.Expiree]:   { bg: '#FFFBEB', text: '#B45309', dot: '#F59E0B' },
-    [ReservationStatus.Annulee]:   { bg: '#F9FAFB', text: '#6B7280', dot: '#9CA3AF' },
+    [ReservationStatus.EnAttente]: { bg: '#FEF3C7', text: '#D97706', dot: '#D97706' },
+    [ReservationStatus.Confirmee]: { bg: '#DCFCE7', text: '#16A34A', dot: '#16A34A' },
+    [ReservationStatus.Refusee]:   { bg: '#FEE2E2', text: '#DC2626', dot: '#DC2626' },
+    [ReservationStatus.Recuperee]: { bg: '#CCFBF1', text: '#0F766E', dot: '#0F766E' },
+    [ReservationStatus.Expiree]:   { bg: '#FEE2E2', text: '#DC2626', dot: '#DC2626' },
+    [ReservationStatus.Annulee]:   { bg: '#F3F4F6', text: '#6B7280', dot: '#9CA3AF' },
   };
   return colors[status];
 }

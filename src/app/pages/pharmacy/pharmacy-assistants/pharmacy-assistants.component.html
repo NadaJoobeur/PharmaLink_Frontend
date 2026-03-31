@@ -1,18 +1,13 @@
 <div class="assistants-page">
-
-  <!-- Header -->
   <div class="assistants-page__header">
     <div>
       <h1 class="assistants-page__title">Gestion des assistants</h1>
       <p class="assistants-page__subtitle">
-        Créez et gérez les comptes de vos assistants
+        Creez et gerez les comptes de vos assistants
       </p>
     </div>
-    <button type="button" class="assistants-page__add-btn"
-            (click)="facade.openAdd()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
+    <button type="button" class="assistants-page__add-btn" (click)="facade.openAdd()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"/>
         <line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
@@ -20,37 +15,26 @@
     </button>
   </div>
 
-  <!-- Error -->
   @if (facade.error(); as err) {
     <div class="assistants-page__error">{{ err }}</div>
   }
 
-  <!-- Loading -->
   @if (facade.isLoading()) {
     <div class="assistants-page__loading">
       <div class="assistants-page__spinner"></div>
     </div>
   }
 
-  <!-- Grille -->
   @if (!facade.isLoading()) {
     @if (!facade.isEmpty()) {
-      <div class="assistants-page__grid">
-        @for (assistant of facade.assistants(); track assistant.id) {
-          <app-assistant-card
-            [assistant]="assistant"
-            (edit)="onEdit($event)"
-            (toggleActive)="facade.toggleActive($event)"
-            (delete)="onDelete($event)"
-          />
-        }
-      </div>
+      <app-assistant-table
+        [assistants]="facade.assistants()"
+        (edit)="onEdit($event)"
+        (delete)="onDelete($event)"
+      />
     } @else {
-      <!-- Empty state inline -->
       <div class="assistants-page__empty">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="1.5"
-             stroke-linecap="round" stroke-linejoin="round">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
           <circle cx="9" cy="7" r="4"/>
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
@@ -58,13 +42,12 @@
         </svg>
         <p class="assistants-page__empty-title">Aucun assistant</p>
         <p class="assistants-page__empty-sub">
-          Ajoutez votre premier assistant pour déléguer les tâches
+          Ajoutez votre premier assistant pour deleguer les taches
         </p>
       </div>
     }
   }
 
-  <!-- Modal ajout -->
   <app-assistant-form-modal
     [visible]="facade.showAddModal()"
     [assistant]="null"
@@ -73,7 +56,6 @@
     (cancelled)="facade.closeAdd()"
   />
 
-  <!-- Modal édition -->
   <app-assistant-form-modal
     [visible]="facade.showEditModal()"
     [assistant]="facade.selectedAssistant()"
@@ -82,12 +64,10 @@
     (cancelled)="facade.closeEdit()"
   />
 
-  <!-- Modal suppression -->
   <app-delete-confirm-modal
     [visible]="facade.showDeleteModal()"
     [assistantName]="facade.selectedName()"
     (confirmed)="facade.confirmDelete()"
     (cancelled)="facade.closeDelete()"
   />
-
 </div>

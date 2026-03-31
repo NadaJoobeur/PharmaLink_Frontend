@@ -20,6 +20,7 @@ export class StockFacade {
 
   readonly showDetailModal = signal<boolean>(false);
   readonly showFormModal = signal<boolean>(false);
+  readonly showDeleteModal = signal<boolean>(false);
   readonly isNew = signal<boolean>(true);
 
   readonly loading = signal<boolean>(false);
@@ -130,11 +131,23 @@ export class StockFacade {
     this.isNew.set(false);
 
     this.showDetailModal.set(false);
+    this.showDeleteModal.set(false);
     this.showFormModal.set(true);
   }
 
   closeForm(): void {
     this.showFormModal.set(false);
+  }
+
+  openDelete(item: StockAlertItem): void {
+    this.selectedMedication.set(item);
+    this.showDetailModal.set(false);
+    this.showFormModal.set(false);
+    this.showDeleteModal.set(true);
+  }
+
+  closeDelete(): void {
+    this.showDeleteModal.set(false);
   }
 
   // ----------------------------
@@ -209,6 +222,7 @@ export class StockFacade {
         this.selectedMedication.set(null);
         this.showDetailModal.set(false);
         this.showFormModal.set(false);
+        this.showDeleteModal.set(false);
         this.loading.set(false);
       },
       error: () => {

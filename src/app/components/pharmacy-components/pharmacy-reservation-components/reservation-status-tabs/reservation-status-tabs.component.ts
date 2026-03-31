@@ -9,9 +9,11 @@ import {
   ReservationStatus,
   ReservationStatusTab
 } from '../../../../models/reservation-status-tabs.model';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-reservation-status-tabs',
+  imports: [CommonModule],
   standalone: true,
   templateUrl: './reservation-status-tabs.component.html',
   styleUrl: './reservation-status-tabs.component.scss',

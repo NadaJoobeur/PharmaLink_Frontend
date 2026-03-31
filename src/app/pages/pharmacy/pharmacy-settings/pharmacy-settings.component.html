@@ -22,15 +22,10 @@
     </div>
   }
 
-  <form
-    class="pharmacy-settings__form"
-    [formGroup]="form"
-    (ngSubmit)="onSubmit()"
-  >
-    <app-settings-section-card
-      [title]="'Informations générales'"
-      [icon]="'building'"
-    >
+  <form class="pharmacy-settings__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <!-- Informations générales -->
+    <app-settings-section-card title="Informations générales" icon="building">
       <div class="form-grid form-grid--one">
         <div class="form-field">
           <label class="form-label" for="name">Nom de la pharmacie</label>
@@ -41,6 +36,7 @@
             formControlName="name"
             placeholder="Ex : Pharmacie Al Amal"
           />
+          <p class="form-hint">Indiquez le nom officiel de votre pharmacie.</p>
           @if (hasError('name')) {
             <p class="form-error">Le nom est obligatoire.</p>
           }
@@ -53,7 +49,11 @@
             class="form-input form-input--textarea"
             rows="3"
             formControlName="description"
+            placeholder="Ex : Pharmacie moderne au cœur de Tunis, offrant un service de qualité..."
           ></textarea>
+          <p class="form-hint">
+            Décrivez brièvement votre pharmacie, vos services ou vos spécialités.
+          </p>
           @if (hasError('description')) {
             <p class="form-error">La description est obligatoire.</p>
           }
@@ -61,7 +61,8 @@
       </div>
     </app-settings-section-card>
 
-    <app-settings-section-card [title]="'Contact'" [icon]="'phone'">
+    <!-- Contact -->
+    <app-settings-section-card title="Contact" icon="phone">
       <div class="form-grid form-grid--two">
         <div class="form-field">
           <label class="form-label" for="phone">Téléphone</label>
@@ -70,20 +71,24 @@
             class="form-input"
             type="tel"
             formControlName="phone"
+            placeholder="Ex : +216 71 234 567"
           />
+          <p class="form-hint">Saisissez le numéro de téléphone principal de la pharmacie.</p>
           @if (hasError('phone')) {
             <p class="form-error">Le téléphone est obligatoire.</p>
           }
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="email">Email</label>
+          <label class="form-label" for="email">Adresse e-mail</label>
           <input
             id="email"
             class="form-input"
             type="email"
             formControlName="email"
+            placeholder="Ex : contact@pharmacie-amal.tn"
           />
+          <p class="form-hint">Indiquez l’adresse e-mail professionnelle de la pharmacie.</p>
           @if (hasError('email')) {
             <p class="form-error">Veuillez saisir un email valide.</p>
           }
@@ -91,20 +96,20 @@
       </div>
     </app-settings-section-card>
 
-    <app-settings-section-card [title]="'Localisation'" [icon]="'map-pin'">
+    <!-- Localisation -->
+    <app-settings-section-card title="Localisation" icon="map-pin">
       <div class="form-grid form-grid--one">
         <div class="form-grid form-grid--address-top">
           <div class="form-field">
-            <label class="form-label" for="buildingNumber">
-              Numéro bâtiment
-            </label>
+            <label class="form-label" for="buildingNumber">Numéro du bâtiment</label>
             <input
               id="buildingNumber"
               class="form-input"
               type="text"
               formControlName="buildingNumber"
-              placeholder="Ex : 45"
+              placeholder="Ex : 12"
             />
+            <p class="form-hint">Indiquez le numéro du local ou de l’immeuble.</p>
           </div>
 
           <div class="form-field form-field--span-2">
@@ -114,8 +119,9 @@
               class="form-input"
               type="text"
               formControlName="street"
-              placeholder="Ex : Bd Mohammed V"
+              placeholder="Ex : Av. Habib Bourguiba"
             />
+            <p class="form-hint">Saisissez le nom de la rue ou de l’avenue.</p>
             @if (hasError('street')) {
               <p class="form-error">La rue est obligatoire.</p>
             }
@@ -130,7 +136,9 @@
               class="form-input"
               type="text"
               formControlName="city"
+              placeholder="Ex : Tunis"
             />
+            <p class="form-hint">Indiquez la ville où se situe la pharmacie.</p>
             @if (hasError('city')) {
               <p class="form-error">La ville est obligatoire.</p>
             }
@@ -143,7 +151,9 @@
               class="form-input"
               type="text"
               formControlName="postalCode"
+              placeholder="Ex : 1001"
             />
+            <p class="form-hint">Saisissez le code postal de la zone.</p>
             @if (hasError('postalCode')) {
               <p class="form-error">Le code postal est obligatoire.</p>
             }
@@ -157,8 +167,9 @@
             class="form-input"
             type="text"
             formControlName="pays"
-            placeholder="Ex : Maroc"
+            placeholder="Ex : Tunisie"
           />
+          <p class="form-hint">Indiquez le pays où la pharmacie est enregistrée.</p>
           @if (hasError('pays')) {
             <p class="form-error">Le pays est obligatoire.</p>
           }
@@ -167,26 +178,27 @@
         <div class="address-preview">
           <p class="address-preview__label">Adresse complète</p>
           <p class="address-preview__value">
-            {{ fullAddressPreview() || 'Aperçu de l’adresse...' }}
+            {{ fullAddressPreview() || 'Aperçu de l\'adresse...' }}
           </p>
         </div>
       </div>
     </app-settings-section-card>
 
-    <app-settings-section-card
-      [title]="'Horaires d’ouverture'"
-      [icon]="'clock'"
-    >
+    <!-- Horaires -->
+    <app-settings-section-card title="Horaires d'ouverture" icon="clock">
       <div class="form-grid form-grid--one">
         <div class="form-field">
-          <label class="form-label" for="openingHours">Horaires</label>
+          <label class="form-label" for="openingHours">Horaires d’ouverture</label>
           <input
             id="openingHours"
             class="form-input"
             type="text"
             formControlName="openingHours"
+            placeholder="Ex : 08:00 - 22:00"
           />
-          <p class="form-hint">Format : HH:MM - HH:MM (ex : 08:00 - 22:00)</p>
+          <p class="form-hint">
+            Indiquez les heures d’ouverture et de fermeture. Format : HH:MM - HH:MM
+          </p>
           @if (hasError('openingHours')) {
             <p class="form-error">Les horaires sont obligatoires.</p>
           }
@@ -201,15 +213,16 @@
           type="submit"
           [disabled]="facade.isSaving()"
         >
-          <span aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3H15L19 7V19C19 20.1 18.1 21 17 21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M9 3V8H15V3M9 17H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3H15L19 7V19C19 20.1 18.1 21 17 21Z"
+                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 3V8H15V3M9 17H15"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           {{ facade.isSaving() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
         </button>
       </div>
     }
+
   </form>
 </section>

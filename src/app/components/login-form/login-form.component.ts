@@ -1,42 +1,47 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
+export interface LoginSubmitPayload {
+  readonly email: string;
+  readonly password: string;
+  readonly rememberMe: boolean;
+}
 
 @Component({
   selector: 'app-login-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login-form.component.html',
-  styleUrl: './login-form.component.scss'
+  styleUrl: './login-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginFormComponent {
-  loginForm: FormGroup;
-  showPassword = false;
-  loading = false;
-  error: string | null = null;
+  private readonly formBuilder = inject(NonNullableFormBuilder);
 
-  constructor(private fb: FormBuilder) {
+  readonly loading = input<boolean>(false);
+  readonly error = input<string | null>(null);
+  readonly loginSubmitted = output<LoginSubmitPayload>();
+  readonly showPassword = signal(false);
 
-    this.loginForm = this.fb.group({
-      email: [''],
-      password: [''],
+  readonly loginForm = this.formBuilder.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required]],
       rememberMe: [false]
     });
 
+  togglePassword(): void {
+    this.showPassword.update((value) => !value);
   }
 
-  togglePassword() {
-    this.showPassword = !this.showPassword;
-  }
+  onSubmit(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
 
-  onSubmit() {
-
-    if (this.loginForm.invalid) return;
-
-    console.log(this.loginForm.value);
-
+    this.loginSubmitted.emit(this.loginForm.getRawValue());
   }
 }
 

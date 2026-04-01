@@ -1,0 +1,41 @@
+<div class="patient-shell">
+  <app-patient-mobile-header
+    [activeTitle]="activeTitle()"
+    [unreadCount]="unreadCount()"
+    (menuClicked)="toggleMobileMenu()"
+  ></app-patient-mobile-header>
+
+  <aside class="patient-shell__sidebar">
+    <app-patient-sidebar
+      [navItems]="navItems"
+      [currentPath]="currentPath()"
+      [unreadCount]="unreadCount()"
+      (logoutClicked)="logout()"
+    ></app-patient-sidebar>
+  </aside>
+
+  <aside class="patient-shell__drawer" [class.patient-shell__drawer--open]="mobileMenuOpen()">
+    <app-patient-sidebar
+      [mobile]="true"
+      [navItems]="navItems"
+      [currentPath]="currentPath()"
+      [unreadCount]="unreadCount()"
+      (navItemSelected)="closeMobileMenu()"
+      (closeClicked)="closeMobileMenu()"
+      (logoutClicked)="logout()"
+    ></app-patient-sidebar>
+  </aside>
+
+  @if (mobileMenuOpen()) {
+    <button
+      type="button"
+      class="patient-shell__backdrop"
+      aria-label="Close patient menu"
+      (click)="closeMobileMenu()"
+    ></button>
+  }
+
+  <main class="patient-shell__content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

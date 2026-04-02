@@ -5,26 +5,14 @@ import { EditPersonalInfoFormComponent } from './components/edit-personal-info-f
 import { EditPersonalInfoFacade } from './edit-personal-info.facade';
 
 @Component({
+  styleUrl: './patient-edit-personal-info-page.component.scss',
   selector: 'app-patient-edit-personal-info-page',
   standalone: true,
   imports: [ReactiveFormsModule, EditPersonalInfoFormComponent],
-  template: `
-    <app-edit-personal-info-form
-      [form]="facade.form"
-      [isSaving]="facade.isSaving()"
-      [passwordError]="facade.passwordError()"
-      [passwordSuccess]="facade.passwordSuccess()"
-      [showPasswords]="facade.showPasswords()"
-      [passwordStrength]="facade.passwordStrength()"
-      [passwordMatchState]="facade.passwordMatchState()"
-      [confirmBorderColor]="facade.confirmBorderColor()"
-      (saveClicked)="facade.save()"
-      (cancelClicked)="facade.cancel()"
-      (passwordToggleClicked)="facade.togglePasswordVisibility($event)"
-    />
-  `,
+  templateUrl: './patient-edit-personal-info-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PatientEditPersonalInfoPageComponent {
   protected readonly facade = inject(EditPersonalInfoFacade);
 }
+

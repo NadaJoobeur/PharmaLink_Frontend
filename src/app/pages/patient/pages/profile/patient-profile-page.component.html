@@ -1,0 +1,40 @@
+
+    <div class="patient-profile">
+      <header>
+        <h2>Profil</h2>
+
+        <div class="patient-profile__identity">
+          <span>{{ initials() }}</span>
+          <div>
+            <h3>{{ facade.userName }}</h3>
+            <p>sarah.martin&#64;email.com</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="patient-profile__body">
+        @for (section of sections; track section.title) {
+          <article class="patient-profile__section">
+            <p class="patient-profile__section-title">{{ section.title }}</p>
+            <div class="patient-profile__menu">
+              @for (item of section.items; track item.label; let idx = $index) {
+                <button
+                  type="button"
+                  [class.patient-profile__menu-item--last]="idx === section.items.length - 1"
+                  (click)="onMenuItemClick(item)"
+                >
+                  <span [style.backgroundColor]="item.color + '15'">
+                    <lucide-icon [img]="item.icon" [size]="16" [style.color]="item.color" />
+                  </span>
+                  <strong>{{ item.label }}</strong>
+                  <lucide-icon [img]="chevronRightIcon" [size]="16" />
+                </button>
+              }
+            </div>
+          </article>
+        }
+
+        <p class="patient-profile__footer">PharmaLink v1.0.0 &mdash; Vos donn&eacute;es sont prot&eacute;g&eacute;es</p>
+      </section>
+    </div>
+  

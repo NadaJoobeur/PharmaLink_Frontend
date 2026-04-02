@@ -1,0 +1,62 @@
+
+    <div class="patient-history">
+      <header>
+        <h2>Historique</h2>
+        <div class="patient-history__filters">
+          @for (option of filterOptions; track option.value) {
+            <button
+              type="button"
+              [class.patient-history__filter--active]="selectedFilter() === option.value"
+              (click)="selectedFilter.set(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      </header>
+
+      <section class="patient-history__body">
+        @if (filteredReservations().length === 0) {
+          <div class="patient-history__empty">
+            <span><lucide-icon [img]="inboxIcon" [size]="28" /></span>
+            <p>Aucune r&eacute;servation</p>
+            <small>
+              @if (selectedFilter() === 'all') {
+                Vos r&eacute;servations appara&icirc;tront ici
+              } @else {
+                Aucune r&eacute;servation avec ce statut
+              }
+            </small>
+          </div>
+        } @else {
+          <div class="patient-history__grid">
+            @for (reservation of filteredReservations(); track reservation.id) {
+              <button type="button" class="patient-history__card" (click)="openReservation(reservation.id)">
+                <div class="patient-history__head">
+                  <div>
+                    <lucide-icon [img]="packageIcon" [size]="16" />
+                    <span>{{ facade.getPharmacyNameById(reservation.pharmacyId) }}</span>
+                  </div>
+                  <app-status-badge [status]="reservation.status" size="sm" />
+                </div>
+
+                <p class="patient-history__meds">
+                  @for (medication of reservation.medications; track medication.medicationId; let idx = $index) {
+                    <span>
+                      {{ facade.getMedicationNameById(medication.medicationId) }} x{{ medication.quantity }}
+                      @if (idx < reservation.medications.length - 1) {, }
+                    </span>
+                  }
+                </p>
+
+                <div class="patient-history__foot">
+                  <span><lucide-icon [img]="clockIcon" [size]="12" />{{ formatDate(reservation.createdAt) }}</span>
+                  <lucide-icon [img]="chevronRightIcon" [size]="16" class="patient-history__arrow" />
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  

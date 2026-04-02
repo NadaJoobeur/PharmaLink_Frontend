@@ -1,0 +1,284 @@
+
+    <div class="edit-personal-info">
+      <header class="edit-personal-info__header">
+        <div class="edit-personal-info__header-row">
+          <button
+            type="button"
+            class="edit-personal-info__back-btn"
+            (click)="cancelClicked.emit()"
+            aria-label="Retour au profil"
+          >
+            <lucide-icon [img]="chevronLeftIcon" [size]="20" />
+          </button>
+          <h2>Modifier Informations Personnelles</h2>
+        </div>
+      </header>
+
+      <form class="edit-personal-info__content" [formGroup]="form()" (ngSubmit)="saveClicked.emit()">
+        <section class="edit-personal-info__section">
+          <app-edit-personal-info-section-header
+            [icon]="userIcon"
+            title="Identit&eacute;"
+            description="Vos informations civiles de base"
+          />
+          <div class="edit-personal-info__card">
+            <div class="edit-personal-info__two-columns">
+              <app-edit-personal-info-field label="Pr&eacute;nom">
+                <app-edit-personal-info-input-wrapper [icon]="userIcon">
+                  <input
+                    type="text"
+                    formControlName="firstName"
+                    class="edit-personal-info__input"
+                    placeholder="Pr&eacute;nom"
+                  />
+                </app-edit-personal-info-input-wrapper>
+              </app-edit-personal-info-field>
+
+              <app-edit-personal-info-field label="Nom">
+                <app-edit-personal-info-input-wrapper [icon]="userIcon">
+                  <input
+                    type="text"
+                    formControlName="lastName"
+                    class="edit-personal-info__input"
+                    placeholder="Nom"
+                  />
+                </app-edit-personal-info-input-wrapper>
+              </app-edit-personal-info-field>
+            </div>
+
+            <app-edit-personal-info-field label="Date de naissance">
+              <app-edit-personal-info-input-wrapper [icon]="calendarIcon">
+                <input type="date" formControlName="birthDate" class="edit-personal-info__input" />
+              </app-edit-personal-info-input-wrapper>
+            </app-edit-personal-info-field>
+          </div>
+        </section>
+
+        <section class="edit-personal-info__section">
+          <app-edit-personal-info-section-header
+            [icon]="contactIcon"
+            title="Coordonn&eacute;es"
+            description="Email et num&eacute;ro de t&eacute;l&eacute;phone"
+          />
+          <div class="edit-personal-info__card">
+            <app-edit-personal-info-field label="Email">
+              <app-edit-personal-info-input-wrapper [icon]="mailIcon">
+                <input
+                  type="email"
+                  formControlName="email"
+                  class="edit-personal-info__input"
+                  placeholder="votre@email.com"
+                />
+              </app-edit-personal-info-input-wrapper>
+            </app-edit-personal-info-field>
+
+            <app-edit-personal-info-field label="T&eacute;l&eacute;phone">
+              <app-edit-personal-info-input-wrapper [icon]="phoneIcon">
+                <input
+                  type="tel"
+                  formControlName="phone"
+                  class="edit-personal-info__input"
+                  placeholder="+33 6 00 00 00 00"
+                />
+              </app-edit-personal-info-input-wrapper>
+            </app-edit-personal-info-field>
+          </div>
+        </section>
+
+        <section class="edit-personal-info__section">
+          <app-edit-personal-info-section-header
+            [icon]="homeIcon"
+            title="Adresse postale"
+            description="Votre domicile principal"
+          />
+          <div class="edit-personal-info__card">
+            <app-edit-personal-info-field label="Rue">
+              <app-edit-personal-info-input-wrapper [icon]="mapPinIcon">
+                <input
+                  type="text"
+                  formControlName="address"
+                  class="edit-personal-info__input"
+                  placeholder="Num&eacute;ro et rue"
+                />
+              </app-edit-personal-info-input-wrapper>
+            </app-edit-personal-info-field>
+
+            <div class="edit-personal-info__two-columns">
+              <app-edit-personal-info-field label="Code postal">
+                <div class="edit-personal-info__plain-input">
+                  <input
+                    type="text"
+                    formControlName="postalCode"
+                    class="edit-personal-info__input"
+                    placeholder="75000"
+                  />
+                </div>
+              </app-edit-personal-info-field>
+
+              <app-edit-personal-info-field label="Ville">
+                <div class="edit-personal-info__plain-input">
+                  <input
+                    type="text"
+                    formControlName="city"
+                    class="edit-personal-info__input"
+                    placeholder="Paris"
+                  />
+                </div>
+              </app-edit-personal-info-field>
+            </div>
+          </div>
+        </section>
+
+        <section class="edit-personal-info__section">
+          <app-edit-personal-info-section-header
+            [icon]="shieldCheckIcon"
+            title="S&eacute;curit&eacute; du compte"
+            description="Modifiez votre mot de passe de connexion"
+          />
+          <div class="edit-personal-info__card">
+            <app-edit-personal-info-field label="Mot de passe actuel">
+              <app-edit-personal-info-input-wrapper [icon]="lockIcon">
+                <input
+                  [type]="showPasswords().currentPassword ? 'text' : 'password'"
+                  formControlName="currentPassword"
+                  class="edit-personal-info__input"
+                  placeholder="........"
+                />
+                <button
+                  type="button"
+                  class="edit-personal-info__password-toggle"
+                  (click)="passwordToggleClicked.emit('currentPassword')"
+                  aria-label="Afficher ou masquer le mot de passe actuel"
+                >
+                  @if (showPasswords().currentPassword) {
+                    <lucide-icon [img]="eyeOffIcon" [size]="15" />
+                  } @else {
+                    <lucide-icon [img]="eyeIcon" [size]="15" />
+                  }
+                </button>
+              </app-edit-personal-info-input-wrapper>
+            </app-edit-personal-info-field>
+
+            <div class="edit-personal-info__divider"></div>
+
+            <app-edit-personal-info-field label="Nouveau mot de passe">
+              <app-edit-personal-info-input-wrapper [icon]="lockIcon">
+                <input
+                  [type]="showPasswords().newPassword ? 'text' : 'password'"
+                  formControlName="newPassword"
+                  class="edit-personal-info__input"
+                  placeholder="........"
+                />
+                <button
+                  type="button"
+                  class="edit-personal-info__password-toggle"
+                  (click)="passwordToggleClicked.emit('newPassword')"
+                  aria-label="Afficher ou masquer le nouveau mot de passe"
+                >
+                  @if (showPasswords().newPassword) {
+                    <lucide-icon [img]="eyeOffIcon" [size]="15" />
+                  } @else {
+                    <lucide-icon [img]="eyeIcon" [size]="15" />
+                  }
+                </button>
+              </app-edit-personal-info-input-wrapper>
+
+              @if (passwordStrength(); as strength) {
+                <div class="edit-personal-info__strength">
+                  <div class="edit-personal-info__strength-track">
+                    <div
+                      class="edit-personal-info__strength-fill"
+                      [style.width]="strength.width"
+                      [style.backgroundColor]="strength.color"
+                    ></div>
+                  </div>
+                  <p class="edit-personal-info__strength-text" [style.color]="strength.color">
+                    S&eacute;curit&eacute; : {{ strength.level }}
+                  </p>
+                </div>
+              }
+            </app-edit-personal-info-field>
+
+            <app-edit-personal-info-field label="Confirmer le nouveau mot de passe">
+              <app-edit-personal-info-input-wrapper [icon]="lockIcon" [borderColor]="confirmBorderColor()">
+                <input
+                  [type]="showPasswords().confirmPassword ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  class="edit-personal-info__input"
+                  placeholder="........"
+                />
+                <button
+                  type="button"
+                  class="edit-personal-info__password-toggle"
+                  (click)="passwordToggleClicked.emit('confirmPassword')"
+                  aria-label="Afficher ou masquer la confirmation du mot de passe"
+                >
+                  @if (showPasswords().confirmPassword) {
+                    <lucide-icon [img]="eyeOffIcon" [size]="15" />
+                  } @else {
+                    <lucide-icon [img]="eyeIcon" [size]="15" />
+                  }
+                </button>
+              </app-edit-personal-info-input-wrapper>
+
+              @if (passwordMatchState() === 'mismatch') {
+                <p class="edit-personal-info__match-text edit-personal-info__match-text--error">
+                  Les mots de passe ne correspondent pas.
+                </p>
+              }
+
+              @if (passwordMatchState() === 'match' && form().controls.newPassword.value.length > 0) {
+                <p class="edit-personal-info__match-text edit-personal-info__match-text--success">
+                  Les mots de passe correspondent.
+                </p>
+              }
+            </app-edit-personal-info-field>
+
+            @if (passwordError(); as errorMessage) {
+              <div class="edit-personal-info__feedback edit-personal-info__feedback--error">
+                <lucide-icon [img]="alertCircleIcon" [size]="15" />
+                <p class="edit-personal-info__feedback-text">{{ errorMessage }}</p>
+              </div>
+            }
+
+            @if (passwordSuccess()) {
+              <div class="edit-personal-info__feedback edit-personal-info__feedback--success">
+                <lucide-icon [img]="checkCircleIcon" [size]="15" />
+                <p class="edit-personal-info__feedback-text">Mot de passe mis &agrave; jour avec succ&egrave;s.</p>
+              </div>
+            }
+          </div>
+        </section>
+
+        <div class="edit-personal-info__actions">
+          <button
+            type="submit"
+            class="edit-personal-info__save-btn"
+            [class.edit-personal-info__save-btn--saving]="isSaving()"
+            [disabled]="isSaving()"
+          >
+            @if (isSaving()) {
+              Enregistrement&hellip;
+            } @else {
+              Enregistrer les modifications
+            }
+          </button>
+
+          <button
+            type="button"
+            class="edit-personal-info__cancel-btn"
+            (click)="cancelClicked.emit()"
+          >
+            Annuler
+          </button>
+        </div>
+
+        <aside class="edit-personal-info__notice" aria-label="Protection des donnees">
+          <p>
+            <strong>Protection des donn&eacute;es :</strong> Vos informations personnelles sont chiffr&eacute;es et
+            s&eacute;curis&eacute;es conform&eacute;ment au RGPD.
+          </p>
+        </aside>
+      </form>
+    </div>
+  

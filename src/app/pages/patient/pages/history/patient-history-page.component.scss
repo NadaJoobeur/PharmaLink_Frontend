@@ -1,0 +1,174 @@
+
+      .patient-history {
+        min-height: 100%;
+        background: #f8fffe;
+      }
+
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 20px 12px;
+      }
+
+      header h2 {
+        margin: 0;
+        color: #111827;
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .patient-history__filters {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 0 4px 4px;
+        margin-left: -4px;
+        margin-right: -4px;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      .patient-history__filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .patient-history__filters button {
+        border: none;
+        border-radius: 999px;
+        background: #f3f4f6;
+        color: #374151;
+        padding: 6px 14px;
+        font-size: 13px;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .patient-history__filter--active {
+        background: #0ea5a4 !important;
+        color: #ffffff !important;
+      }
+
+      .patient-history__body {
+        padding: 16px 20px 0;
+      }
+
+      .patient-history__empty {
+        padding: 64px 0;
+        display: grid;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .patient-history__empty span {
+        width: 64px;
+        height: 64px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        color: #9ca3af;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .patient-history__empty p {
+        margin: 0 0 4px;
+        color: #374151;
+      }
+
+      .patient-history__empty small {
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .patient-history__grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .patient-history__card {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        padding: 16px;
+        text-align: left;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+      }
+
+      .patient-history__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .patient-history__head > div {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #374151;
+        font-size: 14px;
+      }
+
+      .patient-history__head > div lucide-icon {
+        color: #0ea5a4;
+      }
+
+      .patient-history__meds {
+        margin: 8px 0 6px;
+        color: #6b7280;
+        font-size: 13px;
+      }
+
+      .patient-history__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .patient-history__foot span {
+        color: #9ca3af;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .patient-history__arrow {
+        color: #d1d5db;
+      }
+
+      @media (min-width: 640px) {
+        .patient-history__grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 2px solid #0ea5a4;
+        outline-offset: 1px;
+      }
+
+      @media (hover: hover) {
+        .patient-history__card:hover {
+          border-color: rgba(14, 165, 164, 0.35);
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-history__filters button:not(.patient-history__filter--active):hover {
+          background: #e5e7eb;
+        }
+      }
+
+      .patient-history__card:active {
+        background: #f3f4f6;
+      }
+    

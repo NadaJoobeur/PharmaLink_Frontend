@@ -1,0 +1,230 @@
+
+      .patient-home {
+        width: 100%;
+        padding: 24px 20px 0;
+      }
+
+      .patient-home__header p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .patient-home__header h2 {
+        margin: 0;
+        color: #111827;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      .patient-home__header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+
+      .patient-home__search-btn {
+        width: 100%;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #9ca3af;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+      }
+
+      .patient-home__tip {
+        width: 100%;
+        margin-bottom: 32px;
+        border: none;
+        border-radius: 16px;
+        padding: 20px;
+        background: linear-gradient(145deg, #0ea5a4, #0b8c8b);
+        color: #ffffff;
+        text-align: left;
+        box-shadow:
+          0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+      }
+
+      .patient-home__tip-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .patient-home__tip-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .patient-home__tip h3 {
+        margin: 0 0 2px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .patient-home__tip p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 14px;
+        line-height: 1.625;
+      }
+
+      .patient-home__tip-cta {
+        margin-left: auto;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        backdrop-filter: blur(4px);
+        transition: background-color 0.2s ease;
+      }
+
+      .patient-home__reservations {
+        margin-top: 0;
+        margin-bottom: 24px;
+      }
+
+      .patient-home__reservations-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .patient-home__reservations-head h3 {
+        margin: 0;
+        color: #111827;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .patient-home__reservations-head button {
+        border: none;
+        background: transparent;
+        color: #0ea5a4;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .patient-home__grid {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .patient-home__card {
+        width: 100%;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 16px;
+        background: #ffffff;
+        text-align: left;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+      }
+
+      .patient-home__card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .patient-home__card-head > div {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #374151;
+        font-size: 14px;
+      }
+
+      .patient-home__pharmacy-icon {
+        color: #0ea5a4;
+      }
+
+      .patient-home__meds {
+        margin: 0;
+        color: #6b7280;
+        font-size: 13px;
+      }
+
+      .patient-home__deadline {
+        margin: 6px 0 0;
+        color: #9ca3af;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      @media (min-width: 640px) {
+        .patient-home__grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (hover: hover) {
+        .patient-home__search-btn:hover,
+        .patient-home__card:hover {
+          border-color: rgba(14, 165, 164, 0.35);
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-home__tip:hover {
+          box-shadow:
+            0 20px 25px -5px rgba(0, 0, 0, 0.1),
+            0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-home__tip-cta:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .patient-home__search-btn:active,
+      .patient-home__card:active {
+        background: #f3f4f6;
+      }
+
+      .patient-home__tip:active {
+        transform: scale(0.98);
+      }
+
+      button:focus-visible {
+        outline: 2px solid #0ea5a4;
+        outline-offset: 1px;
+      }
+
+      .patient-home__search-btn span {
+        margin: 0;
+        font-size: 15px;
+      }
+    

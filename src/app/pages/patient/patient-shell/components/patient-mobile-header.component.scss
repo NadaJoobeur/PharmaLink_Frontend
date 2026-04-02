@@ -1,0 +1,107 @@
+
+      :host {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+      }
+
+      .patient-mobile-header {
+        min-height: 56px;
+        padding: 8px 16px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .patient-mobile-header__brand {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .patient-mobile-header__logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #0ea5a4;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      .patient-mobile-header__logo-svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+      }
+
+      .patient-mobile-header__menu,
+      .patient-mobile-header__notif {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #374151;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .patient-mobile-header__menu {
+        margin-left: -4px;
+      }
+
+      .patient-mobile-header__notif {
+        margin-left: auto;
+      }
+
+      .patient-mobile-header__title {
+        margin: 0;
+        color: #0ea5a4;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .patient-mobile-header__badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        min-width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        padding: 0 3px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #ffffff;
+        background: #dc2626;
+      }
+
+      @media (hover: hover) {
+        .patient-mobile-header__menu:hover,
+        .patient-mobile-header__notif:hover {
+          background: #f3f4f6;
+        }
+      }
+
+      @media (min-width: 768px) {
+        :host {
+          display: none;
+        }
+      }
+    

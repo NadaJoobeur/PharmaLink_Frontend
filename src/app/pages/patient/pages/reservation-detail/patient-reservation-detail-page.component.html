@@ -1,0 +1,112 @@
+
+    @if (reservation(); as reservation) {
+      <div class="patient-detail">
+        <header>
+          <button type="button" (click)="goBack()" aria-label="Retour">
+            <lucide-icon [img]="arrowLeftIcon" [size]="22" />
+          </button>
+          <h3>Detail reservation</h3>
+        </header>
+
+        <section class="patient-detail__body">
+          <div class="patient-detail__status">
+            <app-status-badge [status]="reservation.status" />
+            @if (reservation.hasOrdonnance) {
+              <span>
+                <lucide-icon [img]="fileTextIcon" [size]="11" />
+                Ordonnance
+              </span>
+            }
+          </div>
+
+          @if (pharmacy(); as pharmacy) {
+            <article class="patient-detail__card">
+              <div class="patient-detail__card-top">
+                <span><lucide-icon [img]="mapPinIcon" [size]="18" /></span>
+                <div>
+                  <h4>{{ pharmacy.name }}</h4>
+                  <p>{{ pharmacy.address }}</p>
+                  <small><lucide-icon [img]="phoneIcon" [size]="12" />{{ pharmacy.phone }}</small>
+                </div>
+                <button type="button" aria-label="Open navigation">
+                  <lucide-icon [img]="navigationIcon" [size]="16" />
+                </button>
+              </div>
+            </article>
+          }
+
+          @if (reservation.status === 'confirmed') {
+            <article class="patient-detail__warning">
+              <lucide-icon [img]="warningIcon" [size]="18" />
+              <p>Retrait avant le <strong>{{ formatDeadline(reservation.deadline) }}</strong></p>
+            </article>
+          }
+
+          @if (reservation.status === 'expired') {
+            <article class="patient-detail__warning">
+              <lucide-icon [img]="warningIcon" [size]="18" />
+              <p>Cette reservation a expire.</p>
+            </article>
+          }
+
+          <h4 class="patient-detail__section">Medicaments</h4>
+          <div class="patient-detail__meds">
+            @for (medication of reservation.medications; track medication.medicationId) {
+              <article>
+                <span><lucide-icon [img]="pillIcon" [size]="18" /></span>
+                <div>
+                  <p>{{ facade.getMedicationNameById(medication.medicationId) }}</p>
+                  <small>{{ medicationLabel(medication.medicationId) }}</small>
+                </div>
+                <strong>x{{ medication.quantity }}</strong>
+              </article>
+            }
+          </div>
+
+          <h4 class="patient-detail__section">Historique</h4>
+          <article class="patient-detail__timeline">
+            @for (entry of reservation.statusHistory; track entry.date + entry.status; let last = $last) {
+              <div class="patient-detail__timeline-row">
+                <span [class.patient-detail__timeline-dot--last]="last"></span>
+                <div>
+                  <p>{{ statusLabel(entry.status) }}</p>
+                  @if (entry.note) {
+                    <small>{{ entry.note }}</small>
+                  }
+                  <small>{{ formatTimelineDate(entry.date) }}</small>
+                </div>
+              </div>
+            }
+          </article>
+
+          @if (canCancel(reservation.status)) {
+            <button type="button" class="patient-detail__cancel" (click)="showCancelModal.set(true)">
+              Annuler la reservation
+            </button>
+          }
+        </section>
+
+        @if (showCancelModal()) {
+          <div class="patient-detail__modal-wrap" (click)="showCancelModal.set(false)">
+            <section class="patient-detail__modal" (click)="$event.stopPropagation()">
+              <div class="patient-detail__modal-head">
+                <h3>Annuler la reservation ?</h3>
+                <button type="button" (click)="showCancelModal.set(false)">
+                  <lucide-icon [img]="closeIcon" [size]="20" />
+                </button>
+              </div>
+              <p>Cette action est irreversible. La pharmacie sera informee de l'annulation.</p>
+              <div class="patient-detail__modal-actions">
+                <button type="button" (click)="showCancelModal.set(false)">Non, garder</button>
+                <button type="button" (click)="cancelReservation()">Oui, annuler</button>
+              </div>
+            </section>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="patient-detail-empty">
+        <p>Reservation introuvable</p>
+      </div>
+    }
+  

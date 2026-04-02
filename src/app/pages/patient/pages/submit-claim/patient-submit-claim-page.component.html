@@ -1,0 +1,138 @@
+
+    @if (status() === 'success') {
+      <div class="patient-submit-claim patient-submit-claim--success">
+        <header class="patient-submit-claim__header">
+          <div class="patient-submit-claim__header-row">
+            <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <lucide-icon [img]="chevronLeftIcon" [size]="20" />
+            </button>
+            <h2>Faire une r&eacute;clamation</h2>
+          </div>
+        </header>
+
+        <section class="patient-submit-claim__success-content">
+          <div class="patient-submit-claim__success-icon-wrap">
+            <lucide-icon [img]="checkCircleIcon" [size]="44" />
+          </div>
+          <h3>R&eacute;clamation envoy&eacute;e</h3>
+          <p>
+            Votre r&eacute;clamation a bien &eacute;t&eacute; enregistr&eacute;e. Notre &eacute;quipe vous r&eacute;pondra dans les
+            <span>48 heures ouvr&eacute;es</span>.
+          </p>
+          <div class="patient-submit-claim__success-note">
+            <p>Un email de confirmation vous a &eacute;t&eacute; envoy&eacute; &agrave; votre adresse enregistr&eacute;e.</p>
+          </div>
+          <button
+            type="button"
+            class="patient-submit-claim__submit patient-submit-claim__submit--success"
+            (click)="backToHelpCenter()"
+          >
+            Retour au centre d'aide
+          </button>
+        </section>
+      </div>
+    } @else {
+      <div class="patient-submit-claim">
+        <header class="patient-submit-claim__header">
+          <div class="patient-submit-claim__header-row">
+            <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <lucide-icon [img]="chevronLeftIcon" [size]="20" />
+            </button>
+            <h2>Faire une r&eacute;clamation</h2>
+          </div>
+        </header>
+
+        <div class="patient-submit-claim__body">
+          <div class="patient-submit-claim__banner">
+            <lucide-icon class="patient-submit-claim__banner-icon" [img]="alertTriangleIcon" [size]="18" />
+            <p>
+              D&eacute;crivez votre probl&egrave;me avec pr&eacute;cision. Notre &eacute;quipe traitera votre r&eacute;clamation dans les
+              <strong>48h ouvr&eacute;es</strong>.
+            </p>
+          </div>
+
+          <form class="patient-submit-claim__form" [formGroup]="form" (ngSubmit)="submit()">
+            <div>
+              <label>Type de r&eacute;clamation <span>*</span></label>
+
+              <div class="patient-submit-claim__select-wrap">
+                <button
+                  type="button"
+                  class="patient-submit-claim__select"
+                  [class.patient-submit-claim__select--open]="selectOpen()"
+                  [class.patient-submit-claim__select--error]="!!errors().type"
+                  (click)="selectOpen.set(!selectOpen())"
+                >
+                  @if (selectedLabel()) {
+                    <span>{{ selectedLabel() }}</span>
+                  } @else {
+                    <span class="patient-submit-claim__placeholder">S&eacute;lectionnez un type&hellip;</span>
+                  }
+                  <lucide-icon [img]="chevronDownIcon" [size]="16" [class.patient-submit-claim__chevron--open]="selectOpen()" />
+                </button>
+
+                @if (selectOpen()) {
+                  <div class="patient-submit-claim__options">
+                    @for (type of claimTypes; track type.value) {
+                      <button
+                        type="button"
+                        class="patient-submit-claim__option"
+                        [class.patient-submit-claim__option--selected]="form.controls.claimType.value === type.value"
+                        (click)="selectType(type.value)"
+                      >
+                        @if (form.controls.claimType.value === type.value) {
+                          <lucide-icon [img]="checkCircleIcon" [size]="14" class="patient-submit-claim__option-check" />
+                        }
+                        <span [class.patient-submit-claim__option-label--offset]="form.controls.claimType.value !== type.value">{{ type.label }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              @if (errors().type) {
+                <p class="patient-submit-claim__error">{{ errors().type }}</p>
+              }
+            </div>
+
+            <div>
+              <label>Description de la r&eacute;clamation <span>*</span></label>
+              <textarea
+                rows="6"
+                formControlName="claimText"
+                placeholder="D&eacute;crivez votre probl&egrave;me en d&eacute;tail : date de l'incident, nom de la pharmacie concern&eacute;e, ce qui s'est pass&eacute;&hellip;"
+                [class.patient-submit-claim__textarea--error]="!!errors().text"
+                (input)="clearTextError()"
+              ></textarea>
+              <div class="patient-submit-claim__textarea-meta">
+                @if (errors().text) {
+                  <p class="patient-submit-claim__error">{{ errors().text }}</p>
+                } @else {
+                  <span></span>
+                }
+                <small [class.patient-submit-claim__counter--ok]="textCount() >= 20">{{ textCount() }} / 1000</small>
+              </div>
+            </div>
+
+            <div class="patient-submit-claim__privacy-note">
+              <lucide-icon class="patient-submit-claim__privacy-icon" [img]="messageSquareWarningIcon" [size]="16" />
+              <p>
+                Vos donn&eacute;es sont trait&eacute;es conform&eacute;ment &agrave; notre politique de confidentialit&eacute;. La r&eacute;clamation sera
+                transmise &agrave; notre &eacute;quipe qualit&eacute; et &agrave; la pharmacie concern&eacute;e si n&eacute;cessaire.
+              </p>
+            </div>
+
+            <button type="submit" class="patient-submit-claim__submit" [disabled]="status() === 'submitting'">
+              @if (status() === 'submitting') {
+                <span class="patient-submit-claim__spinner"></span>
+                Envoi en cours&hellip;
+              } @else {
+                <lucide-icon [img]="sendIcon" [size]="16" />
+                Envoyer la r&eacute;clamation
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    }
+  

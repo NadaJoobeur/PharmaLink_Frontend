@@ -1,0 +1,37 @@
+
+    <div class="patient-notifications">
+      <header>
+        <h2>Notifications</h2>
+      </header>
+
+      <section class="patient-notifications__body">
+        @if (facade.notifications().length === 0) {
+          <div class="patient-notifications__empty">
+            <span><lucide-icon [img]="bellOffIcon" [size]="28" /></span>
+            <p>Pas de notifications</p>
+            <small>Vous serez notifi&eacute; ici des mises &agrave; jour</small>
+          </div>
+        } @else {
+          <div class="patient-notifications__grid">
+            @for (notification of facade.notifications(); track notification.id) {
+              <button type="button" class="patient-notifications__card" [class.patient-notifications__card--new]="!notification.read" (click)="openNotification(notification)">
+                <span class="patient-notifications__icon" [style.backgroundColor]="ui(notification.type).background">
+                  <lucide-icon [img]="ui(notification.type).icon" [size]="18" [style.color]="ui(notification.type).color" />
+                </span>
+                <span class="patient-notifications__content">
+                  <span class="patient-notifications__title-row">
+                    <span>{{ notification.title }}</span>
+                    @if (!notification.read) {
+                      <i></i>
+                    }
+                  </span>
+                  <span class="patient-notifications__message">{{ notification.message }}</span>
+                  <span class="patient-notifications__time">{{ notification.time }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  

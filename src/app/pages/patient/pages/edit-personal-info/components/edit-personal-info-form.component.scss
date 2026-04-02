@@ -1,0 +1,256 @@
+
+      :host {
+        display: block;
+        min-height: 100%;
+      }
+
+      .edit-personal-info {
+        min-height: 100%;
+        background: #f8fffe;
+      }
+
+      .edit-personal-info__header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 20px 16px;
+      }
+
+      .edit-personal-info__header-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+      }
+
+      .edit-personal-info__header-row h2 {
+        margin: 0;
+        color: #111827;
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .edit-personal-info__back-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #374151;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+      }
+
+      .edit-personal-info__content {
+        padding: 20px 20px 40px;
+        display: grid;
+        gap: 24px;
+      }
+
+      .edit-personal-info__section {
+        display: block;
+      }
+
+      .edit-personal-info__card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        padding: 16px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .edit-personal-info__two-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .edit-personal-info__input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #111827;
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .edit-personal-info__input::placeholder {
+        color: #9ca3af;
+      }
+
+      .edit-personal-info__plain-input {
+        padding: 10px 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .edit-personal-info__plain-input:focus-within {
+        border-color: #0ea5a4;
+        background: #ffffff;
+      }
+
+      .edit-personal-info__password-toggle {
+        border: none;
+        background: transparent;
+        color: #9ca3af;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s ease;
+      }
+
+      .edit-personal-info__divider {
+        border-top: 1px solid #f3f4f6;
+      }
+
+      .edit-personal-info__strength {
+        margin-top: 8px;
+      }
+
+      .edit-personal-info__strength-track {
+        height: 6px;
+        border-radius: 999px;
+        background: #f3f4f6;
+        overflow: hidden;
+      }
+
+      .edit-personal-info__strength-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.3s ease;
+      }
+
+      .edit-personal-info__strength-text {
+        margin: 4px 0 0;
+        font-size: 11px;
+      }
+
+      .edit-personal-info__match-text {
+        margin: 4px 0 0;
+        font-size: 11px;
+      }
+
+      .edit-personal-info__match-text--error {
+        color: #dc2626;
+      }
+
+      .edit-personal-info__match-text--success {
+        color: #0ea5a4;
+      }
+
+      .edit-personal-info__feedback {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .edit-personal-info__feedback--error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+      }
+
+      .edit-personal-info__feedback--success {
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        color: #0ea5a4;
+      }
+
+      .edit-personal-info__feedback-text {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .edit-personal-info__actions {
+        display: grid;
+        gap: 12px;
+      }
+
+      .edit-personal-info__save-btn,
+      .edit-personal-info__cancel-btn {
+        width: 100%;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 15px;
+        transition: all 0.2s ease;
+      }
+
+      .edit-personal-info__save-btn {
+        border: none;
+        background: #0ea5a4;
+        color: #ffffff;
+      }
+
+      .edit-personal-info__save-btn--saving {
+        background: #0b8c8b;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .edit-personal-info__cancel-btn {
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        color: #374151;
+      }
+
+      .edit-personal-info__notice {
+        margin-top: 16px;
+        padding: 16px;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        background: #eff6ff;
+      }
+
+      .edit-personal-info__notice p {
+        margin: 0;
+        color: #2563eb;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #0ea5a4;
+        outline-offset: 1px;
+      }
+
+      @media (hover: hover) {
+        .edit-personal-info__back-btn:hover,
+        .edit-personal-info__cancel-btn:hover {
+          background: #f9fafb;
+        }
+
+        .edit-personal-info__save-btn:not(:disabled):hover {
+          background: #0b8c8b;
+        }
+
+        .edit-personal-info__password-toggle:hover {
+          color: #6b7280;
+        }
+      }
+
+      .edit-personal-info__back-btn:active {
+        background: #e5e7eb;
+      }
+
+      .edit-personal-info__save-btn:not(:disabled):active,
+      .edit-personal-info__cancel-btn:active {
+        transform: scale(0.98);
+      }
+    

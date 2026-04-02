@@ -1,0 +1,30 @@
+
+    <nav class="patient-bottom-nav" aria-label="Patient bottom navigation">
+      <div class="patient-bottom-nav__inner">
+        @for (item of bottomNavItems(); track item.path) {
+          <a
+            [routerLink]="item.path"
+            class="patient-bottom-nav__item"
+            [class.patient-bottom-nav__item--active]="isActive(item.path)"
+            (click)="navItemSelected.emit()"
+          >
+            <div class="patient-bottom-nav__icon-wrap">
+              <lucide-icon
+                [img]="iconFor(item.key)"
+                [size]="22"
+                [strokeWidth]="isActive(item.path) ? 2.2 : 1.8"
+                class="patient-bottom-nav__icon"
+              />
+              @if (item.key === 'notifications' && unreadCount() > 0) {
+                <span class="patient-bottom-nav__badge">{{ unreadCount() }}</span>
+              }
+            </div>
+            <span class="patient-bottom-nav__label">{{ item.label }}</span>
+            @if (isActive(item.path)) {
+              <span class="patient-bottom-nav__active-strip"></span>
+            }
+          </a>
+        }
+      </div>
+    </nav>
+  

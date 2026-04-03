@@ -4,9 +4,12 @@ import { AdminStatCardComponent, AdminStatCardIconKey } from '../../../../shared
 
 export interface DashboardKpiItem {
   readonly label: string;
-  readonly value: number;
+  readonly value: string | number;
+  readonly supporting: string;
+  readonly trend: string;
+  readonly trendTone: 'up' | 'down' | 'neutral';
   readonly iconKey: AdminStatCardIconKey;
-  readonly tone: 'teal' | 'warning' | 'blue';
+  readonly tone: 'teal' | 'warning' | 'blue' | 'neutral';
 }
 
 @Component({

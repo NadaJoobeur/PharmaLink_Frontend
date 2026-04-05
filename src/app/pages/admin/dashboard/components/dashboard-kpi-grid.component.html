@@ -3,9 +3,7 @@
     <app-admin-stat-card
       [label]="item.label"
       [value]="item.value"
-      [supporting]="item.supporting"
-      [trend]="item.trend"
-      [trendTone]="item.trendTone"
+      [trend]="item.trend ?? ''"
       [iconKey]="item.iconKey"
       [tone]="item.tone"
     />

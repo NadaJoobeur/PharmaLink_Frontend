@@ -1,0 +1,19 @@
+<div class="dashboard">
+  <app-dashboard-header />
+
+  <div class="dashboard__top-grid">
+    <app-weekly-activity-chart [stats]="weekStats" />
+    <app-reservation-lifecycle-card
+      [slices]="lifecycleSlices()"
+      [pendingCount]="pendingCount()"
+      [total]="totalCount()"
+    />
+  </div>
+
+  <div class="dashboard__grid">
+    <app-dashboard-reservation-list />
+    <app-notif-panel />
+  </div>
+
+  <app-stock-alerts />
+</div>

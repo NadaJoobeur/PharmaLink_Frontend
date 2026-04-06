@@ -1,0 +1,66 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host { display: block; }
+
+.dash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.15rem 0 0.2rem;
+}
+
+.dash-header__left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-header__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #102a33;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.dash-header__name {
+  font-weight: 600;
+  color: #1d3f49;
+}
+
+// ── Badge système actif ────────────────────────────────────
+.dash-header__status {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.42rem 0.78rem;
+  border: 1px solid rgba(185, 231, 220, 0.95);
+  border-radius: 999px;
+  background: rgba(233, 247, 244, 0.65);
+  flex-shrink: 0;
+
+  @include respond-to(sm) {
+    display: flex;
+  }
+}
+
+.dash-header__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $teal-500;
+  animation: pulse 2s infinite;
+}
+
+.dash-header__status-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: $teal-900;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1;  }
+  50%       { opacity: 0.4; }
+}

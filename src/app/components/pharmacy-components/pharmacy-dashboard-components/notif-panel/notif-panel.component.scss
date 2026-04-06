@@ -1,0 +1,188 @@
+@import '../../../../assets/styles/variables';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.notif-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: white;
+  border: 1px solid $pharmacy-card-border;
+  border-radius: 1.1rem;
+  box-shadow: $pharmacy-card-shadow;
+}
+
+.notif-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem 0.85rem;
+  border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+}
+
+.notif-panel__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.notif-panel__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #102a33;
+}
+
+.res-list__see-all {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: $teal-600;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+
+  &:hover { color: $teal-700; }
+}
+
+.notif-panel__badge {
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-panel__view-all {
+  border: none;
+  background: transparent;
+  color: $teal-600;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $teal-700;
+  }
+}
+
+.notif-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  flex: 1;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem;
+  border-radius: 0.9rem;
+  background: #f7fbfa;
+  border: 1px solid rgba(233, 242, 240, 0.95);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.notif-item:hover {
+  background: #f2faf8;
+  border-color: $pharmacy-accent-line;
+}
+
+.notif-item__icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notif-item__icon[data-type='reservation'] {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.notif-item__icon[data-type='stock'] {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.notif-item__icon[data-type='system'] {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.notif-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-item__title {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1d3640;
+  font-weight: 600;
+}
+
+.notif-item__time {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-size: 11px;
+  color: #7d9098;
+}
+
+.notif-item__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: $teal-500;
+  flex-shrink: 0;
+}
+
+.notif-panel__empty-state {
+  min-height: 12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #81939b;
+}
+
+.notif-panel__empty-icon {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.65rem;
+  border-radius: 999px;
+  background: $gray-50;
+  color: $gray-300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-panel__empty-text {
+  margin: 0;
+  font-size: 12px;
+}

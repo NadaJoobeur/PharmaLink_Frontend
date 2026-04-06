@@ -1,5 +1,11 @@
 <section class="dashboard-kpi-grid">
   @for (item of items(); track item.label) {
-    <app-admin-stat-card [label]="item.label" [value]="item.value" [iconKey]="item.iconKey" [tone]="item.tone" />
+    <app-admin-stat-card
+      [label]="item.label"
+      [value]="item.value"
+      [trend]="item.trend ?? ''"
+      [iconKey]="item.iconKey"
+      [tone]="item.tone"
+    />
   }
 </section>

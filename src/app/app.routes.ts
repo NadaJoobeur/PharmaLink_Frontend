@@ -2,13 +2,25 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
 
-// Auth (public: cette route est accessible à tout le monde,sans avoir bésoin d etre connecté)
-{
+  // Redirection racine
+  {
+    path: '',
+    redirectTo: 'auth',
+    pathMatch: 'full'
+  },
+
+  // Auth — routes publiques
+  {
     path: 'auth',
     loadChildren: () =>
       import('./pages/auth/auth.routes').then(m => m.authRoutes)
-},
-{
+  },
+  {
+    path: 'pharmacy',
+    loadChildren: () =>
+      import('./pages/pharmacy/pharmacy.routes').then(m => m.PharmacyRoutes)
+  },
+  {
         path: 'admin',
         loadChildren: () =>
             import('./pages/admin/admin.routes').then(m => m.adminRoutes)

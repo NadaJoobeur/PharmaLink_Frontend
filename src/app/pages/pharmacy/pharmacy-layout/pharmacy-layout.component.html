@@ -1,0 +1,30 @@
+<div class="pharmacy-shell">
+  <app-sidebar
+    class="pharmacy-shell__sidebar"
+    [class.pharmacy-shell__sidebar--open]="sidebarOpen()"
+    [isOpen]="sidebarOpen()"
+    [isCompact]="sidebarCompact()"
+    (closeSidebar)="closeSidebar()"
+  />
+
+  @if (sidebarOpen()) {
+    <button
+      type="button"
+      class="pharmacy-shell__overlay"
+      aria-label="Fermer le menu latéral"
+      (click)="closeSidebar()"
+    ></button>
+  }
+
+  <div class="pharmacy-shell__main">
+    <app-topbar
+      [title]="title()"
+      [subtitle]="subtitle()"
+      (menuToggle)="toggleSidebar()"
+    />
+
+    <main class="pharmacy-shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+@import '../../../../assets/styles/variables';
+
+.weekly-chart {
+  background: $surface;
+  border: 1px solid rgba($border-color, 0.8);
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: 10px;
+    font-weight: 600;
+    color: $text-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0;
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+
+    &--teal { background: #219ca3; }
+    &--red  { background: #7bbfcc; }
+  }
+
+  &__legend-label {
+    font-size: 10px;
+    color: $text-muted;
+  }
+
+  &__stats {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__total {
+    font-size: 24px;
+    font-weight: 700;
+    color: $text-primary;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  &__total-label {
+    font-size: 11px;
+    color: $text-muted;
+  }
+
+  &__rate {
+    font-size: 11px;
+    font-weight: 500;
+    color: #219ca3;
+    margin-left: auto;
+  }
+
+  &__canvas-wrap {
+    position: relative;
+    height: 140px;
+    width: 100%;
+
+    canvas {
+      width: 100% !important;
+      height: 140px !important;
+    }
+  }
+}

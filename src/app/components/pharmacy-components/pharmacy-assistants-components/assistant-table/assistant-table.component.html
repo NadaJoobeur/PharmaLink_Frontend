@@ -1,0 +1,98 @@
+<div class="assistant-table">
+  <div class="assistant-table__wrapper">
+    <table class="assistant-table__table">
+      <colgroup>
+        <col class="assistant-table__col assistant-table__col--assistant" />
+        <col class="assistant-table__col assistant-table__col--phone" />
+        <col class="assistant-table__col assistant-table__col--permissions" />
+        <col class="assistant-table__col assistant-table__col--date" />
+        <col class="assistant-table__col assistant-table__col--status" />
+        <col class="assistant-table__col assistant-table__col--actions" />
+      </colgroup>
+
+      <thead class="assistant-table__head">
+        <tr>
+          <th>Assistant</th>
+          <th>Téléphone</th>
+          <th>Permissions</th>
+          <th>Créé le</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody class="assistant-table__body">
+        @for (assistant of assistants(); track assistant.id) {
+          <tr class="assistant-table__row" [class.assistant-table__row--inactive]="!assistant.isActive">
+            <td class="assistant-table__assistant-cell">
+              <div class="assistant-user">
+                <div class="assistant-user__content">
+                  <span class="assistant-user__name">{{ getFullName(assistant) }}</span>
+                  <span class="assistant-user__email">{{ assistant.email }}</span>
+                </div>
+              </div>
+            </td>
+
+            <td class="assistant-table__phone-cell">
+              <span class="assistant-table__phone">{{ assistant.phone }}</span>
+            </td>
+
+            <td class="assistant-table__permissions-cell">
+              <div class="assistant-table__permissions">
+                @for (permission of assistant.permissions; track permission) {
+                  <span class="assistant-table__permission-badge">
+                    {{ getPermissionLabel(permission) }}
+                  </span>
+                }
+              </div>
+            </td>
+
+            <td class="assistant-table__date-cell">
+              <span class="assistant-table__date">{{ formatDate(assistant.createdAt) }}</span>
+            </td>
+
+            <td class="assistant-table__status-cell">
+              <span
+                class="assistant-table__status-badge"
+                [class.assistant-table__status-badge--active]="assistant.isActive"
+                [class.assistant-table__status-badge--inactive]="!assistant.isActive"
+              >
+                {{ assistant.isActive ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+
+            <td class="assistant-table__actions-cell">
+              <div class="assistant-table__actions">
+                <button
+                  type="button"
+                  class="assistant-table__action-btn"
+                  title="Modifier"
+                  (click)="edit.emit(assistant)"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="assistant-table__action-btn assistant-table__action-btn--delete"
+                  title="Supprimer"
+                  (click)="delete.emit(assistant)"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6M14 11v6"/>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

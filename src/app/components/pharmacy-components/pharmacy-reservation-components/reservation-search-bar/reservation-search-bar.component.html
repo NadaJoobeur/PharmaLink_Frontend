@@ -1,0 +1,33 @@
+<div class="search-bar">
+
+  <!-- Icon -->
+  <div class="search-bar__icon">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  </div>
+
+  <!-- Input -->
+  <input
+    type="text"
+    class="search-bar__input"
+    placeholder="Rechercher un patient, médicament..."
+    [value]="value()"
+    (input)="onInput($event)"
+  />
+
+  <!-- Clear button -->
+  @if (value()) {
+    <button
+      type="button"
+      class="search-bar__clear"
+      (click)="onClear()"
+    >
+      ✕
+    </button>
+  }
+
+</div>

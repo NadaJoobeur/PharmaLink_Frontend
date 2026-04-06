@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  input,
+  output,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -36,10 +43,49 @@ export class AdminSidebarComponent {
   readonly menuClose = output<void>();
   readonly itemSelected = output<void>();
   readonly logout = output<void>();
+  readonly isHoverExpanded = signal(false);
 
   readonly shieldIcon = Shield;
   readonly closeIcon = X;
   readonly logoutIcon = LogOut;
+
+  @HostListener('mouseenter')
+  onMouseEnter(): void {
+    if (this.isCompact()) {
+      this.isHoverExpanded.set(true);
+    }
+  }
+
+  @HostListener('mouseleave')
+  onMouseLeave(): void {
+    this.isHoverExpanded.set(false);
+  }
+
+  isCompact(): boolean {
+    return this.isDesktop() && !this.isOpen();
+  }
+
+  showOverlay(): boolean {
+    return this.isOpen() && !this.isDesktop();
+  }
+
+  onNavigate(): void {
+    if (!this.isDesktop()) {
+      this.itemSelected.emit();
+    }
+  }
+
+  onClose(): void {
+    this.menuClose.emit();
+  }
+
+  onLogout(): void {
+    if (!this.isDesktop()) {
+      this.menuClose.emit();
+    }
+
+    this.logout.emit();
+  }
 
   iconFor(key: AdminShellMenuKey): typeof LayoutDashboard {
     switch (key) {
@@ -56,5 +102,9 @@ export class AdminSidebarComponent {
       default:
         return Bell;
     }
+  }
+
+  private isDesktop(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
   }
 }

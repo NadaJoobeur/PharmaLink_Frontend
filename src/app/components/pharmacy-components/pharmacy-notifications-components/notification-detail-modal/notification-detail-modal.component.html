@@ -1,0 +1,78 @@
+@if (visible() && notification(); as notif) {
+  <div class="notif-modal" (click)="closed.emit()">
+    <div class="notif-modal__dialog" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="notif-modal__header">
+        <h3 class="notif-modal__title">Détail de la notification</h3>
+        <button type="button" class="notif-modal__close" (click)="closed.emit()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="notif-modal__body">
+
+        <!-- Type + titre -->
+        <div class="notif-modal__meta">
+          <div class="notif-modal__avatar"
+               [class]="'notif-modal__avatar ' + getAvatarClass(notif.type)">
+            @if (notif.type === 'reservation') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <circle cx="12" cy="16" r="2"/>
+              </svg>
+            } @else {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
+                         l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4
+                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              </svg>
+            }
+          </div>
+          <div>
+            <p class="notif-modal__notif-title">{{ notif.title }}</p>
+            <span class="notif-modal__type-badge"
+                  [class]="'notif-modal__type-badge ' + getAvatarClass(notif.type)">
+              {{ getTypeLabel(notif.type) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Message détaillé -->
+        <div class="notif-modal__content">
+          <p class="notif-modal__message">{{ notif.details ?? notif.message }}</p>
+        </div>
+
+        <!-- Date -->
+        <p class="notif-modal__date">{{ formatDate(notif.createdAt) }}</p>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="notif-modal__actions">
+        <button type="button" class="notif-modal__btn notif-modal__btn--delete"
+                (click)="onDelete()">
+          Supprimer
+        </button>
+        <button type="button" class="notif-modal__btn notif-modal__btn--close"
+                (click)="closed.emit()">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

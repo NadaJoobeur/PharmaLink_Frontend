@@ -1,0 +1,73 @@
+<div class="assistants-page">
+  <div class="assistants-page__header">
+    <div>
+      <h1 class="assistants-page__title">Gestion des assistants</h1>
+      <p class="assistants-page__subtitle">
+        Creez et gerez les comptes de vos assistants
+      </p>
+    </div>
+    <button type="button" class="assistants-page__add-btn" (click)="facade.openAdd()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Ajouter un assistant
+    </button>
+  </div>
+
+  @if (facade.error(); as err) {
+    <div class="assistants-page__error">{{ err }}</div>
+  }
+
+  @if (facade.isLoading()) {
+    <div class="assistants-page__loading">
+      <div class="assistants-page__spinner"></div>
+    </div>
+  }
+
+  @if (!facade.isLoading()) {
+    @if (!facade.isEmpty()) {
+      <app-assistant-table
+        [assistants]="facade.assistants()"
+        (edit)="onEdit($event)"
+        (delete)="onDelete($event)"
+      />
+    } @else {
+      <div class="assistants-page__empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <p class="assistants-page__empty-title">Aucun assistant</p>
+        <p class="assistants-page__empty-sub">
+          Ajoutez votre premier assistant pour deleguer les taches
+        </p>
+      </div>
+    }
+  }
+
+  <app-assistant-form-modal
+    [visible]="facade.showAddModal()"
+    [assistant]="null"
+    [isNew]="true"
+    (saved)="onSave($event)"
+    (cancelled)="facade.closeAdd()"
+  />
+
+  <app-assistant-form-modal
+    [visible]="facade.showEditModal()"
+    [assistant]="facade.selectedAssistant()"
+    [isNew]="false"
+    (saved)="onSave($event)"
+    (cancelled)="facade.closeEdit()"
+  />
+
+  <app-delete-confirm-modal
+    [visible]="facade.showDeleteModal()"
+    [assistantName]="facade.selectedName()"
+    (confirmed)="facade.confirmDelete()"
+    (cancelled)="facade.closeDelete()"
+  />
+</div>

@@ -1,0 +1,37 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.readonly-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid $blue-100;
+  border-radius: $radius-lg;
+  background: $blue-50;
+}
+
+.readonly-banner__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: $blue-600;
+  flex-shrink: 0;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: block;
+  }
+}
+
+.readonly-banner__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: $blue-700;
+}

@@ -1,0 +1,137 @@
+@if (visible()) {
+  <div class="ast-modal" (click)="onCancel()">
+    <div class="ast-modal__dialog" (click)="$event.stopPropagation()">
+      <div class="ast-modal__header">
+        <h3 class="ast-modal__title">{{ modalTitle() }}</h3>
+        <button type="button" class="ast-modal__close" (click)="onCancel()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="ast-modal__body" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="ast-modal__row">
+          <div class="ast-modal__field">
+            <label class="ast-modal__label" for="nom">Nom</label>
+            <input
+              id="nom"
+              type="text"
+              class="ast-modal__input"
+              [class.is-invalid]="isInvalid('nom')"
+              formControlName="nom"
+              placeholder="Nom"
+            />
+          </div>
+          <div class="ast-modal__field">
+            <label class="ast-modal__label" for="prenom">Prenom</label>
+            <input
+              id="prenom"
+              type="text"
+              class="ast-modal__input"
+              [class.is-invalid]="isInvalid('prenom')"
+              formControlName="prenom"
+              placeholder="Prenom"
+            />
+          </div>
+        </div>
+
+        <div class="ast-modal__field">
+          <label class="ast-modal__label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="ast-modal__input"
+            [class.is-invalid]="isInvalid('email')"
+            formControlName="email"
+            placeholder="email@pharma.com"
+          />
+        </div>
+
+        <div class="ast-modal__field">
+          <label class="ast-modal__label" for="phone">Telephone</label>
+          <input
+            id="phone"
+            type="tel"
+            class="ast-modal__input"
+            [class.is-invalid]="isInvalid('phone')"
+            formControlName="phone"
+            placeholder="+216 XX XXX XXX"
+          />
+        </div>
+
+        <div class="ast-modal__field">
+          <label class="ast-modal__label">Permissions</label>
+          <div class="ast-modal__permissions">
+            @for (perm of allPermissions; track perm.key) {
+              <label
+                class="ast-modal__perm-item"
+                [class.ast-modal__perm-item--checked]="hasPermission(perm.key)"
+              >
+                <input
+                  type="checkbox"
+                  class="ast-modal__checkbox"
+                  [checked]="hasPermission(perm.key)"
+                  (change)="togglePermission(perm.key)"
+                />
+                <div class="ast-modal__perm-info">
+                  <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                  <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                </div>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="ast-modal__status-box">
+          <div class="ast-modal__status-copy">
+            <p class="ast-modal__status-title">Statut du profil</p>
+            <p class="ast-modal__status-desc">
+              Choisissez si cet assistant peut acceder a son espace apres enregistrement.
+            </p>
+          </div>
+
+          <div class="ast-modal__status-list" role="radiogroup" aria-label="Statut du profil">
+            <label class="ast-modal__status-item">
+              <input
+                type="radio"
+                class="ast-modal__status-radio"
+                [checked]="form.controls.isActive.value"
+                (change)="form.controls.isActive.setValue(true)"
+                name="assistant-status"
+              />
+              <span class="ast-modal__status-text">Actif</span>
+            </label>
+
+            <label class="ast-modal__status-item">
+              <input
+                type="radio"
+                class="ast-modal__status-radio"
+                [checked]="!form.controls.isActive.value"
+                (change)="form.controls.isActive.setValue(false)"
+                name="assistant-status"
+              />
+              <span class="ast-modal__status-text">Inactif</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ast-modal__actions">
+          <button type="button" class="ast-modal__btn ast-modal__btn--cancel" (click)="onCancel()">
+            Annuler
+          </button>
+          <button type="submit" class="ast-modal__btn ast-modal__btn--submit">
+            {{ submitLabel() }}
+          </button>
+        </div>
+
+        @if (isNew()) {
+          <p class="ast-modal__hint">
+            Un email de creation de compte sera envoye a l assistant.
+          </p>
+        }
+      </form>
+    </div>
+  </div>
+}

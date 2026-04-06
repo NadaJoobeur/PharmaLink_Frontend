@@ -1,0 +1,29 @@
+<div class="stock-table">
+  @if (medications().length > 0) {
+    <div class="stock-table__scroll">
+      <div class="stock-table__header">
+        <div class="stock-table__head-cell stock-table__head-cell--med">Médicament</div>
+        <div class="stock-table__head-cell">DCI</div>
+        <div class="stock-table__head-cell">Laboratoire</div>
+        <div class="stock-table__head-cell stock-table__head-cell--center">Quantité</div>
+        <div class="stock-table__head-cell stock-table__head-cell--center">Seuil</div>
+        <div class="stock-table__head-cell stock-table__head-cell--right">Prix</div>
+        <div class="stock-table__head-cell stock-table__head-cell--center">Statut</div>
+        <div class="stock-table__head-cell stock-table__head-cell--center">Actions</div>
+      </div>
+
+      <div class="stock-table__body">
+        @for (med of medications(); track med.id) {
+          <app-stock-table-row
+            [medication]="med"
+            (view)="onView($event)"
+            (edit)="onEdit($event)"
+            (deleteItem)="onDelete($event)"
+          />
+        }
+      </div>
+    </div>
+  } @else {
+    <app-stock-empty-state />
+  }
+</div>

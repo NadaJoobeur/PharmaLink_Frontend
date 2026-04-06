@@ -1,0 +1,58 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.settings-card {
+  @include card-style;
+  border: 1px solid rgba(223, 232, 230, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 252, 251, 0.96));
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
+  padding: 1.25rem;
+}
+
+@include respond-to(sm) {
+  .settings-card {
+    padding: 1.5rem;
+  }
+}
+
+.settings-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.settings-card__icon {
+  width: 2rem;
+  height: 2rem;
+  color: $teal-700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  background: rgba(233, 247, 244, 0.9);
+  border: 1px solid rgba(185, 231, 220, 0.9);
+
+  svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+  }
+}
+
+.settings-card__title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: $gray-900;
+}
+
+.settings-card__content {
+  display: block;
+}

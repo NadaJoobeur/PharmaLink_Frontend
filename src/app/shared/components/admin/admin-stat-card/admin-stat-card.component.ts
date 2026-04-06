@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Building2, Clock3, LucideAngularModule, Users } from 'lucide-angular';
 
 export type AdminStatCardIconKey = 'building' | 'clock' | 'users';
+export type AdminStatCardTone = 'neutral' | 'teal' | 'warning' | 'blue';
 
 @Component({
   selector: 'app-admin-stat-card',
@@ -16,7 +17,7 @@ export class AdminStatCardComponent {
   readonly value = input.required<string | number>();
   readonly trend = input<string>('');
   readonly iconKey = input<AdminStatCardIconKey>('building');
-  readonly tone = input<'neutral' | 'teal' | 'warning' | 'blue'>('neutral');
+  readonly tone = input<AdminStatCardTone>('neutral');
 
   readonly buildingIcon = Building2;
   readonly clockIcon = Clock3;

@@ -1,0 +1,59 @@
+<div class="stat-cards-row">
+  @for (card of cards; track card.label) {
+    <article
+      class="stat-card"
+      [class.stat-card--clickable]="card.clickable"
+      [class.stat-card--pending]="card.icon === 'clock'"
+      [class.stat-card--stock]="card.icon === 'alert'"
+      (click)="navigate(card)"
+    >
+      <div class="stat-card__main">
+        <div class="stat-card__top">
+          <div class="stat-card__icon-wrap" aria-hidden="true">
+            @switch (card.icon) {
+              @case ('clock') {
+                <svg class="stat-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 3"></path>
+                </svg>
+              }
+              @case ('alert') {
+                <svg class="stat-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.3 3.2 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0Z"></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+              }
+              @default {
+                <svg class="stat-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6"></path>
+                  <path d="M10 3v4l-5 8a4 4 0 0 0 3.4 6h7.2a4 4 0 0 0 3.4-6l-5-8V3"></path>
+                  <path d="M8 13h8"></path>
+                </svg>
+              }
+            }
+          </div>
+
+          <div class="stat-card__meta">
+            <p class="stat-card__label">{{ card.label }}</p>
+            <div class="stat-card__value">{{ card.value }}</div>
+          </div>
+        </div>
+
+        <p class="stat-card__sublabel">{{ card.subLabel }}</p>
+
+        
+      </div>
+
+      @if (card.clickable) {
+        <div class="stat-card__footer">
+          <span class="stat-card__footer-label">Consulter</span>
+          <svg class="stat-card__footer-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </div>
+      }
+    </article>
+  }
+</div>

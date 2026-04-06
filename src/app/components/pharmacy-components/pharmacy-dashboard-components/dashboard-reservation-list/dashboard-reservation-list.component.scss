@@ -1,0 +1,273 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+// ── Container ──────────────────────────────────────────────
+.res-list {
+  background: $surface;
+  border: 1px solid $pharmacy-card-border;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  box-shadow: $pharmacy-card-shadow;
+}
+
+// ── Header ─────────────────────────────────────────────────
+.res-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+}
+
+.res-list__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.res-list__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #102a33;
+}
+
+.res-list__badge {
+  padding: 0.125rem 0.5rem;
+  background: $pharmacy-accent-soft;
+  color: $teal-900;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.res-list__see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: $teal-700;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $teal-800;
+  }
+}
+
+// ── Body / Empty state ─────────────────────────────────────
+.res-list__body {
+  width: 100%;
+}
+
+.res-list__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.res-list__empty-icon {
+  @include flex-center;
+
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.875rem;
+  border-radius: 50%;
+  background: $teal-50;
+  color: $teal-600;
+}
+
+.res-list__empty-title {
+  margin: 0 0 0.25rem;
+  font-size: 14px;
+  font-weight: 600;
+  color: $gray-900;
+}
+
+.res-list__empty-sub {
+  margin: 0;
+  font-size: 12px;
+  color: $gray-400;
+}
+
+// ── Table wrapper ──────────────────────────────────────────
+.res-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.res-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.res-table__head th {
+  padding: 0.875rem 1.1rem;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: $gray-500;
+  text-transform: uppercase;
+  background: rgba(244, 249, 248, 0.82);
+  border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+}
+
+.res-table__body {
+  background: $surface;
+}
+
+.res-table__row {
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid rgba(241, 245, 244, 0.95);
+  }
+
+  &:hover {
+    background: rgba(244, 249, 248, 0.88);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($teal-500, 0.35);
+    outline-offset: -2px;
+  }
+}
+
+.res-table__row td {
+  padding: 0.95rem 1.1rem;
+  vertical-align: middle;
+}
+
+.res-table__patient-cell {
+  width: 28%;
+}
+
+.res-table__medications-cell {
+  width: 36%;
+}
+
+.res-table__ordonnance-cell {
+  width: 18%;
+}
+
+.res-table__time-cell {
+  width: 18%;
+}
+
+// ── Patient ────────────────────────────────────────────────
+.res-patient {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.res-patient__avatar {
+  @include flex-center;
+
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 0.7rem;
+  background: linear-gradient(
+    180deg,
+    rgba(241, 245, 249, 0.96) 0%,
+    rgba(226, 232, 240, 0.92) 100%
+  );
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  color: $teal-700;
+  box-shadow: 0 1px 2px rgba(20, 184, 166, 0.08), 0 6px 14px rgba(20, 184, 166, 0.08);
+}
+
+.res-patient__avatar-icon {
+  width: 0.82rem;
+  height: 0.82rem;
+  stroke: currentColor;
+}
+
+.res-patient__content {
+  min-width: 0;
+}
+
+.res-patient__name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: $gray-900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Médicaments ────────────────────────────────────────────
+.res-table__medications {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #72848d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Ordonnance badge ───────────────────────────────────────
+.res-ordonnance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.res-ordonnance--yes {
+  background: $teal-50;
+  color: $teal-700;
+  border: 1px solid rgba(20, 184, 166, 0.16);
+}
+
+.res-ordonnance--no {
+  background: $gray-100;
+  color: $gray-600;
+  border: 1px solid $gray-200;
+}
+
+// ── Time ───────────────────────────────────────────────────
+.res-table__time {
+  font-size: 12px;
+  font-weight: 500;
+  color: #80919a;
+  white-space: nowrap;
+}
+
+// ── Responsive ─────────────────────────────────────────────
+@include respond-to(sm) {
+  .res-list__header {
+    padding: 1rem 1.15rem;
+  }
+
+  .res-table__head th,
+  .res-table__row td {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
+  }
+}

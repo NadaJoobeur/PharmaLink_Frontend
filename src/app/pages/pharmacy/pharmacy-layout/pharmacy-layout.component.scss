@@ -1,0 +1,53 @@
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.pharmacy-shell {
+  display: flex;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(20, 184, 166, 0.07), transparent 24%),
+    linear-gradient(180deg, #f7fbfa 0%, $pharmacy-shell-bg 100%);
+}
+
+.pharmacy-shell__sidebar {
+  flex-shrink: 0;
+}
+
+.pharmacy-shell__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(3px);
+}
+
+.pharmacy-shell__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at top right, rgba(204, 251, 241, 0.24), transparent 20%),
+    radial-gradient(circle at top left, rgba(191, 219, 254, 0.10), transparent 18%),
+    linear-gradient(180deg, #f8fcfb 0%, $pharmacy-shell-bg 100%);
+}
+
+.pharmacy-shell__content {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem;
+
+  @include respond-to(md) {
+    padding: 1.25rem 1.4rem 1.4rem;
+  }
+
+  @include respond-to(lg) {
+    padding: 1.3rem 1.6rem 1.6rem;
+  }
+}

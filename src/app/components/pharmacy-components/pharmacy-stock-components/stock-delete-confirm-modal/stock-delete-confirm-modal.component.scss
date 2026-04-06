@@ -1,0 +1,36 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+@import '../../shared-styles/delete-confirm-modal';
+
+.stock-delete-summary {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: $radius-lg;
+  background: $gray-50;
+  border: 1px solid $gray-100;
+}
+
+.stock-delete-summary__row {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+
+  &:not(:last-child) {
+    margin-bottom: 8px;
+  }
+}
+
+.stock-delete-summary__label {
+  color: $text-muted;
+  font-weight: 600;
+}
+
+.stock-delete-summary__value {
+  color: $text-primary;
+  font-weight: 600;
+  text-align: right;
+}

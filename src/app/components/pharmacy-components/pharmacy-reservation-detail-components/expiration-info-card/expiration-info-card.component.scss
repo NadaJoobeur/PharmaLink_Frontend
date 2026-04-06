@@ -1,0 +1,32 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.expiration-card {
+  @include card-style;
+  border: 1px solid $border-color;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0 0 12px;
+  }
+
+  &__icon { color: $text-muted; }
+
+  &__date {
+    font-size: 13px;
+    font-weight: 500;
+    color: $gray-700;
+    margin: 0 0 $spacing-xs;
+  }
+
+  &__hint {
+    font-size: 11px;
+    color: $text-muted;
+    margin: 0;
+  }
+}

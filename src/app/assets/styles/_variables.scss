@@ -17,9 +17,21 @@ $text-muted: #9CA3AF;
 $teal-50: #F0FDFA;
 $teal-100: #CCFBF1;
 $teal-500: #14B8A6;
-$teal-600: #0EA5A4;
+$teal-600: #219ca3;
 $teal-700: #0B8C8B;
 $teal-800: #0A7A79;
+$teal-900: #134E4A;
+
+// Pharmacy layout palette
+$pharmacy-sidebar: #2a9ea2;
+$pharmacy-sidebar-soft: #148e8d;
+$pharmacy-sidebar-border: rgba(240, 253, 250, 0.22);
+$pharmacy-sidebar-text: rgba(244, 255, 252, 0.92);
+$pharmacy-shell-bg: #f3f7f6;
+$pharmacy-card-border: #dfe8e6;
+$pharmacy-card-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
+$pharmacy-accent-soft: #e9f7f4;
+$pharmacy-accent-line: #b9e7dc;
 
 // Gray palette
 $gray-50: #F9FAFB;
@@ -36,6 +48,7 @@ $gray-900: #111827;
 // Blue palette
 $blue-50: #EFF6FF;
 $blue-100: #DBEAFE;
+$blue-500: #3B82F6;
 $blue-600: #2563EB;
 $blue-700: #1D4ED8;
 
@@ -45,6 +58,20 @@ $red-100: #FEE2E2;
 $red-300: #FCA5A5;
 $red-400: #F87171;
 $red-600: #DC2626;
+
+// Amber palette
+$amber-50: #FFFBEB;
+$amber-100: #FEF3C7;
+$amber-500: #F59E0B;
+$amber-600: #D97706;
+$amber-700: #B45309;
+
+// Emerald palette
+$emerald-50: #ECFDF5;
+$emerald-100: #D1FAE5;
+$emerald-500: #10B981;
+$emerald-600: #059669;
+$emerald-700: #047857;
 
 // Border
 $border-color: #E5E7EB;
@@ -68,3 +95,14 @@ $radius-sm: 0.5rem;
 $radius-md: 0.625rem;
 $radius-lg: 0.75rem;
 $radius-xl: 1rem;
+
+// Semantic colors — alignés avec le theme React
+$warning-bg:  #FEF3C7;   // --color-warning-bg
+$success-bg:  #DCFCE7;   // --color-success-bg
+$danger-bg:   #FEE2E2;   // --color-danger-bg
+$info-bg:     #DBEAFE;   // --color-info-bg
+$neutral-bg:  #F3F4F6;   // --color-neutral-bg
+
+// Orange palette — pour les bordures warning
+$orange-200:  #FED7AA;
+$orange-800:  #9A3412;

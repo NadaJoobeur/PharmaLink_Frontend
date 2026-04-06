@@ -1,0 +1,34 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.reservation-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.reservation-page-header__content {
+  min-width: 0;
+}
+
+.reservation-page-header__title {
+  margin: 0;
+  color: $gray-900;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.reservation-page-header__subtitle {
+  margin: 0.35rem 0 0;
+  color: $gray-500;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

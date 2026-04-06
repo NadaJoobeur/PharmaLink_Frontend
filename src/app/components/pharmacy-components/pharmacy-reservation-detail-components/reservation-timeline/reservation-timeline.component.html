@@ -1,0 +1,23 @@
+<div class="timeline-card">
+  <h3 class="timeline-card__title">Historique</h3>
+
+  <div class="timeline-card__list">
+    @for (event of events(); track event.label; let last = $last) {
+      <div class="timeline-item">
+        <div class="timeline-item__track">
+          <span
+            class="timeline-item__dot"
+            [class.timeline-item__dot--current]="event.status === 'current'"
+          ></span>
+          @if (!last) {
+            <span class="timeline-item__line"></span>
+          }
+        </div>
+        <div class="timeline-item__content" [class.timeline-item__content--last]="last">
+          <p class="timeline-item__label">{{ event.label }}</p>
+          <p class="timeline-item__time">{{ event.time }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</div>

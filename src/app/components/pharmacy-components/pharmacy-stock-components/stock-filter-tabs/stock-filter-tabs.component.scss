@@ -1,0 +1,59 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+
+.stock-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.stock-filter-tabs__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid $gray-200;
+  border-radius: $radius-lg;
+  background-color: $surface;
+  color: $gray-500;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+
+  &:hover:not(.stock-filter-tabs__btn--active) {
+    background-color: $gray-50;
+    border-color: $gray-300;
+  }
+
+  &--active {
+    border-color: $teal-100;
+    background-color: $teal-50;
+    color: $teal-700;
+    font-weight: 600;
+  }
+}
+
+.stock-filter-tabs__label {
+  white-space: nowrap;
+}
+
+.stock-filter-tabs__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background-color: $gray-100;
+  color: $gray-600;
+
+  &--active {
+    background-color: $teal-600;
+    color: #fff;
+  }
+}

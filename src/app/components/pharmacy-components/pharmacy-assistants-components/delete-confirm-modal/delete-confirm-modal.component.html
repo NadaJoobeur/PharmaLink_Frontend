@@ -1,0 +1,40 @@
+@if (visible()) {
+  <div class="del-modal" (click)="cancelled.emit()">
+    <div class="del-modal__dialog" (click)="$event.stopPropagation()">
+
+      <div class="del-modal__icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+        </svg>
+      </div>
+
+      <h3 class="del-modal__title">Supprimer cet assistant ?</h3>
+
+      @if (assistantName()) {
+        <p class="del-modal__name">{{ assistantName() }}</p>
+      }
+
+      <p class="del-modal__desc">
+        Cette action est irréversible. L'assistant perdra immédiatement
+        l'accès à la plateforme.
+      </p>
+
+      <div class="del-modal__actions">
+        <button type="button" class="del-modal__btn del-modal__btn--cancel"
+                (click)="cancelled.emit()">
+          Annuler
+        </button>
+        <button type="button" class="del-modal__btn del-modal__btn--confirm"
+                (click)="confirmed.emit()">
+          Supprimer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

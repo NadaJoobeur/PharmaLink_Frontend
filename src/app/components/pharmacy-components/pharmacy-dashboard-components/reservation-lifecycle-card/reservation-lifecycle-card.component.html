@@ -1,0 +1,51 @@
+<div class="lifecycle-card">
+
+  <!-- Header -->
+  <div class="lifecycle-card__header">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+         stroke="#0d9488" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+    </svg>
+    <h3 class="lifecycle-card__title">Répartition des statuts</h3>
+  </div>
+
+  <!-- Body -->
+  <div class="lifecycle-card__body">
+
+    <!-- Donut canvas -->
+    <div class="lifecycle-card__donut-wrap">
+      <div class="lifecycle-card__canvas-container">
+        <canvas #donutCanvas></canvas>
+      </div>
+      <div class="lifecycle-card__donut-center">
+        <span class="lifecycle-card__total-value">{{ total() }}</span>
+        <span class="lifecycle-card__total-label">total</span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="lifecycle-card__legend">
+      @for (slice of slices(); track slice.name) {
+        <div class="lifecycle-card__legend-row">
+          <span class="lifecycle-card__legend-dot"
+                [style.background]="slice.color"></span>
+          <span class="lifecycle-card__legend-name">{{ slice.name }}</span>
+          <span class="lifecycle-card__legend-count">{{ slice.value }}</span>
+          <span class="lifecycle-card__legend-pct">{{ pct(slice.value) }}%</span>
+        </div>
+      }
+
+      <div class="lifecycle-card__legend-row lifecycle-card__legend-row--pending">
+        <span class="lifecycle-card__legend-dot"
+              style="background: #2dd4bf"></span>
+        <span class="lifecycle-card__legend-name">En attente</span>
+        <span class="lifecycle-card__legend-count lifecycle-card__legend-count--teal">
+          {{ pendingCount() }}
+        </span>
+        <span class="lifecycle-card__legend-pct">{{ pct(pendingCount()) }}%</span>
+      </div>
+    </div>
+
+  </div>
+</div>

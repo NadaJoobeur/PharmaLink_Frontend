@@ -57,8 +57,9 @@ export class SetupTotpComponent implements OnInit {
     });
   }
 
-  // On garde tempToken jusqu'à verify-totp
+  // On garde tempToken pour la vérification TOTP
   onConfirm(): void {
+    // Navigate to login, which will show the TOTP form since tempToken is in localStorage
     this.router.navigate(['/auth/login']);
   }
 

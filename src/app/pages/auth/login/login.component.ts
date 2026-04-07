@@ -24,7 +24,14 @@ export class LoginComponent {
   tempToken: string = '';
   errorMessage: string = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+    // Check if tempToken exists (e.g., returning from setup-totp)
+    const savedTempToken = localStorage.getItem('tempToken');
+    if (savedTempToken) {
+      this.tempToken = savedTempToken;
+      this.step = 2;
+    }
+  }
 
   onLoginSuccess(response: any): void {
   this.errorMessage = '';

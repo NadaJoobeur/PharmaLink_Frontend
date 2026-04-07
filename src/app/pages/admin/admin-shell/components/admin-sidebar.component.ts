@@ -12,10 +12,13 @@ import {
   Bell,
   Building2,
   Cog,
+  Clock3,
   LayoutDashboard,
   LogOut,
+  MessageSquareWarning,
   LucideAngularModule,
   Shield,
+  Stethoscope,
   Users,
   X,
   BarChart3
@@ -39,6 +42,7 @@ import { AdminShellMenuKey, AdminShellNavItem } from '../../../../core/admin/mod
 export class AdminSidebarComponent {
   readonly items = input.required<ReadonlyArray<AdminShellNavItem>>();
   readonly isOpen = input<boolean>(false);
+  readonly isCompact = input<boolean>(false);
 
   readonly menuClose = output<void>();
   readonly itemSelected = output<void>();
@@ -51,9 +55,7 @@ export class AdminSidebarComponent {
 
   @HostListener('mouseenter')
   onMouseEnter(): void {
-    if (this.isCompact()) {
-      this.isHoverExpanded.set(true);
-    }
+    if (this.isCompact()) this.isHoverExpanded.set(true);
   }
 
   @HostListener('mouseleave')
@@ -61,18 +63,8 @@ export class AdminSidebarComponent {
     this.isHoverExpanded.set(false);
   }
 
-  isCompact(): boolean {
-    return this.isDesktop() && !this.isOpen();
-  }
-
-  showOverlay(): boolean {
-    return this.isOpen() && !this.isDesktop();
-  }
-
   onNavigate(): void {
-    if (!this.isDesktop()) {
-      this.itemSelected.emit();
-    }
+    this.itemSelected.emit();
   }
 
   onClose(): void {
@@ -80,10 +72,7 @@ export class AdminSidebarComponent {
   }
 
   onLogout(): void {
-    if (!this.isDesktop()) {
-      this.menuClose.emit();
-    }
-
+    this.menuClose.emit();
     this.logout.emit();
   }
 
@@ -93,8 +82,14 @@ export class AdminSidebarComponent {
         return LayoutDashboard;
       case 'pharmacies':
         return Building2;
+      case 'reservations':
+        return Clock3;
+      case 'medications':
+        return Stethoscope;
       case 'users':
         return Users;
+      case 'reclamations':
+        return MessageSquareWarning;
       case 'statistics':
         return BarChart3;
       case 'rules':
@@ -104,7 +99,4 @@ export class AdminSidebarComponent {
     }
   }
 
-  private isDesktop(): boolean {
-    return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
-  }
 }

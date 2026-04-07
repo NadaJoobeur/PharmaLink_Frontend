@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { AdminShellFacade } from '../../../core/admin/facades/admin-shell.facade';
@@ -18,23 +18,26 @@ export class AdminShellComponent {
 
   readonly navItems = this.facade.navItems;
   readonly sidebarOpen = this.facade.sidebarOpen;
+  readonly sidebarCompact = signal<boolean>(false);
   readonly activeTitle = this.facade.activeTitle;
   readonly profile = this.facade.profile;
   readonly profileOpen = this.facade.profileOpen;
   readonly hasNotifications = this.facade.hasNotifications;
-  readonly showOverlay = computed(() => this.sidebarOpen() && !this.isDesktop());
+  readonly showOverlay = computed(() => this.sidebarOpen());
 
   openSidebar(): void {
     if (this.isDesktop()) {
-      this.facade.toggleSidebar();
+      this.sidebarCompact.update((value) => !value);
       return;
     }
 
-    this.facade.openSidebar();
+    this.facade.toggleSidebar();
   }
 
   closeSidebar(): void {
-    this.facade.closeSidebar();
+    if (!this.isDesktop()) {
+      this.facade.closeSidebar();
+    }
   }
 
   toggleProfile(): void {

@@ -5,7 +5,10 @@
           <button type="button" (click)="goBack()" aria-label="Retour">
             <lucide-icon [img]="arrowLeftIcon" [size]="22" />
           </button>
-          <h3>Detail reservation</h3>
+          <div class="patient-detail__header-copy">
+            <h3>Detail reservation</h3>
+            <p class="patient-detail__reservation-id">ID: {{ reservation.id }}</p>
+          </div>
         </header>
 
         <section class="patient-detail__body">

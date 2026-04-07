@@ -61,7 +61,7 @@
                   class="patient-submit-claim__select"
                   [class.patient-submit-claim__select--open]="selectOpen()"
                   [class.patient-submit-claim__select--error]="!!errors().type"
-                  (click)="selectOpen.set(!selectOpen())"
+                  (click)="selectOpen.set(!selectOpen()); clearTypeError()"
                 >
                   @if (selectedLabel()) {
                     <span>{{ selectedLabel() }}</span>
@@ -93,6 +93,24 @@
               @if (errors().type) {
                 <p class="patient-submit-claim__error">{{ errors().type }}</p>
               }
+
+              @if (isCustomClaimType()) {
+                <div class="patient-submit-claim__custom-type">
+                  <label>Precisez le type de reclamation <span>*</span></label>
+                  <input
+                    type="text"
+                    formControlName="customClaimType"
+                    placeholder="Exemple : probleme de recuperation du ticket"
+                    class="patient-submit-claim__input"
+                    [class.patient-submit-claim__input--error]="!!errors().customType"
+                    (input)="clearCustomTypeError()"
+                  />
+
+                  @if (errors().customType) {
+                    <p class="patient-submit-claim__error">{{ errors().customType }}</p>
+                  }
+                </div>
+              }
             </div>
 
             <div>
@@ -121,6 +139,10 @@
                 transmise &agrave; notre &eacute;quipe qualit&eacute; et &agrave; la pharmacie concern&eacute;e si n&eacute;cessaire.
               </p>
             </div>
+
+            @if (errors().submit) {
+              <p class="patient-submit-claim__submit-error">{{ errors().submit }}</p>
+            }
 
             <button type="submit" class="patient-submit-claim__submit" [disabled]="status() === 'submitting'">
               @if (status() === 'submitting') {

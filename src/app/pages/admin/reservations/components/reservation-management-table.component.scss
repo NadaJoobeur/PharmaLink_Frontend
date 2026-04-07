@@ -1,0 +1,90 @@
+.reservation-management-table {
+  overflow: auto;
+}
+
+.reservation-management-table table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+}
+
+.reservation-management-table th {
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #6b7280;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.reservation-management-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 12px;
+  color: #374151;
+  vertical-align: middle;
+}
+
+.reservation-management-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.reservation-management-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.reservation-management-table__id {
+  font-weight: 700;
+  color: #111827;
+}
+
+.reservation-management-table__patient p,
+.reservation-management-table__pharmacy span {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.reservation-management-table__patient small,
+.reservation-management-table__pharmacy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.reservation-management-table__medications {
+  display: block;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #4b5563;
+}
+
+.reservation-management-table__date {
+  white-space: nowrap;
+  color: #6b7280;
+}
+
+.reservation-management-table__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #ecfeff;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.reservation-management-table__action:hover {
+  background: #ccfbf1;
+}

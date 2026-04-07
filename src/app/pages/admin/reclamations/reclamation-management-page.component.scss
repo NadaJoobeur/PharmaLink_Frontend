@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+
+.reclamation-page {
+  display: grid;
+  gap: 16px;
+}
+
+.reclamation-page__role-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reclamation-page__role-filters button {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+
+.reclamation-page__role-filters button:hover {
+  background: #f9fafb;
+}
+
+.reclamation-page__role-filters button span {
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+}
+
+.reclamation-page__role-filter--active {
+  border-color: #99f6e4 !important;
+  background: #f0fdfa !important;
+  color: #0b8c8b !important;
+  font-weight: 600 !important;
+}
+
+.reclamation-page__role-filter--active span {
+  background: #0ea5a4 !important;
+  color: #ffffff !important;
+}
+
+.reclamation-page__success-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 10px 14px;
+}
+
+.reclamation-page__success-close {
+  border: 0;
+  background: transparent;
+  color: #0f766e;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reclamation-page__error-banner {
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 14px;
+}
+
+.reclamation-page__table-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.reclamation-page__loading {
+  padding: 42px 24px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+}

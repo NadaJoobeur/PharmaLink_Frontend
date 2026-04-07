@@ -1,0 +1,116 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LucideAngularModule, X } from 'lucide-angular';
+
+import {
+  AdminMedication,
+  AdminMedicationPayload,
+  AdminMedicationPharmacyOption
+} from '../../../../core/admin/models/medication-management.model';
+
+@Component({
+  selector: 'app-medication-form-modal',
+  standalone: true,
+  imports: [ReactiveFormsModule, LucideAngularModule],
+  templateUrl: './medication-form-modal.component.html',
+  styleUrl: './medication-form-modal.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class MedicationFormModalComponent {
+  private readonly formBuilder = inject(NonNullableFormBuilder);
+
+  readonly closeIcon = X;
+
+  readonly visible = input<boolean>(false);
+  readonly mode = input<'create' | 'edit'>('create');
+  readonly medication = input<AdminMedication | null>(null);
+  readonly pharmacyOptions = input<ReadonlyArray<AdminMedicationPharmacyOption>>([]);
+
+  readonly cancel = output<void>();
+  readonly save = output<AdminMedicationPayload>();
+
+  readonly form = this.formBuilder.group({
+    pharmacyId: this.formBuilder.control('', [Validators.required]),
+    name: this.formBuilder.control('', [Validators.required, Validators.minLength(2)]),
+    dci: this.formBuilder.control('', [Validators.required, Validators.minLength(2)]),
+    dosage: this.formBuilder.control('', [Validators.required]),
+    forme: this.formBuilder.control('', [Validators.required]),
+    laboratoire: this.formBuilder.control('', [Validators.required]),
+    quantity: this.formBuilder.control(0, [Validators.required, Validators.min(0)]),
+    threshold: this.formBuilder.control(0, [Validators.required, Validators.min(0)]),
+    price: this.formBuilder.control(0, [Validators.required, Validators.min(0)])
+  });
+
+  readonly title = computed(() =>
+    this.mode() === 'create' ? 'Ajouter un medicament' : 'Modifier un medicament'
+  );
+
+  readonly submitLabel = computed(() => (this.mode() === 'create' ? 'Ajouter' : 'Enregistrer'));
+
+  constructor() {
+    effect(() => {
+      const visible = this.visible();
+      const mode = this.mode();
+      const medication = this.medication();
+
+      if (!visible) {
+        return;
+      }
+
+      if (mode === 'edit' && medication) {
+        this.form.reset({
+          pharmacyId: medication.pharmacyId,
+          name: medication.name,
+          dci: medication.dci,
+          dosage: medication.dosage,
+          forme: medication.forme,
+          laboratoire: medication.laboratoire,
+          quantity: medication.quantity,
+          threshold: medication.threshold,
+          price: medication.price
+        });
+        return;
+      }
+
+      this.form.reset({
+        pharmacyId: this.pharmacyOptions()[0]?.id ?? '',
+        name: '',
+        dci: '',
+        dosage: '',
+        forme: '',
+        laboratoire: '',
+        quantity: 0,
+        threshold: 0,
+        price: 0
+      });
+    });
+  }
+
+  onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.save.emit({
+      pharmacyId: this.form.controls.pharmacyId.getRawValue(),
+      name: this.form.controls.name.getRawValue().trim(),
+      dci: this.form.controls.dci.getRawValue().trim(),
+      dosage: this.form.controls.dosage.getRawValue().trim(),
+      forme: this.form.controls.forme.getRawValue().trim(),
+      laboratoire: this.form.controls.laboratoire.getRawValue().trim(),
+      quantity: Number(this.form.controls.quantity.getRawValue()),
+      threshold: Number(this.form.controls.threshold.getRawValue()),
+      price: Number(this.form.controls.price.getRawValue())
+    });
+  }
+
+  onCancel(): void {
+    this.cancel.emit();
+  }
+
+  isInvalid(controlName: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[controlName];
+    return control.invalid && (control.dirty || control.touched);
+  }
+}

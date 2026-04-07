@@ -4,7 +4,7 @@ import { Chart, ChartData, ChartOptions } from 'chart.js';
 
 import { AdminDashboardFacade } from '../../../core/admin/facades/admin-dashboard.facade';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
-import { DashboardKpiGridComponent, DashboardKpiItem } from './components/dashboard-kpi-grid.component';
+import { DashboardKpiGridComponent } from './components/dashboard-kpi-grid.component';
 import { DashboardMonthlyChartComponent } from './components/dashboard-monthly-chart.component';
 import { DashboardPendingPharmaciesComponent } from './components/dashboard-pending-pharmacies.component';
 import { DashboardTopMedicationsComponent } from './components/dashboard-top-medications.component';
@@ -31,7 +31,7 @@ export class DashboardPageComponent implements OnInit {
   readonly error = this.facade.error;
   readonly dashboardData = this.facade.dashboardData;
 
-  readonly kpis = computed<ReadonlyArray<DashboardKpiItem>>(() => {
+  readonly kpis = computed(() => {
     const data = this.dashboardData();
     if (!data) {
       return [];

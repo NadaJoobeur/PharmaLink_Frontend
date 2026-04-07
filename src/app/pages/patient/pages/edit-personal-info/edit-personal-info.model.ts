@@ -46,7 +46,7 @@ export interface EditPersonalInfoFormControls {
 export const EDIT_PERSONAL_INFO_DEFAULTS: EditPersonalInfoFormValue = {
   firstName: '',
   lastName: '',
-  email: 'sarah.martin@email.com',
+  email: 'sarah.benali@email.com',
   phone: '+33 6 12 34 56 78',
   birthDate: '1990-03-15',
   address: '12 Rue de la Sante',

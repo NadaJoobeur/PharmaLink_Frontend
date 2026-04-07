@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -11,17 +11,18 @@ import {
   Send
 } from 'lucide-angular';
 
-type Status = 'idle' | 'submitting' | 'success';
-
-interface ClaimTypeOption {
-  readonly value: string;
-  readonly label: string;
-}
+import {
+  PATIENT_RECLAMATION_TYPE_OPTIONS,
+  ReclamationTypeOption
+} from '../../../../core/admin/models/reclamation-management.model';
+import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { ReclamationSubmissionFacade } from '../../../../core/reclamation/facades/reclamation-submission.facade';
 
 @Component({
   selector: 'app-patient-submit-claim-page',
   standalone: true,
   imports: [ReactiveFormsModule, LucideAngularModule],
+  providers: [ReclamationSubmissionFacade],
   templateUrl: './patient-submit-claim-page.component.html',
   styleUrl: './patient-submit-claim-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,27 +30,22 @@ interface ClaimTypeOption {
 export class PatientSubmitClaimPageComponent {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly patientFacade = inject(PatientAppFacade);
+  private readonly submissionFacade = inject(ReclamationSubmissionFacade);
 
-  readonly status = signal<Status>('idle');
+  readonly status = this.submissionFacade.status;
   readonly selectOpen = signal(false);
-  readonly errors = signal<{ type?: string; text?: string }>({});
+  readonly errors = this.submissionFacade.errors;
 
-  readonly claimTypes: ReadonlyArray<ClaimTypeOption> = [
-    { value: 'pharmacie', label: 'Probl\u00e8me avec une pharmacie' },
-    { value: 'medicament', label: 'M\u00e9dicament incorrect ou manquant' },
-    { value: 'reservation', label: 'Probl\u00e8me de r\u00e9servation' },
-    { value: 'livraison', label: 'Retard ou probl\u00e8me de livraison' },
-    { value: 'facturation', label: 'Erreur de facturation' },
-    { value: 'appli', label: "Bug ou dysfonctionnement de l'application" },
-    { value: 'confidentialite', label: 'Probl\u00e8me de confidentialit\u00e9 / donn\u00e9es' },
-    { value: 'autre', label: 'Autre' }
-  ];
+  readonly claimTypes: ReadonlyArray<ReclamationTypeOption> = PATIENT_RECLAMATION_TYPE_OPTIONS;
 
   readonly form = this.formBuilder.group({
     claimType: this.formBuilder.control(''),
+    customClaimType: this.formBuilder.control('', [Validators.maxLength(120)]),
     claimText: this.formBuilder.control('', [Validators.maxLength(1000)])
   });
+
+  readonly isCustomClaimType = computed(() => this.form.controls.claimType.value === 'autre');
 
   readonly selectedLabel = computed(() =>
     this.claimTypes.find((type) => type.value === this.form.controls.claimType.value)?.label ?? ''
@@ -64,62 +60,64 @@ export class PatientSubmitClaimPageComponent {
   protected readonly checkCircleIcon = CheckCircle2;
   protected readonly sendIcon = Send;
 
-  private submitTimeoutId: number | null = null;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.submitTimeoutId !== null) {
-        window.clearTimeout(this.submitTimeoutId);
-      }
-    });
-  }
-
   backToHelpCenter(): void {
+    this.submissionFacade.resetSubmissionState();
     void this.router.navigateByUrl('/patient/help');
   }
 
   selectType(value: string): void {
     this.form.controls.claimType.setValue(value);
+
+    if (value !== 'autre') {
+      this.form.controls.customClaimType.setValue('');
+    }
+
     this.selectOpen.set(false);
-    this.errors.update((current) => ({ ...current, type: undefined }));
+    this.submissionFacade.clearError('type');
+    this.submissionFacade.clearError('customType');
+    this.submissionFacade.clearError('submit');
   }
 
   submit(): void {
-    if (!this.validate()) {
-      return;
-    }
+    this.submissionFacade.submit(
+      {
+        claimType: this.form.controls.claimType.value,
+        customClaimType: this.form.controls.customClaimType.value,
+        claimText: this.form.controls.claimText.value
+      },
+      {
+        sourceRole: 'patient',
+        senderName: this.patientFacade.userName,
+        senderEmail: 'sarah.benali@email.com',
+        pharmacyName: this.resolvePharmacyName()
+      },
+      this.claimTypes
+    );
+  }
 
-    this.status.set('submitting');
-    this.submitTimeoutId = window.setTimeout(() => {
-      this.status.set('success');
-    }, 1400);
+  clearTypeError(): void {
+    this.submissionFacade.clearError('type');
+    this.submissionFacade.clearError('submit');
+  }
+
+  clearCustomTypeError(): void {
+    this.submissionFacade.clearError('customType');
+    this.submissionFacade.clearError('submit');
   }
 
   clearTextError(): void {
-    if (!this.errors().text) {
-      return;
-    }
-
-    this.errors.update((current) => ({ ...current, text: undefined }));
+    this.submissionFacade.clearError('text');
+    this.submissionFacade.clearError('submit');
   }
 
-  private validate(): boolean {
-    const nextErrors: { type?: string; text?: string } = {};
-    const claimType = this.form.controls.claimType.value;
-    const claimText = this.form.controls.claimText.value.trim();
+  private resolvePharmacyName(): string {
+    const latestReservation = this.patientFacade.reservations()[0];
 
-    if (!claimType) {
-      nextErrors.type = 'Veuillez s\u00e9lectionner un type de r\u00e9clamation.';
+    if (!latestReservation) {
+      return 'Pharmacie non precisee';
     }
 
-    if (!claimText) {
-      nextErrors.text = 'Veuillez d\u00e9crire votre r\u00e9clamation.';
-    } else if (claimText.length < 20) {
-      nextErrors.text = 'La description doit contenir au moins 20 caract\u00e8res.';
-    }
-
-    this.errors.set(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    return this.patientFacade.getPharmacyNameById(latestReservation.pharmacyId) || 'Pharmacie non precisee';
   }
 }
 

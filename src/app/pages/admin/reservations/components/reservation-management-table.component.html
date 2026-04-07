@@ -1,0 +1,59 @@
+<div class="reservation-management-table">
+  <table>
+    <thead>
+      <tr>
+        <th>ID RESERVATION</th>
+        <th>PATIENT</th>
+        <th>PHARMACIE</th>
+        <th>MEDICAMENTS</th>
+        <th>DATE</th>
+        <th>STATUT</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (reservation of reservations(); track reservation.id) {
+        <tr>
+          <td class="reservation-management-table__id">{{ reservation.id }}</td>
+          <td>
+            <div class="reservation-management-table__patient">
+              <p>{{ reservation.patientName }}</p>
+              <small>{{ reservation.patientEmail }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="reservation-management-table__pharmacy">
+              <span>{{ reservation.pharmacyName }}</span>
+              <small>{{ reservation.pharmacyCity }}</small>
+            </div>
+          </td>
+          <td>
+            <span class="reservation-management-table__medications" [title]="getMedicationSummary(reservation)">
+              {{ getMedicationSummary(reservation) }}
+            </span>
+          </td>
+          <td class="reservation-management-table__date">{{ reservation.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <app-admin-status-badge
+              [label]="getStatusLabel(reservation.status)"
+              [bgClass]="getStatusStyle(reservation.status).bgClass"
+              [textClass]="getStatusStyle(reservation.status).textClass"
+            />
+          </td>
+          <td>
+            <button
+              type="button"
+              class="reservation-management-table__action"
+              (click)="openReservation(reservation.id)"
+              [attr.aria-label]="'Traiter la reservation ' + reservation.id"
+            >
+              <lucide-icon [img]="eyeIcon" [size]="15" />
+              Traiter
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

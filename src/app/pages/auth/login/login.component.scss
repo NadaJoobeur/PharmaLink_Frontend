@@ -1,8 +1,37 @@
-@import '../../../../app/assets/styles/mixins' ;
+@import '../../../../app/assets/styles/mixins';
+@import '../../../../app/assets/styles/variables';
 
-
+// Conteneur principal de la page login
 .login-container {
   min-height: 100vh;
-  display: flex;  // ← indispensable pour que flex:1 fonctionne sur le host
+  display: flex;
   background: $gray-50;
+}
+
+// Colonne de droite qui contient le login-form
+// On la centre horizontalement et verticalement
+.form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  position: relative;
+  background:
+    radial-gradient(circle at top right, rgba($teal-100, 0.75), transparent 30%),
+    linear-gradient(180deg, $gray-50 0%, rgba($teal-50, 0.9) 100%);
+}
+
+// Message d'erreur global éventuel de la page
+.error-message {
+  width: 100%;
+  max-width: 40rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: $red-50;
+  color: $red-600;
+  border: 1px solid rgba($red-300, 0.45);
+  font-size: 0.95rem;
+  font-weight: 500;
 }

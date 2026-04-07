@@ -1,0 +1,134 @@
+<div class="setup-totp-container">
+
+  <!-- Panel gauche — branding -->
+  <app-branding-panel></app-branding-panel>
+
+  <!-- Panel droit -->
+  <div class="setup-panel">
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Chargement du QR code...</p>
+      </div>
+    }
+
+    @if (error) {
+      <div class="error-state">
+        <div class="error-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10"
+              stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 8v4M12 16h.01"
+              stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="error-message">{{ error }}</p>
+        <button class="btn-primary" routerLink="/auth/login">
+          Retour à la connexion
+        </button>
+      </div>
+    }
+
+    @if (!isLoading && !error) {
+      <div class="setup-content">
+
+        <!-- Header -->
+        <div class="setup-header">
+          <div class="shield-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"
+                stroke="currentColor" stroke-width="1.5"
+                stroke-linejoin="round"/>
+              <path d="M9 12l2 2 4-4"
+                stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1 class="setup-title">Configuration de la double authentification</h1>
+          <p class="setup-subtitle">
+            Cette étape est requise une seule fois pour sécuriser votre compte administrateur.
+          </p>
+        </div>
+
+        <!-- Steps -->
+        <div class="steps-list">
+
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <p class="step-title">Téléchargez Google Authenticator</p>
+              <p class="step-desc">
+                Disponible sur
+                <a href="https://apps.apple.com/app/google-authenticator/id388497605"
+                   target="_blank" rel="noopener">App Store</a>
+                et
+                <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"
+                   target="_blank" rel="noopener">Google Play</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <p class="step-title">Scannez ce QR code avec l'application</p>
+              <p class="step-desc">Ouvrez l'app → appuyez sur "+" → "Scanner un QR code"</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- QR Code -->
+        <div class="qr-wrapper">
+          <div class="qr-frame">
+            <img
+              [src]="qrCodeImageUrl"
+              alt="QR Code Google Authenticator"
+              class="qr-image"
+            />
+          </div>
+          <p class="qr-caption">Scannez avec Google Authenticator</p>
+        </div>
+
+        <!-- Secret manuel -->
+        <div class="secret-fallback">
+          <p class="secret-label">
+            Vous ne pouvez pas scanner ? Entrez ce code manuellement :
+          </p>
+          <div class="secret-code">
+            <code>{{ totpSecret }}</code>
+            <button
+              class="btn-copy"
+              (click)="copySecret()"
+              title="Copier le code">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="9" width="13" height="13" rx="2"
+                  stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"
+                  stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+          </div>
+          @if (copied) {
+            <span class="copied-hint">Code copié !</span>
+          }
+        </div>
+
+        <!-- Confirmation -->
+        <div class="confirm-section">
+          <p class="confirm-text">
+            Une fois le QR code scanné, vous verrez un code à 6 chiffres
+            qui se renouvelle toutes les 30 secondes.
+          </p>
+          <button class="btn-primary" (click)="onConfirm()">
+            J'ai scanné le QR code — Continuer
+          </button>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

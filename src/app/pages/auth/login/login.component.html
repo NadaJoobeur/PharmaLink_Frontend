@@ -1,6 +1,27 @@
 <div class="login-container">
-  <!-- Left panel - branding -->
+
+  <!-- Panel gauche — toujours visible -->
   <app-branding-panel></app-branding-panel>
-  <!-- Right panel - form -->
-  <app-login-form ></app-login-form>
+
+  <!-- Panel droit — change selon l'étape -->
+  <div class="form-panel">
+
+    @if (step === 1) {
+      <app-login-form
+        (onLoginSuccess)="onLoginSuccess($event)"
+        (onError)="onError($event)">
+      </app-login-form>
+    }
+
+    @if (step === 2) {
+      <app-totp-form
+        [tempToken]="tempToken"
+        (onTotpSuccess)="onTotpSuccess($event)"
+        (onError)="onError($event)"
+        (onBack)="onBack()">
+      </app-totp-form>
+    }
+
+
+  </div>
 </div>

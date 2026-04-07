@@ -4,27 +4,50 @@
   <div class="fields">
 
     <div class="field">
-      <label>Nom complet <span class="required">*</span></label>
-      <input type="text" formControlName="ownerName"
-             placeholder="Dr. Prénom Nom"
-             [class.is-invalid]="isFieldInvalid('ownerName')" />
-      @if (isFieldInvalid('ownerName')) {
+      <label>Nom <span class="required">*</span></label>
+      <input
+        type="text"
+        formControlName="lastName"
+        placeholder="Nom"
+        [class.is-invalid]="isFieldInvalid('lastName')" />
+      @if (isFieldInvalid('lastName')) {
         <p class="field-error">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          {{ getFieldError('ownerName') }}
+          {{ getFieldError('lastName') }}
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label>Prénom <span class="required">*</span></label>
+      <input
+        type="text"
+        formControlName="firstName"
+        placeholder="Prénom"
+        [class.is-invalid]="isFieldInvalid('firstName')" />
+      @if (isFieldInvalid('firstName')) {
+        <p class="field-error">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {{ getFieldError('firstName') }}
         </p>
       }
     </div>
 
     <div class="field">
       <label>Email professionnel <span class="required">*</span></label>
-      <input type="email" formControlName="email"
-             placeholder="email&#64;pharma.com"
-             [class.is-invalid]="isFieldInvalid('email')" />
+      <input
+        type="email"
+        formControlName="email"
+        placeholder="email&#64;pharma.com"
+        [class.is-invalid]="isFieldInvalid('email')" />
       @if (isFieldInvalid('email')) {
         <p class="field-error">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -39,9 +62,11 @@
 
     <div class="field">
       <label>Téléphone <span class="required">*</span></label>
-      <input type="tel" formControlName="phone"
-             placeholder="XXXXXXXX"
-             [class.is-invalid]="isFieldInvalid('phone')" />
+      <input
+        type="tel"
+        formControlName="phone"
+        placeholder="XXXXXXXX"
+        [class.is-invalid]="isFieldInvalid('phone')" />
       @if (isFieldInvalid('phone')) {
         <p class="field-error">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -54,59 +79,5 @@
       }
     </div>
 
-    <!-- Mot de passe -->
-    <div class="field">
-      <label>Mot de passe <span class="required">*</span></label>
-      <input type="password"
-             formControlName="password"
-             placeholder="Min. 8 caractères"
-             [class.is-invalid]="isFieldInvalid('password')"
-             (focus)="onPasswordFocus()"
-             (blur)="onPasswordBlur()" />
-      <app-password-rules [passwordValue]="passwordValue" [visible]="showPasswordPopup"></app-password-rules>
-
-      @if (isFieldInvalid('password')) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          {{ getFieldError('password') }}
-        </p>
-      }
-    </div>
-
-    <!-- Confirmation mot de passe -->
-    <div class="field">
-      <label>Confirmer votre mot de passe <span class="required">*</span></label>
-      <input type="password"
-             formControlName="confirmPassword"
-             placeholder="Répétez votre mot de passe"
-             [class.is-invalid]="isFieldInvalid('confirmPassword') || isPasswordMismatch" />
-      @if (isFieldInvalid('confirmPassword')) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          {{ getFieldError('confirmPassword') }}
-        </p>
-      }
-      @if (isPasswordMismatch) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          Les mots de passe ne correspondent pas
-        </p>
-      }
-    </div>
-
   </div>
 </div>
-
-

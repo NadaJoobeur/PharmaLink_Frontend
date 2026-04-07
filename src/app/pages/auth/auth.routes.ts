@@ -5,12 +5,16 @@ import { PharmacyRegisterComponent } from './pharmacy-register/pharmacy-register
 import { PatientRegisterComponent } from './patient-register/patient-register.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { SetupTotpComponent } from './setup-totp/setup-totp.component';
 export const authRoutes: Routes = [
   { path: 'login', component: LoginComponent },
+  { path: 'setup-totp', component: SetupTotpComponent },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   {path: 'account-type-selection', component: AccountTypeSelectionComponent },
   {path: 'patient-register', component: PatientRegisterComponent },
   {path: 'pharmacist-register', component: PharmacyRegisterComponent },
   {path: 'forgot-password', component: ForgotPasswordComponent },
-   {path: 'reset-password/:token', component: ResetPasswordComponent },
+  {path: 'reset-password/:token', component: ResetPasswordComponent },
 ];
+
+

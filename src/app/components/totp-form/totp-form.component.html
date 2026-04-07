@@ -1,0 +1,94 @@
+<div class="totp-wrapper">
+
+  <!-- Header -->
+  <div class="totp-header">
+    <div class="lock-icon">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="11" width="18" height="11" rx="2"
+          stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 11V7a5 5 0 0110 0v4"
+          stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round"/>
+        <circle cx="12" cy="16" r="1.5"
+          fill="currentColor"/>
+      </svg>
+    </div>
+    <h2 class="totp-title">Vérification en deux étapes</h2>
+    <p class="totp-subtitle">
+      Entrez le code à 6 chiffres affiché dans votre application
+      <strong>Google Authenticator</strong>
+    </p>
+  </div>
+
+  <!-- Code inputs -->
+  <div class="code-inputs">
+    @for (i of [0,1,2,3,4,5]; track i) {
+      <input
+        #codeInput
+        type="text"
+        inputmode="numeric"
+        maxlength="1"
+        class="code-box"
+        [class.filled]="digits[i] !== ''"
+        [class.error]="hasError"
+        [value]="digits[i]"
+        (input)="onDigitInput($event, i)"
+        (keydown)="onKeyDown($event, i)"
+        (paste)="onPaste($event)"
+      />
+    }
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-row">
+    <div class="timer-bar">
+      <div
+        class="timer-fill"
+        [style.width.%]="timerPercent"
+        [class.warning]="timerPercent < 30">
+      </div>
+    </div>
+    <span class="timer-label">
+      Code valide encore {{ timerSeconds }}s
+    </span>
+  </div>
+
+  <!-- Error message -->
+  @if (hasError) {
+    <div class="error-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10"
+          stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 8v4M12 16h.01"
+          stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round"/>
+      </svg>
+      <span>{{ errorText }}</span>
+    </div>
+  }
+
+  <!-- Submit -->
+  <button
+    class="btn-verify"
+    [disabled]="!isComplete || isLoading"
+    [class.loading]="isLoading"
+    (click)="onSubmit()">
+    @if (isLoading) {
+      <span class="spinner"></span>
+      Vérification...
+    } @else {
+      Vérifier le code
+    }
+  </button>
+
+  <!-- Back -->
+  <button class="btn-back" (click)="handleBack()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M19 12H5M5 12l7-7M5 12l7 7"
+        stroke="currentColor" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Retour à la connexion
+  </button>
+
+</div>

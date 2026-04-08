@@ -51,7 +51,9 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly documentUrl = this.facade.documentUrl;
   readonly documentLoading = this.facade.documentLoading;
   readonly documentError = this.facade.documentError;
-  
+  readonly selectedRejectReasons = this.facade.selectedRejectReasons;
+  readonly customRejectReason = this.facade.customRejectReason;
+
     readonly filterOptions = computed<ReadonlyArray<{ value: PharmacyFilter; label: string; count: number }>>(() => [
     { value: 'all', label: 'Toutes', count: this.statusCounts().all },
     { value: 'EN_ATTENTE', label: 'En attente', count: this.statusCounts().EN_ATTENTE },
@@ -115,9 +117,14 @@ export class PharmacyValidationPageComponent implements OnInit {
     this.facade.approvePharmacy(id);
   }
 
-  setRejectReason(value: string): void {
-    this.facade.setRejectReason(value);
+    setCustomRejectReason(value: string): void {
+    this.facade.setCustomRejectReason(value);
   }
+
+  toggleRejectReason(value: string): void {
+    this.facade.toggleRejectReason(value);
+  }
+
 
   reject(id: string): void {
     this.facade.rejectPharmacy(id);

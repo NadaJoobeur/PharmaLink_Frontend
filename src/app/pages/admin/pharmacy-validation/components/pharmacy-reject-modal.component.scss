@@ -15,7 +15,7 @@
 }
 
 .pharmacy-reject-modal__panel {
-  width: min(384px, 100%);
+  width: min(460px, 100%);
   border-radius: 16px;
   background: #ffffff;
   padding: 24px;
@@ -54,6 +54,37 @@
   color: #1f2937;
 }
 
+.pharmacy-reject-modal__preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pharmacy-reject-modal__preset-button {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #4b5563;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pharmacy-reject-modal__preset-button:hover {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.pharmacy-reject-modal__preset-button--active {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
 .pharmacy-reject-modal textarea {
   width: 100%;
   min-height: 96px;
@@ -62,13 +93,21 @@
   border: 1px solid #e5e7eb;
   padding: 10px 12px;
   font-size: 13px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .pharmacy-reject-modal textarea:focus {
   outline: none;
   border-color: #ef4444;
   box-shadow: 0 0 0 2px #fee2e2;
+}
+
+.pharmacy-reject-modal small {
+  display: block;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 16px;
 }
 
 .pharmacy-reject-modal__actions {
@@ -104,4 +143,10 @@
 
 .pharmacy-reject-modal__actions button:last-child:hover {
   background: #b91c1c;
+}
+
+.pharmacy-reject-modal__actions button:last-child:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
 }

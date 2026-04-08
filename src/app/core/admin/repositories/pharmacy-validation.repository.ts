@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { AdminPharmacyResponse } from '../models/admin-pharmacy-response.model';
+import { AdminPharmacyRejectRequest } from '../models/admin-pharmacy-reject-request.model';
 import { Pharmacy, PharmacyStatus } from '../models/pharmacy.model';
 import { PharmacyDocumentType } from '../models/pharmacy-validation.model';
 
@@ -26,12 +27,11 @@ export class PharmacyValidationRepository {
     );
   }
 
-  // Cette méthode reste temporairement locale tant que l'endpoint de refus n'est pas encore branché.
-  rejectPharmacy(pharmacies: ReadonlyArray<Pharmacy>, id: string): Observable<ReadonlyArray<Pharmacy>> {
-    return new Observable((observer) => {
-      observer.next(pharmacies.map((pharmacy) => this.updateStatus(pharmacy, id, 'REFUSEE')));
-      observer.complete();
-    });
+  // Cette méthode appelle l'endpoint backend de refus avec le motif saisi par l'admin.
+  rejectPharmacy(id: string, request: AdminPharmacyRejectRequest): Observable<Pharmacy> {
+    return this.http.put<AdminPharmacyResponse>(`${this.baseUrl}/${id}/refuser`, request).pipe(
+      map((response) => this.mapToViewModel(response))
+    );
   }
 
   // Cette méthode télécharge le document demandé sous forme de Blob.
@@ -39,11 +39,6 @@ export class PharmacyValidationRepository {
     return this.http.get(`${this.baseUrl}/${id}/documents/${docType}`, {
       responseType: 'blob'
     });
-  }
-
-  // Cette méthode met à jour localement le statut d'une pharmacie dans une liste.
-  private updateStatus(pharmacy: Pharmacy, id: string, status: PharmacyStatus): Pharmacy {
-    return pharmacy.id === id ? { ...pharmacy, status } : pharmacy;
   }
 
   // Cette méthode transforme la réponse backend en modèle utilisé par l'écran admin.

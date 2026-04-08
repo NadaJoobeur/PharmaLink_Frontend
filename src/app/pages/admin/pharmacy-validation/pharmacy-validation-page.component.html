@@ -93,14 +93,16 @@
       />
     }
 
-    @if (showRejectConfirm()) {
-    <app-pharmacy-reject-modal
-      [pharmacy]="selected"
-      [reason]="rejectReason()"
-      (cancel)="closeRejectConfirm()"
-      (reasonChange)="setRejectReason($event)"
-      (confirm)="reject($event)"
-    />
+        @if (showRejectConfirm()) {
+      <app-pharmacy-reject-modal
+        [pharmacy]="selected"
+        [selectedReasons]="selectedRejectReasons()"
+        [customReason]="customRejectReason()"
+        (cancel)="closeRejectConfirm()"
+        (toggleReason)="toggleRejectReason($event)"
+        (customReasonChange)="setCustomRejectReason($event)"
+        (confirm)="reject($event)"
+      />
     }
   }
 </div>

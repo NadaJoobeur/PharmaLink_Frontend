@@ -26,7 +26,8 @@ export class PharmacyValidationFacade {
   private readonly viewerState = signal<PharmacyDocumentViewerState | null>(null);
   private readonly showApproveConfirmState = signal<boolean>(false);
   private readonly showRejectConfirmState = signal<boolean>(false);
-  private readonly rejectReasonState = signal<string>('');
+  private readonly selectedRejectReasonsState = signal<ReadonlyArray<string>>([]);
+  private readonly customRejectReasonState = signal<string>('');
   private readonly actionMessageState = signal<string>('');
   private readonly loadingState = signal<boolean>(false);
   private readonly errorState = signal<string | null>(null);
@@ -46,7 +47,11 @@ export class PharmacyValidationFacade {
   readonly isSubModalOpen = computed(() =>
     this.viewerState() !== null || this.showApproveConfirmState() || this.showRejectConfirmState()
   );
-  readonly rejectReason = computed(() => this.rejectReasonState());
+
+  readonly rejectReason = computed(() => this.buildRejectReason());
+  readonly selectedRejectReasons = computed(() => this.selectedRejectReasonsState());
+  readonly customRejectReason = computed(() => this.customRejectReasonState());
+
   readonly actionMessage = computed(() => this.actionMessageState());
   readonly loading = computed(() => this.loadingState());
   readonly error = computed(() => this.errorState());
@@ -256,10 +261,20 @@ export class PharmacyValidationFacade {
     this.showRejectConfirmState.set(false);
   }
 
-  // Cette méthode mémorise le motif de rejet saisi par l'admin.
-  setRejectReason(reason: string): void {
-    this.rejectReasonState.set(reason);
+   // Cette méthode met à jour le commentaire libre du rejet.
+  setCustomRejectReason(reason: string): void {
+    this.customRejectReasonState.set(reason);
   }
+
+  // Cette méthode ajoute ou retire un motif prédéfini de la sélection.
+  toggleRejectReason(reason: string): void {
+    this.selectedRejectReasonsState.update((current) =>
+      current.includes(reason)
+        ? current.filter((item) => item !== reason)
+        : [...current, reason]
+    );
+  }
+
 
   // Cette méthode valide une pharmacie via le backend puis met à jour la liste locale.
   approvePharmacy(id: string): void {
@@ -287,26 +302,41 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode rejette une pharmacie en mode temporaire tant que le backend de refus n'est pas branché.
+    // Cette méthode refuse une pharmacie via le backend puis met à jour la liste locale.
   rejectPharmacy(id: string): void {
-    this.loadingState.set(true);
-    const selectedName = this.selectedPharmacyState()?.name ?? 'La pharmacie';
+    const motif = this.buildRejectReason();
 
-    this.service.rejectPharmacy(this.pharmaciesState(), id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (pharmacies) => {
-        this.pharmaciesState.set(pharmacies);
-        this.syncDocReadStates(pharmacies);
-        this.markAllDocsRead(id);
-        this.closeAllModals();
-        this.loadingState.set(false);
-        this.setActionMessage(`${selectedName} a ete rejetee`);
-      },
-      error: () => {
-        this.loadingState.set(false);
-        this.errorState.set('Erreur lors du rejet de la pharmacie.');
-      }
-    });
+    if (!motif) {
+      this.errorState.set("Le motif de refus est obligatoire.");
+      return;
+    }
+
+    this.loadingState.set(true);
+    this.errorState.set(null);
+
+    const selectedName = this.selectedPharmacyState()?.name ?? 'la pharmacie';
+
+    this.service.rejectPharmacy(id, { motif })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updatedPharmacy) => {
+          const updatedPharmacies = this.replacePharmacyInList(updatedPharmacy);
+
+          this.pharmaciesState.set(updatedPharmacies);
+          this.syncDocReadStates(updatedPharmacies);
+          this.markAllDocsRead(id);
+          this.closeAllModals();
+          this.loadingState.set(false);
+          this.setActionMessage(`${selectedName} a ete rejetee`);
+        },
+        error: () => {
+          this.loadingState.set(false);
+          this.errorState.set('Erreur lors du rejet de la pharmacie.');
+        }
+      });
   }
+
+
 
   // Cette méthode ferme toutes les modales ouvertes et nettoie l'état transitoire.
   closeAllModals(): void {
@@ -314,7 +344,8 @@ export class PharmacyValidationFacade {
     this.viewerState.set(null);
     this.showApproveConfirmState.set(false);
     this.showRejectConfirmState.set(false);
-    this.rejectReasonState.set('');
+    this.selectedRejectReasonsState.set([]);
+    this.customRejectReasonState.set('');
     this.clearDocumentPreview();
   }
 
@@ -403,4 +434,22 @@ export class PharmacyValidationFacade {
       this.actionMessageState.set('');
     });
   }
+    // Cette méthode construit le motif final envoyé au backend à partir des choix et du commentaire libre.
+  private buildRejectReason(): string {
+    const selectedReasons = this.selectedRejectReasonsState();
+    const customReason = this.customRejectReasonState().trim();
+
+    const parts: string[] = [];
+
+    if (selectedReasons.length > 0) {
+      parts.push(...selectedReasons.map((reason) => `- ${reason}`));
+    }
+
+    if (customReason) {
+      parts.push(`- Commentaire complémentaire : ${customReason}`);
+    }
+
+    return parts.join('\n').trim();
+  }
+
 }

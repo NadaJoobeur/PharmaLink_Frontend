@@ -11,16 +11,31 @@
       Le pharmacien sera notifie.
     </p>
 
+    <div class="pharmacy-reject-modal__preset-list">
+      @for (preset of presetReasons; track preset.value) {
+        <button
+          type="button"
+          class="pharmacy-reject-modal__preset-button"
+          [class.pharmacy-reject-modal__preset-button--active]="selectedReasons().includes(preset.value)"
+          (click)="onToggleReason(preset.value)"
+        >
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+
     <textarea
-      [value]="reason()"
-      (input)="onReasonInput($event)"
-      placeholder="Motif du rejet (optionnel)..."
-      aria-label="Motif du rejet"
+      [value]="customReason()"
+      (input)="onCustomReasonInput($event)"
+      placeholder="Commentaire complémentaire (optionnel)..."
+      aria-label="Commentaire complémentaire"
     ></textarea>
+
+    <small>Vous pouvez sélectionner plusieurs motifs et ajouter un commentaire personnalisé.</small>
 
     <div class="pharmacy-reject-modal__actions">
       <button type="button" (click)="cancel.emit()">Annuler</button>
-      <button type="button" (click)="onConfirm()">Rejeter</button>
+      <button type="button" [disabled]="!canConfirm()" (click)="onConfirm()">Rejeter</button>
     </div>
   </div>
 </section>

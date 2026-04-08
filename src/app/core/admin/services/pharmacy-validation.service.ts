@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { catchError, Observable, of, throwError } from 'rxjs';
 
+import { AdminPharmacyRejectRequest } from '../models/admin-pharmacy-reject-request.model';
 import { PharmacyDocumentType } from '../models/pharmacy-validation.model';
 import { PharmacyValidationRepository } from '../repositories/pharmacy-validation.repository';
 import { Pharmacy } from '../models/pharmacy.model';
@@ -21,9 +22,11 @@ export class PharmacyValidationService {
     );
   }
 
-  // Cette méthode garde le rejet en mode temporaire tant que le backend de refus n'est pas branché.
-  rejectPharmacy(pharmacies: ReadonlyArray<Pharmacy>, id: string): Observable<ReadonlyArray<Pharmacy>> {
-    return this.repository.rejectPharmacy(pharmacies, id).pipe(catchError(() => of(pharmacies)));
+  // Cette méthode refuse une pharmacie via le backend en envoyant le motif saisi.
+  rejectPharmacy(id: string, request: AdminPharmacyRejectRequest): Observable<Pharmacy> {
+    return this.repository.rejectPharmacy(id, request).pipe(
+      catchError(() => throwError(() => new Error('REJECT_PHARMACY_FAILED')))
+    );
   }
 
   // Cette méthode récupère un document justificatif protégé depuis le backend.

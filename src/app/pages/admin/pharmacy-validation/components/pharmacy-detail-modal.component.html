@@ -108,14 +108,14 @@
             }
           </div>
 
-          @if (selected.status === 'pending' && !bothDocsRead()) {
+          @if (selected.status === 'EN_ATTENTE' && !bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--warning">
               <lucide-icon [img]="warningIcon" [size]="16" />
               <p>Lisez et confirmez les deux documents pour d&eacute;bloquer les boutons d'approbation ou de rejet.</p>
             </div>
           }
 
-          @if (selected.status === 'pending' && bothDocsRead()) {
+          @if (selected.status === 'EN_ATTENTE' && bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
               <lucide-icon [img]="checkIcon" [size]="16" />
               <p>Les deux documents ont &eacute;t&eacute; lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
@@ -124,7 +124,7 @@
         </article>
       </div>
 
-      @if (selected.status === 'pending') {
+      @if (selected.status === 'EN_ATTENTE') {
         <div class="pharmacy-detail-modal__actions">
           <button
             type="button"
@@ -146,7 +146,7 @@
         </div>
       }
 
-      @if (selected.status !== 'pending') {
+      @if (selected.status !== 'EN_ATTENTE') {
         <div class="pharmacy-detail-modal__actions">
           <button type="button" style="grid-column: 1 / -1;" (click)="close.emit()">Fermer</button>
         </div>

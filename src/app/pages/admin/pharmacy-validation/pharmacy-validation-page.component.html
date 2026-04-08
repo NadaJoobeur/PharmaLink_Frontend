@@ -72,10 +72,13 @@
     />
 
     @if (currentViewerState(); as viewer) {
-      <app-pharmacy-document-viewer-modal
+            <app-pharmacy-document-viewer-modal
         [viewerState]="viewer"
         [pharmacy]="selected"
         [isAlreadyRead]="selectedPharmacyDocState()[viewer.docType]"
+        [documentUrl]="documentUrl()"
+        [documentLoading]="documentLoading()"
+        [documentError]="documentError()"
         (close)="closeViewer()"
         (checkedChange)="setViewerChecked($event)"
         (confirmRead)="confirmViewerRead()"

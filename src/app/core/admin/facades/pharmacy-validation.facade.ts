@@ -44,6 +44,14 @@ export class PharmacyValidationFacade {
   readonly actionMessage = computed(() => this.actionMessageState());
   readonly loading = computed(() => this.loadingState());
   readonly error = computed(() => this.errorState());
+  
+  private readonly documentUrlState = signal<string | null>(null);
+  private readonly documentLoadingState = signal<boolean>(false);
+  private readonly documentErrorState = signal<string | null>(null);
+
+  readonly documentUrl = computed(() => this.documentUrlState());
+  readonly documentLoading = computed(() => this.documentLoadingState());
+  readonly documentError = computed(() => this.documentErrorState());
 
   readonly filteredPharmacies = computed(() => {
     const normalizedSearch = this.searchState().toLowerCase().trim();
@@ -60,15 +68,16 @@ export class PharmacyValidationFacade {
     });
   });
 
-  readonly statusCounts = computed<PharmacyStatusCount>(() => {
+    readonly statusCounts = computed<PharmacyStatusCount>(() => {
     const pharmacies = this.pharmaciesState();
     return {
       all: pharmacies.length,
-      pending: pharmacies.filter((pharmacy) => pharmacy.status === 'pending').length,
-      approved: pharmacies.filter((pharmacy) => pharmacy.status === 'approved').length,
-      rejected: pharmacies.filter((pharmacy) => pharmacy.status === 'rejected').length
+      EN_ATTENTE: pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE').length,
+      VALIDEE: pharmacies.filter((pharmacy) => pharmacy.status === 'VALIDEE').length,
+      REFUSEE: pharmacies.filter((pharmacy) => pharmacy.status === 'REFUSEE').length
     };
   });
+
 
   readonly selectedPharmacyDocState = computed<PharmacyDocumentReadState>(() => {
     const selected = this.selectedPharmacyState();
@@ -117,22 +126,55 @@ export class PharmacyValidationFacade {
     this.selectedPharmacyState.set(pharmacy);
   }
 
-  openViewer(docType: PharmacyDocumentType): void {
-    const selected = this.selectedPharmacyState();
-    if (!selected) {
-      return;
+    openViewer(docType: PharmacyDocumentType): void {
+      const selected = this.selectedPharmacyState();
+      if (!selected) {
+        return;
+      }
+
+      this.clearDocumentPreview();
+
+      this.viewerState.set({
+        pharmacyId: selected.id,
+        docType,
+        checked: false
+      });
+
+      this.documentLoadingState.set(true);
+      this.documentErrorState.set(null);
+
+      const pharmacyId = selected.id;
+
+      this.service.getDocumentBlob(pharmacyId, docType)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (blob) => {
+            const currentViewer = this.viewerState();
+            if (!currentViewer || currentViewer.pharmacyId !== pharmacyId || currentViewer.docType !== docType) {
+              return;
+            }
+
+            this.documentUrlState.set(URL.createObjectURL(blob));
+            this.documentLoadingState.set(false);
+          },
+          error: () => {
+            const currentViewer = this.viewerState();
+            if (!currentViewer || currentViewer.pharmacyId !== pharmacyId || currentViewer.docType !== docType) {
+              return;
+            }
+
+            this.documentLoadingState.set(false);
+            this.documentErrorState.set("Impossible d'afficher ce document.");
+          }
+        });
     }
 
-    this.viewerState.set({
-      pharmacyId: selected.id,
-      docType,
-      checked: false
-    });
+
+    closeViewer(): void {
+    this.viewerState.set(null);
+    this.clearDocumentPreview();
   }
 
-  closeViewer(): void {
-    this.viewerState.set(null);
-  }
 
   setViewerChecked(checked: boolean): void {
     const current = this.viewerState();
@@ -146,19 +188,26 @@ export class PharmacyValidationFacade {
     });
   }
 
-  confirmViewerRead(): void {
+    confirmViewerRead(): void {
     const current = this.viewerState();
-    if (!current || !current.checked) {
+    if (
+      !current ||
+      !current.checked ||
+      this.documentLoadingState() ||
+      this.documentErrorState() ||
+      !this.documentUrlState()
+    ) {
       return;
     }
 
     this.markDocAsRead(current.pharmacyId, current.docType);
-    this.viewerState.set(null);
+    this.closeViewer();
   }
+
 
   openApproveConfirm(): void {
     const selected = this.selectedPharmacyState();
-    if (!selected || selected.status !== 'pending' || !this.bothDocsRead(selected.id)) {
+    if (!selected || selected.status !== 'EN_ATTENTE' || !this.bothDocsRead(selected.id)) {
       return;
     }
 
@@ -171,7 +220,7 @@ export class PharmacyValidationFacade {
 
   openRejectConfirm(): void {
     const selected = this.selectedPharmacyState();
-    if (!selected || selected.status !== 'pending' || !this.bothDocsRead(selected.id)) {
+    if (!selected || selected.status !== 'EN_ATTENTE' || !this.bothDocsRead(selected.id)) {
       return;
     }
 
@@ -226,17 +275,31 @@ export class PharmacyValidationFacade {
     });
   }
 
-  closeAllModals(): void {
+    closeAllModals(): void {
     this.selectedPharmacyState.set(null);
     this.viewerState.set(null);
     this.showApproveConfirmState.set(false);
     this.showRejectConfirmState.set(false);
     this.rejectReasonState.set('');
+    this.clearDocumentPreview();
   }
+  
+    private clearDocumentPreview(): void {
+    const currentUrl = this.documentUrlState();
+
+    if (currentUrl) {
+      URL.revokeObjectURL(currentUrl);
+    }
+
+    this.documentUrlState.set(null);
+    this.documentLoadingState.set(false);
+    this.documentErrorState.set(null);
+  }
+
 
   getDocState(pharmacyId: string): PharmacyDocumentReadState {
     const pharmacy = this.pharmaciesState().find((item) => item.id === pharmacyId);
-    if (pharmacy && pharmacy.status !== 'pending') {
+    if (pharmacy && pharmacy.status !== 'EN_ATTENTE') {
       return { cnopt: true, autorisation: true };
     }
 
@@ -272,7 +335,7 @@ export class PharmacyValidationFacade {
     this.docReadStatesState.update((current) => {
       const nextState: Record<string, PharmacyDocumentReadState> = { ...current };
       for (const pharmacy of pharmacies) {
-        if (pharmacy.status !== 'pending') {
+        if (pharmacy.status !== 'EN_ATTENTE') {
           nextState[pharmacy.id] = {
             cnopt: true,
             autorisation: true

@@ -1,4 +1,4 @@
-export type PharmacyFilter = 'all' | 'pending' | 'approved' | 'rejected';
+export type PharmacyFilter = 'all' | 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE';
 
 export type PharmacyDocumentType = 'cnopt' | 'autorisation';
 
@@ -15,7 +15,7 @@ export interface PharmacyDocumentViewerState {
 
 export interface PharmacyStatusCount {
   readonly all: number;
-  readonly pending: number;
-  readonly approved: number;
-  readonly rejected: number;
+  readonly EN_ATTENTE: number;
+  readonly VALIDEE: number;
+  readonly REFUSEE: number;
 }

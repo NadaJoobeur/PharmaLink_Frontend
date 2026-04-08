@@ -3,15 +3,15 @@ import { PharmacyStatus } from '../models/pharmacy.model';
 import { UserRole } from '../models/user.model';
 
 export const PHARMACY_STATUS_LABELS: Record<PharmacyStatus, string> = {
-  pending: 'En attente',
-  approved: 'Approuvée',
-  rejected: 'Rejetée'
+  EN_ATTENTE: 'En attente',
+  VALIDEE: 'Approuvee',
+  REFUSEE: 'Rejetee'
 };
 
 export const PHARMACY_STATUS_STYLES: Record<PharmacyStatus, BadgeStyle> = {
-  pending: { bgClass: 'status-warning-bg', textClass: 'status-warning-text' },
-  approved: { bgClass: 'status-success-bg', textClass: 'status-success-text' },
-  rejected: { bgClass: 'status-danger-bg', textClass: 'status-danger-text' }
+  EN_ATTENTE: { bgClass: 'status-warning-bg', textClass: 'status-warning-text' },
+  VALIDEE: { bgClass: 'status-success-bg', textClass: 'status-success-text' },
+  REFUSEE: { bgClass: 'status-danger-bg', textClass: 'status-danger-text' }
 };
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {

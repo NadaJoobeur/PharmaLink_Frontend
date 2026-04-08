@@ -31,8 +31,8 @@ export class StatisticsService {
     ]).pipe(
       map(([pharmacies, users, monthlyStats, reservationStatusDistribution, cityStats, topMedications, reservationWeeklyStats]) => {
         const stats: AdminStats = {
-          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'approved').length,
-          pendingPharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'pending').length,
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'VALIDEE').length,
+          pendingPharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE').length,
           totalPatients: users.filter((user) => user.role === 'patient').length,
           totalReservations: 1248,
           confirmationRate: 78

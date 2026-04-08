@@ -18,58 +18,27 @@
 
     <div class="pharmacy-document-viewer__body">
       <div class="pharmacy-document-viewer__preview-wrap">
-        <article class="pharmacy-document-viewer__preview">
-          <header class="pharmacy-document-viewer__doc-header">
-            <div>
-              <div class="pharmacy-document-viewer__doc-gov">
-                <span>
-                  <lucide-icon [img]="shieldIcon" [size]="14" />
-                </span>
-                <small>{{ ministryLabel }}</small>
-              </div>
-              <h4>{{ docInfo[viewerState().docType].title }}</h4>
-            </div>
-
-            <div class="pharmacy-document-viewer__doc-meta">
-              <p>N° {{ docNumberPrefix }}-2026-{{ docReferenceSuffix }}</p>
-              <p>{{ pharmacy().createdAt | formatDate }}</p>
-            </div>
-          </header>
-
-          <div class="pharmacy-document-viewer__doc-content">
-            <p>{{ simulatedText }}</p>
-
-            <div class="pharmacy-document-viewer__sim-lines">
-              @for (width of [92, 100, 85, 78, 95, 70]; track width) {
-                <span [style.width.%]="width"></span>
-              }
-            </div>
-
-            <div class="pharmacy-document-viewer__doc-info-box">
-              <p>Etablissement : <strong>{{ pharmacy().name }}</strong></p>
-              <p>Responsable : <strong>{{ pharmacy().owner }}</strong></p>
-              <p>Adresse : <strong>{{ pharmacy().address }}, {{ pharmacy().city }}</strong></p>
-              @if (viewerState().docType === 'autorisation') {
-                <p>Horaires autorises : <strong>{{ pharmacy().openingHours }}</strong></p>
-              }
-            </div>
-
-            <div class="pharmacy-document-viewer__sim-lines pharmacy-document-viewer__sim-lines--small">
-              @for (width of [88, 75, 60]; track width) {
-                <span [style.width.%]="width"></span>
-              }
-            </div>
+        @if (documentLoading()) {
+          <div class="pharmacy-document-viewer__state">
+            <p>Chargement du document...</p>
           </div>
+        } @else if (documentError()) {
+          <div class="pharmacy-document-viewer__state pharmacy-document-viewer__state--error">
+            <p>{{ documentError() }}</p>
+          </div>
+        } @else if (safeDocumentUrl()) {
+          <iframe
+            class="pharmacy-document-viewer__frame"
+            [src]="safeDocumentUrl()"
+            [title]="docInfo[viewerState().docType].title">
+          </iframe>
 
-          <footer class="pharmacy-document-viewer__doc-footer">
-            <div>
-              <p>Delivre le : {{ pharmacy().createdAt | formatDate }}</p>
-              <p>Document officiel - ne pas alterer</p>
-              <p>Reference : PL-{{ registrationCode }}-2026</p>
-            </div>
-            <span class="pharmacy-document-viewer__stamp">CACHET OFFICIEL</span>
-          </footer>
-        </article>
+          <div class="pharmacy-document-viewer__viewer-actions">
+            <a [href]="documentUrl()" target="_blank" rel="noopener">
+              Ouvrir dans un nouvel onglet
+            </a>
+          </div>
+        }
       </div>
     </div>
 
@@ -80,6 +49,10 @@
             <lucide-icon [img]="checkIcon" [size]="20" />
             <p>Document confirme comme lu</p>
           </div>
+          <button type="button" (click)="close.emit()">Fermer</button>
+        </div>
+      } @else if (documentLoading() || documentError()) {
+        <div class="pharmacy-document-viewer__state-footer">
           <button type="button" (click)="close.emit()">Fermer</button>
         </div>
       } @else {

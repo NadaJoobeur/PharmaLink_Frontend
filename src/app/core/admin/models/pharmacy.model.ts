@@ -1,4 +1,4 @@
-export type PharmacyStatus = 'pending' | 'approved' | 'rejected';
+export type PharmacyStatus = 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE';
 
 export interface Pharmacy {
   readonly id: string;

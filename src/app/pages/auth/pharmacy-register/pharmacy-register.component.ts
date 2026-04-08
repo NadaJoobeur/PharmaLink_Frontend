@@ -1,13 +1,17 @@
-import { Component, NgZone } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
+
 import { OwnerIdentityComponent } from '../../../components/pharmacy-register-steps/owner-identity/owner-identity.component';
 import { PharmacyInfoComponent } from '../../../components/pharmacy-register-steps/pharmacy-info/pharmacy-info.component';
 import { PharmacyLocationComponent } from '../../../components/pharmacy-register-steps/pharmacy-location/pharmacy-location.component';
 import { PharmacyGpsComponent } from '../../../components/pharmacy-register-steps/pharmacy-gps/pharmacy-gps.component';
 import { LegalDocumentComponent } from '../../../components/pharmacy-register-steps/legal-document/legal-document.component';
 import { AuthHeaderComponent } from '../../../components/auth-header/auth-header.component';
+
+import { PharmacyRegisterService } from '../../../core/pharmacy/register/services/pharmacy-register.service';
+import { PharmacyRegisterForm } from '../../../core/pharmacy/register/models/pharmacy-register-form.model';
 
 @Component({
   selector: 'app-pharmacy-register',
@@ -25,18 +29,18 @@ import { AuthHeaderComponent } from '../../../components/auth-header/auth-header
   styleUrl: './pharmacy-register.component.scss'
 })
 export class PharmacyRegisterComponent {
-
   currentStep = 1;
-  totalSteps  = 5;
-  loading     = false;
-  submitted   = false;
+  totalSteps = 5;
+  loading = false;
+  submitted = false;
+  submitError = '';
 
   steps = [
-    { id: 1, label: 'Identité'  },
+    { id: 1, label: 'Identite' },
     { id: 2, label: 'Pharmacie' },
-    { id: 3, label: 'Adresse'   },
-    { id: 4, label: 'GPS'       },
-    { id: 5, label: 'Document'  }
+    { id: 3, label: 'Adresse' },
+    { id: 4, label: 'GPS' },
+    { id: 5, label: 'Document' }
   ];
 
   private readonly formKeys = ['identity', 'pharmacy', 'location', 'gps', 'document'];
@@ -45,7 +49,7 @@ export class PharmacyRegisterComponent {
 
   constructor(
     private readonly router: Router,
-    private readonly ngZone: NgZone   // ← ajout
+    private readonly pharmacyRegisterService: PharmacyRegisterService
   ) {}
 
   onFormReady(key: string, form: FormGroup): void {
@@ -54,10 +58,12 @@ export class PharmacyRegisterComponent {
 
   handleNext(): void {
     const currentForm = this.forms[this.formKeys[this.currentStep - 1]];
+
     if (currentForm?.invalid) {
       currentForm.markAllAsTouched();
       return;
     }
+
     if (this.currentStep < this.totalSteps) {
       this.currentStep++;
     }
@@ -72,39 +78,77 @@ export class PharmacyRegisterComponent {
   }
 
   handleSubmit(): void {
-    // Valider TOUS les formulaires
-    const allValid = this.formKeys.every(key => {
+    const allValid = this.formKeys.every((key) => {
       const form = this.forms[key];
-      if (!form) return false;
+
+      if (!form) {
+        return false;
+      }
+
       if (form.invalid) {
         form.markAllAsTouched();
         return false;
       }
+
       return true;
     });
 
-    if (!allValid) return;
+    if (!allValid) {
+      return;
+    }
 
     this.loading = true;
+    this.submitError = '';
 
-    // NgZone.run() force Angular à détecter le changement après setTimeout
-    setTimeout(() => {
-      this.ngZone.run(() => {
-        this.loading   = false;
+    const payload = this.buildRegisterForm();
+
+    this.pharmacyRegisterService.register(payload).subscribe({
+      next: () => {
+        this.loading = false;
         this.submitted = true;
-      });
-    }, 1500);
+      },
+      error: (error) => {
+        this.loading = false;
+        this.submitError =
+          error?.error?.message ||
+          "Une erreur est survenue lors de l'envoi de votre demande.";
+      }
+    });
   }
 
   goToLogin(): void {
     this.router.navigate(['/auth/login']);
   }
 
-  private buildPayload(): object {
-    return this.formKeys.reduce((acc, key) => ({
-      ...acc,
-      ...this.forms[key]?.value
-    }), {});
+  private buildRegisterForm(): PharmacyRegisterForm {
+    const identity = this.forms['identity'].value;
+    const pharmacy = this.forms['pharmacy'].value;
+    const location = this.forms['location'].value;
+    const gps = this.forms['gps'].value;
+    const document = this.forms['document'].value;
+
+    return {
+      lastName: identity.lastName,
+      firstName: identity.firstName,
+      email: identity.email,
+      phone: identity.phone,
+
+      pharmacyName: pharmacy.pharmacyName,
+      pharmacyPhone: pharmacy.pharmacyPhone,
+      openingTime: pharmacy.openingTime,
+      closingTime: pharmacy.closingTime,
+
+      numeroBatiment: location.numeroBatiment,
+      rue: location.rue,
+      ville: location.ville,
+      codePostal: location.codePostal,
+      pays: location.pays,
+
+      latitude: gps.latitude,
+      longitude: gps.longitude,
+
+      cnopt: document.cnopt,
+      autorisation: document.autorisation
+    };
   }
 }
-

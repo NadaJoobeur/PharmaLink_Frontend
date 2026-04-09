@@ -134,6 +134,20 @@
   }
 }
 
+.submit-error {
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid $red-300;
+  border-radius: $radius-md;
+  background: $red-50;
+  color: $red-600;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+}
+
 .btn-primary,
 .btn-secondary {
   border-radius: $radius-xl;

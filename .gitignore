@@ -36,6 +36,10 @@ yarn-error.log
 /libpeerconnection.log
 testem.log
 /typings
+instrcutions_frontend.md
+plan.md
+angular-notes.md
+API_HANDOFF.md
 
 # System files
 .DS_Store

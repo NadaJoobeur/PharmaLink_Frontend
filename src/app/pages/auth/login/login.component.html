@@ -5,23 +5,11 @@
 
   <!-- Panel droit — change selon l'étape -->
   <div class="form-panel">
-
-    @if (step === 1) {
-      <app-login-form
-        (onLoginSuccess)="onLoginSuccess($event)"
-        (onError)="onError($event)">
-      </app-login-form>
-    }
-
-    @if (step === 2) {
-      <app-totp-form
-        [tempToken]="tempToken"
-        (onTotpSuccess)="onTotpSuccess($event)"
-        (onError)="onError($event)"
-        (onBack)="onBack()">
-      </app-totp-form>
-    }
-
+    <app-login-form
+      [loading]="facade.loading()"
+      [errorMessage]="facade.errorMessage()"
+      (loginSubmitted)="handleLoginSubmit($event)">
+    </app-login-form>
 
   </div>
 </div>

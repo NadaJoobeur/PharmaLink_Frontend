@@ -1,6 +1,17 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+
+export interface PatientLocationFormModel {
+  latitude: FormControl<number | null>;
+  longitude: FormControl<number | null>;
+}
 
 export interface PatientLocationState {
   locationGranted: boolean;
@@ -14,24 +25,24 @@ export interface PatientLocationState {
   imports: [CommonModule],
   templateUrl: './patient-location-permission.component.html',
   styleUrl: './patient-location-permission.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientLocationPermissionComponent implements OnInit {
-  @Output() formReady = new EventEmitter<FormGroup>();
-  @Output() stateChange = new EventEmitter<PatientLocationState>();
+  readonly formReady = output<FormGroup<PatientLocationFormModel>>();
+  readonly stateChange = output<PatientLocationState>();
+  private readonly fb = inject(FormBuilder);
 
-  locationForm!: FormGroup;
+  locationForm!: FormGroup<PatientLocationFormModel>;
 
   locationGranted = false;
   locationLoading = false;
   locationError = '';
   locationCoords: { lat: number; lng: number } | null = null;
 
-  constructor(private fb: FormBuilder) {}
-
   ngOnInit(): void {
-    this.locationForm = this.fb.group({
-      latitude: [null, [Validators.required]],
-      longitude: [null, [Validators.required]],
+    this.locationForm = this.fb.group<PatientLocationFormModel>({
+      latitude: this.fb.control<number | null>(null, { validators: [Validators.required] }),
+      longitude: this.fb.control<number | null>(null, { validators: [Validators.required] }),
     });
 
     this.formReady.emit(this.locationForm);

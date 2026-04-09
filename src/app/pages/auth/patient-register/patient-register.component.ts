@@ -1,11 +1,24 @@
-import { Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthHeaderComponent } from '../../../components/auth-header/auth-header.component';
-import { PatientPersonalInfoComponent } from '../../../components/patient-register-steps/patient-personal-info/patient-personal-info.component';
-import { PatientLocationPermissionComponent } from '../../../components/patient-register-steps/patient-location-permission/patient-location-permission.component';
-import type { PatientLocationState } from '../../../components/patient-register-steps/patient-location-permission/patient-location-permission.component';
+import {
+  PatientIdentityFormModel,
+  PatientPersonalInfoComponent,
+} from '../../../components/patient-register-steps/patient-personal-info/patient-personal-info.component';
+import {
+  PatientLocationFormModel,
+  PatientLocationPermissionComponent,
+  PatientLocationState,
+} from '../../../components/patient-register-steps/patient-location-permission/patient-location-permission.component';
+import { PatientRegisterFacade } from './patient-register.facade';
+import { PatientRegistration } from './patient-register.model';
 
 @Component({
   selector: 'app-patient-register',
@@ -16,31 +29,37 @@ import type { PatientLocationState } from '../../../components/patient-register-
     PatientPersonalInfoComponent,
     PatientLocationPermissionComponent,
   ],
+  providers: [PatientRegisterFacade],
   templateUrl: './patient-register.component.html',
   styleUrl: './patient-register.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientRegisterComponent {
-  currentStep = 1;
-  totalSteps = 2;
-  submitted = false;
-  loading = false;
+  readonly facade = inject(PatientRegisterFacade);
+  private readonly router = inject(Router);
 
-  forms: { [key: string]: FormGroup } = {};
+  readonly currentStep = signal<1 | 2>(1);
+  readonly totalSteps = 2;
+  readonly locationGranted = signal(false);
 
-  locationGranted = false;
+  private identityForm: FormGroup<PatientIdentityFormModel> | null = null;
+  private locationForm: FormGroup<PatientLocationFormModel> | null = null;
 
-  constructor(private router: Router) {}
+  onIdentityFormReady(form: FormGroup<PatientIdentityFormModel>): void {
+    this.identityForm = form;
+  }
 
-  onFormReady(key: string, form: FormGroup): void {
-    this.forms[key] = form;
+  onLocationFormReady(form: FormGroup<PatientLocationFormModel>): void {
+    this.locationForm = form;
   }
 
   onLocationStateChange(state: PatientLocationState): void {
-    this.locationGranted = state.locationGranted;
+    this.locationGranted.set(state.locationGranted);
   }
 
   handleNext(): void {
-    const identityForm = this.forms['identity'];
+    const identityForm = this.identityForm;
+
     if (!identityForm) {
       return;
     }
@@ -50,35 +69,59 @@ export class PatientRegisterComponent {
       return;
     }
 
-    this.currentStep = 2;
+    this.facade.resetFeedback();
+    this.currentStep.set(2);
   }
 
   handlePrevious(): void {
-    if (this.currentStep > 1) {
-      this.currentStep--;
+    if (this.currentStep() > 1) {
+      this.currentStep.set(1);
+      this.facade.resetFeedback();
       return;
     }
 
     this.router.navigate(['/auth/login']);
   }
 
-  handleSubmit(): void {
-    const locationForm = this.forms['location'];
-    if (!locationForm) {
+  async handleSubmit(): Promise<void> {
+    const identityForm = this.identityForm;
+    const locationForm = this.locationForm;
+
+    if (!identityForm || !locationForm) {
       return;
     }
 
-    if (locationForm.invalid || !this.locationGranted) {
+    if (identityForm.invalid) {
+      identityForm.markAllAsTouched();
+      this.currentStep.set(1);
+      return;
+    }
+
+    if (locationForm.invalid || !this.locationGranted()) {
       locationForm.markAllAsTouched();
       return;
     }
 
-    this.loading = true;
+    const identity = identityForm.getRawValue();
+    const location = locationForm.getRawValue();
 
-    setTimeout(() => {
-      this.loading = false;
-      this.submitted = true;
-    }, 1200);
+    if (location.latitude === null || location.longitude === null) {
+      locationForm.markAllAsTouched();
+      return;
+    }
+
+    const command: PatientRegistration = {
+      firstName: identity.firstName,
+      lastName: identity.lastName,
+      email: identity.email,
+      phone: identity.phone,
+      password: identity.password,
+      confirmPassword: identity.confirmPassword,
+      latitude: location.latitude,
+      longitude: location.longitude,
+    };
+
+    await this.facade.register(command);
   }
 
   goToLogin(): void {

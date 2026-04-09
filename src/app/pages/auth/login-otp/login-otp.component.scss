@@ -1,0 +1,20 @@
+@import '../../../../app/assets/styles/mixins';
+@import '../../../../app/assets/styles/variables';
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  background: $gray-50;
+}
+
+.form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  position: relative;
+  background:
+    radial-gradient(circle at top right, rgba($teal-100, 0.75), transparent 30%),
+    linear-gradient(180deg, $gray-50 0%, rgba($teal-50, 0.9) 100%);
+}

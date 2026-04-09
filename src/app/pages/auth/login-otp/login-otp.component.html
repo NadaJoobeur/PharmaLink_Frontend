@@ -1,0 +1,13 @@
+<div class="login-container">
+  <app-branding-panel></app-branding-panel>
+
+  <div class="form-panel">
+    @if (facade.tempToken(); as token) {
+      <app-totp-form
+        [tempToken]="token"
+        (onTotpSuccess)="handleTotpSuccess($event)"
+        (onBack)="handleBack()">
+      </app-totp-form>
+    }
+  </div>
+</div>

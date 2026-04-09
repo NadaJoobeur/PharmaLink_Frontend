@@ -157,6 +157,22 @@
     padding: 1.75rem;
   }
 }
+.submit-error-banner {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: $radius-lg;
+  border: 1px solid $red-300;
+  background: $danger-bg;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $red-600;
+    font-weight: 500;
+  }
+}
 
 // ============================================
 // NAVIGATION BUTTONS

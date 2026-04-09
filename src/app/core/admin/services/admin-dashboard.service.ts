@@ -24,9 +24,9 @@ export class AdminDashboardService {
       this.repository.getUsers()
     ]).pipe(
       map(([monthlyStats, topMedications, pharmacies, users]) => {
-        const pendingPharmacies = pharmacies.filter((pharmacy) => pharmacy.status === 'pending');
+        const pendingPharmacies = pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE');
         const stats: AdminStats = {
-          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'approved').length,
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'VALIDEE').length,
           pendingPharmacies: pendingPharmacies.length,
           totalPatients: users.filter((user) => user.role === 'patient').length,
           totalReservations: 1248,

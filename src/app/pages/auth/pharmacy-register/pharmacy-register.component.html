@@ -9,19 +9,19 @@
           <path d="M20 6 9 17l-5-5"/>
         </svg>
       </div>
-      <h2>Demande envoyée</h2>
+      <h2>Demande envoyee</h2>
       <p class="success-text">
-        Votre demande d'inscription a été transmise à notre équipe d'administration.
+        Votre demande d'inscription a ete transmise a notre equipe d'administration.
       </p>
       <p class="success-text">
-        Vous recevrez une notification par email dès que votre pharmacie sera validée.
-        Le délai moyen est de <strong>24 à 48 heures</strong>.
+        Vous recevrez une notification par email des que votre pharmacie sera validee.
+        Le delai moyen est de <strong>24 a 48 heures</strong>.
       </p>
       <div class="info-badge">
         <p class="info-badge-title">En attente de validation</p>
-        <p class="info-badge-text">Notre équipe vérifie vos informations et vos documents professionnels</p>
+        <p class="info-badge-text">Notre equipe verifie vos informations et vos documents professionnels</p>
       </div>
-      <button class="btn-primary full" (click)="goToLogin()">Retour à la connexion</button>
+      <button class="btn-primary full" (click)="goToLogin()">Retour a la connexion</button>
     </div>
   </div>
 }
@@ -45,7 +45,7 @@
         </div>
         <div>
           <h2 class="register-title">Inscrire ma pharmacie</h2>
-          <p class="register-subtitle">Étape {{ currentStep }} sur {{ totalSteps }}</p>
+          <p class="register-subtitle">Etape {{ currentStep }} sur {{ totalSteps }}</p>
         </div>
       </div>
 
@@ -75,23 +75,28 @@
           <app-legal-document (formReady)="onFormReady('document', $event)"></app-legal-document>
         }
 
-        <!-- Navigation -->
+        @if (submitError) {
+          <div class="submit-error-banner" role="alert" aria-live="polite">
+            <p>{{ submitError }}</p>
+          </div>
+        }
+
         <!-- Navigation -->
         <div class="nav-buttons" [class.first-step]="currentStep === 1">
 
           @if (currentStep > 1) {
-            <button class="btn-secondary" type="button" (click)="handlePrevious()">
+            <button class="btn-secondary" type="button" (click)="handlePrevious()" [disabled]="loading">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                   fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
                 <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
               </svg>
-              Précédent
+              Precedent
             </button>
           }
 
           @if (currentStep < totalSteps) {
-            <button class="btn-primary" type="button" (click)="handleNext()">
+            <button class="btn-primary" type="button" (click)="handleNext()" [disabled]="loading">
               Suivant
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                   fill="none" stroke="currentColor" stroke-width="2"
@@ -119,7 +124,7 @@
       <!-- Login link -->
       <div class="login-link">
         <p>
-          Vous avez déjà un compte ?
+          Vous avez deja un compte ?
           <button type="button" (click)="goToLogin()">Se connecter</button>
         </p>
       </div>

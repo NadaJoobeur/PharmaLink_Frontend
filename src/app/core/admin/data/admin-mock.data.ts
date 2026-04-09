@@ -15,7 +15,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:00 - 22:00',
     documentsCount: 1,
     createdAt: '2026-01-12',
-    status: 'approved'
+    status: 'VALIDEE'
   },
   {
     id: 'ph-2',
@@ -28,7 +28,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '09:00 - 20:00',
     documentsCount: 1,
     createdAt: '2026-02-02',
-    status: 'pending'
+    status: 'EN_ATTENTE'
   },
   {
     id: 'ph-3',
@@ -41,7 +41,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:30 - 21:30',
     documentsCount: 2,
     createdAt: '2026-02-18',
-    status: 'pending'
+    status: 'EN_ATTENTE'
   },
   {
     id: 'ph-4',
@@ -54,7 +54,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:00 - 21:00',
     documentsCount: 1,
     createdAt: '2026-01-22',
-    status: 'rejected'
+    status: 'REFUSEE'
   }
 ];
 

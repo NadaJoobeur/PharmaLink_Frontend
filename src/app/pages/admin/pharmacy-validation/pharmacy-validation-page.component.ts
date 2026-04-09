@@ -48,12 +48,15 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly rejectReason = this.facade.rejectReason;
   readonly search = this.facade.search;
   readonly statusFilter = this.facade.statusFilter;
-
-  readonly filterOptions = computed<ReadonlyArray<{ value: PharmacyFilter; label: string; count: number }>>(() => [
+  readonly documentUrl = this.facade.documentUrl;
+  readonly documentLoading = this.facade.documentLoading;
+  readonly documentError = this.facade.documentError;
+  
+    readonly filterOptions = computed<ReadonlyArray<{ value: PharmacyFilter; label: string; count: number }>>(() => [
     { value: 'all', label: 'Toutes', count: this.statusCounts().all },
-    { value: 'pending', label: 'En attente', count: this.statusCounts().pending },
-    { value: 'approved', label: 'Approuvées', count: this.statusCounts().approved },
-    { value: 'rejected', label: 'Rejetées', count: this.statusCounts().rejected }
+    { value: 'EN_ATTENTE', label: 'En attente', count: this.statusCounts().EN_ATTENTE },
+    { value: 'VALIDEE', label: 'Approuvees', count: this.statusCounts().VALIDEE },
+    { value: 'REFUSEE', label: 'Rejetees', count: this.statusCounts().REFUSEE }
   ]);
 
   ngOnInit(): void {

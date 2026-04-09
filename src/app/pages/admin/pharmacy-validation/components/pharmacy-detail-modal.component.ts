@@ -59,12 +59,12 @@ export class PharmacyDetailModalComponent {
   readonly approve = output<void>();
   readonly reject = output<void>();
 
-  getStatusColor(status: Pharmacy['status']): { bg: string; text: string } {
-    if (status === 'approved') {
+    getStatusColor(status: Pharmacy['status']): { bg: string; text: string } {
+    if (status === 'VALIDEE') {
       return { bg: '#f0fdf4', text: '#166534' };
     }
 
-    if (status === 'rejected') {
+    if (status === 'REFUSEE') {
       return { bg: '#fef2f2', text: '#b91c1c' };
     }
 

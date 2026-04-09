@@ -1,0 +1,70 @@
+
+    <div class="patient-home">
+      <section class="patient-home__header">
+        <p>Bonjour,</p>
+        <h2>{{ firstName() }}</h2>
+      </section>
+
+      <button type="button" class="patient-home__search-btn" (click)="goTo('/patient/search')">
+        <lucide-icon [img]="searchIcon" [size]="20" />
+        <span>Rechercher un m&eacute;dicament...</span>
+      </button>
+
+      <button type="button" class="patient-home__tip" (click)="goTo('/patient/scan')">
+        <div class="patient-home__tip-top">
+          <div class="patient-home__tip-icon"><lucide-icon [img]="cameraIcon" [size]="20" /></div>
+          <div>
+            <h3>Le saviez-vous ?</h3>
+            <p>
+              Scannez votre ordonnance pour trouver automatiquement tous vos m&eacute;dicaments
+              et les r&eacute;server en une seule fois.
+            </p>
+          </div>
+        </div>
+        <span class="patient-home__tip-cta">
+          <lucide-icon [img]="cameraIcon" [size]="14" />
+          Scanner maintenant
+          <lucide-icon [img]="chevronRightIcon" [size]="14" />
+        </span>
+      </button>
+
+      @if (activeReservations().length > 0) {
+        <section class="patient-home__reservations">
+          <div class="patient-home__reservations-head">
+            <h3>R&eacute;servations en cours</h3>
+            <button type="button" (click)="goTo('/patient/history')">
+              Tout voir <lucide-icon [img]="chevronRightIcon" [size]="14" />
+            </button>
+          </div>
+
+          <div class="patient-home__grid">
+            @for (reservation of activeReservations().slice(0, 3); track reservation.id) {
+              <button
+                type="button"
+                class="patient-home__card"
+                (click)="goTo('/patient/reservation/' + reservation.id)"
+              >
+                <div class="patient-home__card-head">
+                  <div>
+                    <lucide-icon [img]="packageIcon" [size]="16" class="patient-home__pharmacy-icon" />
+                    <span>{{ pharmacyName(reservation.pharmacyId) }}</span>
+                  </div>
+                  <app-status-badge [status]="reservation.status" size="sm" />
+                </div>
+                <p class="patient-home__meds">
+                  @for (medication of reservation.medications; track medication.medicationId; let idx = $index) {
+                    <span>{{ medicationName(medication.medicationId) }}@if (idx < reservation.medications.length - 1) {, }</span>
+                  }
+                </p>
+                @if (reservation.status !== 'pending') {
+                  <p class="patient-home__deadline">
+                    Retrait avant le {{ formatDeadline(reservation.deadline) }}
+                  </p>
+                }
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  

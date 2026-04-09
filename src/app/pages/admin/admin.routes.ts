@@ -16,6 +16,18 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./pharmacy-validation/pharmacy-validation-page.component').then((m) => m.PharmacyValidationPageComponent)
       },
       {
+        path: 'reservations',
+        loadComponent: () => import('./reservations/reservation-management-page.component').then((m) => m.ReservationManagementPageComponent)
+      },
+      {
+        path: 'reservations/:id',
+        loadComponent: () => import('./reservations/admin-reservation-detail-page.component').then((m) => m.AdminReservationDetailPageComponent)
+      },
+      {
+        path: 'medications',
+        loadComponent: () => import('./medications/medication-management-page.component').then((m) => m.MedicationManagementPageComponent)
+      },
+      {
         path: 'statistics',
         loadComponent: () => import('./statistics/statistics-page.component').then((m) => m.StatisticsPageComponent)
       },
@@ -26,6 +38,10 @@ export const adminRoutes: Routes = [
       {
         path: 'users',
         loadComponent: () => import('./user-management/user-management-page.component').then((m) => m.UserManagementPageComponent)
+      },
+      {
+        path: 'reclamations',
+        loadComponent: () => import('./reclamations/reclamation-management-page.component').then((m) => m.ReclamationManagementPageComponent)
       },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: '**', redirectTo: 'dashboard' }

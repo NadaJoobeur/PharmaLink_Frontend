@@ -1,0 +1,100 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  LucideAngularModule,
+  Pill,
+  ScanLine,
+  Search,
+  SlidersHorizontal,
+  X
+} from 'lucide-angular';
+
+import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+
+@Component({
+  selector: 'app-patient-search-page',
+  standalone: true,
+  imports: [LucideAngularModule, FormsModule],
+  templateUrl: './patient-search-page.component.html',
+  styleUrl: './patient-search-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class PatientSearchPageComponent {
+  readonly query = signal('');
+  readonly selectedForm = signal('');
+  readonly dosageAmount = signal('');
+  readonly dosageUnit = signal('mg');
+
+  readonly facade = inject(PatientAppFacade);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+
+  readonly hasActiveFilters = computed(() => this.selectedForm() !== '' || this.dosageAmount().trim() !== '');
+  readonly activeFilterCount = computed(
+    () => (this.selectedForm() ? 1 : 0) + (this.dosageAmount().trim() ? 1 : 0)
+  );
+
+  readonly results = computed(() => {
+    if (!this.query().trim() && !this.selectedForm() && !this.dosageAmount().trim()) {
+      return [];
+    }
+
+    return this.facade.searchMedications(
+      this.query(),
+      this.selectedForm(),
+      this.dosageAmount(),
+      this.dosageUnit()
+    );
+  });
+
+  readonly suggestions = computed(() => this.facade.searchSuggestions(this.query()));
+  readonly hasResults = computed(() => this.query().trim() !== '' || this.hasActiveFilters());
+
+  protected readonly searchIcon = Search;
+  protected readonly arrowLeftIcon = ArrowLeft;
+  protected readonly scanIcon = ScanLine;
+  protected readonly xIcon = X;
+  protected readonly slidersIcon = SlidersHorizontal;
+  protected readonly chevronDownIcon = ChevronDown;
+  protected readonly infoIcon = Info;
+  protected readonly chevronRightIcon = ChevronRight;
+  protected readonly pillIcon = Pill;
+
+  goBack(): void {
+    this.location.back();
+  }
+
+  goTo(path: string): void {
+    void this.router.navigateByUrl(path);
+  }
+
+  clearFilters(): void {
+    this.selectedForm.set('');
+    this.dosageAmount.set('');
+    this.dosageUnit.set('mg');
+  }
+
+  selectMedication(medicationId: string): void {
+    this.facade.setSelectedMedications([medicationId]);
+    this.facade.setSearchQuery(this.query());
+    void this.router.navigateByUrl('/patient/search-results');
+  }
+
+  searchAll(): void {
+    const medicationIds = this.results().map((medication) => medication.id);
+    if (medicationIds.length === 0) {
+      return;
+    }
+
+    this.facade.setSelectedMedications(medicationIds);
+    this.facade.setSearchQuery(this.query());
+    void this.router.navigateByUrl('/patient/search-results');
+  }
+}
+

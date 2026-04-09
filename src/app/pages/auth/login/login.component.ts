@@ -11,7 +11,7 @@ import { LoginCredentials } from './login.model';
   imports: [
     CommonModule,
     BrandingPanelComponent,
-    LoginFormComponent
+    LoginFormComponent,
   ],
   providers: [LoginFacade],
   templateUrl: './login.component.html',

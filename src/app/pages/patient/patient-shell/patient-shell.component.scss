@@ -1,0 +1,88 @@
+@import '../../../assets/styles/mixins';
+@import '../../../assets/styles/variables';
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f8fffe;
+
+  @include respond-to(md) {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
+.patient-shell {
+  min-height: 100vh;
+  position: relative;
+
+  @include respond-to(md) {
+    height: 100vh;
+  }
+}
+
+.patient-shell__sidebar {
+  display: none;
+
+  @include respond-to(md) {
+    display: block;
+    width: 240px;
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .patient-shell__sidebar {
+    display: none !important;
+  }
+}
+
+.patient-shell__drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: min(288px, 100vw);
+  z-index: 51;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+
+  &.patient-shell__drawer--open {
+    transform: translateX(0);
+  }
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.patient-shell__backdrop {
+  position: fixed;
+  inset: 0;
+  border: none;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 50;
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.patient-shell__content {
+  min-width: 0;
+  padding-top: 56px;
+  padding-bottom: 24px;
+
+  @include respond-to(md) {
+    margin-left: 240px;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

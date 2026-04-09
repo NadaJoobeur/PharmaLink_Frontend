@@ -1,0 +1,78 @@
+@if (visible()) {
+  <div class="medication-form-modal" (click)="onCancel()">
+    <div class="medication-form-modal__dialog" (click)="$event.stopPropagation()">
+      <header class="medication-form-modal__header">
+        <div>
+          <h3>{{ title() }}</h3>
+          <p>Renseignez les informations de medicament pour toutes les pharmacies.</p>
+        </div>
+
+        <button type="button" class="medication-form-modal__close" (click)="onCancel()" aria-label="Fermer">
+          <lucide-icon [img]="closeIcon" [size]="16" />
+        </button>
+      </header>
+
+      <form class="medication-form-modal__body" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="medication-form-modal__grid">
+          <label>
+            Pharmacie
+            <select formControlName="pharmacyId" [class.is-invalid]="isInvalid('pharmacyId')">
+              @for (pharmacy of pharmacyOptions(); track pharmacy.id) {
+                <option [value]="pharmacy.id">{{ pharmacy.name }} - {{ pharmacy.city }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Nom
+            <input type="text" formControlName="name" [class.is-invalid]="isInvalid('name')" />
+          </label>
+
+          <label>
+            DCI
+            <input type="text" formControlName="dci" [class.is-invalid]="isInvalid('dci')" />
+          </label>
+
+          <label>
+            Dosage
+            <input type="text" formControlName="dosage" [class.is-invalid]="isInvalid('dosage')" />
+          </label>
+
+          <label>
+            Forme
+            <input type="text" formControlName="forme" [class.is-invalid]="isInvalid('forme')" />
+          </label>
+
+          <label>
+            Laboratoire
+            <input type="text" formControlName="laboratoire" [class.is-invalid]="isInvalid('laboratoire')" />
+          </label>
+
+          <label>
+            Quantite
+            <input type="number" min="0" formControlName="quantity" [class.is-invalid]="isInvalid('quantity')" />
+          </label>
+
+          <label>
+            Seuil alerte
+            <input type="number" min="0" formControlName="threshold" [class.is-invalid]="isInvalid('threshold')" />
+          </label>
+
+          <label>
+            Prix (TND)
+            <input type="number" min="0" step="0.01" formControlName="price" [class.is-invalid]="isInvalid('price')" />
+          </label>
+        </div>
+
+        <div class="medication-form-modal__actions">
+          <button type="button" class="medication-form-modal__btn medication-form-modal__btn--cancel" (click)="onCancel()">
+            Annuler
+          </button>
+          <button type="submit" class="medication-form-modal__btn medication-form-modal__btn--submit">
+            {{ submitLabel() }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

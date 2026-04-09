@@ -14,6 +14,7 @@ export type NavIcon =
   | 'reservations'
   | 'stock'
   | 'notifications'
+  | 'reclamations'
   | 'pharmacy'
   | 'assistants';
 
@@ -47,6 +48,7 @@ export class SidebarComponent {
     { label: 'Réservations',    route: '/pharmacy/reservations', icon: 'reservations', badge: '3' },
     { label: 'Stock',           route: '/pharmacy/stock',        icon: 'stock' },
     { label: 'Notifications',  route: '/pharmacy/notifications', icon: 'notifications', badge: '2' },
+    { label: 'Réclamations',   route: '/pharmacy/reclamations',  icon: 'reclamations' },
     { label: 'Ma pharmacie',    route: '/pharmacy/settings',     icon: 'pharmacy' },
     { label: 'Assistants',      route: '/pharmacy/assistants',   icon: 'assistants' }
   ];

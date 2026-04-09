@@ -30,10 +30,11 @@
       </button>
 
       <div class="detail-header__info">
-        <h1 class="detail-header__title">
-          Réservation #{{ reservation.id.replace('res-', '') }}
-        </h1>
-        <p class="detail-header__date">{{ reservation.createdAt | date: 'dd MMM yyyy, HH:mm' }}</p>
+        <h1 class="detail-header__title">Detail reservation</h1>
+        <div class="detail-header__meta">
+          <span class="detail-header__reservation-id">ID: {{ reservation.id }}</span>
+          <span class="detail-header__date">{{ reservation.createdAt | date: 'dd MMM yyyy, HH:mm' }}</span>
+        </div>
       </div>
 
       @if (facade.status(); as status) {

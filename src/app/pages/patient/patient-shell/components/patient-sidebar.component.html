@@ -1,0 +1,71 @@
+
+    <nav class="patient-sidebar" [class.patient-sidebar--mobile]="mobile()" aria-label="Patient navigation">
+      <div class="patient-sidebar__brand-row">
+        <div class="patient-sidebar__brand">
+          <span class="patient-sidebar__logo" aria-hidden="true">
+            <svg
+              class="patient-sidebar__logo-svg"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+              <path d="m8.5 8.5 7 7" />
+            </svg>
+          </span>
+          <span class="patient-sidebar__title">PharmaLink</span>
+        </div>
+        @if (mobile()) {
+          <button
+            type="button"
+            class="patient-sidebar__close"
+            (click)="closeClicked.emit()"
+            aria-label="Fermer le menu"
+          >
+            <lucide-icon [img]="closeIcon" [size]="20" />
+          </button>
+        }
+      </div>
+
+      <ul class="patient-sidebar__menu">
+        @for (item of navItems(); track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              class="patient-sidebar__link"
+              [class.patient-sidebar__link--active]="isActive(item.path)"
+              (click)="onNavItemSelected()"
+            >
+              <div class="patient-sidebar__icon-wrap">
+                <lucide-icon
+                  [img]="iconFor(item.key)"
+                  [size]="20"
+                  [strokeWidth]="isActive(item.path) ? 2.2 : 1.8"
+                  class="patient-sidebar__icon"
+                />
+                @if (item.key === 'notifications' && unreadCount() > 0) {
+                  <span class="patient-sidebar__alert-badge">{{ unreadCount() }}</span>
+                }
+              </div>
+              <span>{{ item.label }}</span>
+              @if (isActive(item.path)) {
+                <span class="patient-sidebar__active-bar"></span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="patient-sidebar__footer">
+        <button type="button" class="patient-sidebar__logout" (click)="logoutClicked.emit()">
+          <lucide-icon [img]="logoutIcon" [size]="20" />
+          <span>Se deconnecter</span>
+        </button>
+        <p class="patient-sidebar__version">PharmaLink v1.0.0</p>
+      </div>
+    </nav>
+  

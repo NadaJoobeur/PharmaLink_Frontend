@@ -1,0 +1,32 @@
+<div class="reservations-page">
+  <app-admin-page-header
+    title="Reservations globales"
+    subtitle="Supervisez toutes les reservations des pharmacies et traitez les demandes en attente."
+  />
+
+  @if (error()) {
+    <app-admin-alert-banner type="error" [message]="error()!" />
+  }
+
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par id reservation, email patient ou pharmacie..."
+    [searchValue]="search()"
+    [selectedFilter]="filter()"
+    [filters]="filterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
+
+  <section class="reservations-page__table-card">
+    @if (loading()) {
+      <div class="reservations-page__loading">Chargement des reservations...</div>
+    } @else if (filteredReservations().length === 0) {
+      <app-admin-empty-state message="Aucune reservation trouvee" />
+    } @else {
+      <app-reservation-management-table
+        [reservations]="filteredReservations()"
+        (open)="openReservation($event)"
+      />
+    }
+  </section>
+</div>

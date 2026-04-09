@@ -11,6 +11,7 @@
   <app-admin-sidebar
     [items]="navItems"
     [isOpen]="sidebarOpen()"
+    [isCompact]="sidebarCompact()"
     (menuClose)="closeSidebar()"
     (itemSelected)="closeSidebar()"
     (logout)="logout()"

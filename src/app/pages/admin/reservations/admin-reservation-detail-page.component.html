@@ -1,0 +1,98 @@
+<div class="detail-page">
+  @if (facade.isLoading()) {
+    <div class="detail-page__loading">
+      <div class="detail-page__spinner"></div>
+    </div>
+  }
+
+  @if (facade.error() && !facade.isLoading()) {
+    <div class="detail-page__error">
+      <p class="detail-page__error-text">{{ facade.error() }}</p>
+      <button class="detail-page__error-btn" (click)="facade.navigateBack()">Retour aux reservations</button>
+    </div>
+  }
+
+  @if (facade.reservation(); as reservation) {
+    <div class="detail-header">
+      <button class="detail-header__back" type="button" (click)="facade.navigateBack()">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <div class="detail-header__info">
+        <h1 class="detail-header__title">Reservation #{{ reservation.id.replace('res-', '') }}</h1>
+        <p class="detail-header__date">{{ reservation.createdAt | date: 'dd MMM yyyy, HH:mm' }}</p>
+      </div>
+
+      @if (facade.status(); as status) {
+        <span
+          class="detail-header__badge"
+          [style.background]="getStatusColor(status).bg"
+          [style.color]="getStatusColor(status).text"
+        >
+          <span class="detail-header__badge-dot" [style.background]="getStatusColor(status).dot"></span>
+          {{ getStatusLabel(status) }}
+        </span>
+      }
+    </div>
+
+    @if (facade.actionDone()) {
+      <app-action-success-banner />
+    }
+
+    <div class="detail-grid">
+      <div class="detail-grid__main">
+        <app-patient-info-card [patient]="reservation" />
+
+        <app-medications-list-card
+          [medications]="reservation.medications"
+          [stockItems]="facade.stockItems()"
+          (navigateToStock)="facade.navigateToMedications()"
+        />
+
+        @if (reservation.hasOrdonnance) {
+          <app-ordonnance-preview-card />
+        }
+      </div>
+
+      <div class="detail-grid__sidebar">
+        @if (facade.status(); as status) {
+          <app-reservation-actions-panel
+            [status]="status"
+            (openConfirm)="facade.openConfirmModal()"
+            (openRefuse)="facade.openRefuseModal()"
+            (pickup)="facade.markPickedUp()"
+          />
+        }
+
+        <app-reservation-timeline [events]="facade.timeline()" />
+
+        @if (facade.expiresAt(); as expiresAt) {
+          <app-expiration-info-card [expiresAt]="expiresAt" />
+        }
+      </div>
+    </div>
+  }
+
+  <app-confirm-reservation-modal
+    [visible]="facade.showConfirm()"
+    (confirmed)="facade.accept()"
+    (cancelled)="facade.closeConfirmModal()"
+  />
+
+  <app-refuse-reservation-modal
+    [visible]="facade.showRefuse()"
+    (refused)="onRefuse($event)"
+    (cancelled)="facade.closeRefuseModal()"
+  />
+</div>

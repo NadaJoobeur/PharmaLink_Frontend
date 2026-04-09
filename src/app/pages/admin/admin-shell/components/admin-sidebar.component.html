@@ -1,4 +1,4 @@
-@if (showOverlay()) {
+@if (isOpen()) {
   <button
     class="admin-sidebar__overlay"
     type="button"
@@ -9,10 +9,10 @@
 
 <aside
   class="admin-sidebar"
-  [class.admin-sidebar--open]="isOpen() || isCompact()"
+  [class.admin-sidebar--open]="isOpen()"
   [class.admin-sidebar--compact]="isCompact()"
   [class.admin-sidebar--expanded]="isHoverExpanded()"
-  [attr.aria-hidden]="!isOpen() && !isCompact()"
+  [attr.aria-hidden]="!isOpen()"
   aria-label="Navigation administrateur"
 >
   <div class="admin-sidebar__top">
@@ -28,7 +28,7 @@
 
         <button
           type="button"
-          class="admin-sidebar__close-btn"
+          class="admin-sidebar__close"
           aria-label="Fermer le menu"
           (click)="onClose()"
         >
@@ -37,10 +37,7 @@
       </div>
     </div>
 
-    <div class="admin-sidebar__context">
-      <span class="admin-sidebar__context-label">Espace admin</span>
-      <span class="admin-sidebar__context-value">ADMIN</span>
-    </div>
+    
   </div>
 
   <nav class="admin-sidebar__nav" aria-label="Pages administrateur">
@@ -48,6 +45,7 @@
       <a
         [routerLink]="item.path"
         routerLinkActive="admin-sidebar__nav-item--active"
+        [routerLinkActiveOptions]="{ exact: false }"
         class="admin-sidebar__nav-item"
         (click)="onNavigate()"
       >
@@ -70,7 +68,7 @@
       <span class="admin-sidebar__nav-icon">
         <lucide-icon [img]="logoutIcon" [size]="18" />
       </span>
-      <span class="admin-sidebar__nav-label">Deconnexion</span>
+      <span class="admin-sidebar__nav-label admin-sidebar__nav-label--logout">Deconnexion</span>
     </button>
   </nav>
 </aside>

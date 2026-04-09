@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
 import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
 import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
+import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
 
 @Component({
   selector: 'app-reset-password-form',
@@ -14,7 +15,7 @@ import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../s
 })
 export class ResetPasswordFormComponent {
   @Output() submitPassword = new EventEmitter<string>();
-
+  @Input() mode: PasswordFlowMode = 'reset';
   error = '';
   showNewPassword = false;
   showConfirmPassword = false;

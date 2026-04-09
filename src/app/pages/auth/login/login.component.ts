@@ -89,7 +89,7 @@ export class LoginComponent {
   private redirectByRole(role: string): void {
     const routes: Record<string, string> = {
       'PATIENT':    '/patient/dashboard',
-      'PHARMACIEN': '/pharmacien/dashboard',
+      'PHARMACIEN': '/pharmacy/dashboard',
       'ASSISTANT':  '/assistant/dashboard',
     };
     this.router.navigate([routes[role] ?? '/auth/login']);

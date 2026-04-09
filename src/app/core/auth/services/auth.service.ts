@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { AdminLoginRequest } from '../../auth/models/admin-login-request.model';
 import { TotpVerifyRequest } from '../../auth/models/totp-verify-request.model';
 import { AdminLoginResponse } from '../../auth/models/admin-login-response.model';
+import { ActivationRequest } from '../models/activation-request.model';
+import { ActivationResponse } from '../models/activation-response.model';
 
 export interface AdminTempLoginResponse {
   tempToken: string;
@@ -22,28 +24,37 @@ export interface QrCodePayload {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private baseUrl = 'http://localhost:8080/api/admin';
+    private readonly adminBaseUrl = 'http://localhost:8080/api/admin';
+    private readonly authBaseUrl = 'http://localhost:8080/api/auth';
+
 
   constructor(private http: HttpClient) {}
 
   login(request: AdminLoginRequest): Observable<AdminTempLoginResponse> {
     return this.http.post<AdminTempLoginResponse>(
-      `${this.baseUrl}/login`,
+      `${this.authBaseUrl}/login`,
       request
     );
   }
 
   verifyTotp(request: TotpVerifyRequest): Observable<AdminLoginResponse> {
     return this.http.post<AdminLoginResponse>(
-      `${this.baseUrl}/verify-totp`,
+      `${this.adminBaseUrl}/verify-totp`,
       request
     );
   }
 
   getQrCode(tempToken: string): Observable<QrCodePayload> {
     return this.http.post<QrCodePayload>(
-      `${this.baseUrl}/qr-code`,
+      `${this.adminBaseUrl}/qr-code`,
       { tempToken }
+    );
+  }
+    // Cette méthode active le compte pharmacien à partir du token reçu par email.
+  activate(request: ActivationRequest): Observable<ActivationResponse> {
+    return this.http.post<ActivationResponse>(
+      `${this.authBaseUrl}/activate`,
+      request
     );
   }
 

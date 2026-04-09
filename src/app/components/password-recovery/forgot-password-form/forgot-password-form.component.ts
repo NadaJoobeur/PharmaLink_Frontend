@@ -1,6 +1,23 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+
+interface ForgotPasswordFormModel {
+  email: FormControl<string>;
+}
 
 @Component({
   selector: 'app-forgot-password-form',
@@ -8,34 +25,56 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './forgot-password-form.component.html',
   styleUrl: './forgot-password-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordFormComponent {
-  @Output() submitEmail = new EventEmitter<string>();
+  private readonly fb = inject(FormBuilder);
 
-  error = '';
-  form: FormGroup;
+  readonly loading = input(false);
+  readonly errorMessage = input<string | null>(null);
+  readonly initialEmail = input('');
+  readonly submitEmail = output<string>();
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+  readonly form: FormGroup<ForgotPasswordFormModel> = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+  });
+
+  constructor() {
+    effect(() => {
+      const email = this.initialEmail().trim();
+
+      if (email.length > 0 && !this.form.controls.email.dirty) {
+        this.form.controls.email.setValue(email);
+      }
     });
   }
 
   onSubmit(): void {
-    this.error = '';
-
-    const email = (this.form.get('email')?.value || '').trim();
-    if (!email) {
-      this.error = 'Veuillez renseigner votre adresse email.';
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      this.error = 'Veuillez renseigner une adresse email valide.';
-      return;
-    }
-
+    const email = this.form.controls.email.value.trim().toLowerCase();
     this.submitEmail.emit(email);
+  }
+
+  isEmailInvalid(): boolean {
+    const control = this.form.controls.email;
+    return control.invalid && control.touched;
+  }
+
+  getEmailError(): string {
+    const control = this.form.controls.email;
+
+    if (control.errors?.['required']) {
+      return 'Veuillez renseigner votre adresse email.';
+    }
+
+    if (control.errors?.['email']) {
+      return 'Veuillez renseigner une adresse email valide.';
+    }
+
+    return 'Adresse email invalide.';
   }
 }

@@ -1,4 +1,8 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -7,7 +11,8 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   templateUrl: './reset-password-success.component.html',
   styleUrl: './reset-password-success.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetPasswordSuccessComponent {
-  @Output() backToLogin = new EventEmitter<void>();
+  readonly backToLogin = output<void>();
 }

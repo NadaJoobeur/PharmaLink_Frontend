@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Bell, Clock, Home, LucideAngularModule, Search, User } from 'lucide-angular';
+import {
+  Bell,
+  Clock,
+  Home,
+  LucideAngularModule,
+  MessageSquareWarning,
+  Search,
+  User
+} from 'lucide-angular';
 
 import { PatientNavItem } from '../../../../core/patient/models/patient-shell.model';
 
@@ -38,6 +46,8 @@ export class PatientBottomNavComponent {
         return Clock;
       case 'notifications':
         return Bell;
+      case 'claim':
+        return MessageSquareWarning;
       default:
         return User;
     }

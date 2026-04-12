@@ -164,6 +164,12 @@
         background: #0b8c8b;
       }
 
+      @media (hover: hover) {
+        .patient-default-address__primary:hover {
+          background: #0b8c8b;
+        }
+      }
+
       .patient-default-address__secondary {
         min-height: 48px;
         background: transparent;

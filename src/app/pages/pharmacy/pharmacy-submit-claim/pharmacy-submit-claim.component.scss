@@ -27,6 +27,178 @@
     line-height: 1.5;
   }
 
+  &__history-toggle {
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    background: #f0fdfa;
+    color: $teal-700;
+    min-height: 38px;
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: #ccfbf1;
+    }
+  }
+
+  &__history {
+    border: 1px solid #99f6e4;
+    border-radius: $radius-lg;
+    background: #f8fffe;
+    padding: $spacing-md;
+  }
+
+  &__history-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+
+    p {
+      margin: 0;
+      color: $teal-700;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  }
+
+  &__history-refresh {
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    background: $surface;
+    color: $teal-700;
+    min-height: 30px;
+    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:hover:not(:disabled) {
+      background: #f0fdfa;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  &__history-state {
+    margin: 10px 0 0;
+    color: $text-muted;
+    font-size: 12px;
+
+    &--error {
+      color: #dc2626;
+    }
+  }
+
+  &__history-list {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__history-item {
+    width: 100%;
+    border: 1px solid $border-color;
+    border-radius: 12px;
+    background: $surface;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: default;
+
+    &--expandable {
+      cursor: pointer;
+    }
+
+    &--open {
+      border-color: #99f6e4;
+    }
+  }
+
+  &__history-main {
+    min-width: 0;
+  }
+
+  &__history-ref {
+    margin: 0;
+    color: $text-muted;
+    font-size: 11px;
+  }
+
+  &__history-type {
+    margin: 2px 0 0;
+    color: $text-primary;
+    font-size: 13px;
+  }
+
+  &__history-side {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  &__history-status {
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 500;
+
+    &--nouvelle {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &--en_cours {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    &--traitee {
+      background: #ecfdf5;
+      color: #047857;
+    }
+  }
+
+  &__history-chevron--open {
+    transform: rotate(180deg);
+  }
+
+  &__history-response {
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    background: #f0fdfa;
+    color: $teal-700;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 6px;
+    padding: 10px 12px;
+
+    p {
+      margin: 0;
+    }
+  }
+
   &__form {
     display: flex;
     flex-direction: column;
@@ -54,37 +226,17 @@
     }
   }
 
-  &__role-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px;
-    border-radius: 999px;
-    background: $gray-50;
-    border: 1px solid $gray-100;
-
-    button {
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      color: $text-secondary;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
-
-      &.pharmacy-claim-page__role--active {
-        background: $teal-600;
-        color: #ffffff;
-      }
-    }
-  }
-
   &__sender {
     margin: 0;
     color: $text-muted;
     font-size: 12px;
+  }
+
+  &__sender-note {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   &__banner {
@@ -373,6 +525,20 @@
     align-items: center;
     justify-content: center;
     margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pharmacy-claim-page {
+    &__header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__history-toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 }
 

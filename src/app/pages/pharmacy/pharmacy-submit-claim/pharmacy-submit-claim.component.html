@@ -6,7 +6,68 @@
         Signalez un probleme lie aux operations pharmacie pour suivi par l'administration.
       </p>
     </div>
+
+    <button type="button" class="pharmacy-claim-page__history-toggle" (click)="toggleHistoryPanel()">
+      <lucide-icon [img]="historyIcon" [size]="16" />
+      {{ historyOpen() ? 'Masquer' : 'Mes reclamations' }}
+    </button>
   </div>
+
+  @if (historyOpen()) {
+    <section class="pharmacy-claim-page__history" aria-label="Historique des reclamations">
+      <div class="pharmacy-claim-page__history-toolbar">
+        <p>Suivez vos reclamations passees, leur statut et la reponse admin.</p>
+        <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
+          <lucide-icon [img]="refreshIcon" [size]="14" />
+          Actualiser
+        </button>
+      </div>
+
+      @if (historyLoading()) {
+        <p class="pharmacy-claim-page__history-state">Chargement des reclamations...</p>
+      } @else if (historyError()) {
+        <p class="pharmacy-claim-page__history-state pharmacy-claim-page__history-state--error">{{ historyError() }}</p>
+      } @else if (historyItems().length === 0) {
+        <p class="pharmacy-claim-page__history-state">Aucune reclamation passee pour le moment.</p>
+      } @else {
+        <ul class="pharmacy-claim-page__history-list">
+          @for (item of historyItems(); track item.id) {
+            <li>
+              <button
+                type="button"
+                class="pharmacy-claim-page__history-item"
+                [class.pharmacy-claim-page__history-item--expandable]="canExpandHistoryItem(item)"
+                [class.pharmacy-claim-page__history-item--open]="expandedHistoryId() === item.id"
+                (click)="toggleHistoryItem(item)"
+              >
+                <div class="pharmacy-claim-page__history-main">
+                  <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
+                  <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
+                </div>
+
+                <div class="pharmacy-claim-page__history-side">
+                  <span [class]="historyStatusClass(item.status)">{{ statusLabel(item.status) }}</span>
+                  @if (canExpandHistoryItem(item)) {
+                    <lucide-icon
+                      [img]="chevronDownIcon"
+                      [size]="15"
+                      [class.pharmacy-claim-page__history-chevron--open]="expandedHistoryId() === item.id"
+                    />
+                  }
+                </div>
+              </button>
+
+              @if (expandedHistoryId() === item.id && item.response) {
+                <div class="pharmacy-claim-page__history-response">
+                  <p>{{ item.response }}</p>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
 
   @if (status() === 'success') {
     <section class="pharmacy-claim-page__success">
@@ -24,32 +85,6 @@
     </section>
   } @else {
     <form class="pharmacy-claim-page__form" [formGroup]="form" (ngSubmit)="submit()">
-      <section class="pharmacy-claim-page__card">
-        <label class="pharmacy-claim-page__label">Profil emetteur</label>
-
-        <div class="pharmacy-claim-page__role-switch" role="group" aria-label="Choisir le profil emetteur">
-          <button
-            type="button"
-            [class.pharmacy-claim-page__role--active]="form.controls.sourceRole.value === 'pharmacien'"
-            (click)="selectRole('pharmacien')"
-          >
-            Pharmacien
-          </button>
-
-          <button
-            type="button"
-            [class.pharmacy-claim-page__role--active]="form.controls.sourceRole.value === 'assistant'"
-            (click)="selectRole('assistant')"
-          >
-            Assistant
-          </button>
-        </div>
-
-        <p class="pharmacy-claim-page__sender">
-          {{ activeProfile().label }} | {{ activeProfile().name }} | {{ activeProfile().email }}
-        </p>
-      </section>
-
       <section class="pharmacy-claim-page__card">
         <div class="pharmacy-claim-page__banner">
           <lucide-icon class="pharmacy-claim-page__banner-icon" [img]="alertTriangleIcon" [size]="18" />
@@ -83,13 +118,13 @@
                   <button
                     type="button"
                     class="pharmacy-claim-page__option"
-                    [class.pharmacy-claim-page__option--selected]="form.controls.claimType.value === type.value"
+                    [class.pharmacy-claim-page__option--selected]="claimTypeValue() === type.value"
                     (click)="selectType(type.value)"
                   >
-                    @if (form.controls.claimType.value === type.value) {
+                    @if (claimTypeValue() === type.value) {
                       <lucide-icon [img]="checkCircleIcon" [size]="14" class="pharmacy-claim-page__option-check" />
                     }
-                    <span [class.pharmacy-claim-page__option-label--offset]="form.controls.claimType.value !== type.value">{{ type.label }}</span>
+                    <span [class.pharmacy-claim-page__option-label--offset]="claimTypeValue() !== type.value">{{ type.label }}</span>
                   </button>
                 }
               </div>

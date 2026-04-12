@@ -1,5 +1,6 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 export interface GpsCoords {
@@ -10,7 +11,7 @@ export interface GpsCoords {
 @Component({
   selector: 'app-pharmacy-gps',
   standalone: true,
-  imports: [CommonModule, DecimalPipe],
+  imports: [CommonModule],
   templateUrl: './pharmacy-gps.component.html',
   styleUrl: './pharmacy-gps.component.scss'
 })
@@ -19,6 +20,8 @@ export class PharmacyGpsComponent implements OnInit {
   @Output() formReady = new EventEmitter<FormGroup>();
 
   gpsForm!: FormGroup;
+
+  private readonly destroyRef = inject(DestroyRef);
 
   locationGranted  = false;
   locationLoading  = false;
@@ -34,6 +37,19 @@ export class PharmacyGpsComponent implements OnInit {
     });
 
     this.formReady.emit(this.gpsForm);
+
+    this.gpsForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (value.latitude !== null || value.longitude !== null) {
+          return;
+        }
+
+        this.locationGranted = false;
+        this.locationLoading = false;
+        this.locationError = '';
+        this.locationCoords = null;
+      });
   }
 
   requestLocation(): void {

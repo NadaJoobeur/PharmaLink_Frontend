@@ -62,7 +62,11 @@
         }
 
         @if (currentStep() === 1) {
-          <div class="nav-buttons">
+          <div class="nav-buttons vertical">
+            <button type="button" class="btn-secondary full" (click)="resetCurrentStepForm()" [disabled]="facade.loading()">
+              Réinitialiser formulaire
+            </button>
+
             <button class="btn-primary full" type="button" (click)="handleNext()">
               Suivant
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -86,6 +90,10 @@
                 {{ facade.loading() ? 'Création en cours...' : 'Créer mon compte' }}
               </button>
             }
+
+            <button type="button" class="btn-secondary full" (click)="resetCurrentStepForm()" [disabled]="facade.loading()">
+              Réinitialiser
+            </button>
 
             <button type="button" class="btn-secondary full" (click)="handlePrevious()">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

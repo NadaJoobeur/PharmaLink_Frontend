@@ -46,8 +46,15 @@
     border-radius: 2px;
     flex-shrink: 0;
 
-    &--teal { background: #219ca3; }
-    &--red  { background: #7bbfcc; }
+    &--success {
+      background: $emerald-500;
+      border: 1px solid rgba($emerald-700, 0.45);
+    }
+
+    &--danger {
+      background: $red-400;
+      border: 1px solid rgba($red-600, 0.45);
+    }
   }
 
   &__legend-label {
@@ -78,7 +85,7 @@
   &__rate {
     font-size: 11px;
     font-weight: 500;
-    color: #219ca3;
+    color: $emerald-700;
     margin-left: auto;
   }
 

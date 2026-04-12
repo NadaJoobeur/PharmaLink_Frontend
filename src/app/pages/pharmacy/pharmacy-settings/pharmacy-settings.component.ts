@@ -189,6 +189,30 @@ export class PharmacySettingsComponent {
     this.facade.save(payload);
   }
 
+  resetForm(): void {
+    const settings = this.facade.settings();
+
+    if (!settings) {
+      return;
+    }
+
+    this.form.reset({
+      name: settings.name,
+      description: settings.description,
+      phone: settings.phone,
+      email: settings.email,
+      buildingNumber: settings.buildingNumber,
+      street: settings.street,
+      city: settings.city,
+      postalCode: settings.postalCode,
+      pays: settings.pays,
+      openingHours: settings.openingHours,
+    });
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+    this.facade.dismissSuccess();
+  }
+
   protected hasError(controlName: keyof PharmacySettingsForm): boolean {
     const control = this.form.controls[controlName];
     return control.invalid && (control.touched || control.dirty);

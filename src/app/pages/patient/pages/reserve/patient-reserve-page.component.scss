@@ -451,6 +451,15 @@
         outline-offset: 1px;
       }
 
+      @media (hover: hover) {
+        .patient-reserve__send:hover:not(:disabled),
+        .patient-reserve__confirm:hover:not(:disabled),
+        .patient-reserve-success__primary:hover {
+          background: #0b8c8b;
+          color: #ffffff;
+        }
+      }
+
       @keyframes spin {
         to {
           transform: rotate(360deg);

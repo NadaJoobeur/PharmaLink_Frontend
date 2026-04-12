@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   inject,
   output,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
@@ -31,6 +33,7 @@ export class PatientLocationPermissionComponent implements OnInit {
   readonly formReady = output<FormGroup<PatientLocationFormModel>>();
   readonly stateChange = output<PatientLocationState>();
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
 
   locationForm!: FormGroup<PatientLocationFormModel>;
 
@@ -47,6 +50,20 @@ export class PatientLocationPermissionComponent implements OnInit {
 
     this.formReady.emit(this.locationForm);
     this.emitState();
+
+    this.locationForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (value.latitude !== null || value.longitude !== null) {
+          return;
+        }
+
+        this.locationGranted = false;
+        this.locationLoading = false;
+        this.locationError = '';
+        this.locationCoords = null;
+        this.emitState();
+      });
   }
 
   requestLocation(): void {

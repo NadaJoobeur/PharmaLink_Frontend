@@ -151,6 +151,16 @@ export class EditPersonalInfoFacade {
     void this.router.navigateByUrl('/patient/profile');
   }
 
+  resetForm(): void {
+    this.form.reset(this.initialFormValue());
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+    this.passwordError.set(null);
+    this.passwordSuccess.set(false);
+    this.showPasswords.set(PASSWORD_VISIBILITY_DEFAULTS);
+    this.saveState.set('idle');
+  }
+
   private bindPasswordFeedbackReset(): void {
     merge(
       this.form.controls.currentPassword.valueChanges,

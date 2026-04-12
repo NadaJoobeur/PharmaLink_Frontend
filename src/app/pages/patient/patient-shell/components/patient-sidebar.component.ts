@@ -6,6 +6,7 @@ import {
   Home,
   LogOut,
   LucideAngularModule,
+  MessageSquareWarning,
   Search,
   User,
   X
@@ -49,6 +50,8 @@ export class PatientSidebarComponent {
         return Clock;
       case 'notifications':
         return Bell;
+      case 'claim':
+        return MessageSquareWarning;
       default:
         return User;
     }

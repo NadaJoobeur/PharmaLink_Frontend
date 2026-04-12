@@ -77,6 +77,20 @@ export class PharmacyRegisterComponent {
     }
   }
 
+  resetCurrentStepForm(): void {
+    const stepKey = this.formKeys[this.currentStep - 1];
+    const currentForm = this.forms[stepKey];
+
+    if (!currentForm) {
+      return;
+    }
+
+    currentForm.reset(this.getStepDefaults(stepKey));
+    currentForm.markAsPristine();
+    currentForm.markAsUntouched();
+    this.submitError = '';
+  }
+
   handleSubmit(): void {
     const allValid = this.formKeys.every((key) => {
       const form = this.forms[key];
@@ -118,6 +132,45 @@ export class PharmacyRegisterComponent {
 
   goToLogin(): void {
     this.router.navigate(['/auth/login']);
+  }
+
+  private getStepDefaults(stepKey: string): Record<string, unknown> {
+    switch (stepKey) {
+      case 'identity':
+        return {
+          lastName: '',
+          firstName: '',
+          email: '',
+          phone: ''
+        };
+      case 'pharmacy':
+        return {
+          pharmacyName: '',
+          pharmacyPhone: '',
+          openingTime: '08:00',
+          closingTime: '22:00'
+        };
+      case 'location':
+        return {
+          numeroBatiment: '',
+          rue: '',
+          ville: '',
+          codePostal: '',
+          pays: ''
+        };
+      case 'gps':
+        return {
+          latitude: null,
+          longitude: null
+        };
+      case 'document':
+        return {
+          cnopt: null,
+          autorisation: null
+        };
+      default:
+        return {};
+    }
   }
 
   private buildRegisterForm(): PharmacyRegisterForm {

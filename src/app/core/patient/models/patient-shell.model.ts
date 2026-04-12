@@ -3,7 +3,8 @@ export type PatientNavKey =
   | 'search'
   | 'history'
   | 'notifications'
-  | 'profile';
+  | 'profile'
+  | 'claim';
 
 export interface PatientNavItem {
   readonly key: PatientNavKey;

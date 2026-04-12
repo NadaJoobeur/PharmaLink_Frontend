@@ -83,6 +83,40 @@ export class PatientRegisterComponent {
     this.router.navigate(['/auth/login']);
   }
 
+  resetCurrentStepForm(): void {
+    this.facade.resetFeedback();
+
+    if (this.currentStep() === 1) {
+      if (!this.identityForm) {
+        return;
+      }
+
+      this.identityForm.reset({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        password: '',
+        confirmPassword: '',
+      });
+      this.identityForm.markAsPristine();
+      this.identityForm.markAsUntouched();
+      return;
+    }
+
+    if (!this.locationForm) {
+      return;
+    }
+
+    this.locationForm.reset({
+      latitude: null,
+      longitude: null,
+    });
+    this.locationForm.markAsPristine();
+    this.locationForm.markAsUntouched();
+    this.locationGranted.set(false);
+  }
+
   async handleSubmit(): Promise<void> {
     const identityForm = this.identityForm;
     const locationForm = this.locationForm;

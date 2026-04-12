@@ -54,6 +54,7 @@ export class EditPersonalInfoFormComponent {
 
   readonly saveClicked = output<void>();
   readonly cancelClicked = output<void>();
+  readonly resetClicked = output<void>();
   readonly passwordToggleClicked = output<PasswordField>();
 
   protected readonly chevronLeftIcon = ChevronLeft;

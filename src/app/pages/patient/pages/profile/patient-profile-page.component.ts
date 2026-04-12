@@ -5,7 +5,6 @@ import {
   ChevronRight,
   LucideAngularModule,
   MapPin,
-  MessageSquareWarning,
   User
 } from 'lucide-angular';
 
@@ -59,17 +58,6 @@ export class PatientProfilePageComponent {
         }
       ]
     },
-    {
-      title: 'Aide',
-      items: [
-        {
-          icon: MessageSquareWarning,
-          label: 'Faire une r\u00e9clamation',
-          color: '#D97706',
-          path: '/patient/submit-claim'
-        }
-      ]
-    }
   ];
 
   protected readonly chevronRightIcon = ChevronRight;

@@ -31,7 +31,13 @@ export class PatientShellFacade {
       label: 'Alertes',
       showInBottomNav: true
     },
-    { key: 'profile', path: '/patient/profile', label: 'Profil', showInBottomNav: true }
+    { key: 'profile', path: '/patient/profile', label: 'Profil', showInBottomNav: true },
+    {
+      key: 'claim',
+      path: '/patient/submit-claim',
+      label: 'R\u00e9clamations',
+      showInBottomNav: false
+    }
   ];
 
   readonly mobileMenuOpen = computed(() => this.mobileMenuOpenState());

@@ -84,6 +84,10 @@
         <!-- Navigation -->
         <div class="nav-buttons" [class.first-step]="currentStep === 1">
 
+          <button class="btn-secondary" type="button" (click)="resetCurrentStepForm()" [disabled]="loading">
+            Réinitialiser formulaire
+          </button>
+
           @if (currentStep > 1) {
             <button class="btn-secondary" type="button" (click)="handlePrevious()" [disabled]="loading">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"

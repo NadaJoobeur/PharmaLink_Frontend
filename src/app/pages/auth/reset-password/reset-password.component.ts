@@ -7,6 +7,8 @@ import { ResetPasswordSuccessComponent } from '../../../components/password-reco
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
 
+export type ActivationTarget = 'pharmacien' | 'assistant';
+
 @Component({
   selector: 'app-reset-password',
   standalone: true,
@@ -25,19 +27,29 @@ export class ResetPasswordComponent {
   mode: PasswordFlowMode = 'reset';
   error = '';
   loading = false;
+  activationTarget: ActivationTarget = 'pharmacien';
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private authService: AuthService
   ) {
-    this.mode = this.route.routeConfig?.path === 'activate' ? 'activation' : 'reset';
+    const path = this.route.routeConfig?.path ?? '';
+
+    this.mode = path === 'activate' || path === 'assistants/activate'
+      ? 'activation'
+      : 'reset';
+
+    this.activationTarget = path === 'assistants/activate'
+      ? 'assistant'
+      : 'pharmacien';
+
     this.token = this.mode === 'activation'
       ? this.route.snapshot.queryParamMap.get('token') || ''
       : this.route.snapshot.paramMap.get('token') || '';
   }
 
-  // Cette méthode traite la soumission du mot de passe selon le mode courant de la page.
+  // Oriente vers le bon endpoint selon le type de compte.
   handleSubmitPassword(password: string): void {
     this.error = '';
 
@@ -49,10 +61,16 @@ export class ResetPasswordComponent {
     if (this.mode === 'activation') {
       this.loading = true;
 
-      this.authService.activate({
+      const request = {
         token: this.token,
         password
-      }).subscribe({
+      };
+
+      const activation$ = this.activationTarget === 'assistant'
+        ? this.authService.activateAssistant(request)
+        : this.authService.activate(request);
+
+      activation$.subscribe({
         next: () => {
           this.loading = false;
           this.success = true;
@@ -66,13 +84,10 @@ export class ResetPasswordComponent {
       return;
     }
 
-    // Cette branche conserve temporairement le comportement actuel du scénario reset.
     this.success = true;
   }
 
-  // Cette méthode redirige l'utilisateur vers l'écran de connexion.
   goToLogin(): void {
     this.router.navigate(['/auth/login']);
   }
 }
-

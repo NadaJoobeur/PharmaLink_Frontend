@@ -12,10 +12,14 @@ export interface DashboardData {
   readonly pendingPharmacies: ReadonlyArray<Pharmacy>;
 }
 
+// Ce fichier prépare les données du dashboard admin.
+// Il agrège les données des repositories pour les cartes et les listes.
 @Injectable({ providedIn: 'root' })
 export class AdminDashboardService {
   private readonly repository = inject(AdminDashboardRepository);
 
+  // Cette méthode charge toutes les données nécessaires au dashboard.
+  // Elle considère maintenant qu'une pharmacie active porte le statut ACTIVE.
   getDashboardData(): Observable<DashboardData> {
     return combineLatest([
       this.repository.getMonthlyStats(),
@@ -26,7 +30,7 @@ export class AdminDashboardService {
       map(([monthlyStats, topMedications, pharmacies, users]) => {
         const pendingPharmacies = pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE');
         const stats: AdminStats = {
-          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'VALIDEE').length,
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'ACTIVE').length,
           pendingPharmacies: pendingPharmacies.length,
           totalPatients: users.filter((user) => user.role === 'patient').length,
           totalReservations: 1248,

@@ -5,6 +5,7 @@ import { PasswordRulesComponent } from '../../../shared/components/password-rule
 import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
 import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
 import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
+import { ActivationTarget } from '../../../pages/auth/reset-password/reset-password.component';
 
 @Component({
   selector: 'app-reset-password-form',
@@ -16,6 +17,8 @@ import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model'
 export class ResetPasswordFormComponent {
   @Output() submitPassword = new EventEmitter<string>();
   @Input() mode: PasswordFlowMode = 'reset';
+  @Input() activationTarget: ActivationTarget = 'pharmacien';
+
   error = '';
   showNewPassword = false;
   showConfirmPassword = false;
@@ -31,6 +34,32 @@ export class ResetPasswordFormComponent {
       },
       { validators: [passwordsMatchValidator('newPassword', 'confirmPassword')] }
     );
+  }
+
+  get title(): string {
+    if (this.mode === 'reset') {
+      return 'Réinitialiser le mot de passe';
+    }
+
+    return this.activationTarget === 'assistant'
+      ? 'Activer votre compte assistant'
+      : 'Activer votre compte pharmacien';
+  }
+
+  get subtitle(): string {
+    if (this.mode === 'reset') {
+      return 'Créez un nouveau mot de passe sécurisé';
+    }
+
+    return 'Définissez votre mot de passe pour finaliser l’activation de votre compte.';
+  }
+
+  get submitLabel(): string {
+    if (this.mode === 'reset') {
+      return 'Réinitialiser le mot de passe';
+    }
+
+    return 'Activer mon compte';
   }
 
   onSubmit(): void {

@@ -1,3 +1,6 @@
+/* Ce fichier porte le style de la liste admin des pharmacies. */
+/* Il ajoute aussi les couleurs nécessaires pour APPROUVEE, ACTIVE et SUSPENDUE. */
+
 .pharmacy-validation-list__desktop-table {
   overflow: auto;
 }
@@ -207,9 +210,18 @@
   }
 }
 
-.status-success-bg { background: #f0fdfa; }
-.status-success-text { color: #115e59; }
+.status-success-bg { background: #f0fdf4; }
+.status-success-text { color: #166534; }
+
 .status-warning-bg { background: #fffbeb; }
 .status-warning-text { color: #92400e; }
+
 .status-danger-bg { background: #fef2f2; }
 .status-danger-text { color: #b91c1c; }
+
+.status-teal-bg { background: #f0fdfa; }
+.status-teal-text { color: #115e59; }
+
+.status-neutral-bg { background: #f3f4f6; }
+.status-neutral-text { color: #4b5563; }
+

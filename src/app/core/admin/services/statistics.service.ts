@@ -3,7 +3,14 @@ import { catchError, combineLatest, map, Observable, of } from 'rxjs';
 
 import { AdminDashboardRepository } from '../repositories/admin-dashboard.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
-import { AdminStats, CityStatPoint, MonthlyStatPoint, ReservationStatPoint, ReservationStatusDistribution, TopMedication } from '../models/statistics.model';
+import {
+  AdminStats,
+  CityStatPoint,
+  MonthlyStatPoint,
+  ReservationStatPoint,
+  ReservationStatusDistribution,
+  TopMedication
+} from '../models/statistics.model';
 
 export interface StatisticsData {
   readonly stats: AdminStats;
@@ -14,11 +21,15 @@ export interface StatisticsData {
   readonly reservationWeeklyStats: ReadonlyArray<ReservationStatPoint>;
 }
 
+// Ce fichier prépare les données de la page statistiques admin.
+// Il agrège les données utiles aux cartes et aux graphiques.
 @Injectable({ providedIn: 'root' })
 export class StatisticsService {
   private readonly statsRepository = inject(StatisticsRepository);
   private readonly dashboardRepository = inject(AdminDashboardRepository);
 
+  // Cette méthode charge toutes les données nécessaires aux statistiques.
+  // Elle considère maintenant qu'une pharmacie active porte le statut ACTIVE.
   getStatisticsData(): Observable<StatisticsData> {
     return combineLatest([
       this.dashboardRepository.getPharmacies(),
@@ -31,7 +42,7 @@ export class StatisticsService {
     ]).pipe(
       map(([pharmacies, users, monthlyStats, reservationStatusDistribution, cityStats, topMedications, reservationWeeklyStats]) => {
         const stats: AdminStats = {
-          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'VALIDEE').length,
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'ACTIVE').length,
           pendingPharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE').length,
           totalPatients: users.filter((user) => user.role === 'patient').length,
           totalReservations: 1248,

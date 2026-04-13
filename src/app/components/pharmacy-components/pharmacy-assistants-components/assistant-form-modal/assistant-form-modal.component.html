@@ -84,38 +84,40 @@
           </div>
         </div>
 
-        <div class="ast-modal__status-box">
-          <div class="ast-modal__status-copy">
-            <p class="ast-modal__status-title">Statut du profil</p>
-            <p class="ast-modal__status-desc">
-              Choisissez si cet assistant peut acceder a son espace apres enregistrement.
-            </p>
-          </div>
+        @if (!isNew()) {
+          <div class="ast-modal__status-box">
+            <div class="ast-modal__status-copy">
+              <p class="ast-modal__status-title">Statut du profil</p>
+              <p class="ast-modal__status-desc">
+                Choisissez si cet assistant peut acceder a son espace apres enregistrement.
+              </p>
+            </div>
 
-          <div class="ast-modal__status-list" role="radiogroup" aria-label="Statut du profil">
-            <label class="ast-modal__status-item">
-              <input
-                type="radio"
-                class="ast-modal__status-radio"
-                [checked]="form.controls.isActive.value"
-                (change)="form.controls.isActive.setValue(true)"
-                name="assistant-status"
-              />
-              <span class="ast-modal__status-text">Actif</span>
-            </label>
+            <div class="ast-modal__status-list" role="radiogroup" aria-label="Statut du profil">
+              <label class="ast-modal__status-item">
+                <input
+                  type="radio"
+                  class="ast-modal__status-radio"
+                  [checked]="form.controls.isActive.value"
+                  (change)="form.controls.isActive.setValue(true)"
+                  name="assistant-status"
+                />
+                <span class="ast-modal__status-text">Actif</span>
+              </label>
 
-            <label class="ast-modal__status-item">
-              <input
-                type="radio"
-                class="ast-modal__status-radio"
-                [checked]="!form.controls.isActive.value"
-                (change)="form.controls.isActive.setValue(false)"
-                name="assistant-status"
-              />
-              <span class="ast-modal__status-text">Inactif</span>
-            </label>
+              <label class="ast-modal__status-item">
+                <input
+                  type="radio"
+                  class="ast-modal__status-radio"
+                  [checked]="!form.controls.isActive.value"
+                  (change)="form.controls.isActive.setValue(false)"
+                  name="assistant-status"
+                />
+                <span class="ast-modal__status-text">Inactif</span>
+              </label>
+            </div>
           </div>
-        </div>
+        }
 
         <div class="ast-modal__actions">
           <button type="button" class="ast-modal__btn ast-modal__btn--cancel" (click)="onCancel()">
@@ -128,7 +130,7 @@
 
         @if (isNew()) {
           <p class="ast-modal__hint">
-            Un email de creation de compte sera envoye a l assistant.
+            L assistant sera ajoute avec le statut En attente d activation jusqu a la creation de son compte.
           </p>
         }
       </form>

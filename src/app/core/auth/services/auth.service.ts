@@ -6,6 +6,7 @@ import { TotpVerifyRequest } from '../../auth/models/totp-verify-request.model';
 import { AdminLoginResponse } from '../../auth/models/admin-login-response.model';
 import { ActivationRequest } from '../models/activation-request.model';
 import { ActivationResponse } from '../models/activation-response.model';
+import { AuthStorageService } from './auth-storage.service';
 
 export interface AdminTempLoginResponse {
   tempToken: string;
@@ -15,6 +16,7 @@ export interface AdminTempLoginResponse {
   email?: string;
   nom?: string;
   prenom?: string;
+  permissions?: string[];
 }
 
 export interface QrCodePayload {
@@ -24,11 +26,13 @@ export interface QrCodePayload {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-    private readonly adminBaseUrl = 'http://localhost:8080/api/admin';
-    private readonly authBaseUrl = 'http://localhost:8080/api/auth';
+  private readonly adminBaseUrl = 'http://localhost:8080/api/admin';
+  private readonly authBaseUrl = 'http://localhost:8080/api/auth';
 
-
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authStorage: AuthStorageService
+  ) {}
 
   login(request: AdminLoginRequest): Observable<AdminTempLoginResponse> {
     return this.http.post<AdminTempLoginResponse>(
@@ -50,7 +54,7 @@ export class AuthService {
       { tempToken }
     );
   }
-    // Cette méthode active le compte pharmacien à partir du token reçu par email.
+
   activate(request: ActivationRequest): Observable<ActivationResponse> {
     return this.http.post<ActivationResponse>(
       `${this.authBaseUrl}/activate`,
@@ -58,13 +62,18 @@ export class AuthService {
     );
   }
 
+  activateAssistant(request: ActivationRequest): Observable<ActivationResponse> {
+    return this.http.post<ActivationResponse>(
+      `${this.authBaseUrl}/assistants/activate`,
+      request
+    );
+  }
+
   logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('admin');
-    localStorage.removeItem('tempToken');
+    this.authStorage.clearAuth();
   }
 
   isLoggedIn(): boolean {
-    return !!localStorage.getItem('token');
+    return !!this.authStorage.getToken();
   }
 }

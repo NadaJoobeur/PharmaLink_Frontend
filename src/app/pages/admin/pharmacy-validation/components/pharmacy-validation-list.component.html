@@ -1,10 +1,11 @@
+<!-- Ce template affiche la liste admin des pharmacies en vue desktop et mobile. -->
 <div class="pharmacy-validation-list">
   <div class="pharmacy-validation-list__desktop-table">
     <table>
       <thead>
         <tr>
           <th>PHARMACIE</th>
-          <th>PROPRI&Eacute;TAIRE</th>
+          <th>PROPRIÉTAIRE</th>
           <th>VILLE</th>
           <th>STATUT</th>
           <th class="center">VOIR</th>
@@ -27,13 +28,16 @@
             <td>{{ pharmacy.owner }}</td>
             <td>{{ pharmacy.city }}</td>
             <td class="center">
-              <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
-                {{ pharmacy.status | pharmacyStatusLabel }}
+              <span
+                class="pharmacy-validation-list__status"
+                [ngClass]="[getStatusBgClass(pharmacy), getStatusTextClass(pharmacy)]"
+              >
+                {{ getStatusLabel(pharmacy) }}
               </span>
             </td>
             <td class="center">
               <div class="pharmacy-validation-list__actions">
-                <button type="button" title="Voir d&eacute;tail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
+                <button type="button" title="Voir détail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
                   <lucide-icon [img]="eyeIcon" [size]="16" />
                 </button>
               </div>
@@ -57,8 +61,11 @@
               <p>{{ pharmacy.owner }}</p>
             </div>
           </div>
-          <span class="pharmacy-validation-list__status" [ngClass]="[getStatusBgClass(pharmacy.status), getStatusTextClass(pharmacy.status)]">
-            {{ pharmacy.status | pharmacyStatusLabel }}
+          <span
+            class="pharmacy-validation-list__status"
+            [ngClass]="[getStatusBgClass(pharmacy), getStatusTextClass(pharmacy)]"
+          >
+            {{ getStatusLabel(pharmacy) }}
           </span>
         </div>
 

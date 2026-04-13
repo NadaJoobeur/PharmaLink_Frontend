@@ -15,7 +15,11 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:00 - 22:00',
     documentsCount: 1,
     createdAt: '2026-01-12',
-    status: 'VALIDEE'
+    updatedAt: '2026-01-15',
+    activationLinkSentAt: '2026-01-15T10:00:00',
+    invitationExpiree: false,
+    refusalReason: null,
+    status: 'ACTIVE'
   },
   {
     id: 'ph-2',
@@ -28,6 +32,10 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '09:00 - 20:00',
     documentsCount: 1,
     createdAt: '2026-02-02',
+    updatedAt: null,
+    activationLinkSentAt: null,
+    invitationExpiree: false,
+    refusalReason: null,
     status: 'EN_ATTENTE'
   },
   {
@@ -41,7 +49,11 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:30 - 21:30',
     documentsCount: 2,
     createdAt: '2026-02-18',
-    status: 'EN_ATTENTE'
+    updatedAt: '2026-02-20',
+    activationLinkSentAt: '2026-02-20T09:30:00',
+    invitationExpiree: true,
+    refusalReason: null,
+    status: 'APPROUVEE'
   },
   {
     id: 'ph-4',
@@ -54,9 +66,14 @@ export const PHARMACY_DATA: Pharmacy[] = [
     openingHours: '08:00 - 21:00',
     documentsCount: 1,
     createdAt: '2026-01-22',
+    updatedAt: '2026-01-24',
+    activationLinkSentAt: null,
+    invitationExpiree: false,
+    refusalReason: 'Les documents fournis sont illisibles ou incomplets.',
     status: 'REFUSEE'
   }
 ];
+
 
 export const USER_DATA: AppUser[] = [
   {

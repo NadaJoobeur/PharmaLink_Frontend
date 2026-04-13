@@ -6,6 +6,7 @@
         Creez et gerez les comptes de vos assistants
       </p>
     </div>
+
     <button type="button" class="assistants-page__add-btn" (click)="facade.openAdd()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"/>
@@ -17,6 +18,16 @@
 
   @if (facade.error(); as err) {
     <div class="assistants-page__error">{{ err }}</div>
+  }
+
+  @if (facade.success(); as success) {
+    <div class="assistants-page__success">{{ success }}</div>
+  }
+
+  @if (!facade.isLoading() && facade.isEmpty()) {
+    <div class="assistants-page__info">
+      Les assistants apparaîtront ici après avoir activé leur compte via le lien email.
+    </div>
   }
 
   @if (facade.isLoading()) {
@@ -40,9 +51,9 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
-        <p class="assistants-page__empty-title">Aucun assistant</p>
+        <p class="assistants-page__empty-title">Aucun assistant activé</p>
         <p class="assistants-page__empty-sub">
-          Ajoutez votre premier assistant pour deleguer les taches
+          Ajoutez un assistant puis attendez qu’il active son compte pour le voir apparaître ici.
         </p>
       </div>
     }

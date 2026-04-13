@@ -15,6 +15,8 @@ export const authRoutes: Routes = [
   {path: 'pharmacist-register', component: PharmacyRegisterComponent },
   {path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'activate', component: ResetPasswordComponent },
+  // Activation assistant
+  { path: 'assistants/activate', component: ResetPasswordComponent },
   {path: 'reset-password/:token', component: ResetPasswordComponent },
 ];
 

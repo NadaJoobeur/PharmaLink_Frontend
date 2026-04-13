@@ -7,14 +7,13 @@
   ></button>
 }
 
-<aside 
+<aside
   class="sidebar"
   [class.sidebar--open]="isOpen()"
   [class.sidebar--compact]="isCompact()"
   [class.sidebar--expanded]="isHoverExpanded()"
   [attr.aria-hidden]="!isOpen()"
 >
-
   <div class="sidebar__top">
     <div class="sidebar__brand">
       <div class="sidebar__brand-content">
@@ -71,7 +70,7 @@
   </div>
 
   <nav class="sidebar__nav">
-    @for (item of navItems; track item.route) {
+    @for (item of navItems(); track item.route) {
       <a
         class="sidebar__nav-item"
         [routerLink]="item.route"

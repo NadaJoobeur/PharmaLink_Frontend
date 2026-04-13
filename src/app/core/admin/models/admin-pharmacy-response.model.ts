@@ -1,4 +1,12 @@
-export type AdminPharmacyApiStatus = 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE' | 'SUSPENDUE';
+// Ce fichier décrit la réponse brute renvoyée par le backend admin pour une pharmacie.
+// Il reste strictement aligné avec les champs exposés par l'API.
+
+export type AdminPharmacyApiStatus =
+  | 'EN_ATTENTE'
+  | 'APPROUVEE'
+  | 'ACTIVE'
+  | 'REFUSEE'
+  | 'SUSPENDUE';
 
 export interface AdminPharmacyResponse {
   id: number;
@@ -6,7 +14,6 @@ export interface AdminPharmacyResponse {
   telephone: string;
   horaires: string;
   estOuvert: boolean;
-  estValide: boolean;
 
   numeroBatiment: string;
   rue: string;
@@ -23,9 +30,9 @@ export interface AdminPharmacyResponse {
   ownerTelephone: string;
 
   statut: AdminPharmacyApiStatus;
+  dateEnvoiLienActivation: string | null;
+  invitationExpiree: boolean;
   dateCreation: string;
   dateMiseAJour: string | null;
   motifRefus: string | null;
 }
-
-

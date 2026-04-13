@@ -13,9 +13,9 @@
       <thead class="assistant-table__head">
         <tr>
           <th>Assistant</th>
-          <th>Téléphone</th>
+          <th>Telephone</th>
           <th>Permissions</th>
-          <th>Créé le</th>
+          <th>Cree le</th>
           <th>Statut</th>
           <th>Actions</th>
         </tr>
@@ -23,7 +23,10 @@
 
       <tbody class="assistant-table__body">
         @for (assistant of assistants(); track assistant.id) {
-          <tr class="assistant-table__row" [class.assistant-table__row--inactive]="!assistant.isActive">
+          <tr
+            class="assistant-table__row"
+            [class.assistant-table__row--inactive]="!isActiveStatus(assistant)"
+          >
             <td class="assistant-table__assistant-cell">
               <div class="assistant-user">
                 <div class="assistant-user__content">
@@ -54,10 +57,10 @@
             <td class="assistant-table__status-cell">
               <span
                 class="assistant-table__status-badge"
-                [class.assistant-table__status-badge--active]="assistant.isActive"
-                [class.assistant-table__status-badge--inactive]="!assistant.isActive"
+                [class.assistant-table__status-badge--active]="isActiveStatus(assistant)"
+                [class.assistant-table__status-badge--inactive]="!isActiveStatus(assistant)"
               >
-                {{ assistant.isActive ? 'Actif' : 'Inactif' }}
+                {{ getStatusLabel(assistant) }}
               </span>
             </td>
 

@@ -1,4 +1,13 @@
-export type PharmacyFilter = 'all' | 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE';
+// Ce fichier regroupe les types utilisés par la page de validation des pharmacies.
+// Il porte les filtres, les compteurs et l'état de lecture des documents.
+
+export type PharmacyFilter =
+  | 'all'
+  | 'EN_ATTENTE'
+  | 'APPROUVEE'
+  | 'ACTIVE'
+  | 'REFUSEE'
+  | 'SUSPENDUE';
 
 export type PharmacyDocumentType = 'cnopt' | 'autorisation';
 
@@ -16,8 +25,10 @@ export interface PharmacyDocumentViewerState {
 export interface PharmacyStatusCount {
   readonly all: number;
   readonly EN_ATTENTE: number;
-  readonly VALIDEE: number;
+  readonly APPROUVEE: number;
+  readonly ACTIVE: number;
   readonly REFUSEE: number;
+  readonly SUSPENDUE: number;
 }
 
 export interface PharmacyRejectReasonOption {

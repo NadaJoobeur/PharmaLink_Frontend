@@ -1,6 +1,12 @@
-// représente la réponse renvoyée par le backend après POST /api/pharmacie/register
+// Ce fichier décrit la réponse backend reçue après l'inscription d'une pharmacie.
+// Il reste synchronisé avec le modèle de statut et les champs exposés par l'API.
 
-export type PharmacyStatus = 'EN_ATTENTE' | 'VALIDEE' | 'REFUSEE' | 'SUSPENDUE';
+export type PharmacyStatus =
+  | 'EN_ATTENTE'
+  | 'APPROUVEE'
+  | 'ACTIVE'
+  | 'REFUSEE'
+  | 'SUSPENDUE';
 
 export interface PharmacyResponse {
   id: number;
@@ -9,7 +15,6 @@ export interface PharmacyResponse {
   telephone: string;
   horaires: string;
   estOuvert: boolean;
-  estValide: boolean;
 
   numeroBatiment: string;
   rue: string;
@@ -26,6 +31,8 @@ export interface PharmacyResponse {
   ownerTelephone: string;
 
   statut: PharmacyStatus;
+  dateEnvoiLienActivation: string | null;
+  invitationExpiree: boolean;
   dateCreation: string;
   dateMiseAJour: string | null;
   motifRefus: string | null;

@@ -1,3 +1,4 @@
+<!-- Ce template affiche le détail complet d'une pharmacie dans un modal. -->
 @if (pharmacy(); as selected) {
   <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
     @if (!blockBackdrop()) {
@@ -6,7 +7,7 @@
 
     <div class="pharmacy-detail-modal__panel" (click)="$event.stopPropagation()">
       <header class="pharmacy-detail-modal__header">
-        <h3>D&eacute;tail pharmacie</h3>
+        <h3>Détail pharmacie</h3>
         <button type="button" (click)="close.emit()" aria-label="Fermer">
           <lucide-icon [img]="closeIcon" [size]="20" />
         </button>
@@ -18,12 +19,12 @@
         </span>
         <div>
           <h4>{{ selected.name }}</h4>
-                  <span
-                    class="pharmacy-detail-modal__status"
-                    [style.background]="getStatusColor(selected.status).bg"
-                    [style.color]="getStatusColor(selected.status).text"
-                  >
-            {{ selected.status | pharmacyStatusLabel }}
+          <span
+            class="pharmacy-detail-modal__status"
+            [style.background]="getStatusColor(selected).bg"
+            [style.color]="getStatusColor(selected).text"
+          >
+            {{ getStatusLabel(selected) }}
           </span>
         </div>
       </div>
@@ -32,7 +33,7 @@
         <article>
           <small>
             <lucide-icon [img]="userIcon" [size]="14" />
-            Propri&eacute;taire
+            Propriétaire
           </small>
           <p>{{ selected.owner }}</p>
         </article>
@@ -46,7 +47,7 @@
         <article>
           <small>
             <lucide-icon [img]="phoneIcon" [size]="14" />
-            T&eacute;l&eacute;phone
+            Téléphone
           </small>
           <p>{{ selected.phone }}</p>
         </article>
@@ -74,6 +75,27 @@
           </small>
           <p>{{ selected.openingHours }}</p>
         </article>
+
+        @if (selected.status === 'APPROUVEE' && selected.invitationExpiree) {
+          <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--danger">
+            <lucide-icon [img]="warningIcon" [size]="16" />
+            <p>Le lien d’invitation a expiré sans que le pharmacien active son compte.</p>
+          </div>
+        }
+
+        @if (selected.status === 'ACTIVE') {
+          <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
+            <lucide-icon [img]="checkIcon" [size]="16" />
+            <p>Le pharmacien a activé son compte. La pharmacie est maintenant opérationnelle.</p>
+          </div>
+        }
+
+        @if (selected.status === 'REFUSEE' && selected.refusalReason) {
+          <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--danger">
+            <lucide-icon [img]="warningIcon" [size]="16" />
+            <p>{{ selected.refusalReason }}</p>
+          </div>
+        }
 
         <article>
           <div class="pharmacy-detail-modal__section-title">
@@ -111,14 +133,14 @@
           @if (selected.status === 'EN_ATTENTE' && !bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--warning">
               <lucide-icon [img]="warningIcon" [size]="16" />
-              <p>Lisez et confirmez les deux documents pour d&eacute;bloquer les boutons d'approbation ou de rejet.</p>
+              <p>Lisez et confirmez les deux documents pour débloquer les boutons d'approbation ou de rejet.</p>
             </div>
           }
 
           @if (selected.status === 'EN_ATTENTE' && bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
               <lucide-icon [img]="checkIcon" [size]="16" />
-              <p>Les deux documents ont &eacute;t&eacute; lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
+              <p>Les deux documents ont été lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
             </div>
           }
         </article>

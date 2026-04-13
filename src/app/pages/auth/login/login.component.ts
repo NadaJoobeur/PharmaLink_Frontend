@@ -5,6 +5,12 @@ import { BrandingPanelComponent } from '../../../components/branding-panel/brand
 import { LoginFormComponent } from '../../../components/login-form/login-form.component';
 import { TotpFormComponent } from '../../../components/totp-form/totp-form.component';
 import { AdminLoginResponse } from '../../../core/auth/models/admin-login-response.model';
+import {
+  AssistantPermissionCode,
+  CurrentUser,
+  UserRole
+} from '../../../core/auth/models/current-user.model';
+import { AuthStorageService } from '../../../core/auth/services/auth-storage.service';
 
 @Component({
   selector: 'app-login',
@@ -21,11 +27,13 @@ import { AdminLoginResponse } from '../../../core/auth/models/admin-login-respon
 export class LoginComponent {
 
   step: 1 | 2 = 1;
-  tempToken: string = '';
-  errorMessage: string = '';
+  tempToken = '';
+  errorMessage = '';
 
-  constructor(private router: Router) {
-    // Check if tempToken exists (e.g., returning from setup-totp)
+  constructor(
+    private router: Router,
+    private authStorage: AuthStorageService
+  ) {
     const savedTempToken = localStorage.getItem('tempToken');
     if (savedTempToken) {
       this.tempToken = savedTempToken;
@@ -34,46 +42,54 @@ export class LoginComponent {
   }
 
   onLoginSuccess(response: any): void {
-  this.errorMessage = '';
+    this.errorMessage = '';
 
-  // Cas 1: utilisateur non admin -> connexion directe sans TOTP
-  if (response.role && response.role !== 'ADMIN') {
-    localStorage.setItem('token', response.token);
-    this.redirectByRole(response.role);
-    return;
+    // Utilisateur non admin -> connexion directe.
+    if (response.role && response.role !== 'ADMIN') {
+      this.authStorage.setToken(response.token);
+      this.storeCurrentUser(response);
+      this.redirectByRole(response.role);
+      return;
+    }
+
+    if (!response.tempToken) {
+      this.errorMessage = 'Réponse login invalide : tempToken manquant';
+      return;
+    }
+
+    localStorage.setItem('tempToken', response.tempToken);
+
+    if (response.firstLogin) {
+      this.router.navigate(['/auth/setup-totp']);
+      return;
+    }
+
+    this.tempToken = response.tempToken;
+    this.step = 2;
   }
-
-  // Cas 2: admin -> on a forcément besoin du tempToken
-  if (!response.tempToken) {
-    this.errorMessage = 'Réponse login invalide : tempToken manquant';
-    return;
-  }
-
-  localStorage.setItem('tempToken', response.tempToken);
-
-  // Premier login admin -> afficher setup-totp
-  if (response.firstLogin) {
-    this.router.navigate(['/auth/setup-totp']);
-    return;
-  }
-
-  // Admin déjà configuré -> afficher le formulaire TOTP
-  this.tempToken = response.tempToken;
-  this.step = 2;
-}
 
   onTotpSuccess(response: AdminLoginResponse): void {
-  localStorage.setItem('token', response.token);
+    this.authStorage.setToken(response.token);
 
-  localStorage.setItem('admin', JSON.stringify({
-    email: response.email,
-    nom: response.nom,
-    prenom: response.prenom,
-    role: response.role
-  }));
+    const currentUser: CurrentUser = {
+      email: response.email,
+      nom: response.nom,
+      prenom: response.prenom,
+      role: 'ADMIN',
+      permissions: [],
+    };
 
-  localStorage.removeItem('tempToken');
-  this.router.navigate(['/admin/dashboard']);
+    this.authStorage.setCurrentUser(currentUser);
+
+    localStorage.setItem('admin', JSON.stringify({
+      email: response.email,
+      nom: response.nom,
+      prenom: response.prenom,
+      role: response.role
+    }));
+
+    localStorage.removeItem('tempToken');
+    this.router.navigate(['/admin/dashboard']);
   }
 
   onError(message: string): void {
@@ -86,12 +102,25 @@ export class LoginComponent {
     this.errorMessage = '';
   }
 
+  private storeCurrentUser(response: any): void {
+    const currentUser: CurrentUser = {
+      email: response.email ?? '',
+      nom: response.nom ?? '',
+      prenom: response.prenom ?? '',
+      role: (response.role ?? 'PATIENT') as UserRole,
+      permissions: ((response.permissions ?? []) as string[]) as AssistantPermissionCode[],
+    };
+
+    this.authStorage.setCurrentUser(currentUser);
+  }
+
   private redirectByRole(role: string): void {
     const routes: Record<string, string> = {
-      'PATIENT':    '/patient/dashboard',
-      'PHARMACIEN': '/pharmacy/dashboard',
-      'ASSISTANT':  '/assistant/dashboard',
+      PATIENT: '/patient/dashboard',
+      PHARMACIEN: '/pharmacy/dashboard',
+      ASSISTANT: '/pharmacy/dashboard',
     };
+
     this.router.navigate([routes[role] ?? '/auth/login']);
   }
 }

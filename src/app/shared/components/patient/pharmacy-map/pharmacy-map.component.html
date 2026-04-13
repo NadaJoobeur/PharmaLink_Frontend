@@ -1,0 +1,145 @@
+<div class="patient-map">
+  <div class="patient-map__surface">
+    <svg
+      [attr.viewBox]="'0 0 ' + mapWidth + ' ' + mapHeight"
+      class="patient-map__svg"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <rect [attr.width]="mapWidth" [attr.height]="mapHeight" fill="#EEF7F6" />
+
+      <ellipse [attr.cx]="mapWidth * 0.2" [attr.cy]="mapHeight * 0.7" rx="35" ry="25" fill="#D1FAE5" opacity="0.5" />
+      <ellipse [attr.cx]="mapWidth * 0.75" [attr.cy]="mapHeight * 0.3" rx="28" ry="20" fill="#D1FAE5" opacity="0.4" />
+
+      @for (block of buildingBlocks(); track $index) {
+        <rect
+          [attr.x]="block.x"
+          [attr.y]="block.y"
+          [attr.width]="block.w"
+          [attr.height]="block.h"
+          [attr.rx]="block.rx"
+          fill="#0EA5A4"
+          [attr.opacity]="block.opacity"
+        />
+      }
+
+      @for (line of streetLines(); track $index) {
+        <line
+          [attr.x1]="line.x1"
+          [attr.y1]="line.y1"
+          [attr.x2]="line.x2"
+          [attr.y2]="line.y2"
+          stroke="#0EA5A4"
+          stroke-width="1.5"
+          [attr.opacity]="line.opacity"
+        />
+      }
+
+      <path [attr.d]="waterPath()" fill="none" stroke="#93C5FD" stroke-width="4" opacity="0.35" />
+
+      <circle [attr.cx]="mapWidth * 0.48" [attr.cy]="mapHeight * 0.5" r="6" fill="#3B82F6" opacity="0.2" />
+      <circle [attr.cx]="mapWidth * 0.48" [attr.cy]="mapHeight * 0.5" r="3.5" fill="#3B82F6" />
+      <circle [attr.cx]="mapWidth * 0.48" [attr.cy]="mapHeight * 0.5" r="6" fill="none" stroke="#3B82F6" stroke-width="1" opacity="0.4">
+        <animate attributeName="r" from="6" to="14" dur="2s" repeatCount="indefinite" />
+        <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
+      </circle>
+
+      @for (pharmacy of pharmacies(); track pharmacy.id) {
+        <g
+          class="patient-map__pin-group"
+          [attr.transform]="pinTransform(pharmacy)"
+          (click)="togglePin(pharmacy.id)"
+        >
+          @if (isSelected(pharmacy.id)) {
+            <circle cx="0" cy="-8" r="18" [attr.fill]="pinColor(pharmacy)" opacity="0.12">
+              <animate attributeName="r" from="18" to="24" dur="1.5s" repeatCount="indefinite" />
+              <animate attributeName="opacity" from="0.12" to="0" dur="1.5s" repeatCount="indefinite" />
+            </circle>
+          }
+
+          <ellipse cx="0" cy="2" [attr.rx]="5 * pinScale(pharmacy.id)" [attr.ry]="2 * pinScale(pharmacy.id)" fill="#000" opacity="0.1" />
+
+          <g [attr.transform]="'scale(' + pinScale(pharmacy.id) + ')'">
+            <path
+              d="M0 0 C0 0, -9 -6, -9 -13 C-9 -19, -5 -23, 0 -23 C5 -23, 9 -19, 9 -13 C9 -6, 0 0, 0 0 Z"
+              [attr.fill]="pinColor(pharmacy)"
+              stroke="white"
+              stroke-width="1.5"
+              [attr.opacity]="isSelected(pharmacy.id) ? 1 : 0.9"
+            />
+            <line x1="-3" y1="-14" x2="3" y2="-14" stroke="white" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="0" y1="-17" x2="0" y2="-11" stroke="white" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+
+          <g [attr.transform]="'translate(' + 7 * pinScale(pharmacy.id) + ', ' + -22 * pinScale(pharmacy.id) + ')'">
+            <circle r="7" fill="#EF4444" stroke="white" stroke-width="1.2" />
+            <text
+              text-anchor="middle"
+              dominant-baseline="central"
+              fill="white"
+              font-size="8"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              {{ availableMedicationCount(pharmacy) }}
+            </text>
+          </g>
+        </g>
+      }
+    </svg>
+
+    <div class="patient-map__legend">
+      <span><i class="patient-map__dot patient-map__dot--you"></i> Vous</span>
+      <span><i class="patient-map__dot patient-map__dot--open"></i> Ouverte</span>
+      <span><i class="patient-map__dot patient-map__dot--closed"></i> Ferm\u00e9e</span>
+    </div>
+  </div>
+
+  @if (selectedPharmacy(); as pharmacy) {
+    <article class="patient-map__detail">
+      <div class="patient-map__detail-header">
+        <div class="patient-map__detail-title-wrap">
+          <div class="patient-map__detail-title-row">
+            <h4>{{ pharmacy.name }}</h4>
+            <span class="patient-map__state" [class.patient-map__state--closed]="!pharmacy.openNow">
+              <lucide-icon [img]="clockIcon" [size]="9" />
+              {{ pharmacy.openNow ? 'Ouvert' : 'Ferm\u00e9' }}
+            </span>
+          </div>
+          <p class="patient-map__detail-meta">
+            <lucide-icon [img]="mapPinIcon" [size]="12" />
+            <span>{{ pharmacy.distance }}</span>
+            <span class="patient-map__sep">|</span>
+            <lucide-icon [img]="phoneIcon" [size]="11" />
+            <span>{{ pharmacy.phone }}</span>
+          </p>
+        </div>
+
+        <button type="button" class="patient-map__close" (click)="closeDetail()" aria-label="Fermer les d\u00e9tails de la pharmacie">
+          <lucide-icon [img]="closeIcon" [size]="16" />
+        </button>
+      </div>
+
+      <p class="patient-map__address">{{ pharmacy.address }}</p>
+
+      @if (availableMedicationIds(pharmacy).length > 0) {
+        <div class="patient-map__meds">
+          @for (medicationId of availableMedicationIds(pharmacy); track medicationId) {
+            <span>
+              <lucide-icon [img]="checkIcon" [size]="10" />
+              {{ medicationName(medicationId) }}
+            </span>
+          }
+        </div>
+      }
+
+      <div class="patient-map__detail-foot">
+        <span class="patient-map__hours">
+          <lucide-icon [img]="clockIcon" [size]="11" />
+          <span>{{ pharmacy.hours }}</span>
+        </span>
+        <button type="button" class="patient-map__cta" (click)="reserve(pharmacy)">
+          R\u00e9server <lucide-icon [img]="chevronRightIcon" [size]="14" />
+        </button>
+      </div>
+    </article>
+  }
+</div>

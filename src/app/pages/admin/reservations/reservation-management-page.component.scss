@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.reservations-page {
+  display: grid;
+  gap: 16px;
+}
+
+.reservations-page__table-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.reservations-page__loading {
+  padding: 42px 24px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+}

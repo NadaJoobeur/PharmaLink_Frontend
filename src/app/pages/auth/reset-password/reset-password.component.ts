@@ -1,4 +1,9 @@
-import { Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthRecoveryShellComponent } from '../../../components/auth-recovery-shell/auth-recovery-shell.component';
@@ -6,6 +11,8 @@ import { ResetPasswordFormComponent } from '../../../components/password-recover
 import { ResetPasswordSuccessComponent } from '../../../components/password-recovery/reset-password-success/reset-password-success.component';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
+import { ResetPasswordFacade } from './reset-password.facade';
+import { ResetPasswordPayload } from './reset-password.model';
 
 export type ActivationTarget = 'pharmacien' | 'assistant';
 
@@ -18,73 +25,121 @@ export type ActivationTarget = 'pharmacien' | 'assistant';
     ResetPasswordFormComponent,
     ResetPasswordSuccessComponent,
   ],
+  providers: [ResetPasswordFacade],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ResetPasswordComponent {
-  success = false;
-  token = '';
+export class ResetPasswordComponent implements OnInit {
+  readonly facade = inject(ResetPasswordFacade);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+
   mode: PasswordFlowMode = 'reset';
-  error = '';
-  loading = false;
   activationTarget: ActivationTarget = 'pharmacien';
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private authService: AuthService
-  ) {
+  private token = '';
+  private activationSuccess = false;
+  private activationError: string | null = null;
+  private activationLoading = false;
+
+  ngOnInit(): void {
     const path = this.route.routeConfig?.path ?? '';
 
-    this.mode = path === 'activate' || path === 'assistants/activate'
-      ? 'activation'
-      : 'reset';
+    this.mode =
+      path === 'activate' || path === 'assistants/activate'
+        ? 'activation'
+        : 'reset';
 
-    this.activationTarget = path === 'assistants/activate'
-      ? 'assistant'
-      : 'pharmacien';
+    this.activationTarget =
+      path === 'assistants/activate' ? 'assistant' : 'pharmacien';
 
-    this.token = this.mode === 'activation'
-      ? this.route.snapshot.queryParamMap.get('token') || ''
-      : this.route.snapshot.paramMap.get('token') || '';
-  }
+    const tokenFromQuery = this.route.snapshot.queryParamMap.get('token');
+    const tokenFromPath = this.route.snapshot.paramMap.get('token');
 
-  // Oriente vers le bon endpoint selon le type de compte.
-  handleSubmitPassword(password: string): void {
-    this.error = '';
-
-    if (!this.token) {
-      this.error = 'Le lien est invalide ou incomplet.';
+    if (this.mode === 'activation') {
+      this.token = (tokenFromQuery ?? '').trim();
+      this.activationError = this.token
+        ? null
+        : 'Le lien est invalide ou incomplet.';
       return;
     }
 
+    this.facade.initializeToken((tokenFromPath ?? tokenFromQuery)?.trim() ?? null);
+  }
+
+  get submitted(): boolean {
+    return this.mode === 'activation'
+      ? this.activationSuccess
+      : this.facade.submitted();
+  }
+
+  get loading(): boolean {
+    return this.mode === 'activation'
+      ? this.activationLoading
+      : this.facade.loading();
+  }
+
+  get errorMessage(): string | null {
+    return this.mode === 'activation'
+      ? this.activationError
+      : this.facade.errorMessage();
+  }
+
+  get tokenError(): string | null {
     if (this.mode === 'activation') {
-      this.loading = true;
+      return this.token ? null : this.activationError;
+    }
 
-      const request = {
-        token: this.token,
-        password
-      };
+    return this.facade.tokenError();
+  }
 
-      const activation$ = this.activationTarget === 'assistant'
+  get canShowForm(): boolean {
+    return this.mode === 'activation'
+      ? !!this.token
+      : this.facade.hasValidToken();
+  }
+
+  async handleSubmitPassword(payload: ResetPasswordPayload): Promise<void> {
+    if (this.mode === 'activation') {
+      this.handleActivation(payload);
+      return;
+    }
+
+    await this.facade.submit(payload);
+  }
+
+  private handleActivation(payload: ResetPasswordPayload): void {
+    this.activationError = null;
+
+    if (!this.token) {
+      this.activationError = 'Le lien est invalide ou incomplet.';
+      return;
+    }
+
+    this.activationLoading = true;
+
+    const request = {
+      token: this.token,
+      password: payload.newPassword,
+    };
+
+    const activation$ =
+      this.activationTarget === 'assistant'
         ? this.authService.activateAssistant(request)
         : this.authService.activate(request);
 
-      activation$.subscribe({
-        next: () => {
-          this.loading = false;
-          this.success = true;
-        },
-        error: () => {
-          this.loading = false;
-          this.error = "Impossible d'activer le compte avec ce lien.";
-        }
-      });
-
-      return;
-    }
-
-    this.success = true;
+    activation$.subscribe({
+      next: () => {
+        this.activationLoading = false;
+        this.activationSuccess = true;
+      },
+      error: () => {
+        this.activationLoading = false;
+        this.activationError = "Impossible d'activer le compte avec ce lien.";
+      },
+    });
   }
 
   goToLogin(): void {

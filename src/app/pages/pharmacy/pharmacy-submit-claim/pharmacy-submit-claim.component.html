@@ -1,0 +1,199 @@
+<div class="pharmacy-claim-page">
+  <div class="pharmacy-claim-page__header">
+    <div>
+      <h1 class="pharmacy-claim-page__title">Faire une reclamation</h1>
+      <p class="pharmacy-claim-page__subtitle">
+        Signalez un probleme lie aux operations pharmacie pour suivi par l'administration.
+      </p>
+    </div>
+
+    <button type="button" class="pharmacy-claim-page__history-toggle" (click)="toggleHistoryPanel()">
+      <lucide-icon [img]="historyIcon" [size]="16" />
+      {{ historyOpen() ? 'Masquer' : 'Mes reclamations' }}
+    </button>
+  </div>
+
+  @if (historyOpen()) {
+    <section class="pharmacy-claim-page__history" aria-label="Historique des reclamations">
+      <div class="pharmacy-claim-page__history-toolbar">
+        <p>Suivez vos reclamations passees, leur statut et la reponse admin.</p>
+        <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
+          <lucide-icon [img]="refreshIcon" [size]="14" />
+          Actualiser
+        </button>
+      </div>
+
+      @if (historyLoading()) {
+        <p class="pharmacy-claim-page__history-state">Chargement des reclamations...</p>
+      } @else if (historyError()) {
+        <p class="pharmacy-claim-page__history-state pharmacy-claim-page__history-state--error">{{ historyError() }}</p>
+      } @else if (historyItems().length === 0) {
+        <p class="pharmacy-claim-page__history-state">Aucune reclamation passee pour le moment.</p>
+      } @else {
+        <ul class="pharmacy-claim-page__history-list">
+          @for (item of historyItems(); track item.id) {
+            <li>
+              <button
+                type="button"
+                class="pharmacy-claim-page__history-item"
+                [class.pharmacy-claim-page__history-item--expandable]="canExpandHistoryItem(item)"
+                [class.pharmacy-claim-page__history-item--open]="expandedHistoryId() === item.id"
+                (click)="toggleHistoryItem(item)"
+              >
+                <div class="pharmacy-claim-page__history-main">
+                  <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
+                  <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
+                </div>
+
+                <div class="pharmacy-claim-page__history-side">
+                  <span [class]="historyStatusClass(item.status)">{{ statusLabel(item.status) }}</span>
+                  @if (canExpandHistoryItem(item)) {
+                    <lucide-icon
+                      [img]="chevronDownIcon"
+                      [size]="15"
+                      [class.pharmacy-claim-page__history-chevron--open]="expandedHistoryId() === item.id"
+                    />
+                  }
+                </div>
+              </button>
+
+              @if (expandedHistoryId() === item.id && item.response) {
+                <div class="pharmacy-claim-page__history-response">
+                  <p>{{ item.response }}</p>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  @if (status() === 'success') {
+    <section class="pharmacy-claim-page__success">
+      <div class="pharmacy-claim-page__success-icon-wrap">
+        <lucide-icon [img]="checkCircleIcon" [size]="44" />
+      </div>
+      <h3>Reclamation envoyee</h3>
+      <p>
+        Votre reclamation a bien ete enregistree et transmise a l'administration.
+        Une reponse vous sera retournee dans les plus brefs delais.
+      </p>
+      <button type="button" class="pharmacy-claim-page__submit pharmacy-claim-page__submit--success" (click)="resetForm()">
+        Envoyer une autre reclamation
+      </button>
+    </section>
+  } @else {
+    <form class="pharmacy-claim-page__form" [formGroup]="form" (ngSubmit)="submit()">
+      <section class="pharmacy-claim-page__card">
+        <div class="pharmacy-claim-page__banner">
+          <lucide-icon class="pharmacy-claim-page__banner-icon" [img]="alertTriangleIcon" [size]="18" />
+          <p>
+            Decrivez le probleme avec precision pour faciliter le traitement par l'administration.
+          </p>
+        </div>
+
+        <div>
+          <label class="pharmacy-claim-page__label">Type de reclamation <span>*</span></label>
+
+          <div class="pharmacy-claim-page__select-wrap">
+            <button
+              type="button"
+              class="pharmacy-claim-page__select"
+              [class.pharmacy-claim-page__select--open]="selectOpen()"
+              [class.pharmacy-claim-page__select--error]="!!errors().type"
+              (click)="selectOpen.set(!selectOpen()); clearTypeError()"
+            >
+              @if (selectedLabel()) {
+                <span>{{ selectedLabel() }}</span>
+              } @else {
+                <span class="pharmacy-claim-page__placeholder">Selectionnez un type...</span>
+              }
+              <lucide-icon [img]="chevronDownIcon" [size]="16" [class.pharmacy-claim-page__chevron--open]="selectOpen()" />
+            </button>
+
+            @if (selectOpen()) {
+              <div class="pharmacy-claim-page__options">
+                @for (type of claimTypes; track type.value) {
+                  <button
+                    type="button"
+                    class="pharmacy-claim-page__option"
+                    [class.pharmacy-claim-page__option--selected]="claimTypeValue() === type.value"
+                    (click)="selectType(type.value)"
+                  >
+                    @if (claimTypeValue() === type.value) {
+                      <lucide-icon [img]="checkCircleIcon" [size]="14" class="pharmacy-claim-page__option-check" />
+                    }
+                    <span [class.pharmacy-claim-page__option-label--offset]="claimTypeValue() !== type.value">{{ type.label }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @if (errors().type) {
+            <p class="pharmacy-claim-page__error">{{ errors().type }}</p>
+          }
+
+          @if (isCustomClaimType()) {
+            <div class="pharmacy-claim-page__custom-type">
+              <label class="pharmacy-claim-page__label">Precisez le type de reclamation <span>*</span></label>
+              <input
+                type="text"
+                formControlName="customClaimType"
+                placeholder="Exemple : erreur de liaison stock API"
+                class="pharmacy-claim-page__input"
+                [class.pharmacy-claim-page__input--error]="!!errors().customType"
+                (input)="clearCustomTypeError()"
+              />
+
+              @if (errors().customType) {
+                <p class="pharmacy-claim-page__error">{{ errors().customType }}</p>
+              }
+            </div>
+          }
+        </div>
+
+        <div>
+          <label class="pharmacy-claim-page__label">Description de la reclamation <span>*</span></label>
+          <textarea
+            rows="6"
+            formControlName="claimText"
+            placeholder="Detaillez le contexte, les etapes de reproduction et l'impact operationnel..."
+            [class.pharmacy-claim-page__textarea--error]="!!errors().text"
+            (input)="clearTextError()"
+          ></textarea>
+          <div class="pharmacy-claim-page__textarea-meta">
+            @if (errors().text) {
+              <p class="pharmacy-claim-page__error">{{ errors().text }}</p>
+            } @else {
+              <span></span>
+            }
+            <small [class.pharmacy-claim-page__counter--ok]="textCount() >= 20">{{ textCount() }} / 1000</small>
+          </div>
+        </div>
+
+        <div class="pharmacy-claim-page__privacy-note">
+          <lucide-icon class="pharmacy-claim-page__privacy-icon" [img]="messageSquareWarningIcon" [size]="16" />
+          <p>
+            Cette reclamation sera visible par l'administration. Evitez de saisir des informations sensibles non necessaires.
+          </p>
+        </div>
+
+        @if (errors().submit) {
+          <p class="pharmacy-claim-page__submit-error">{{ errors().submit }}</p>
+        }
+
+        <button type="submit" class="pharmacy-claim-page__submit" [disabled]="status() === 'submitting'">
+          @if (status() === 'submitting') {
+            <span class="pharmacy-claim-page__spinner"></span>
+            Envoi en cours...
+          } @else {
+            <lucide-icon [img]="sendIcon" [size]="16" />
+            Envoyer la reclamation
+          }
+        </button>
+      </section>
+    </form>
+  }
+</div>

@@ -1,0 +1,38 @@
+
+    <header class="patient-mobile-header">
+      <button
+        type="button"
+        class="patient-mobile-header__menu"
+        aria-label="Open patient menu"
+        (click)="menuClicked.emit()"
+      >
+        <lucide-icon [img]="menuIcon" [size]="22" />
+      </button>
+
+      <div class="patient-mobile-header__brand">
+        <span class="patient-mobile-header__logo" aria-hidden="true">
+          <svg
+            class="patient-mobile-header__logo-svg"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+            <path d="m8.5 8.5 7 7" />
+          </svg>
+        </span>
+        <p class="patient-mobile-header__title">PharmaLink</p>
+      </div>
+
+      @if (unreadCount() > 0) {
+        <a routerLink="/patient/notifications" class="patient-mobile-header__notif" aria-label="Open alerts">
+          <lucide-icon [img]="bellIcon" [size]="20" />
+          <span class="patient-mobile-header__badge">{{ unreadCount() }}</span>
+        </a>
+      }
+    </header>
+  

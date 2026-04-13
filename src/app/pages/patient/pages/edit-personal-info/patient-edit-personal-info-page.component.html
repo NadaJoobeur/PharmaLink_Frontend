@@ -1,0 +1,16 @@
+
+    <app-edit-personal-info-form
+      [form]="facade.form"
+      [isSaving]="facade.isSaving()"
+      [passwordError]="facade.passwordError()"
+      [passwordSuccess]="facade.passwordSuccess()"
+      [showPasswords]="facade.showPasswords()"
+      [passwordStrength]="facade.passwordStrength()"
+      [passwordMatchState]="facade.passwordMatchState()"
+      [confirmBorderColor]="facade.confirmBorderColor()"
+      (saveClicked)="facade.save()"
+      (cancelClicked)="facade.cancel()"
+      (resetClicked)="facade.resetForm()"
+      (passwordToggleClicked)="facade.togglePasswordVisibility($event)"
+    />
+  

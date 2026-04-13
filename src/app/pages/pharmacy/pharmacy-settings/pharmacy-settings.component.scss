@@ -7,6 +7,7 @@
 
 .pharmacy-settings {
   max-width: 48rem;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -52,7 +53,29 @@
 
 .pharmacy-settings__actions {
   display: flex;
+  gap: 0.75rem;
   justify-content: flex-end;
+}
+
+.reset-button {
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $text-secondary;
+  font-size: 14px;
+  font-weight: 500;
+  width: auto;
+  padding: 0.75rem 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: #99f6e4;
+    background: #f0fdfa;
+  }
 }
 
 .form-grid {

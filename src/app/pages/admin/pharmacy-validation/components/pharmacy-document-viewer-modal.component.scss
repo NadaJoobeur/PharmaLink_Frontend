@@ -197,6 +197,10 @@
   font-weight: 600;
 }
 
+.pharmacy-document-viewer__confirm-read button:hover:not(:disabled) {
+  background: #0b8c8b;
+}
+
 .pharmacy-document-viewer__confirm-read button:disabled {
   background: #f3f4f6;
   color: #9ca3af;

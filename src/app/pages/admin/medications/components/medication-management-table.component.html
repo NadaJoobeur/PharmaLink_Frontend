@@ -1,0 +1,72 @@
+<div class="medication-management-table">
+  <table>
+    <thead>
+      <tr>
+        <th>MEDICAMENT</th>
+        <th>PHARMACIE</th>
+        <th>DOSAGE / FORME</th>
+        <th>STOCK</th>
+        <th>PRIX</th>
+        <th>MAJ</th>
+        <th>ACTIONS</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (medication of medications(); track medication.id) {
+        <tr>
+          <td>
+            <div class="medication-management-table__main-cell">
+              <p>{{ medication.name }}</p>
+              <small>{{ medication.dci }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="medication-management-table__pharmacy-cell">
+              <span>{{ medication.pharmacyName }}</span>
+              <small>{{ medication.pharmacyCity }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="medication-management-table__meta-cell">
+              <span>{{ medication.dosage }}</span>
+              <small>{{ medication.forme }} | {{ medication.laboratoire }}</small>
+            </div>
+          </td>
+          <td>
+            <div class="medication-management-table__stock-cell">
+              <app-admin-status-badge
+                [label]="getStatusLabel(medication.stockLevel)"
+                [bgClass]="getStatusStyle(medication.stockLevel).bgClass"
+                [textClass]="getStatusStyle(medication.stockLevel).textClass"
+              />
+              <small>{{ medication.quantity }} unites (seuil {{ medication.threshold }})</small>
+            </div>
+          </td>
+          <td class="medication-management-table__price">{{ medication.price | number: '1.2-2' }} TND</td>
+          <td class="medication-management-table__date">{{ medication.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <div class="medication-management-table__actions">
+              <button
+                type="button"
+                class="medication-management-table__btn medication-management-table__btn--edit"
+                aria-label="Modifier le medicament"
+                (click)="edit.emit(medication.id)"
+              >
+                <lucide-icon [img]="editIcon" [size]="15" />
+              </button>
+              <button
+                type="button"
+                class="medication-management-table__btn medication-management-table__btn--delete"
+                aria-label="Supprimer le medicament"
+                (click)="delete.emit(medication.id)"
+              >
+                <lucide-icon [img]="deleteIcon" [size]="15" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

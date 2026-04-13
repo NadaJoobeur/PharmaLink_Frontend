@@ -73,14 +73,14 @@ export class WeeklyActivityChartComponent implements AfterViewInit, OnChanges {
           {
             label:           'Confirmées',
             data:            this.stats().map(d => d.confirmees),
-            backgroundColor: '#219ca3',
+            backgroundColor: '#10B981',
             borderRadius:    { topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 },
             stack:           'a',
           },
           {
             label:           'Refusées',
             data:            this.stats().map(d => d.refusees),
-            backgroundColor: '#7bbfcc',
+            backgroundColor: '#F87171',
             borderRadius:    { topLeft: 3, topRight: 3, bottomLeft: 0, bottomRight: 0 },
             stack:           'a',
           },

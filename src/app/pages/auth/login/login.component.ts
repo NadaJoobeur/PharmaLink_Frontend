@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrandingPanelComponent } from '../../../components/branding-panel/branding-panel.component';
 import { LoginFormComponent } from '../../../components/login-form/login-form.component';
-import { TotpFormComponent } from '../../../components/totp-form/totp-form.component';
 import { AdminLoginResponse } from '../../../core/auth/models/admin-login-response.model';
 import {
   AssistantPermissionCode,
@@ -11,6 +10,8 @@ import {
   UserRole
 } from '../../../core/auth/models/current-user.model';
 import { AuthStorageService } from '../../../core/auth/services/auth-storage.service';
+import { LoginFacade } from './login.facade';
+import { LoginCredentials } from './login.model';
 
 @Component({
   selector: 'app-login',
@@ -19,12 +20,16 @@ import { AuthStorageService } from '../../../core/auth/services/auth-storage.ser
     CommonModule,
     BrandingPanelComponent,
     LoginFormComponent,
-    TotpFormComponent
   ],
+  providers: [LoginFacade],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrl: './login.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent {
+// Cette classe gère l'écran de connexion.
+// Elle orchestre la soumission du login, le stockage utilisateur et la redirection selon le rôle.
+export class LoginComponent implements OnInit {
+  readonly facade = inject(LoginFacade);
 
   step: 1 | 2 = 1;
   tempToken = '';
@@ -41,10 +46,11 @@ export class LoginComponent {
     }
   }
 
+  // Cette méthode traite la réponse après un login classique.
+  // Elle connecte directement les utilisateurs non admin, sinon prépare l'étape TOTP pour l'admin.
   onLoginSuccess(response: any): void {
     this.errorMessage = '';
 
-    // Utilisateur non admin -> connexion directe.
     if (response.role && response.role !== 'ADMIN') {
       this.authStorage.setToken(response.token);
       this.storeCurrentUser(response);
@@ -68,6 +74,8 @@ export class LoginComponent {
     this.step = 2;
   }
 
+  // Cette méthode finalise la connexion d’un administrateur après validation du code TOTP.
+  // Elle sauvegarde le token, enregistre l’utilisateur et redirige vers le dashboard admin.
   onTotpSuccess(response: AdminLoginResponse): void {
     this.authStorage.setToken(response.token);
 
@@ -92,16 +100,21 @@ export class LoginComponent {
     this.router.navigate(['/admin/dashboard']);
   }
 
+  // Cette méthode affiche le message d’erreur remonté depuis un enfant ou une action de login.
   onError(message: string): void {
     this.errorMessage = message;
   }
 
+  // Cette méthode remet l’interface à l’état initial.
+  // Elle efface le token temporaire et le message d’erreur.
   onBack(): void {
     this.step = 1;
     this.tempToken = '';
     this.errorMessage = '';
   }
 
+  // Cette méthode construit puis sauvegarde l’utilisateur courant dans le stockage local.
+  // Elle normalise aussi les valeurs manquantes avec des valeurs par défaut.
   private storeCurrentUser(response: any): void {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
@@ -114,6 +127,8 @@ export class LoginComponent {
     this.authStorage.setCurrentUser(currentUser);
   }
 
+  // Cette méthode choisit la route selon le rôle de l’utilisateur connecté.
+  // Si le rôle est inconnu, elle renvoie vers la page de login.
   private redirectByRole(role: string): void {
     const routes: Record<string, string> = {
       PATIENT: '/patient/dashboard',
@@ -122,5 +137,15 @@ export class LoginComponent {
     };
 
     this.router.navigate([routes[role] ?? '/auth/login']);
+  }
+
+  // Cette méthode initialise la page de login au chargement du composant.
+  ngOnInit(): void {
+    this.facade.initializeLoginPage();
+  }
+
+  // Cette méthode envoie les identifiants au facade pour lancer le processus de connexion.
+  async handleLoginSubmit(credentials: LoginCredentials): Promise<void> {
+    await this.facade.submitLogin(credentials);
   }
 }

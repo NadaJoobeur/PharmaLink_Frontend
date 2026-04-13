@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthRecoveryShellComponent } from '../../../components/auth-recovery-shell/auth-recovery-shell.component';
 import { ForgotPasswordFormComponent } from '../../../components/password-recovery/forgot-password-form/forgot-password-form.component';
 import { ForgotPasswordSuccessComponent } from '../../../components/password-recovery/forgot-password-success/forgot-password-success.component';
+import { ForgotPasswordFacade } from './forgot-password.facade';
 
 @Component({
   selector: 'app-forgot-password',
@@ -14,22 +19,21 @@ import { ForgotPasswordSuccessComponent } from '../../../components/password-rec
     ForgotPasswordFormComponent,
     ForgotPasswordSuccessComponent,
   ],
+  providers: [ForgotPasswordFacade],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
-  submitted = false;
-  email = '';
+  readonly facade = inject(ForgotPasswordFacade);
+  private readonly router = inject(Router);
 
-  constructor(private router: Router) {}
-
-  handleSubmitEmail(email: string): void {
-    this.email = email;
-    this.submitted = true;
+  async handleSubmitEmail(email: string): Promise<void> {
+    await this.facade.submit(email);
   }
 
-  handleResend(): void {
-    this.submitted = false;
+  async handleResend(): Promise<void> {
+    await this.facade.resendLastEmail();
   }
 
   goToLogin(): void {

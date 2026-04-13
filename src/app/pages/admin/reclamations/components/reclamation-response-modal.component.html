@@ -1,0 +1,57 @@
+@if (visible() && reclamation(); as selected) {
+  <div class="reclamation-response-modal" (click)="close()">
+    <div class="reclamation-response-modal__dialog" (click)="$event.stopPropagation()">
+      <header class="reclamation-response-modal__header">
+        <div>
+          <h3>Traiter la reclamation {{ selected.id }}</h3>
+          <p>{{ selected.senderName }} | {{ selected.senderEmail }}</p>
+        </div>
+
+        <button type="button" class="reclamation-response-modal__close" (click)="close()" aria-label="Fermer">
+          <lucide-icon [img]="closeIcon" [size]="16" />
+        </button>
+      </header>
+
+      <section class="reclamation-response-modal__context">
+        <h4>{{ selected.claimType }}</h4>
+        <p>{{ selected.message }}</p>
+      </section>
+
+      <form class="reclamation-response-modal__form" [formGroup]="form" (ngSubmit)="submit()">
+        <label>
+          Reponse administrateur
+          <textarea
+            rows="6"
+            formControlName="response"
+            [class.is-invalid]="isInvalid('response')"
+            placeholder="Saisissez une reponse claire et actionnable..."
+          ></textarea>
+        </label>
+
+        <fieldset class="reclamation-response-modal__status">
+          <legend>Statut apres reponse</legend>
+
+          <label>
+            <input type="radio" value="en_cours" formControlName="nextStatus" />
+            Marquer en cours
+          </label>
+
+          <label>
+            <input type="radio" value="traitee" formControlName="nextStatus" />
+            Marquer traitee
+          </label>
+        </fieldset>
+
+        <div class="reclamation-response-modal__actions">
+          <button type="button" class="reclamation-response-modal__btn reclamation-response-modal__btn--cancel" (click)="close()">
+            Annuler
+          </button>
+          <button type="submit" class="reclamation-response-modal__btn reclamation-response-modal__btn--submit">
+            <lucide-icon [img]="sendIcon" [size]="14" />
+            {{ submitLabel() }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

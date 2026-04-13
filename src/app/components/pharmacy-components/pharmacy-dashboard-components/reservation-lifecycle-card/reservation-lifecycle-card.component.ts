@@ -28,7 +28,7 @@ export class ReservationLifecycleCardComponent implements AfterViewInit, OnChang
 
   readonly allSlices = computed(() => [
     ...this.slices(),
-    { name: 'En attente', value: this.pendingCount(), color: '#2dd4bf' },
+    { name: 'En attente', value: this.pendingCount(), color: '#F59E0B' },
   ]);
 
   pct(value: number): number {

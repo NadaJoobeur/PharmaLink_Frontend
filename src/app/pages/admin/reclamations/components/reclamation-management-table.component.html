@@ -1,0 +1,56 @@
+<div class="reclamation-management-table">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>EXPEDITEUR</th>
+        <th>TYPE DE RECLAMATION</th>
+        <th>PHARMACIE</th>
+        <th>DATE</th>
+        <th>STATUT</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (reclamation of reclamations(); track reclamation.id) {
+        <tr>
+          <td class="reclamation-management-table__id">{{ reclamation.id }}</td>
+          <td>
+            <div class="reclamation-management-table__sender">
+              <p>{{ reclamation.senderName }}</p>
+              <small>{{ reclamation.senderEmail }}</small>
+              <span [class]="getRoleClass(reclamation.sourceRole)">{{ getRoleLabel(reclamation.sourceRole) }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="reclamation-management-table__subject">
+              <span>{{ reclamation.claimType }}</span>
+              <small [title]="reclamation.message">{{ reclamation.message }}</small>
+            </div>
+          </td>
+          <td>{{ reclamation.pharmacyName }}</td>
+          <td class="reclamation-management-table__date">{{ reclamation.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <app-admin-status-badge
+              [label]="getStatusLabel(reclamation.status)"
+              [bgClass]="getStatusStyle(reclamation.status).bgClass"
+              [textClass]="getStatusStyle(reclamation.status).textClass"
+            />
+          </td>
+          <td>
+            <button
+              type="button"
+              class="reclamation-management-table__action"
+              [attr.aria-label]="'Traiter la reclamation ' + reclamation.id"
+              (click)="treat.emit(reclamation.id)"
+            >
+              <lucide-icon [img]="actionIcon" [size]="15" />
+              Traiter
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

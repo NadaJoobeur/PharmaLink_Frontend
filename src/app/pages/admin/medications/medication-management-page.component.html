@@ -1,0 +1,64 @@
+<div class="medication-page">
+  <app-admin-page-header
+    title="Medicaments"
+    subtitle="Visualisez l inventaire global et effectuez des operations CRUD sur tous les medicaments."
+  />
+
+  <div class="medication-page__toolbar">
+    <button type="button" class="medication-page__add-btn" (click)="openCreate()">+ Ajouter un medicament</button>
+  </div>
+
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par nom, DCI, pharmacie ou id medicament..."
+    [searchValue]="search()"
+    [selectedFilter]="filter()"
+    [filters]="filterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
+
+  @if (success()) {
+    <div class="medication-page__success-banner" role="alert">
+      <span>{{ success() }}</span>
+      <button type="button" class="medication-page__success-close" aria-label="Fermer" (click)="clearSuccess()">x</button>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="medication-page__error-banner" role="alert">{{ error() }}</div>
+  }
+
+  <section class="medication-page__table-card">
+    @if (loading()) {
+      <div class="medication-page__loading">Chargement des medicaments...</div>
+    } @else if (filteredMedications().length === 0) {
+      <app-admin-empty-state message="Aucun medicament trouve" />
+    } @else {
+      <app-medication-management-table
+        [medications]="filteredMedications()"
+        (edit)="openEdit($event)"
+        (delete)="openDelete($event)"
+      />
+    }
+  </section>
+
+  <app-medication-form-modal
+    [visible]="form().open"
+    [mode]="form().mode"
+    [medication]="selectedMedication()"
+    [pharmacyOptions]="pharmacies()"
+    (cancel)="closeForm()"
+    (save)="saveMedication($event)"
+  />
+
+  <app-admin-confirm-modal
+    [visible]="deleteConfirm().open"
+    title="Supprimer le medicament"
+    message="Confirmez la suppression definitive de ce medicament."
+    icon="warning"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    (cancel)="closeDeleteConfirm()"
+    (confirm)="confirmDelete()"
+  />
+</div>

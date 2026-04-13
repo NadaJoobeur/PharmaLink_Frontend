@@ -1,4 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -14,6 +15,7 @@ export class LegalDocumentComponent implements OnInit {
   @Output() formReady = new EventEmitter<FormGroup>();
 
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
 
   documentForm!: FormGroup;
 
@@ -37,6 +39,24 @@ export class LegalDocumentComponent implements OnInit {
     });
 
     this.formReady.emit(this.documentForm);
+
+    this.documentForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (!value.cnopt) {
+          this.cnoptUploaded = false;
+          this.cnoptFileName = '';
+          this.isInvalidCnopt = false;
+          this.cnoptSizeError = false;
+        }
+
+        if (!value.autorisation) {
+          this.autorisationUploaded = false;
+          this.autorisationFileName = '';
+          this.isInvalidAutorisation = false;
+          this.autorisationSizeError = false;
+        }
+      });
   }
 
   onFileSelected(event: Event, type: 'cnopt' | 'autorisation'): void {

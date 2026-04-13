@@ -1,4 +1,12 @@
-export type AdminShellMenuKey = 'dashboard' | 'pharmacies' | 'users' | 'statistics' | 'rules';
+export type AdminShellMenuKey =
+  | 'dashboard'
+  | 'pharmacies'
+  | 'reservations'
+  | 'medications'
+  | 'users'
+  | 'reclamations'
+  | 'statistics'
+  | 'rules';
 
 export interface AdminShellNavItem {
   readonly key: AdminShellMenuKey;

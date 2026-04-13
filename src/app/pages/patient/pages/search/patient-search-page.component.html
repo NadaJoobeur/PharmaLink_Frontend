@@ -1,0 +1,151 @@
+
+    <div class="patient-search">
+      <header class="patient-search__head">
+        <div class="patient-search__row">
+          <button type="button" class="patient-search__back" (click)="goBack()">
+            <lucide-icon [img]="arrowLeftIcon" [size]="22" />
+          </button>
+
+          <div class="patient-search__input-wrap">
+            <lucide-icon [img]="searchIcon" [size]="18" class="patient-search__input-icon" />
+            <input
+              type="text"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+              placeholder="Nom du m&eacute;dicament ou DCI..."
+              autofocus
+            />
+            <div class="patient-search__input-actions">
+              @if (query()) {
+                <button type="button" (click)="query.set('')">
+                  <lucide-icon [img]="xIcon" [size]="15" />
+                </button>
+              }
+              <button type="button" title="Scanner une ordonnance" (click)="goTo('/patient/scan')">
+                <lucide-icon [img]="scanIcon" [size]="18" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="patient-search__filters">
+          <div class="patient-search__filters-label">
+            <lucide-icon [img]="slidersIcon" [size]="13" />
+            <span>Filtres avanc&eacute;s</span>
+            @if (activeFilterCount() > 0) {
+              <span class="patient-search__count">{{ activeFilterCount() }}</span>
+            }
+          </div>
+
+          <label>
+            Forme pharmaceutique
+            <span class="patient-search__select-wrap">
+              <select [value]="selectedForm()" (change)="selectedForm.set($any($event.target).value)">
+                <option value="">Toutes les formes</option>
+                @for (form of facade.formFilters; track form.value) {
+                  <option [value]="form.value">{{ form.label }}</option>
+                }
+              </select>
+              <lucide-icon [img]="chevronDownIcon" [size]="16" />
+            </span>
+          </label>
+
+          <label>
+            Dosage
+            <div class="patient-search__dosage-row">
+              <input
+                type="number"
+                min="0"
+                [value]="dosageAmount()"
+                (input)="dosageAmount.set($any($event.target).value)"
+                placeholder="Ex : 500"
+              />
+              <span class="patient-search__select-wrap patient-search__select-wrap--small">
+                <select [value]="dosageUnit()" (change)="dosageUnit.set($any($event.target).value)">
+                  @for (unit of facade.dosageUnits; track unit) {
+                    <option [value]="unit">{{ unit }}</option>
+                  }
+                </select>
+                <lucide-icon [img]="chevronDownIcon" [size]="13" />
+              </span>
+            </div>
+          </label>
+
+          @if (hasActiveFilters()) {
+            <button type="button" class="patient-search__clear" (click)="clearFilters()">
+              <lucide-icon [img]="xIcon" [size]="12" />
+              Effacer les filtres
+            </button>
+          }
+        </div>
+      </header>
+
+      <section class="patient-search__body">
+        @if (!hasResults()) {
+          <article class="patient-search__info">
+            <lucide-icon [img]="infoIcon" [size]="18" />
+            <div>
+              <p>Recherche par DCI</p>
+              <span>
+                Vous pouvez rechercher par nom commercial (ex&nbsp;: Doliprane) ou par DCI
+                (ex&nbsp;: Parac&eacute;tamol). Utilisez les filtres pour affiner par forme et dosage.
+              </span>
+            </div>
+          </article>
+        }
+
+        @if (suggestions().length > 0) {
+          <article class="patient-search__suggestions">
+            <p>Vouliez-vous dire ?</p>
+            <div>
+              @for (suggestion of suggestions(); track suggestion) {
+                <button type="button" (click)="query.set(suggestion)">{{ suggestion }}</button>
+              }
+            </div>
+          </article>
+        }
+
+        @if (hasResults() && results().length > 0) {
+          <section>
+            <div class="patient-search__results-head">
+              <p>{{ results().length }} resultat@if (results().length > 1) {s}</p>
+              @if (results().length > 1) {
+                <button type="button" (click)="searchAll()">
+                  Voir pharmacies <lucide-icon [img]="chevronRightIcon" [size]="14" />
+                </button>
+              }
+            </div>
+
+            <div class="patient-search__results-grid">
+              @for (medication of results(); track medication.id) {
+                <button type="button" class="patient-search__result" (click)="selectMedication(medication.id)">
+                  <span class="patient-search__pill"><lucide-icon [img]="pillIcon" [size]="18" /></span>
+                  <span class="patient-search__result-main">
+                    <span class="patient-search__result-title">
+                      <span>{{ medication.name }}</span>
+                      @if (medication.generic) {
+                        <span class="patient-search__generic">G&eacute;n&eacute;rique</span>
+                      }
+                    </span>
+                    <span class="patient-search__result-sub">{{ medication.dci }} &mdash; {{ medication.dosage }} &mdash; {{ medication.form }}</span>
+                    @if (medication.generic && medication.genericOf) {
+                      <span class="patient-search__result-note">&Eacute;quivalent de {{ medication.genericOf }}</span>
+                    }
+                  </span>
+                  <lucide-icon [img]="chevronRightIcon" [size]="18" class="patient-search__result-arrow" />
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        @if (hasResults() && results().length === 0) {
+          <section class="patient-search__empty">
+            <span><lucide-icon [img]="searchIcon" [size]="28" /></span>
+            <p>Aucun r&eacute;sultat</p>
+            <small>V&eacute;rifiez l'orthographe ou essayez d'autres filtres</small>
+          </section>
+        }
+      </section>
+    </div>
+  

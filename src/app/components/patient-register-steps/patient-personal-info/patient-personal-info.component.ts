@@ -1,9 +1,30 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
 import { passwordsMatchValidator } from '../../../shared/validators/password-match.validator';
 import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../shared/validators/password-strength.validator';
+
+export interface PatientIdentityFormModel {
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  email: FormControl<string>;
+  phone: FormControl<string>;
+  password: FormControl<string>;
+  confirmPassword: FormControl<string>;
+}
 
 @Component({
   selector: 'app-patient-personal-info',
@@ -11,17 +32,17 @@ import { hasPasswordStrengthErrors, passwordStrengthValidator } from '../../../s
   imports: [CommonModule, ReactiveFormsModule, PasswordRulesComponent],
   templateUrl: './patient-personal-info.component.html',
   styleUrl: './patient-personal-info.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientPersonalInfoComponent implements OnInit {
-  @Output() formReady = new EventEmitter<FormGroup>();
+  readonly formReady = output<FormGroup<PatientIdentityFormModel>>();
+  private readonly fb = inject(FormBuilder);
 
-  personalForm!: FormGroup;
+  personalForm!: FormGroup<PatientIdentityFormModel>;
   showPasswordPopup = false;
 
-  constructor(private fb: FormBuilder) {}
-
   ngOnInit(): void {
-    this.personalForm = this.fb.group(
+    this.personalForm = this.fb.nonNullable.group(
       {
         firstName: ['', [Validators.required]],
         lastName: ['', [Validators.required]],
@@ -36,8 +57,8 @@ export class PatientPersonalInfoComponent implements OnInit {
     this.formReady.emit(this.personalForm);
   }
 
-  isFieldInvalid(field: string): boolean {
-    const control = this.personalForm.get(field);
+  isFieldInvalid(field: keyof PatientIdentityFormModel): boolean {
+    const control = this.personalForm.controls[field];
 
     if (field === 'confirmPassword' && this.personalForm.errors?.['passwordMismatch'] && control?.touched) {
       return true;
@@ -58,8 +79,9 @@ export class PatientPersonalInfoComponent implements OnInit {
     return this.personalForm.get('password')?.value || '';
   }
 
-  getFieldError(field: string): string {
-    const control = this.personalForm.get(field);
+  getFieldError(field: keyof PatientIdentityFormModel): string {
+    const control = this.personalForm.controls[field];
+
     if (!control) {
       return '';
     }

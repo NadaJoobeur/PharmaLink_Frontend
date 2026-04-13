@@ -6,12 +6,12 @@ import {
   inject,
   input,
   output,
-  signal
+  signal,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   AssistantPermissionCode,
-  CurrentUser
+  CurrentUser,
 } from '../../../../core/auth/models/current-user.model';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
@@ -21,6 +21,7 @@ export type NavIcon =
   | 'reservations'
   | 'stock'
   | 'notifications'
+  | 'reclamations'
   | 'pharmacy'
   | 'assistants';
 
@@ -37,7 +38,7 @@ export interface NavItem {
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
   private readonly router = inject(Router);
@@ -50,23 +51,55 @@ export class SidebarComponent {
 
   readonly pharmacyName = 'Pharmacie Al Amal';
   readonly isHoverExpanded = signal(false);
-  readonly currentUser = signal<CurrentUser | null>(this.authStorage.getCurrentUser());
+  readonly currentUser = signal<CurrentUser | null>(
+    this.authStorage.getCurrentUser()
+  );
 
-  private readonly allNavItems: readonly NavItem[] = [
-    { label: 'Tableau de bord', route: '/pharmacy/dashboard', icon: 'dashboard' },
-    { label: 'Réservations', route: '/pharmacy/reservations', icon: 'reservations', badge: '3' },
-    { label: 'Stock', route: '/pharmacy/stock', icon: 'stock' },
-    { label: 'Notifications', route: '/pharmacy/notifications', icon: 'notifications', badge: '2' },
-    { label: 'Ma pharmacie', route: '/pharmacy/settings', icon: 'pharmacy' },
-    { label: 'Assistants', route: '/pharmacy/assistants', icon: 'assistants' }
+  readonly allNavItems: readonly NavItem[] = [
+    {
+      label: 'Tableau de bord',
+      route: '/pharmacy/dashboard',
+      icon: 'dashboard',
+    },
+    {
+      label: 'Reservations',
+      route: '/pharmacy/reservations',
+      icon: 'reservations',
+      badge: '3',
+    },
+    {
+      label: 'Stock',
+      route: '/pharmacy/stock',
+      icon: 'stock',
+    },
+    {
+      label: 'Notifications',
+      route: '/pharmacy/notifications',
+      icon: 'notifications',
+      badge: '2',
+    },
+    {
+      label: 'Reclamations',
+      route: '/pharmacy/reclamations',
+      icon: 'reclamations',
+    },
+    {
+      label: 'Ma pharmacie',
+      route: '/pharmacy/settings',
+      icon: 'pharmacy',
+    },
+    {
+      label: 'Assistants',
+      route: '/pharmacy/assistants',
+      icon: 'assistants',
+    },
   ];
 
-  // Filtre le menu selon le rôle et les permissions de l'utilisateur connecté.
   readonly navItems = computed(() => {
     const user = this.currentUser();
 
     if (!user) {
-      return [];
+      return [] as readonly NavItem[];
     }
 
     if (user.role === 'PHARMACIEN') {
@@ -94,14 +127,15 @@ export class SidebarComponent {
         return this.hasPermission(user.permissions, 'NOTIFICATIONS');
       }
 
-      // Les pages settings et assistants restent réservées au pharmacien.
       return false;
     });
   });
 
   @HostListener('mouseenter')
   onMouseEnter(): void {
-    if (this.isCompact()) this.isHoverExpanded.set(true);
+    if (this.isCompact()) {
+      this.isHoverExpanded.set(true);
+    }
   }
 
   @HostListener('mouseleave')

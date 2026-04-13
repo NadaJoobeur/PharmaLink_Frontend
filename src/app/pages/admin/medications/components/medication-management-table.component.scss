@@ -1,0 +1,94 @@
+.medication-management-table {
+  overflow: auto;
+}
+
+.medication-management-table table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+}
+
+.medication-management-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #6b7280;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.medication-management-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 12px;
+  color: #374151;
+  vertical-align: middle;
+}
+
+.medication-management-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.medication-management-table__main-cell p,
+.medication-management-table__pharmacy-cell span,
+.medication-management-table__meta-cell span {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.medication-management-table__main-cell small,
+.medication-management-table__pharmacy-cell small,
+.medication-management-table__meta-cell small,
+.medication-management-table__stock-cell small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.medication-management-table__stock-cell {
+  display: grid;
+  gap: 5px;
+}
+
+.medication-management-table__price,
+.medication-management-table__date {
+  white-space: nowrap;
+  color: #4b5563;
+}
+
+.medication-management-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.medication-management-table__btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.medication-management-table__btn--edit {
+  color: #0f766e;
+  background: #ecfeff;
+}
+
+.medication-management-table__btn--edit:hover {
+  background: #ccfbf1;
+}
+
+.medication-management-table__btn--delete {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.medication-management-table__btn--delete:hover {
+  background: #fee2e2;
+}

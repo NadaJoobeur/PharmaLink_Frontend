@@ -1,88 +1,116 @@
-<div class="success-container" *ngIf="submitted">
-  <div class="success-card">
-    <div class="success-icon-wrapper">
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 6 9 17l-5-5" />
-      </svg>
-    </div>
-    <h2>Compte créé avec succès</h2>
-    <p class="success-text">
-      Votre compte patient a été créé. Vous pouvez maintenant vous connecter et commencer à rechercher des médicaments à proximité.
-    </p>
-    <button class="btn-primary full" (click)="goToLogin()">Se connecter</button>
-  </div>
-</div>
-
-<div class="register-container" *ngIf="!submitted">
-  <app-auth-header></app-auth-header>
-
-  <div class="register-body">
-    <div class="intro-row">
-      <div class="intro-icon" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 21a8 8 0 1 0-16 0" />
-          <circle cx="12" cy="7" r="4" />
+@if (facade.submitted()) {
+  <div class="success-container">
+    <div class="success-card">
+      <div class="success-icon-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
         </svg>
       </div>
-      <div>
-        <h2 class="register-title">Créer un compte patient</h2>
-        <p class="register-subtitle">Étape {{ currentStep }} sur 2</p>
-      </div>
-    </div>
-
-    <div class="progress-indicator">
-      <div class="segment" [class.active]="currentStep >= 1"></div>
-      <div class="segment" [class.active]="currentStep >= 2"></div>
-    </div>
-
-    <div class="step-card">
-      <app-patient-personal-info
-        *ngIf="currentStep === 1"
-        (formReady)="onFormReady('identity', $event)">
-      </app-patient-personal-info>
-
-      <app-patient-location-permission
-        *ngIf="currentStep === 2"
-        (formReady)="onFormReady('location', $event)"
-        (stateChange)="onLocationStateChange($event)">
-      </app-patient-location-permission>
-
-      <div class="nav-buttons" *ngIf="currentStep === 1">
-        <button class="btn-primary full" type="button" (click)="handleNext()">
-          Suivant
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="nav-buttons vertical" *ngIf="currentStep === 2">
-        <button
-          *ngIf="locationGranted"
-          type="button"
-          class="btn-primary full"
-          (click)="handleSubmit()"
-          [disabled]="loading">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-          {{ loading ? 'Création en cours...' : 'Créer mon compte' }}
-        </button>
-
-        <button type="button" class="btn-secondary full" (click)="handlePrevious()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
-          </svg>
-          Retour
-        </button>
-      </div>
-    </div>
-
-    <div class="login-link">
-      <p>
-        Vous avez déjà un compte ?
-        <button type="button" (click)="goToLogin()">Se connecter</button>
+      <h2>Compte créé avec succès</h2>
+      <p class="success-text">
+        {{ facade.successMessage() || 'Votre compte patient a ete cree. Vous pouvez maintenant vous connecter et commencer a rechercher des medicaments a proximite.' }}
       </p>
+      <button class="btn-primary full" (click)="goToLogin()">Se connecter</button>
     </div>
   </div>
-</div>
+} @else {
+  <div class="register-container">
+    <app-auth-header></app-auth-header>
+
+    <div class="register-body">
+      <div class="intro-row">
+        <div class="intro-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21a8 8 0 1 0-16 0" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="register-title">Créer un compte patient</h2>
+          <p class="register-subtitle">Étape {{ currentStep() }} sur {{ totalSteps }}</p>
+        </div>
+      </div>
+
+      <div class="progress-indicator">
+        <div class="segment" [class.active]="currentStep() >= 1"></div>
+        <div class="segment" [class.active]="currentStep() >= 2"></div>
+      </div>
+
+      <div class="step-card">
+        @if (currentStep() === 1) {
+          <app-patient-personal-info
+            (formReady)="onIdentityFormReady($event)">
+          </app-patient-personal-info>
+        }
+
+        @if (currentStep() === 2) {
+          <app-patient-location-permission
+            (formReady)="onLocationFormReady($event)"
+            (stateChange)="onLocationStateChange($event)">
+          </app-patient-location-permission>
+        }
+
+        @if (facade.errorMessage(); as submitError) {
+          <p class="submit-error" role="alert" aria-live="polite">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            {{ submitError }}
+          </p>
+        }
+
+        @if (currentStep() === 1) {
+          <div class="nav-buttons vertical">
+            <button type="button" class="btn-secondary full" (click)="resetCurrentStepForm()" [disabled]="facade.loading()">
+              Réinitialiser formulaire
+            </button>
+
+            <button class="btn-primary full" type="button" (click)="handleNext()">
+              Suivant
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        }
+
+        @if (currentStep() === 2) {
+          <div class="nav-buttons vertical">
+            @if (locationGranted()) {
+              <button
+                type="button"
+                class="btn-primary full"
+                (click)="handleSubmit()"
+                [disabled]="facade.loading()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                {{ facade.loading() ? 'Création en cours...' : 'Créer mon compte' }}
+              </button>
+            }
+
+            <button type="button" class="btn-secondary full" (click)="resetCurrentStepForm()" [disabled]="facade.loading()">
+              Réinitialiser
+            </button>
+
+            <button type="button" class="btn-secondary full" (click)="handlePrevious()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
+              </svg>
+              Retour
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="login-link">
+        <p>
+          Vous avez déjà un compte ?
+          <button type="button" (click)="goToLogin()">Se connecter</button>
+        </p>
+      </div>
+    </div>
+  </div>
+}

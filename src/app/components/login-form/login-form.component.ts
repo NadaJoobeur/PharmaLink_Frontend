@@ -1,60 +1,41 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/services/auth.service';
+import { LoginCredentials } from '../../pages/auth/login/login.model';
 
 @Component({
   selector: 'app-login-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login-form.component.html',
-  styleUrl: './login-form.component.scss'
+  styleUrl: './login-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginFormComponent {
+  private readonly formBuilder = inject(NonNullableFormBuilder);
 
-  @Output() onLoginSuccess = new EventEmitter<any>();
-  @Output() onError = new EventEmitter<string>();
+  readonly loading = input<boolean>(false);
+  readonly errorMessage = input<string | null>(null);
+  readonly loginSubmitted = output<LoginCredentials>();
+  readonly showPassword = signal(false);
 
-  loginForm: FormGroup;
-  showPassword = false;
-  loading = false;
-  error: string | null = null;
-
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService   // ← ajout
-  ) {
-    this.loginForm = this.fb.group({
-      email:      ['', [Validators.required, Validators.email]],
-      password:   ['', Validators.required],
-      rememberMe: [false]
-    });
-  }
+  readonly loginForm = this.formBuilder.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
+    rememberMe: [false],
+  });
 
   togglePassword(): void {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update((value) => !value);
   }
 
   onSubmit(): void {
-    if (this.loginForm.invalid) return;
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
 
-    this.loading = true;
-    this.error = null;
-
-    this.authService.login({
-      email:    this.loginForm.value.email,
-      password: this.loginForm.value.password
-    }).subscribe({
-      next: (response) => {
-        this.loading = false;
-        this.onLoginSuccess.emit(response);
-      },
-      error: () => {
-        this.loading = false;
-        this.error = 'Email ou mot de passe incorrect';
-        this.onError.emit(this.error);
-      }
-    });
+    this.loginSubmitted.emit(this.loginForm.getRawValue());
   }
 }

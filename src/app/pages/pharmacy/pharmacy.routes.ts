@@ -7,6 +7,7 @@ import { PharmacyStockComponent } from './pharmacy-stock/pharmacy-stock.componen
 import { PharmacyNotificationsComponent } from './pharmacy-notifications/pharmacy-notifications.component';
 import { PharmacyAssistantsComponent } from './pharmacy-assistants/pharmacy-assistants.component';
 import { PharmacySettingsComponent } from './pharmacy-settings/pharmacy-settings.component';
+import { PharmacySubmitClaimComponent } from './pharmacy-submit-claim/pharmacy-submit-claim.component';
 export const PharmacyRoutes: Routes = [
   {
     path: '',
@@ -36,6 +37,10 @@ export const PharmacyRoutes: Routes = [
       {
     path: 'notifications',
       component: PharmacyNotificationsComponent
+      },
+      {
+    path: 'reclamations',
+      component: PharmacySubmitClaimComponent
       },
       {
     path: 'assistants',

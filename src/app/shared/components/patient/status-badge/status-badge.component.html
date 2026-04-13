@@ -1,0 +1,9 @@
+<span
+  class="status-badge"
+  [class.status-badge--sm]="size() === 'sm'"
+  [style.backgroundColor]="config().background"
+  [style.color]="config().color"
+>
+  <lucide-icon [img]="config().icon" [size]="iconSize()" />
+  <span>{{ config().label }}</span>
+</span>

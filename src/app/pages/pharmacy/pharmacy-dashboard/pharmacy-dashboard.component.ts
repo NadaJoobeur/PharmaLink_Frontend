@@ -51,9 +51,9 @@ export class PharmacyDashboardComponent implements OnInit {
   readonly totalCount     = computed(() => this.reservations().length);
 
   readonly lifecycleSlices = computed<LifecycleSlice[]>(() => [
-    { name: 'Confirmées', value: this.confirmedCount(), color: '#219ca3' },
-    { name: 'Récupérées', value: this.recoveredCount(), color: '#64748b' },
-    { name: 'Expirées',   value: this.expiredCount(),   color: '#cbd5e1' },
+    { name: 'Confirmées', value: this.confirmedCount(), color: '#10B981' },
+    { name: 'Récupérées', value: this.recoveredCount(), color: '#3B82F6' },
+    { name: 'Expirées',   value: this.expiredCount(),   color: '#F87171' },
   ]);
   // mock data semaine — à remplacer par le backend
 readonly weekStats: DayStats[] = [

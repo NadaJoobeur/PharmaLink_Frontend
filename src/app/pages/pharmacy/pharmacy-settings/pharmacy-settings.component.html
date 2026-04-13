@@ -209,6 +209,15 @@
     @if (!facade.isReadOnly()) {
       <div class="pharmacy-settings__actions">
         <button
+          class="reset-button"
+          type="button"
+          (click)="resetForm()"
+          [disabled]="facade.isSaving()"
+        >
+          Réinitialiser formulaire
+        </button>
+
+        <button
           class="save-button"
           type="submit"
           [disabled]="facade.isSaving()"

@@ -1,0 +1,74 @@
+
+    <div class="patient-pharmacies">
+      <header class="patient-pharmacies__head">
+        <div class="patient-pharmacies__top-row">
+          <button type="button" (click)="goBack()"><lucide-icon [img]="arrowLeftIcon" [size]="22" /></button>
+          <h3>Pharmacies proches</h3>
+          <div class="patient-pharmacies__toggle">
+            <button type="button" [class.patient-pharmacies__toggle--active]="viewMode() === 'list'" (click)="viewMode.set('list')">
+              <lucide-icon [img]="listIcon" [size]="16" />
+            </button>
+            <button type="button" [class.patient-pharmacies__toggle--active]="viewMode() === 'map'" (click)="viewMode.set('map')">
+              <lucide-icon [img]="mapIcon" [size]="16" />
+            </button>
+          </div>
+        </div>
+
+        <div class="patient-pharmacies__radius">
+          <div>
+            <p>Rayon de recherche</p>
+            <span>{{ selectedRadiusKm() }} km</span>
+          </div>
+          <input type="range" min="1" max="10" step="1" [value]="selectedRadiusKm()" (input)="selectedRadiusKm.set(+$any($event.target).value)" />
+          <div class="patient-pharmacies__scale"><span>1 km</span><span>10 km</span></div>
+        </div>
+      </header>
+
+      @if (viewMode() === 'list') {
+        <section class="patient-pharmacies__list-view">
+          <p>
+            {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s}
+            dans un rayon de {{ selectedRadiusKm() }} km
+          </p>
+
+          <div class="patient-pharmacies__grid">
+            @for (pharmacy of filteredPharmacies(); track pharmacy.id) {
+              <article class="patient-pharmacies__card">
+                <div class="patient-pharmacies__card-head">
+                  <div>
+                    <h4>{{ pharmacy.name }}</h4>
+                    <p><lucide-icon [img]="mapPinIcon" [size]="13" />{{ pharmacy.distance }}</p>
+                  </div>
+                  <span [class.patient-pharmacies__state--open]="pharmacy.openNow">
+                    <lucide-icon [img]="clockIcon" [size]="10" />
+                    {{ pharmacy.openNow ? 'Ouvert' : 'Ferme' }}
+                  </span>
+                </div>
+
+                <p class="patient-pharmacies__address">{{ pharmacy.address }}</p>
+                <p class="patient-pharmacies__line"><lucide-icon [img]="clockIcon" [size]="13" />{{ pharmacy.hours }}</p>
+                <p class="patient-pharmacies__line"><lucide-icon [img]="phoneIcon" [size]="13" />{{ pharmacy.phone }}</p>
+
+                <div class="patient-pharmacies__actions">
+                  <button type="button" class="patient-pharmacies__reserve" (click)="reserve(pharmacy.id)">Reserver ici</button>
+                  <button type="button" class="patient-pharmacies__navigate" aria-label="Navigate to pharmacy">
+                    <lucide-icon [img]="navigationIcon" [size]="18" />
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      } @else {
+        <section class="patient-pharmacies__map-view">
+          <app-pharmacy-map
+            [pharmacies]="filteredPharmacies()"
+            [medications]="facade.medications"
+            [selectedMedicationIds]="[]"
+            [selectedPharmacyId]="selectedPharmacyId()"
+            (selectPharmacy)="onMapSelect($event.pharmacyId, $event.availableMedicationIds)"
+          />
+        </section>
+      }
+    </div>
+  

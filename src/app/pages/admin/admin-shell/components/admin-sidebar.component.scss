@@ -98,7 +98,7 @@ $sb-compact-w:     4rem;
   white-space: nowrap;
 }
 
-.admin-sidebar__close-btn {
+.admin-sidebar__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -229,6 +229,10 @@ $sb-compact-w:     4rem;
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.admin-sidebar__nav-label--logout {
+  flex: 0;
 }
 
 .admin-sidebar__nav-badge {

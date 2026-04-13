@@ -3,9 +3,11 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthRecoveryShellComponent } from '../../../components/auth-recovery-shell/auth-recovery-shell.component';
 import { ResetPasswordFormComponent } from '../../../components/password-recovery/reset-password-form/reset-password-form.component';
 import { ResetPasswordSuccessComponent } from '../../../components/password-recovery/reset-password-success/reset-password-success.component';
@@ -39,10 +41,11 @@ export class ResetPasswordComponent implements OnInit {
   mode: PasswordFlowMode = 'reset';
   activationTarget: ActivationTarget = 'pharmacien';
 
-  private token = '';
-  private activationSuccess = false;
-  private activationError: string | null = null;
-  private activationLoading = false;
+  // Ces signaux gardent l'UI synchro pendant l'activation.
+  private readonly token = signal('');
+  private readonly activationSuccess = signal(false);
+  private readonly activationError = signal<string | null>(null);
+  private readonly activationLoading = signal(false);
 
   ngOnInit(): void {
     const path = this.route.routeConfig?.path ?? '';
@@ -59,37 +62,40 @@ export class ResetPasswordComponent implements OnInit {
     const tokenFromPath = this.route.snapshot.paramMap.get('token');
 
     if (this.mode === 'activation') {
-      this.token = (tokenFromQuery ?? '').trim();
-      this.activationError = this.token
-        ? null
-        : 'Le lien est invalide ou incomplet.';
+      const normalizedToken = (tokenFromQuery ?? '').trim();
+      this.token.set(normalizedToken);
+      this.activationError.set(
+        normalizedToken ? null : 'Le lien est invalide ou incomplet.'
+      );
       return;
     }
 
-    this.facade.initializeToken((tokenFromPath ?? tokenFromQuery)?.trim() ?? null);
+    this.facade.initializeToken(
+      (tokenFromPath ?? tokenFromQuery)?.trim() ?? null
+    );
   }
 
   get submitted(): boolean {
     return this.mode === 'activation'
-      ? this.activationSuccess
+      ? this.activationSuccess()
       : this.facade.submitted();
   }
 
   get loading(): boolean {
     return this.mode === 'activation'
-      ? this.activationLoading
+      ? this.activationLoading()
       : this.facade.loading();
   }
 
   get errorMessage(): string | null {
     return this.mode === 'activation'
-      ? this.activationError
+      ? this.activationError()
       : this.facade.errorMessage();
   }
 
   get tokenError(): string | null {
     if (this.mode === 'activation') {
-      return this.token ? null : this.activationError;
+      return this.token() ? null : this.activationError();
     }
 
     return this.facade.tokenError();
@@ -97,31 +103,34 @@ export class ResetPasswordComponent implements OnInit {
 
   get canShowForm(): boolean {
     return this.mode === 'activation'
-      ? !!this.token
+      ? !!this.token()
       : this.facade.hasValidToken();
   }
 
   async handleSubmitPassword(payload: ResetPasswordPayload): Promise<void> {
     if (this.mode === 'activation') {
-      this.handleActivation(payload);
+      await this.handleActivation(payload);
       return;
     }
 
     await this.facade.submit(payload);
   }
 
-  private handleActivation(payload: ResetPasswordPayload): void {
-    this.activationError = null;
+  // Cette méthode active le compte puis prépare le retour vers le login.
+  private async handleActivation(
+    payload: ResetPasswordPayload
+  ): Promise<void> {
+    this.activationError.set(null);
 
-    if (!this.token) {
-      this.activationError = 'Le lien est invalide ou incomplet.';
+    if (!this.token()) {
+      this.activationError.set('Le lien est invalide ou incomplet.');
       return;
     }
 
-    this.activationLoading = true;
+    this.activationLoading.set(true);
 
     const request = {
-      token: this.token,
+      token: this.token(),
       password: payload.newPassword,
     };
 
@@ -130,16 +139,17 @@ export class ResetPasswordComponent implements OnInit {
         ? this.authService.activateAssistant(request)
         : this.authService.activate(request);
 
-    activation$.subscribe({
-      next: () => {
-        this.activationLoading = false;
-        this.activationSuccess = true;
-      },
-      error: () => {
-        this.activationLoading = false;
-        this.activationError = "Impossible d'activer le compte avec ce lien.";
-      },
-    });
+    try {
+      await firstValueFrom(activation$);
+      this.activationLoading.set(false);
+      this.activationSuccess.set(true);
+
+    } catch {
+      this.activationLoading.set(false);
+      this.activationError.set(
+        "Impossible d'activer le compte avec ce lien."
+      );
+    }
   }
 
   goToLogin(): void {

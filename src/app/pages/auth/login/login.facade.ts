@@ -7,16 +7,23 @@ import {
   ROLE_ROUTE_MAP,
 } from './login.constants';
 import {
+  DirectLoginResponseDto,
   LoginCredentials,
   LoginResult,
   UserRole,
 } from './login.model';
+import {
+  AssistantPermissionCode,
+  CurrentUser,
+} from '../../../core/auth/models/current-user.model';
+import { AuthStorageService } from '../../../core/auth/services/auth-storage.service';
 import { LoginService } from './login.service';
 
 @Injectable()
 export class LoginFacade {
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
+  private readonly authStorage = inject(AuthStorageService);
 
   readonly errorMessage = signal<string | null>(null);
   readonly loading = signal(false);
@@ -42,17 +49,8 @@ export class LoginFacade {
 
   private handleLoginResult(result: LoginResult): void {
     if (result.type === 'direct') {
-      localStorage.setItem('token', result.response.token);
-      localStorage.setItem(
-        'user',
-        JSON.stringify({
-          email: result.response.email,
-          nom: result.response.nom,
-          prenom: result.response.prenom,
-          role: result.response.role,
-        })
-      );
-
+      this.authStorage.setToken(result.response.token);
+      this.storeCurrentUser(result.response);
       this.navigateByRole(result.response.role);
       return;
     }
@@ -72,6 +70,21 @@ export class LoginFacade {
     }
 
     this.router.navigate([AUTH_LOGIN_OTP_ROUTE]);
+  }
+
+  // Enregistre l'utilisateur dans le format attendu par le sidebar.
+  private storeCurrentUser(response: DirectLoginResponseDto): void {
+    const currentUser: CurrentUser = {
+      email: response.email ?? '',
+      nom: response.nom ?? '',
+      prenom: response.prenom ?? '',
+      role: response.role,
+      permissions: Array.isArray(response.permissions)
+        ? (response.permissions as AssistantPermissionCode[])
+        : [],
+    };
+
+    this.authStorage.setCurrentUser(currentUser);
   }
 
   private navigateByRole(role: UserRole): void {

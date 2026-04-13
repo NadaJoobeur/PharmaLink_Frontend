@@ -27,6 +27,7 @@ export interface DirectLoginResponseDto {
   nom: string;
   prenom: string;
   email: string;
+  permissions?: string[];
 }
 
 export interface AdminTempLoginResponseDto {

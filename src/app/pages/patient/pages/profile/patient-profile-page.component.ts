@@ -8,7 +8,7 @@ import {
   User
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 
 interface ProfileMenuItem {
   readonly icon: typeof User;
@@ -77,4 +77,3 @@ export class PatientProfilePageComponent {
     void this.router.navigateByUrl(item.path);
   }
 }
-

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { LucideAngularModule, CheckCircle2, Search, Filter } from 'lucide-angular';
 
-import { PharmacyValidationFacade } from '../../../core/admin/facades/pharmacy-validation.facade';
-import { PharmacyDocumentType, PharmacyFilter } from '../../../core/admin/models/pharmacy-validation.model';
-import { Pharmacy } from '../../../core/admin/models/pharmacy.model';
+import { PharmacyValidationFacade } from '../../../../core/admin/facades/pharmacy-validation.facade';
+import { PharmacyDocumentType, PharmacyFilter } from '../../../../core/admin/models/pharmacy-validation.model';
+import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
 import { PharmacyApproveModalComponent } from './components/pharmacy-approve-modal.component';
 import { PharmacyDetailModalComponent } from './components/pharmacy-detail-modal.component';
 import { PharmacyDocumentViewerModalComponent } from './components/pharmacy-document-viewer-modal.component';

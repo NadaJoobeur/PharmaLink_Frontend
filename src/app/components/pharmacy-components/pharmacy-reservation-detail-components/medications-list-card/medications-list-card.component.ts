@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
-import { ReservationMedication } from '../../../../models/reservation.model';
-import { StockAlertItem, StockLevel } from '../../../../models/stock-alerts.model';
+import { ReservationMedication } from '../../../../../models/reservation.model';
+import { StockAlertItem, StockLevel } from '../../../../../models/stock-alerts.model';
 
 @Component({
   selector: 'app-medications-list-card',

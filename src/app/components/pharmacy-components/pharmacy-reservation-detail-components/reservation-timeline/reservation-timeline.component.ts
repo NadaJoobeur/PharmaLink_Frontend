@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { TimelineEvent } from '../../../../../models/timeline-event.model';
 
 @Component({
   selector: 'app-reservation-timeline',

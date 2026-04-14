@@ -15,7 +15,7 @@ import {
   X
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 
 @Component({
   selector: 'app-patient-search-page',
@@ -97,4 +97,3 @@ export class PatientSearchPageComponent {
     void this.router.navigateByUrl('/patient/search-results');
   }
 }
-

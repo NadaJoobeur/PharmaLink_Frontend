@@ -18,10 +18,10 @@ import {
   ReclamationStatus,
   STAFF_RECLAMATION_TYPE_OPTIONS,
   ReclamationTypeOption
-} from '../../../core/admin/models/reclamation-management.model';
-import { ReclamationManagementService } from '../../../core/admin/services/reclamation-management.service';
-import { ReclamationSubmissionFacade } from '../../../core/reclamation/facades/reclamation-submission.facade';
-import { PageTitleService } from '../../../services/page-title.service';
+} from '../../../../core/admin/models/reclamation-management.model';
+import { ReclamationManagementService } from '../../../../core/admin/services/reclamation-management.service';
+import { ReclamationSubmissionFacade } from '../../../../core/reclamation/facades/reclamation-submission.facade';
+import { PageTitleService } from '../../../../services/page-title.service';
 
 type StaffReclamationRole = 'pharmacien' | 'assistant';
 

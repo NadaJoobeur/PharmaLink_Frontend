@@ -15,8 +15,8 @@ import {
 import {
   AssistantPermissionCode,
   CurrentUser,
-} from '../../../core/auth/models/current-user.model';
-import { AuthStorageService } from '../../../core/auth/services/auth-storage.service';
+} from '../../../../core/auth/models/current-user.model';
+import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { LoginService } from './login.service';
 
 @Injectable()

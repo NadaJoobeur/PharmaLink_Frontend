@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { ChartData, ChartOptions } from 'chart.js';
 
-import { StatisticsFacade } from '../../../core/admin/facades/statistics.facade';
+import { StatisticsFacade } from '../../../../core/admin/facades/statistics.facade';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { StatisticsKpiGridComponent } from './components/statistics-kpi-grid.component';
 import { StatisticsMainGridComponent } from './components/statistics-main-grid.component';

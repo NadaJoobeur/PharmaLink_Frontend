@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { LucideAngularModule, Mail, MapPin, Pencil, Phone, ToggleLeft, ToggleRight, Trash2 } from 'lucide-angular';
 
-import { AppUser } from '../../../../core/admin/models/user.model';
-import { USER_ROLE_LABELS } from '../../../../core/admin/models/user-management.model';
+import { AppUser } from '../../../../../core/admin/models/user.model';
+import { USER_ROLE_LABELS } from '../../../../../core/admin/models/user-management.model';
 import { FormatDatePipe } from '../../../../shared/pipes/format-date.pipe';
 
 @Component({

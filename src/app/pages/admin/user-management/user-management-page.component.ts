@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 
-import { UserManagementFacade } from '../../../core/admin/facades/user-management.facade';
-import { AppUser, CreateUserPayload, UpdateUserPayload } from '../../../core/admin/models/user.model';
-import { UserRoleFilter, USER_ROLE_FILTER_OPTIONS } from '../../../core/admin/models/user-management.model';
+import { UserManagementFacade } from '../../../../core/admin/facades/user-management.facade';
+import { AppUser, CreateUserPayload, UpdateUserPayload } from '../../../../core/admin/models/user.model';
+import { UserRoleFilter, USER_ROLE_FILTER_OPTIONS } from '../../../../core/admin/models/user-management.model';
 import { AdminConfirmModalComponent } from '../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';

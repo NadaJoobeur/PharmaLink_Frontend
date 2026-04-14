@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, ou
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule, X } from 'lucide-angular';
 
-import { AppUser, CreateUserPayload, UpdateUserPayload, UserRole } from '../../../../core/admin/models/user.model';
-import { USER_ROLE_OPTIONS } from '../../../../core/admin/models/user-management.model';
+import { AppUser, CreateUserPayload, UpdateUserPayload, UserRole } from '../../../../../core/admin/models/user.model';
+import { USER_ROLE_OPTIONS } from '../../../../../core/admin/models/user-management.model';
 import { passwordStrengthValidator } from '../../../../shared/validators/password-strength.validator';
 
 interface UserFormControls {

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { LucideAngularModule, XCircle } from 'lucide-angular';
 
-import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 import {
   PHARMACY_REJECT_REASONS,
   PharmacyRejectReasonOption
-} from '../../../../core/admin/models/pharmacy-validation.model';
+} from '../../../../../core/admin/models/pharmacy-validation.model';
 
 @Component({
   selector: 'app-pharmacy-reject-modal',

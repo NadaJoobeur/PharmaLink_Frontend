@@ -24,7 +24,7 @@ import {
   BarChart3
 } from 'lucide-angular';
 
-import { AdminShellMenuKey, AdminShellNavItem } from '../../../../core/admin/models/admin-shell.model';
+import { AdminShellMenuKey, AdminShellNavItem } from '../../../../../core/admin/models/admin-shell.model';
 
 @Component({
   selector: 'app-admin-sidebar',

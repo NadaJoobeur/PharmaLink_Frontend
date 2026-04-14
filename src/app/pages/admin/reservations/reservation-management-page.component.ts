@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { ReservationStatus } from '../../../models/reservation.model';
+import { ReservationStatus } from '../../../../models/reservation.model';
 import {
   AdminReservationFilter,
   ADMIN_RESERVATION_FILTER_OPTIONS
-} from '../../../core/admin/models/reservation-management.model';
-import { ReservationManagementFacade } from '../../../core/admin/facades/reservation-management.facade';
+} from '../../../../core/admin/models/reservation-management.model';
+import { ReservationManagementFacade } from '../../../../core/admin/facades/reservation-management.facade';
 import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';

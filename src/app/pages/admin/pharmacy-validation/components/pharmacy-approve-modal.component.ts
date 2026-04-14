@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CheckCircle2, LucideAngularModule } from 'lucide-angular';
 
-import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 
 @Component({
   selector: 'app-pharmacy-approve-modal',

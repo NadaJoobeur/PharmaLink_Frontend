@@ -1,4 +1,4 @@
-import { AdminLoginResponse } from '../../../core/auth/models/admin-login-response.model';
+import { AdminLoginResponse } from '../../../../core/auth/models/admin-login-response.model';
 
 export type UserRole = 'PATIENT' | 'ADMIN' | 'PHARMACIEN' | 'ASSISTANT';
 

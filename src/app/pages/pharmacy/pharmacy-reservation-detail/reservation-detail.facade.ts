@@ -3,10 +3,10 @@ import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, switchMap, tap } from 'rxjs';
 
-import { Reservation, ReservationStatus } from '../../../models/reservation.model';
-import { TimelineEvent } from '../../../models/timeline-event.model';
-import { StockAlertItem } from '../../../models/stock-alerts.model';
-import { ReservationService, UpdateStatusPayload } from '../../../services/reservation.service';
+import { Reservation, ReservationStatus } from '../../../../models/reservation.model';
+import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { ReservationService, UpdateStatusPayload } from '../../../../services/reservation.service';
 import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
 
 @Injectable()

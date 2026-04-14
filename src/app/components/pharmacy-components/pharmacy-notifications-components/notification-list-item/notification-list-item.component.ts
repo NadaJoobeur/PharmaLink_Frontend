@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { Notification, NotificationType } from '../../../../models/notification.model';
+import { Notification, NotificationType } from '../../../../../models/notification.model';
 import { timeAgo } from '../../../../utils/reservation.utils';
 
 @Component({

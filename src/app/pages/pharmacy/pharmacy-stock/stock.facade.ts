@@ -1,10 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { StockService } from '../../../services/stock.service';
+import { StockService } from '../../../../services/stock.service';
 import {
   StockAlertItem,
   StockFilter
-} from '../../../models/stock-alerts.model';
-import { MedFormValue } from '../../../models/med-form.model';
+} from '../../../../models/stock-alerts.model';
+import { MedFormValue } from '../../../../models/med-form.model';
 
 @Injectable()
 export class StockFacade {

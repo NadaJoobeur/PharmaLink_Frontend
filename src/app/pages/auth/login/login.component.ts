@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrandingPanelComponent } from '../../../components/branding-panel/branding-panel.component';
 import { LoginFormComponent } from '../../../components/login-form/login-form.component';
-import { AdminLoginResponse } from '../../../core/auth/models/admin-login-response.model';
+import { AdminLoginResponse } from '../../../../core/auth/models/admin-login-response.model';
 import {
   AssistantPermissionCode,
   CurrentUser,
   UserRole
-} from '../../../core/auth/models/current-user.model';
-import { AuthStorageService } from '../../../core/auth/services/auth-storage.service';
+} from '../../../../core/auth/models/current-user.model';
+import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { LoginFacade } from './login.facade';
 import { LoginCredentials } from './login.model';
 

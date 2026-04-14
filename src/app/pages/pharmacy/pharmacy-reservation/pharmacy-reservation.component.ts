@@ -3,10 +3,10 @@ import { ReservationPageHeaderComponent } from '../../../components/pharmacy-com
 import { ReservationSearchBarComponent } from '../../../components/pharmacy-components/pharmacy-reservation-components/reservation-search-bar/reservation-search-bar.component';
 import { ReservationStatusTabsComponent } from '../../../components/pharmacy-components/pharmacy-reservation-components/reservation-status-tabs/reservation-status-tabs.component';
 import { ReservationListComponent } from '../../../components/pharmacy-components/pharmacy-reservation-components/reservation-list/reservation-list.component';
-import { ReservationStatus as TabStatus } from '../../../models/reservation-status-tabs.model';
-import { Reservation, ReservationStatus } from '../../../models/reservation.model';
-import { ReservationService } from '../../../services/reservation.service';
-import { PageTitleService } from '../../../services/page-title.service';
+import { ReservationStatus as TabStatus } from '../../../../models/reservation-status-tabs.model';
+import { Reservation, ReservationStatus } from '../../../../models/reservation.model';
+import { ReservationService } from '../../../../services/reservation.service';
+import { PageTitleService } from '../../../../services/page-title.service';
 @Component({
   selector: 'app-pharmacy-reservations',
   standalone: true,
@@ -64,6 +64,5 @@ export class PharmacyReservationsComponent implements OnInit {
     annulee:    this.reservations().filter(r => r.status === ReservationStatus.Annulee).length,
   }));
 }
-
 
 

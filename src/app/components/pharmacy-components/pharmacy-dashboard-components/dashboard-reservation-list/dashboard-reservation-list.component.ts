@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Reservation, ReservationStatus } from '../../../../models/reservation.model';
+import { Reservation, ReservationStatus } from '../../../../../models/reservation.model';
 import { timeAgo } from '../../../../utils/reservation.utils';
 
 @Component({

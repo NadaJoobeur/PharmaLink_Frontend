@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../models/stock-alerts.model';
 import { StockStatusBadgeComponent } from '../stock-status-badge/stock-status-badge.component';
 import { getStockLevelLabel } from '../../../../utils/stock-alerts.utils';
 

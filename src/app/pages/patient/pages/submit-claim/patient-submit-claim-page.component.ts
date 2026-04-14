@@ -20,10 +20,10 @@ import {
   PATIENT_RECLAMATION_TYPE_OPTIONS,
   ReclamationStatus,
   ReclamationTypeOption
-} from '../../../../core/admin/models/reclamation-management.model';
-import { ReclamationManagementService } from '../../../../core/admin/services/reclamation-management.service';
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { ReclamationSubmissionFacade } from '../../../../core/reclamation/facades/reclamation-submission.facade';
+} from '../../../../../core/admin/models/reclamation-management.model';
+import { ReclamationManagementService } from '../../../../../core/admin/services/reclamation-management.service';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { ReclamationSubmissionFacade } from '../../../../../core/reclamation/facades/reclamation-submission.facade';
 
 @Component({
   selector: 'app-patient-submit-claim-page',
@@ -251,4 +251,3 @@ export class PatientSubmitClaimPageComponent {
     }
   }
 }
-

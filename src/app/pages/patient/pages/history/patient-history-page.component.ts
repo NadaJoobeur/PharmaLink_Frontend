@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import { ChevronRight, Clock, Inbox, LucideAngularModule, Package } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { ReservationStatus } from '../../../../core/patient/models/reservation.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { ReservationStatus } from '../../../../../core/patient/models/reservation.model';
 import { StatusBadgeComponent } from '../../../../shared/components/patient/status-badge/status-badge.component';
 
 interface HistoryFilterOption {
@@ -59,4 +59,3 @@ export class PatientHistoryPageComponent {
     });
   }
 }
-

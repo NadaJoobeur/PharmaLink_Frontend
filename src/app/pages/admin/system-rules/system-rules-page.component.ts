@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, s
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule, MapPin, Save } from 'lucide-angular';
 
-import { DEFAULT_SYSTEM_RULES, SystemRuleKey } from '../../../core/admin/constants/system-rules.constants';
-import { SystemRulesFacade } from '../../../core/admin/facades/system-rules.facade';
-import { SystemRule } from '../../../core/admin/models/system-rule.model';
+import { DEFAULT_SYSTEM_RULES, SystemRuleKey } from '../../../../core/admin/constants/system-rules.constants';
+import { SystemRulesFacade } from '../../../../core/admin/facades/system-rules.facade';
+import { SystemRule } from '../../../../core/admin/models/system-rule.model';
 import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminConfirmModalComponent } from '../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';

@@ -6,7 +6,7 @@ import {
   AdminMedication,
   AdminMedicationPayload,
   AdminMedicationPharmacyOption
-} from '../../../../core/admin/models/medication-management.model';
+} from '../../../../../core/admin/models/medication-management.model';
 
 @Component({
   selector: 'app-medication-form-modal',

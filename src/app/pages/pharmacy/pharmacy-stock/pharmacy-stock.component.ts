@@ -7,7 +7,7 @@ import { StockTableComponent } from '../../../components/pharmacy-components/pha
 import { StockDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-detail-modal/stock-detail-modal.component';
 import { StockDeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-delete-confirm-modal/stock-delete-confirm-modal.component';
 import { StockFormModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-form-modal/stock-form-modal.component';
-import { PageTitleService } from '../../../services/page-title.service';
+import { PageTitleService } from '../../../../services/page-title.service';
 
 @Component({
   selector: 'app-pharmacy-stock',

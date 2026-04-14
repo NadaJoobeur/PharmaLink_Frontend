@@ -3,8 +3,8 @@ import { NotificationsFacade } from './notifications.facade';
 import { NotificationFilterTabsComponent } from '../../../components/pharmacy-components/pharmacy-notifications-components/notification-filter-tabs/notification-filter-tabs.component';
 import { NotificationListItemComponent } from '../../../components/pharmacy-components/pharmacy-notifications-components/notification-list-item/notification-list-item.component';
 import { NotificationDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-notifications-components/notification-detail-modal/notification-detail-modal.component';
-import { Notification } from '../../../models/notification.model';
-import { PageTitleService } from '../../../services/page-title.service';
+import { Notification } from '../../../../models/notification.model';
+import { PageTitleService } from '../../../../services/page-title.service';
 @Component({
   selector: 'app-pharmacy-notifications',
   standalone: true,

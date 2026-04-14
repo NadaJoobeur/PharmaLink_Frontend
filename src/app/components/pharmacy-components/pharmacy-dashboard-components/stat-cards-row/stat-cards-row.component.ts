@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { StatCard } from '../../../../models/stat-card.model';
+import { StatCard } from '../../../../../models/stat-card.model';
 
 @Component({
   selector: 'app-stat-cards-row',

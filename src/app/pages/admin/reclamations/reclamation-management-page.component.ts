@@ -5,8 +5,8 @@ import {
   AdminReclamationResponsePayload,
   ReclamationSourceFilter,
   ReclamationStatusFilter
-} from '../../../core/admin/models/reclamation-management.model';
-import { ReclamationManagementFacade } from '../../../core/admin/facades/reclamation-management.facade';
+} from '../../../../core/admin/models/reclamation-management.model';
+import { ReclamationManagementFacade } from '../../../../core/admin/facades/reclamation-management.facade';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';

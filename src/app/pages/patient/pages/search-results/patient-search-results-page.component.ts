@@ -12,8 +12,8 @@ import {
   SlidersHorizontal
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { Pharmacy } from '../../../../core/patient/models/pharmacy.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
 import { PharmacyMapComponent } from '../../../../shared/components/patient/pharmacy-map/pharmacy-map.component';
 
 @Component({
@@ -111,4 +111,3 @@ export class PatientSearchResultsPageComponent {
     });
   }
 }
-

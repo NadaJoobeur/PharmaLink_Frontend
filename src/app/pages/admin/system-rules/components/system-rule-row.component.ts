@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import { SystemRule } from '../../../../core/admin/models/system-rule.model';
+import { SystemRule } from '../../../../../core/admin/models/system-rule.model';
 
 @Component({
   selector: 'app-system-rule-row',

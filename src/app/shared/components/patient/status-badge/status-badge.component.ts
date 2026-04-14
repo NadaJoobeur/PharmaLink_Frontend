@@ -9,7 +9,7 @@ import {
   XCircle
 } from 'lucide-angular';
 
-import { ReservationStatus } from '../../../../core/patient/models/reservation.model';
+import { ReservationStatus } from '../../../../../core/patient/models/reservation.model';
 
 interface StatusUiConfig {
   readonly label: string;

@@ -12,7 +12,7 @@ import {
   X
 } from 'lucide-angular';
 
-import { PatientNavItem } from '../../../../core/patient/models/patient-shell.model';
+import { PatientNavItem } from '../../../../../core/patient/models/patient-shell.model';
 
 @Component({
   selector: 'app-patient-sidebar',
@@ -61,4 +61,3 @@ export class PatientSidebarComponent {
     this.navItemSelected.emit();
   }
 }
-

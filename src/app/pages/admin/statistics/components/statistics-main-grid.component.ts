@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 
-import { ReservationStatusDistribution } from '../../../../core/admin/models/statistics.model';
+import { ReservationStatusDistribution } from '../../../../../core/admin/models/statistics.model';
 
 @Component({
   selector: 'app-statistics-main-grid',

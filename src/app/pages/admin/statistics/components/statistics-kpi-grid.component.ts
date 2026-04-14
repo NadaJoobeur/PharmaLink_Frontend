@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ArrowUp, Building2, CalendarClock, LucideAngularModule, Percent, Users } from 'lucide-angular';
 
-import { AdminStats } from '../../../../core/admin/models/statistics.model';
+import { AdminStats } from '../../../../../core/admin/models/statistics.model';
 
 type StatisticsKpiIconKey = 'calendar' | 'percent' | 'building' | 'users';
 

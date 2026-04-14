@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { inject } from '@angular/core';
-import { NotificationItem } from '../../../../models/notif-panel.model';
+import { NotificationItem } from '../../../../../models/notif-panel.model';
 import { formatNotificationTimeAgo } from '../../../../utils/notif-panel.utils';
 
 @Component({

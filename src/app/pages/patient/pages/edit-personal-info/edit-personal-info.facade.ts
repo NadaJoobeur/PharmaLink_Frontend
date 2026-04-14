@@ -4,7 +4,7 @@ import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { merge, timer } from 'rxjs';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import {
   EDIT_PERSONAL_INFO_DEFAULTS,
   EditPersonalInfoFormControls,

@@ -1,4 +1,4 @@
-import { StockLevel } from '../models/stock-alerts.model';
+import { StockLevel } from '../../models/stock-alerts.model';
 
 export function getStockLevelLabel(level: StockLevel): string {
   if (level === 'rupture') {

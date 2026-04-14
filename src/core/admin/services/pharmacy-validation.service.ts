@@ -10,26 +10,26 @@ import { Pharmacy } from '../models/pharmacy.model';
 export class PharmacyValidationService {
   private readonly repository = inject(PharmacyValidationRepository);
 
-  // Cette méthode récupère la liste des pharmacies à afficher dans l'écran admin.
+  // Cette mÃ©thode rÃ©cupÃ¨re la liste des pharmacies Ã  afficher dans l'Ã©cran admin.
   getPharmacies(): Observable<ReadonlyArray<Pharmacy>> {
     return this.repository.getPharmacies().pipe(catchError(() => of([])));
   }
 
-  // Cette méthode valide une pharmacie via le backend et renvoie la pharmacie mise à jour.
+  // Cette mÃ©thode valide une pharmacie via le backend et renvoie la pharmacie mise Ã  jour.
   approvePharmacy(id: string): Observable<Pharmacy> {
     return this.repository.approvePharmacy(id).pipe(
       catchError(() => throwError(() => new Error('APPROVE_PHARMACY_FAILED')))
     );
   }
 
-  // Cette méthode refuse une pharmacie via le backend en envoyant le motif saisi.
+  // Cette mÃ©thode refuse une pharmacie via le backend en envoyant le motif saisi.
   rejectPharmacy(id: string, request: AdminPharmacyRejectRequest): Observable<Pharmacy> {
     return this.repository.rejectPharmacy(id, request).pipe(
       catchError(() => throwError(() => new Error('REJECT_PHARMACY_FAILED')))
     );
   }
 
-  // Cette méthode récupère un document justificatif protégé depuis le backend.
+  // Cette mÃ©thode rÃ©cupÃ¨re un document justificatif protÃ©gÃ© depuis le backend.
   getDocumentBlob(id: string, docType: PharmacyDocumentType): Observable<Blob> {
     return this.repository.getDocumentBlob(id, docType);
   }

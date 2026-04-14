@@ -6,8 +6,8 @@ import {
   PharmacySettings,
   PharmacySettingsPayload,
   UserRole,
-} from '../../../models/pharmacy-settings.model';
-import { PharmacySettingsService } from '../../../services/pharmacy-settings.service';
+} from '../../../../models/pharmacy-settings.model';
+import { PharmacySettingsService } from '../../../../services/pharmacy-settings.service';
 
 @Injectable()
 export class PharmacySettingsFacade {

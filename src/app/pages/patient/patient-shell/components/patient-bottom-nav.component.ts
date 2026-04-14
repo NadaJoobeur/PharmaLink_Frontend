@@ -10,7 +10,7 @@ import {
   User
 } from 'lucide-angular';
 
-import { PatientNavItem } from '../../../../core/patient/models/patient-shell.model';
+import { PatientNavItem } from '../../../../../core/patient/models/patient-shell.model';
 
 @Component({
   selector: 'app-patient-bottom-nav',
@@ -53,4 +53,3 @@ export class PatientBottomNavComponent {
     }
   }
 }
-

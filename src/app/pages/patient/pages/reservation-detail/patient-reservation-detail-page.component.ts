@@ -14,8 +14,8 @@ import {
 } from 'lucide-angular';
 import { map } from 'rxjs';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { ReservationStatus } from '../../../../core/patient/models/reservation.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { ReservationStatus } from '../../../../../core/patient/models/reservation.model';
 import { StatusBadgeComponent } from '../../../../shared/components/patient/status-badge/status-badge.component';
 
 @Component({
@@ -116,4 +116,3 @@ export class PatientReservationDetailPageComponent {
     });
   }
 }
-

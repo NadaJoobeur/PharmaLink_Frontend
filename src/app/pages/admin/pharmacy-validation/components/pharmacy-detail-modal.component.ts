@@ -17,10 +17,10 @@ import {
   X
 } from 'lucide-angular';
 
-import { PHARMACY_DOCUMENT_INFO, PHARMACY_DOCUMENTS } from '../../../../core/admin/constants/pharmacy-validation.constants';
-import { PHARMACY_STATUS_LABELS } from '../../../../core/admin/constants/admin-status.constants';
-import { PharmacyDocumentReadState, PharmacyDocumentType } from '../../../../core/admin/models/pharmacy-validation.model';
-import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { PHARMACY_DOCUMENT_INFO, PHARMACY_DOCUMENTS } from '../../../../../core/admin/constants/pharmacy-validation.constants';
+import { PHARMACY_STATUS_LABELS } from '../../../../../core/admin/constants/admin-status.constants';
+import { PharmacyDocumentReadState, PharmacyDocumentType } from '../../../../../core/admin/models/pharmacy-validation.model';
+import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 
 // Ce fichier pilote le modal de détail d'une pharmacie.
 // Il affiche aussi l'état spécial d'une invitation expirée sans changer le statut métier.

@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { USER_ROLE_LABELS } from '../../core/admin/constants/admin-status.constants';
-import { UserRole } from '../../core/admin/models/user.model';
+import { USER_ROLE_LABELS } from '../../../core/admin/constants/admin-status.constants';
+import { UserRole } from '../../../core/admin/models/user.model';
 
 @Pipe({
   name: 'userRoleLabel',

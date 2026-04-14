@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ReservationStatus } from '../../../../models/reservation.model';
+import { ReservationStatus } from '../../../../../models/reservation.model';
 
 @Component({
   selector: 'app-reservation-actions-panel',

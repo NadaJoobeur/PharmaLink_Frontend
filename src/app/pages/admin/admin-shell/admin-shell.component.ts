@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { AdminShellFacade } from '../../../core/admin/facades/admin-shell.facade';
+import { AdminShellFacade } from '../../../../core/admin/facades/admin-shell.facade';
 import { AdminSidebarComponent } from './components/admin-sidebar.component';
 import { AdminTopbarComponent } from './components/admin-topbar.component';
 

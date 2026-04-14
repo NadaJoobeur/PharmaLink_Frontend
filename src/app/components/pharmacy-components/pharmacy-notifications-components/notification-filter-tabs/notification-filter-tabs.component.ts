@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { NotificationFilter } from '../../../../models/notification.model';
+import { NotificationFilter } from '../../../../../models/notification.model';
 
 interface FilterTab {
   value: NotificationFilter;
@@ -36,4 +36,3 @@ export class NotificationFilterTabsComponent {
     this.filterChange.emit(value);
   }
 }
-

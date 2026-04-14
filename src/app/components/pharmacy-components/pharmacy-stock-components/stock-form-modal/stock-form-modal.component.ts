@@ -10,8 +10,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { MedFormValue } from '../../../../models/med-form.model';
-import { StockAlertItem, StockLevel } from '../../../../models/stock-alerts.model';
+import { MedFormValue } from '../../../../../models/med-form.model';
+import { StockAlertItem, StockLevel } from '../../../../../models/stock-alerts.model';
 import { StockStatusBadgeComponent } from '../stock-status-badge/stock-status-badge.component';
 
 @Component({

@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Assistant } from '../../../core/pharmacy/assistants/models/assistant.model';
-import { AssistantFormValue } from '../../../core/pharmacy/assistants/models/assistant-form.model';
-import { AssistantService } from '../../../core/pharmacy/assistants/services/assistant.service';
+import { Assistant } from '../../../../core/pharmacy/assistants/models/assistant.model';
+import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
+import { AssistantService } from '../../../../core/pharmacy/assistants/services/assistant.service';
 
 // Gère l'état local de la page assistants et orchestre les appels backend.
 @Injectable()

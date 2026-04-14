@@ -8,7 +8,7 @@ import {
   ADMIN_RECLAMATION_STATUS_LABELS,
   ReclamationSourceRole,
   ReclamationStatus
-} from '../../../../core/admin/models/reclamation-management.model';
+} from '../../../../../core/admin/models/reclamation-management.model';
 import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 
 interface BadgeStyle {

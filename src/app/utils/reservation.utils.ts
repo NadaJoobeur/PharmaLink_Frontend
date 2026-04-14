@@ -1,4 +1,4 @@
-import { ReservationStatus } from '../models/reservation.model';
+import { ReservationStatus } from '../../models/reservation.model';
 
 export function getStatusLabel(status: ReservationStatus): string {
   const labels: Record<ReservationStatus, string> = {

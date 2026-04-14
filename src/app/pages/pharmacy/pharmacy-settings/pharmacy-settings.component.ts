@@ -17,10 +17,10 @@ import { debounceTime, map, startWith } from 'rxjs';
 
 import { ReadonlyBannerComponent } from '../../../components/pharmacy-components/pharmacy-settings-components/readonly-banner/readonly-banner.component';
 import { SettingsSectionCardComponent } from '../../../components/pharmacy-components/pharmacy-settings-components/settings-section-card/settings-section-card.component';
-import { PharmacySettingsPayload } from '../../../models/pharmacy-settings.model';
+import { PharmacySettingsPayload } from '../../../../models/pharmacy-settings.model';
 import { ActionSuccessBannerComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/action-success-banner/action-success-banner.component';
 import { PharmacySettingsFacade } from './pharmacy-settings.facade';
-import { PageTitleService } from '../../../services/page-title.service';
+import { PageTitleService } from '../../../../services/page-title.service';
 
 type PharmacySettingsForm = {
   name: FormControl<string>;
@@ -221,4 +221,3 @@ export class PharmacySettingsComponent {
     this.titleService.set('Ma pharmacie');
   }
 }
-

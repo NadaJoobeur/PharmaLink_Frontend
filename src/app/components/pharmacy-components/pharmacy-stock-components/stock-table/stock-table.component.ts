@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../models/stock-alerts.model';
 import { StockTableRowComponent } from '../stock-table-row/stock-table-row.component';
 import { StockEmptyStateComponent } from '../stock-empty-state/stock-empty-state.component';
 

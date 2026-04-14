@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import {
   ALL_PERMISSIONS,
   Assistant
-} from '../../../../core/pharmacy/assistants/models/assistant.model';
+} from '../../../../../core/pharmacy/assistants/models/assistant.model';
 
 // Affiche la liste des assistants avec leurs permissions et leur statut courant.
 @Component({

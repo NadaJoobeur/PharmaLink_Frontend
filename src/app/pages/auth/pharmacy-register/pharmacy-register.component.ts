@@ -10,8 +10,8 @@ import { PharmacyGpsComponent } from '../../../components/pharmacy-register-step
 import { LegalDocumentComponent } from '../../../components/pharmacy-register-steps/legal-document/legal-document.component';
 import { AuthHeaderComponent } from '../../../components/auth-header/auth-header.component';
 
-import { PharmacyRegisterService } from '../../../core/pharmacy/register/services/pharmacy-register.service';
-import { PharmacyRegisterForm } from '../../../core/pharmacy/register/models/pharmacy-register-form.model';
+import { PharmacyRegisterService } from '../../../../core/pharmacy/register/services/pharmacy-register.service';
+import { PharmacyRegisterForm } from '../../../../core/pharmacy/register/models/pharmacy-register-form.model';
 
 @Component({
   selector: 'app-pharmacy-register',

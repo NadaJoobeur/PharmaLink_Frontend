@@ -12,9 +12,9 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   AssistantPermissionCode,
   CurrentUser,
-} from '../../../../core/auth/models/current-user.model';
-import { AuthService } from '../../../../core/auth/services/auth.service';
-import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
+} from '../../../../../core/auth/models/current-user.model';
+import { AuthService } from '../../../../../core/auth/services/auth.service';
+import { AuthStorageService } from '../../../../../core/auth/services/auth-storage.service';
 
 export type NavIcon =
   | 'dashboard'

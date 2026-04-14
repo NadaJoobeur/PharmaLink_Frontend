@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Notification, NotificationFilter } from '../../../models/notification.model';
-import { NotificationService } from '../../../services/notifications.service';
+import { Notification, NotificationFilter } from '../../../../models/notification.model';
+import { NotificationService } from '../../../../services/notifications.service';
 
 @Injectable()
 export class NotificationsFacade {
@@ -102,4 +102,3 @@ export class NotificationsFacade {
     });
   }
 }
-

@@ -9,8 +9,8 @@ import {
   XCircle
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { NotificationType, PatientNotification } from '../../../../core/patient/models/notification.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { NotificationType, PatientNotification } from '../../../../../core/patient/models/notification.model';
 
 interface NotificationUiConfig {
   readonly icon: typeof CheckCircle2;
@@ -50,4 +50,3 @@ export class PatientNotificationsPageComponent {
     }
   }
 }
-

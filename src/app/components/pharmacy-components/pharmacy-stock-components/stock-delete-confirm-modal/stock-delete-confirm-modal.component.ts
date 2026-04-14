@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../models/stock-alerts.model';
 
 @Component({
   selector: 'app-stock-delete-confirm-modal',

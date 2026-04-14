@@ -11,7 +11,7 @@ import {
   Phone
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { PharmacyMapComponent } from '../../../../shared/components/patient/pharmacy-map/pharmacy-map.component';
 
 @Component({
@@ -57,4 +57,3 @@ export class PatientPharmaciesPageComponent {
     });
   }
 }
-

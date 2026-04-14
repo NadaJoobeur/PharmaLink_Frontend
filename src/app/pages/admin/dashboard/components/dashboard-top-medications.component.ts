@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { TopMedication } from '../../../../core/admin/models/statistics.model';
+import { TopMedication } from '../../../../../core/admin/models/statistics.model';
 
 @Component({
   selector: 'app-dashboard-top-medications',

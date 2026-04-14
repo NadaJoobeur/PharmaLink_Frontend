@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { DatePipe } from '@angular/common';
 import { Eye, LucideAngularModule } from 'lucide-angular';
 
-import { ReservationStatus } from '../../../../models/reservation.model';
+import { ReservationStatus } from '../../../../../models/reservation.model';
 import { getStatusLabel } from '../../../../utils/reservation.utils';
-import { AdminReservationRecord } from '../../../../core/admin/models/reservation-management.model';
+import { AdminReservationRecord } from '../../../../../core/admin/models/reservation-management.model';
 import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 
 interface StatusBadgeStyle {

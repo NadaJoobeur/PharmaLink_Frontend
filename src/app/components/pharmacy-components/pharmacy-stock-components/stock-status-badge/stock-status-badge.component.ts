@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
-import { StockLevel } from '../../../../models/stock-alerts.model';
+import { StockLevel } from '../../../../../models/stock-alerts.model';
 
 @Component({
   selector: 'app-stock-status-badge',

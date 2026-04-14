@@ -2,11 +2,11 @@ import {
   ChangeDetectionStrategy, Component, OnInit,
   computed, inject, signal
 } from '@angular/core';
-import { PageTitleService } from '../../../services/page-title.service';
-import { ReservationService } from '../../../services/reservation.service';
-import { StockService } from '../../../services/stock.service';
-import { Reservation, ReservationStatus } from '../../../models/reservation.model';
-import { StockAlertItem } from '../../../models/stock-alerts.model';
+import { PageTitleService } from '../../../../services/page-title.service';
+import { ReservationService } from '../../../../services/reservation.service';
+import { StockService } from '../../../../services/stock.service';
+import { Reservation, ReservationStatus } from '../../../../models/reservation.model';
+import { StockAlertItem } from '../../../../models/stock-alerts.model';
 
 import { DashboardHeaderComponent } from '../../../components/pharmacy-components/pharmacy-dashboard-components/dashboard-header/dashboard-header.component';
 import { DashboardReservationListComponent } from '../../../components/pharmacy-components/pharmacy-dashboard-components/dashboard-reservation-list/dashboard-reservation-list.component';

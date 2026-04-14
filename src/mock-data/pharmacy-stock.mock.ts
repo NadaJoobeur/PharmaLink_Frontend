@@ -1,8 +1,8 @@
-import { MedFormValue } from '../models/med-form.model';
+﻿import { MedFormValue } from '../models/med-form.model';
 
 /**
- * Donnée brute mockée côté front.
- * Pas de stockLevel ici : il sera calculé dans StockService.
+ * DonnÃ©e brute mockÃ©e cÃ´tÃ© front.
+ * Pas de stockLevel ici : il sera calculÃ© dans StockService.
  */
 export type StockMedicationMock = MedFormValue & {
   id: string;
@@ -12,9 +12,9 @@ export const MOCK_MEDICATIONS: StockMedicationMock[] = [
   {
     id: 'med-1',
     name: 'Doliprane',
-    dci: 'Paracétamol',
+    dci: 'ParacÃ©tamol',
     dosage: '500 mg',
-    forme: 'Comprimé',
+    forme: 'ComprimÃ©',
     laboratoire: 'Sanofi',
     quantity: 120,
     threshold: 20,
@@ -25,7 +25,7 @@ export const MOCK_MEDICATIONS: StockMedicationMock[] = [
     name: 'Augmentin',
     dci: 'Amoxicilline + Acide clavulanique',
     dosage: '1 g',
-    forme: 'Comprimé',
+    forme: 'ComprimÃ©',
     laboratoire: 'GSK',
     quantity: 8,
     threshold: 15,
@@ -56,9 +56,9 @@ export const MOCK_MEDICATIONS: StockMedicationMock[] = [
   {
     id: 'med-5',
     name: 'Efferalgan',
-    dci: 'Paracétamol',
+    dci: 'ParacÃ©tamol',
     dosage: '1 g',
-    forme: 'Comprimé effervescent',
+    forme: 'ComprimÃ© effervescent',
     laboratoire: 'UPSA',
     quantity: 14,
     threshold: 15,
@@ -69,7 +69,7 @@ export const MOCK_MEDICATIONS: StockMedicationMock[] = [
     name: 'Aerius',
     dci: 'Desloratadine',
     dosage: '5 mg',
-    forme: 'Comprimé',
+    forme: 'ComprimÃ©',
     laboratoire: 'Organon',
     quantity: 32,
     threshold: 10,
@@ -78,9 +78,9 @@ export const MOCK_MEDICATIONS: StockMedicationMock[] = [
   {
     id: 'med-7',
     name: 'Flagyl',
-    dci: 'Métronidazole',
+    dci: 'MÃ©tronidazole',
     dosage: '500 mg',
-    forme: 'Comprimé',
+    forme: 'ComprimÃ©',
     laboratoire: 'Sanofi',
     quantity: 5,
     threshold: 10,

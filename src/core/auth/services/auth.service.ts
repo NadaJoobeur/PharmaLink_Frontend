@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AdminLoginRequest } from '../../auth/models/admin-login-request.model';
-import { TotpVerifyRequest } from '../../auth/models/totp-verify-request.model';
-import { AdminLoginResponse } from '../../auth/models/admin-login-response.model';
+import { AdminLoginRequest } from '../models/admin-login-request.model';
+import { TotpVerifyRequest } from '../models/totp-verify-request.model';
+import { AdminLoginResponse } from '../models/admin-login-response.model';
 import { ActivationRequest } from '../models/activation-request.model';
 import { ActivationResponse } from '../models/activation-response.model';
 import { AuthStorageService } from './auth-storage.service';

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { LucideAngularModule, Pencil, ToggleLeft, ToggleRight, Trash2 } from 'lucide-angular';
 
-import { AppUser } from '../../../../core/admin/models/user.model';
-import { USER_ROLE_LABELS } from '../../../../core/admin/models/user-management.model';
+import { AppUser } from '../../../../../core/admin/models/user.model';
+import { USER_ROLE_LABELS } from '../../../../../core/admin/models/user-management.model';
 
 @Component({
   selector: 'app-user-mobile-list',

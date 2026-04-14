@@ -6,7 +6,7 @@ import {
   AdminMedication,
   AdminMedicationStockLevel,
   ADMIN_MEDICATION_STOCK_LABELS
-} from '../../../../core/admin/models/medication-management.model';
+} from '../../../../../core/admin/models/medication-management.model';
 import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 
 interface StatusBadgeStyle {

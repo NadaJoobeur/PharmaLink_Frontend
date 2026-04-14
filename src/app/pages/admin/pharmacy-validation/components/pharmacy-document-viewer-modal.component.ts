@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CheckCircle2, FileText, LucideAngularModule, X } from 'lucide-angular';
 
-import { PHARMACY_DOCUMENT_INFO } from '../../../../core/admin/constants/pharmacy-validation.constants';
-import { PharmacyDocumentViewerState } from '../../../../core/admin/models/pharmacy-validation.model';
-import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { PHARMACY_DOCUMENT_INFO } from '../../../../../core/admin/constants/pharmacy-validation.constants';
+import { PharmacyDocumentViewerState } from '../../../../../core/admin/models/pharmacy-validation.model';
+import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 
 @Component({
   selector: 'app-pharmacy-document-viewer-modal',

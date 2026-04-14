@@ -2,8 +2,8 @@ import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Building2, Eye, LucideAngularModule } from 'lucide-angular';
 
-import { PHARMACY_STATUS_LABELS, PHARMACY_STATUS_STYLES } from '../../../../core/admin/constants/admin-status.constants';
-import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { PHARMACY_STATUS_LABELS, PHARMACY_STATUS_STYLES } from '../../../../../core/admin/constants/admin-status.constants';
+import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 import { FormatDatePipe } from '../../../../shared/pipes/format-date.pipe';
 
 // Ce fichier affiche la liste admin des pharmacies en desktop et mobile.

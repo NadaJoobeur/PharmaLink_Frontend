@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { PatientShellFacade } from '../../../core/patient/facades/patient-shell.facade';
+import { PatientShellFacade } from '../../../../core/patient/facades/patient-shell.facade';
 import { PatientMobileHeaderComponent } from './components/patient-mobile-header.component';
 import { PatientSidebarComponent } from './components/patient-sidebar.component';
 
@@ -38,4 +38,3 @@ export class PatientShellComponent {
     this.facade.logout();
   }
 }
-

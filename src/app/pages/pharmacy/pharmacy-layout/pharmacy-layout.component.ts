@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../../../components/pharmacy-components/pharmacy-layout/sidebar/sidebar.component';
 import { TopbarComponent } from '../../../components/pharmacy-components/pharmacy-layout/topbar/topbar.component';
-import { PageTitleService } from '../../../services/page-title.service';
+import { PageTitleService } from '../../../../services/page-title.service';
 
 @Component({
   selector: 'app-pharmacy-layout',
@@ -39,4 +39,3 @@ export class PharmacyLayoutComponent {
     return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
   }
 }
-

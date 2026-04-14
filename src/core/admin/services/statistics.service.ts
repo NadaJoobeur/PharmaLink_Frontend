@@ -21,15 +21,15 @@ export interface StatisticsData {
   readonly reservationWeeklyStats: ReadonlyArray<ReservationStatPoint>;
 }
 
-// Ce fichier prépare les données de la page statistiques admin.
-// Il agrège les données utiles aux cartes et aux graphiques.
+// Ce fichier prÃ©pare les donnÃ©es de la page statistiques admin.
+// Il agrÃ¨ge les donnÃ©es utiles aux cartes et aux graphiques.
 @Injectable({ providedIn: 'root' })
 export class StatisticsService {
   private readonly statsRepository = inject(StatisticsRepository);
   private readonly dashboardRepository = inject(AdminDashboardRepository);
 
-  // Cette méthode charge toutes les données nécessaires aux statistiques.
-  // Elle considère maintenant qu'une pharmacie active porte le statut ACTIVE.
+  // Cette mÃ©thode charge toutes les donnÃ©es nÃ©cessaires aux statistiques.
+  // Elle considÃ¨re maintenant qu'une pharmacie active porte le statut ACTIVE.
   getStatisticsData(): Observable<StatisticsData> {
     return combineLatest([
       this.dashboardRepository.getPharmacies(),

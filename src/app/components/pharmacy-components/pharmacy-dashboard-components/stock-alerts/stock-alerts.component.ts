@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../models/stock-alerts.model';
 import { StockStatusBadgeComponent } from '../../pharmacy-stock-components/stock-status-badge/stock-status-badge.component';
 
 @Component({

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StockFilter } from '../../../../models/stock-alerts.model';
+import { StockFilter } from '../../../../../models/stock-alerts.model';
 
 interface StockFilterCounts {
   all: number;

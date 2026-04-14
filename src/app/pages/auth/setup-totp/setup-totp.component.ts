@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth/services/auth.service';
+import { AuthService } from '../../../../core/auth/services/auth.service';
 import { BrandingPanelComponent } from '../../../components/branding-panel/branding-panel.component';
 import * as QRCode from 'qrcode';
 

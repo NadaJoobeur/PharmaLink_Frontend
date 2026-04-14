@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { LucideAngularModule, Search } from 'lucide-angular';
 
-import { SelectableFilterOption } from '../../../../core/admin/models/admin-ui.model';
+import { SelectableFilterOption } from '../../../../../core/admin/models/admin-ui.model';
 
 @Component({
   selector: 'app-admin-search-filter-bar',

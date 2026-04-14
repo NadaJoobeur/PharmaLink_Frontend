@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { ChevronDown, LucideAngularModule, User } from 'lucide-angular';
 
-import { AdminShellProfile } from '../../../../core/admin/models/admin-shell.model';
+import { AdminShellProfile } from '../../../../../core/admin/models/admin-shell.model';
 
 @Component({
   selector: 'app-admin-topbar',

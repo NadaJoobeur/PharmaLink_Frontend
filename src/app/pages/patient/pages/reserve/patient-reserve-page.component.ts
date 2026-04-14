@@ -26,8 +26,8 @@ import {
 import { map } from 'rxjs';
 import { firstValueFrom, timer } from 'rxjs';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { ReservationMedication } from '../../../../core/patient/models/reservation.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { ReservationMedication } from '../../../../../core/patient/models/reservation.model';
 
 @Component({
   selector: 'app-patient-reserve-page',
@@ -210,4 +210,3 @@ export class PatientReservePageComponent {
     return state.medicationIds.filter((value): value is string => typeof value === 'string');
   }
 }
-

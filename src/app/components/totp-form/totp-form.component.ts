@@ -10,8 +10,8 @@ import {
   ElementRef
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../core/auth/services/auth.service';
-import { AdminLoginResponse } from '../../core/auth/models/admin-login-response.model';
+import { AuthService } from '../../../core/auth/services/auth.service';
+import { AdminLoginResponse } from '../../../core/auth/models/admin-login-response.model';
 
 @Component({
   selector: 'app-totp-form',

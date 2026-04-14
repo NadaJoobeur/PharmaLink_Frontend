@@ -6,7 +6,7 @@ import {
   AdminReclamation,
   AdminReclamationResponsePayload,
   ReclamationStatus
-} from '../../../../core/admin/models/reclamation-management.model';
+} from '../../../../../core/admin/models/reclamation-management.model';
 
 @Component({
   selector: 'app-reclamation-response-modal',

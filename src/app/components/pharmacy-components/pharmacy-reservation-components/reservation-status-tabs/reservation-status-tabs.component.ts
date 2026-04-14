@@ -8,7 +8,7 @@ import {
 import {
   ReservationStatus,
   ReservationStatusTab
-} from '../../../../models/reservation-status-tabs.model';
+} from '../../../../../models/reservation-status-tabs.model';
 import { CommonModule } from '@angular/common';
 
 @Component({

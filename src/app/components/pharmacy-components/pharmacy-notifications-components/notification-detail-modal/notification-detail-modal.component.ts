@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Notification, NotificationType } from '../../../../models/notification.model';
+import { Notification, NotificationType } from '../../../../../models/notification.model';
 
 @Component({
   selector: 'app-notification-detail-modal',

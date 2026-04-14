@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { CheckCircle2, ChevronRight, Clock, LucideAngularModule, MapPin, Phone, X } from 'lucide-angular';
 
-import { Medication } from '../../../../core/patient/models/medication.model';
-import { Pharmacy } from '../../../../core/patient/models/pharmacy.model';
+import { Medication } from '../../../../../core/patient/models/medication.model';
+import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
 
 @Component({
   selector: 'app-pharmacy-map',

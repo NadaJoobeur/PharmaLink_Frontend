@@ -1,4 +1,5 @@
 {
+    "typescript.updateImportsOnFileMove.enabled": "always",
     "workbench.colorCustomizations": {
         "activityBar.activeBackground": "#fbed80",
         "activityBar.background": "#fbed80",

@@ -4,8 +4,8 @@ import {
   ADMIN_MEDICATION_FILTER_OPTIONS,
   AdminMedicationFilter,
   AdminMedicationPayload
-} from '../../../core/admin/models/medication-management.model';
-import { MedicationManagementFacade } from '../../../core/admin/facades/medication-management.facade';
+} from '../../../../core/admin/models/medication-management.model';
+import { MedicationManagementFacade } from '../../../../core/admin/facades/medication-management.facade';
 import { AdminConfirmModalComponent } from '../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';

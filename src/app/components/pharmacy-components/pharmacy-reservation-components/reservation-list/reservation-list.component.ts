@@ -5,7 +5,7 @@ import {
   inject
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Reservation } from '../../../../models/reservation.model';
+import { Reservation } from '../../../../../models/reservation.model';
 import {
   getInitials,
   getStatusColor,
@@ -53,4 +53,3 @@ export class ReservationListComponent {
     return timeAgo(isoDate);
   }
 }
-

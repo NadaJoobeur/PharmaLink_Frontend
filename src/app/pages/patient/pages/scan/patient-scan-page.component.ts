@@ -17,8 +17,8 @@ import {
   X
 } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
-import { ScanResult, ScanStep } from '../../../../core/patient/models/scan.model';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { ScanResult, ScanStep } from '../../../../../core/patient/models/scan.model';
 
 const SCAN_STEPS: ReadonlyArray<ScanStep> = ['capture', 'adjust', 'extract', 'validate'];
 
@@ -152,4 +152,3 @@ export class PatientScanPageComponent implements OnDestroy {
     }
   }
 }
-

@@ -11,8 +11,8 @@ import { firstValueFrom } from 'rxjs';
 import { AuthRecoveryShellComponent } from '../../../components/auth-recovery-shell/auth-recovery-shell.component';
 import { ResetPasswordFormComponent } from '../../../components/password-recovery/reset-password-form/reset-password-form.component';
 import { ResetPasswordSuccessComponent } from '../../../components/password-recovery/reset-password-success/reset-password-success.component';
-import { AuthService } from '../../../core/auth/services/auth.service';
-import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
+import { AuthService } from '../../../../core/auth/services/auth.service';
+import { PasswordFlowMode } from '../../../../core/auth/models/password-flow.model';
 import { ResetPasswordFacade } from './reset-password.facade';
 import { ResetPasswordPayload } from './reset-password.model';
 

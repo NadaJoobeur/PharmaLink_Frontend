@@ -9,8 +9,8 @@ import {
   Assistant,
   ALL_PERMISSIONS,
   Permission
-} from '../../../../core/pharmacy/assistants/models/assistant.model';
-import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
+} from '../../../../../core/pharmacy/assistants/models/assistant.model';
+import { AssistantFormValue } from '../../../../../core/pharmacy/assistants/models/assistant-form.model';
 
 interface AssistantForm {
   nom: FormControl<string>;

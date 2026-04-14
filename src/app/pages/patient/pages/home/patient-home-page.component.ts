@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router } from '@angular/router';
 import { Camera, ChevronRight, LucideAngularModule, Package, Search } from 'lucide-angular';
 
-import { PatientAppFacade } from '../../../../core/patient/facades/patient-app.facade';
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { StatusBadgeComponent } from '../../../../shared/components/patient/status-badge/status-badge.component';
 
 @Component({
@@ -46,4 +46,3 @@ export class PatientHomePageComponent {
     });
   }
 }
-

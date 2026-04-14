@@ -6,7 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PasswordFlowMode } from '../../../core/auth/models/password-flow.model';
+import { PasswordFlowMode } from '../../../../core/auth/models/password-flow.model';
 
 type ActivationTarget = 'pharmacien' | 'assistant';
 

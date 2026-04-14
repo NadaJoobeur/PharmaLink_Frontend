@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 import { Router } from '@angular/router';
 import { Chart, ChartData, ChartOptions } from 'chart.js';
 
-import { AdminDashboardFacade } from '../../../core/admin/facades/admin-dashboard.facade';
+import { AdminDashboardFacade } from '../../../../core/admin/facades/admin-dashboard.facade';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { DashboardKpiGridComponent } from './components/dashboard-kpi-grid.component';
 import { DashboardMonthlyChartComponent } from './components/dashboard-monthly-chart.component';

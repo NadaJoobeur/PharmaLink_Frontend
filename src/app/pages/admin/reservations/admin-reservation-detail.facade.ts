@@ -4,12 +4,12 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
-import { TimelineEvent } from '../../../models/timeline-event.model';
-import { ReservationStatus } from '../../../models/reservation.model';
-import { StockAlertItem } from '../../../models/stock-alerts.model';
-import { MedicationManagementService } from '../../../core/admin/services/medication-management.service';
-import { ReservationManagementService } from '../../../core/admin/services/reservation-management.service';
-import { AdminReservationRecord } from '../../../core/admin/models/reservation-management.model';
+import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { ReservationStatus } from '../../../../models/reservation.model';
+import { StockAlertItem } from '../../../../models/stock-alerts.model';
+import { MedicationManagementService } from '../../../../core/admin/services/medication-management.service';
+import { ReservationManagementService } from '../../../../core/admin/services/reservation-management.service';
+import { AdminReservationRecord } from '../../../../core/admin/models/reservation-management.model';
 
 @Injectable()
 export class AdminReservationDetailFacade {

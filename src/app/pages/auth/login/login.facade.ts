@@ -72,7 +72,7 @@ export class LoginFacade {
     this.router.navigate([AUTH_LOGIN_OTP_ROUTE]);
   }
 
-  // Enregistre l'utilisateur dans le format attendu par le sidebar.
+  // Enregistre l'utilisateur dans le format attendu par le shell.
   private storeCurrentUser(response: DirectLoginResponseDto): void {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
@@ -82,10 +82,18 @@ export class LoginFacade {
       permissions: Array.isArray(response.permissions)
         ? (response.permissions as AssistantPermissionCode[])
         : [],
+      pharmacyId:
+        typeof response.pharmacyId === 'number' ? response.pharmacyId : null,
+      pharmacyName:
+        typeof response.pharmacyName === 'string' &&
+        response.pharmacyName.trim().length > 0
+          ? response.pharmacyName
+          : null,
     };
 
     this.authStorage.setCurrentUser(currentUser);
   }
+
 
   private navigateByRole(role: UserRole): void {
     this.router.navigate([ROLE_ROUTE_MAP[role] ?? '/auth/login']);

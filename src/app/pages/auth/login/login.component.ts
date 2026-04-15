@@ -76,29 +76,33 @@ export class LoginComponent implements OnInit {
 
   // Cette méthode finalise la connexion d’un administrateur après validation du code TOTP.
   // Elle sauvegarde le token, enregistre l’utilisateur et redirige vers le dashboard admin.
-  onTotpSuccess(response: AdminLoginResponse): void {
-    this.authStorage.setToken(response.token);
+  // Cette methode finalise la connexion d'un administrateur apres validation du code TOTP.
+onTotpSuccess(response: AdminLoginResponse): void {
+  this.authStorage.setToken(response.token);
 
-    const currentUser: CurrentUser = {
-      email: response.email,
-      nom: response.nom,
-      prenom: response.prenom,
-      role: 'ADMIN',
-      permissions: [],
-    };
+  const currentUser: CurrentUser = {
+    email: response.email,
+    nom: response.nom,
+    prenom: response.prenom,
+    role: 'ADMIN',
+    permissions: [],
+    pharmacyId: null,
+    pharmacyName: null,
+  };
 
-    this.authStorage.setCurrentUser(currentUser);
+  this.authStorage.setCurrentUser(currentUser);
 
-    localStorage.setItem('admin', JSON.stringify({
-      email: response.email,
-      nom: response.nom,
-      prenom: response.prenom,
-      role: response.role
-    }));
+  localStorage.setItem('admin', JSON.stringify({
+    email: response.email,
+    nom: response.nom,
+    prenom: response.prenom,
+    role: response.role
+  }));
 
-    localStorage.removeItem('tempToken');
-    this.router.navigate(['/admin/dashboard']);
-  }
+  localStorage.removeItem('tempToken');
+  this.router.navigate(['/admin/dashboard']);
+}
+
 
   // Cette méthode affiche le message d’erreur remonté depuis un enfant ou une action de login.
   onError(message: string): void {
@@ -115,6 +119,7 @@ export class LoginComponent implements OnInit {
 
   // Cette méthode construit puis sauvegarde l’utilisateur courant dans le stockage local.
   // Elle normalise aussi les valeurs manquantes avec des valeurs par défaut.
+  // Cette methode construit puis sauvegarde l'utilisateur courant dans le stockage local.
   private storeCurrentUser(response: any): void {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
@@ -122,10 +127,18 @@ export class LoginComponent implements OnInit {
       prenom: response.prenom ?? '',
       role: (response.role ?? 'PATIENT') as UserRole,
       permissions: ((response.permissions ?? []) as string[]) as AssistantPermissionCode[],
+      pharmacyId:
+        typeof response.pharmacyId === 'number' ? response.pharmacyId : null,
+      pharmacyName:
+        typeof response.pharmacyName === 'string' &&
+        response.pharmacyName.trim().length > 0
+          ? response.pharmacyName
+          : null,
     };
 
     this.authStorage.setCurrentUser(currentUser);
   }
+
 
   // Cette méthode choisit la route selon le rôle de l’utilisateur connecté.
   // Si le rôle est inconnu, elle renvoie vers la page de login.

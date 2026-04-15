@@ -126,37 +126,10 @@ $sb-compact-w:     4rem;
   }
 }
 
-.sidebar__pharmacy {
-  margin-top: 0.85rem;
-  padding: 0.7rem 0.8rem;
-  border-radius: 0.55rem;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.sidebar__pharmacy-label {
-  display: block;
-  margin-bottom: 0.18rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: $sb-muted;
-}
-
-.sidebar__pharmacy-name {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: $sb-text-on;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .sidebar--compact:not(.sidebar--expanded) {
-  .sidebar__brand-name,
-  .sidebar__pharmacy {
+  .sidebar__brand-name
+  {
     display: none;
   }
 

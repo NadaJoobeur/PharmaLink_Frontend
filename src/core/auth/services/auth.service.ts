@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, finalize, of, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { AdminLoginRequest } from '../models/admin-login-request.model';
 import { TotpVerifyRequest } from '../models/totp-verify-request.model';
 import { AdminLoginResponse } from '../models/admin-login-response.model';
 import { ActivationRequest } from '../models/activation-request.model';
 import { ActivationResponse } from '../models/activation-response.model';
+import { CurrentUser } from '../models/current-user.model';
 import { AuthStorageService } from './auth-storage.service';
 
 export interface AdminTempLoginResponse {
@@ -17,6 +19,8 @@ export interface AdminTempLoginResponse {
   nom?: string;
   prenom?: string;
   permissions?: string[];
+  pharmacyId?: number | null;
+  pharmacyName?: string | null;
 }
 
 export interface QrCodePayload {
@@ -24,16 +28,22 @@ export interface QrCodePayload {
   totpSecret: string;
 }
 
+interface MessageResponse {
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
+// Centralise les appels auth et le rafraichissement du contexte utilisateur.
 export class AuthService {
-  private readonly adminBaseUrl = 'http://localhost:8080/api/admin';
-  private readonly authBaseUrl = 'http://localhost:8080/api/auth';
+  private readonly adminBaseUrl = `${environment.apiBaseUrl}/api/admin`;
+  private readonly authBaseUrl = `${environment.apiBaseUrl}/api/auth`;
 
   constructor(
     private http: HttpClient,
     private authStorage: AuthStorageService
   ) {}
 
+  // Envoie la requete de login standard.
   login(request: AdminLoginRequest): Observable<AdminTempLoginResponse> {
     return this.http.post<AdminTempLoginResponse>(
       `${this.authBaseUrl}/login`,
@@ -41,6 +51,7 @@ export class AuthService {
     );
   }
 
+  // Verifie le code TOTP admin.
   verifyTotp(request: TotpVerifyRequest): Observable<AdminLoginResponse> {
     return this.http.post<AdminLoginResponse>(
       `${this.adminBaseUrl}/verify-totp`,
@@ -48,6 +59,7 @@ export class AuthService {
     );
   }
 
+  // Charge le QR code pour la configuration TOTP.
   getQrCode(tempToken: string): Observable<QrCodePayload> {
     return this.http.post<QrCodePayload>(
       `${this.adminBaseUrl}/qr-code`,
@@ -55,6 +67,7 @@ export class AuthService {
     );
   }
 
+  // Active le compte pharmacien.
   activate(request: ActivationRequest): Observable<ActivationResponse> {
     return this.http.post<ActivationResponse>(
       `${this.authBaseUrl}/activate`,
@@ -62,6 +75,7 @@ export class AuthService {
     );
   }
 
+  // Active le compte assistant.
   activateAssistant(request: ActivationRequest): Observable<ActivationResponse> {
     return this.http.post<ActivationResponse>(
       `${this.authBaseUrl}/assistants/activate`,
@@ -69,10 +83,37 @@ export class AuthService {
     );
   }
 
-  logout(): void {
-    this.authStorage.clearAuth();
+  // Recharge le contexte utilisateur courant depuis le backend.
+  refreshCurrentUser(): void {
+    if (!this.authStorage.getToken()) {
+      return;
+    }
+
+    this.http
+      .get<CurrentUser>(`${this.authBaseUrl}/me`)
+      .pipe(
+        tap((user) => {
+          this.authStorage.setCurrentUser(user);
+        }),
+        catchError(() => of(null))
+      )
+      .subscribe();
   }
 
+  // Informe le backend puis vide le stockage local.
+  logout(): void {
+    this.http
+      .post<MessageResponse>(`${this.authBaseUrl}/logout`, {})
+      .pipe(
+        catchError(() => of(null)),
+        finalize(() => {
+          this.authStorage.clearAuth();
+        })
+      )
+      .subscribe();
+  }
+
+  // Indique si un token est present.
   isLoggedIn(): boolean {
     return !!this.authStorage.getToken();
   }

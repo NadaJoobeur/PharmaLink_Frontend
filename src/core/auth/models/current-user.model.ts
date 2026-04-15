@@ -11,4 +11,6 @@ export interface CurrentUser {
   nom: string;
   prenom: string;
   permissions: AssistantPermissionCode[];
+  pharmacyId: number | null;
+  pharmacyName: string | null;
 }

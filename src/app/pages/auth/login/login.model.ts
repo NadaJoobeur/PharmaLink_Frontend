@@ -28,6 +28,8 @@ export interface DirectLoginResponseDto {
   prenom: string;
   email: string;
   permissions?: string[];
+  pharmacyId?: number | null;
+  pharmacyName?: string | null;
 }
 
 export interface AdminTempLoginResponseDto {
@@ -38,6 +40,8 @@ export interface AdminTempLoginResponseDto {
   email?: string;
   nom?: string;
   prenom?: string;
+  pharmacyId?: number | null;
+  pharmacyName?: string | null;
 }
 
 export type LoginApiResponseDto = DirectLoginResponseDto | AdminTempLoginResponseDto;

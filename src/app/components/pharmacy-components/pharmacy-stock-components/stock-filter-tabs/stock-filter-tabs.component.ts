@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StockFilter } from '../../../../../models/stock-alerts.model';
+import { StockFilter } from '../../../../../core/pharmacy/stock/models/stock.model';
 
+// Onglets de filtrage des niveaux de stock.
 interface StockFilterCounts {
   all: number;
   disponible: number;
@@ -9,6 +10,7 @@ interface StockFilterCounts {
   rupture: number;
 }
 
+// Composant affichant les onglets de filtre de stock avec leurs compteurs.
 @Component({
   selector: 'app-stock-filter-tabs',
   standalone: true,
@@ -35,14 +37,17 @@ export class StockFilterTabsComponent {
     { key: 'rupture', label: 'Rupture' }
   ];
 
+  // Emet le filtre selectionne.
   selectFilter(filter: StockFilter): void {
     this.filterChange.emit(filter);
   }
 
+  // Retourne le compteur correspondant au filtre.
   getCount(filter: StockFilter): number {
     return this.counts()[filter];
   }
 
+  // Indique si un filtre est actuellement actif.
   isActive(filter: StockFilter): boolean {
     return this.activeFilter() === filter;
   }

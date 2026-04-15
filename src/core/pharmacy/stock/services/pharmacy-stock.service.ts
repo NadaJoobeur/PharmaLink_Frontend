@@ -1,0 +1,249 @@
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, defer, map, throwError } from 'rxjs';
+
+import { environment } from '../../../../environments/environment';
+import { AuthStorageService } from '../../../auth/services/auth-storage.service';
+import { StockFormValue } from '../models/stock-form.model';
+import {
+  BackendFormeGalenique,
+  StockAlertItem,
+  StockCreateRequestDto,
+  StockLevel,
+  StockResponseDto,
+  StockUpdateRequestDto,
+} from '../models/stock.model';
+
+// Service branchant le stock pharmacie sur les endpoints backend.
+@Injectable({ providedIn: 'root' })
+export class PharmacyStockService {
+  private readonly http = inject(HttpClient);
+  private readonly authStorage = inject(AuthStorageService);
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/pharmacies`;
+
+  // Charge tous les stocks de la pharmacie connectee.
+  getAll(search?: string): Observable<StockAlertItem[]> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+      const params =
+        search && search.trim().length > 0
+          ? new HttpParams().set('search', search.trim())
+          : undefined;
+
+      return this.http
+        .get<StockResponseDto[]>(`${this.baseUrl}/${pharmacieId}/stocks`, { params })
+        .pipe(
+          map((items) => items.map((item) => this.toStockAlertItem(item))),
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger le stock.')))
+          )
+        );
+    });
+  }
+
+  // Charge uniquement les stocks en alerte de la pharmacie connectee.
+  getAlerts(): Observable<StockAlertItem[]> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+
+      return this.http
+        .get<StockResponseDto[]>(`${this.baseUrl}/${pharmacieId}/stocks/alerts`)
+        .pipe(
+          map((items) => items.map((item) => this.toStockAlertItem(item))),
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger les alertes stock.')))
+          )
+        );
+    });
+  }
+
+  // Cree un nouveau stock pour la pharmacie connectee.
+  create(payload: StockFormValue): Observable<StockAlertItem> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+
+      return this.http
+        .post<StockResponseDto>(
+          `${this.baseUrl}/${pharmacieId}/stocks`,
+          this.toCreateRequestDto(payload)
+        )
+        .pipe(
+          map((item) => this.toStockAlertItem(item)),
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible d ajouter le medicament.')))
+          )
+        );
+    });
+  }
+
+  // Met a jour uniquement les champs locaux du stock existant.
+  update(stockId: string, payload: StockFormValue): Observable<StockAlertItem> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+
+      return this.http
+        .put<StockResponseDto>(
+          `${this.baseUrl}/${pharmacieId}/stocks/${stockId}`,
+          this.toUpdateRequestDto(payload)
+        )
+        .pipe(
+          map((item) => this.toStockAlertItem(item)),
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de modifier le stock.')))
+          )
+        );
+    });
+  }
+
+  // Supprime un stock existant de la pharmacie connectee.
+  delete(stockId: string): Observable<void> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+
+      return this.http
+        .delete<void>(`${this.baseUrl}/${pharmacieId}/stocks/${stockId}`)
+        .pipe(
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le medicament.')))
+          )
+        );
+    });
+  }
+
+  // Convertit le formulaire UI en payload backend de creation.
+  private toCreateRequestDto(payload: StockFormValue): StockCreateRequestDto {
+    return {
+      nomCommercial: payload.name.trim(),
+      dci: payload.dci.trim(),
+      dosage: payload.dosage.trim(),
+      forme: this.toBackendForme(payload.forme),
+      laboratoire: payload.laboratoire.trim(),
+      quantite: Math.max(0, Number(payload.quantity) || 0),
+      prixVente: Math.max(0, Number(payload.price) || 0),
+      seuilAlerte: Math.max(0, Number(payload.threshold) || 0),
+    };
+  }
+
+  // Convertit le formulaire UI en payload backend de mise a jour du stock.
+  private toUpdateRequestDto(payload: StockFormValue): StockUpdateRequestDto {
+    return {
+      quantite: Math.max(0, Number(payload.quantity) || 0),
+      prixVente: Math.max(0, Number(payload.price) || 0),
+      seuilAlerte: Math.max(0, Number(payload.threshold) || 0),
+    };
+  }
+
+  // Convertit la reponse backend en modele UI.
+  private toStockAlertItem(response: StockResponseDto): StockAlertItem {
+    return {
+      id: String(response.stockId),
+      medicamentId: String(response.medicamentId),
+      pharmacieId: String(response.pharmacieId),
+      name: response.nomCommercial,
+      dci: response.dci,
+      dosage: response.dosage,
+      forme: this.toFrontendForme(response.forme),
+      laboratoire: response.laboratoire,
+      quantity: response.quantite,
+      threshold: response.seuilAlerte,
+      price: Number(response.prixVente),
+      stockLevel: this.computeStockLevel(response.quantite, response.seuilAlerte),
+      updatedAt: response.dateMaj,
+    };
+  }
+
+  // Calcule le niveau de stock pour l affichage UI.
+  private computeStockLevel(quantity: number, threshold: number): StockLevel {
+    if (quantity === 0) {
+      return 'rupture';
+    }
+
+    if (quantity < threshold) {
+      return 'faible';
+    }
+
+    return 'disponible';
+  }
+
+  // Retourne l identifiant de la pharmacie connectee.
+  private getRequiredPharmacyId(): number {
+    const pharmacyId = this.authStorage.getCurrentUser()?.pharmacyId;
+
+    if (pharmacyId == null) {
+      throw new Error('Aucune pharmacie n est rattachee au compte connecte.');
+    }
+
+    return pharmacyId;
+  }
+
+  // Convertit une forme libre UI vers l enum backend.
+  private toBackendForme(value: string): BackendFormeGalenique {
+    const normalized = this.normalizeText(value);
+
+    const mapping: Record<string, BackendFormeGalenique> = {
+      COMPRIME: 'COMPRIME',
+      GELULE: 'GELULE',
+      POUDRE: 'POUDRE',
+      SIROP: 'SIROP',
+      INJECTABLE: 'INJECTABLE',
+      POMMADE: 'POMMADE',
+      SUPPOSITOIRE: 'SUPPOSITOIRE',
+    };
+
+    const forme = mapping[normalized];
+
+    if (!forme) {
+      throw new Error('La forme galenique saisie est invalide.');
+    }
+
+    return forme;
+  }
+
+  // Convertit l enum backend en libelle UI.
+  private toFrontendForme(value: BackendFormeGalenique): string {
+    const mapping: Record<BackendFormeGalenique, string> = {
+      COMPRIME: 'Comprime',
+      GELULE: 'Gelule',
+      POUDRE: 'Poudre',
+      SIROP: 'Sirop',
+      INJECTABLE: 'Injectable',
+      POMMADE: 'Pommade',
+      SUPPOSITOIRE: 'Suppositoire',
+    };
+
+    return mapping[value];
+  }
+
+  // Normalise une valeur texte pour les comparaisons internes.
+  private normalizeText(value: string): string {
+    return value
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase();
+  }
+
+  // Convertit une erreur HTTP en message exploitable par l interface.
+  private toErrorMessage(error: HttpErrorResponse, fallback: string): string {
+    if (error.status === 0) {
+      return 'Impossible de joindre le serveur.';
+    }
+
+    const backendError = error.error as { message?: string } | string | null;
+
+    if (typeof backendError === 'string' && backendError.trim().length > 0) {
+      return backendError;
+    }
+
+    if (
+      backendError &&
+      typeof backendError === 'object' &&
+      backendError.message &&
+      backendError.message.trim().length > 0
+    ) {
+      return backendError.message;
+    }
+
+    return fallback;
+  }
+}

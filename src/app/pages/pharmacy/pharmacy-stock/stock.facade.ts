@@ -1,18 +1,17 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { StockService } from '../../../../services/stock.service';
+import { StockFormValue } from '../../../../core/pharmacy/stock/models/stock-form.model';
 import {
   StockAlertItem,
   StockFilter
-} from '../../../../models/stock-alerts.model';
-import { MedFormValue } from '../../../../models/med-form.model';
+} from '../../../../core/pharmacy/stock/models/stock.model';
+import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
 
+// Facade gerant l etat et les actions de la page stock pharmacie.
 @Injectable()
 export class StockFacade {
-  private readonly stockService = inject(StockService);
+  private readonly stockService = inject(PharmacyStockService);
+  private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // ----------------------------
-  // State
-  // ----------------------------
   readonly medications = signal<StockAlertItem[]>([]);
   readonly searchTerm = signal<string>('');
   readonly activeFilter = signal<StockFilter>('all');
@@ -25,10 +24,10 @@ export class StockFacade {
 
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
+  readonly feedbackMessage = signal<string | null>(null);
+  readonly feedbackTone = signal<'success' | 'danger'>('success');
 
-  // ----------------------------
-  // Computed
-  // ----------------------------
+  // Calcule les compteurs affiches dans les filtres de stock.
   readonly stockCounts = computed(() => {
     const items = this.medications();
 
@@ -40,6 +39,7 @@ export class StockFacade {
     };
   });
 
+  // Filtre la liste selon la recherche et le niveau de stock selectionne.
   readonly filteredMedications = computed(() => {
     const items = this.medications();
     const term = this.searchTerm().trim().toLowerCase();
@@ -61,14 +61,13 @@ export class StockFacade {
     });
   });
 
+  // Indique si la liste contient au moins une alerte de stock.
   readonly hasAlerts = computed(() => {
     const counts = this.stockCounts();
     return counts.faible > 0 || counts.rupture > 0;
   });
 
-  // ----------------------------
-  // Data loading
-  // ----------------------------
+  // Charge tous les stocks de la pharmacie connectee.
   loadAll(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -78,67 +77,67 @@ export class StockFacade {
         this.medications.set(items);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Impossible de charger les médicaments.');
+      error: (error: unknown) => {
+        this.error.set(this.toUiError(error, 'Impossible de charger les medicaments.'));
         this.loading.set(false);
       }
     });
   }
 
+  // Recharge la liste complete du stock.
   refresh(): void {
     this.loadAll();
   }
 
-  // ----------------------------
-  // Search / filter actions
-  // ----------------------------
+  // Met a jour le terme de recherche saisi par l utilisateur.
   setSearchTerm(term: string): void {
     this.searchTerm.set(term);
   }
 
+  // Met a jour le filtre actif de la liste.
   setFilter(filter: StockFilter): void {
     this.activeFilter.set(filter);
   }
 
+  // Reinitialise tous les filtres de la page.
   resetFilters(): void {
     this.searchTerm.set('');
     this.activeFilter.set('all');
   }
 
-  // ----------------------------
-  // Detail modal actions
-  // ----------------------------
+  // Ouvre le modal de detail pour le medicament selectionne.
   openDetail(item: StockAlertItem): void {
     this.selectedMedication.set(item);
     this.showDetailModal.set(true);
   }
 
+  // Ferme le modal de detail.
   closeDetail(): void {
     this.showDetailModal.set(false);
   }
 
-  // ----------------------------
-  // Form modal actions
-  // ----------------------------
+  // Ouvre le modal d ajout de stock.
   openAdd(): void {
     this.selectedMedication.set(null);
     this.isNew.set(true);
     this.showFormModal.set(true);
   }
 
+  // Ouvre le modal de modification pour le stock selectionne.
   openEdit(item: StockAlertItem): void {
     this.selectedMedication.set(item);
     this.isNew.set(false);
-
     this.showDetailModal.set(false);
     this.showDeleteModal.set(false);
     this.showFormModal.set(true);
   }
 
+  // Ferme le modal de formulaire.
   closeForm(): void {
     this.showFormModal.set(false);
   }
 
+  // Ouvre le modal de suppression pour le stock selectionne.
   openDelete(item: StockAlertItem): void {
     this.selectedMedication.set(item);
     this.showDetailModal.set(false);
@@ -146,14 +145,13 @@ export class StockFacade {
     this.showDeleteModal.set(true);
   }
 
+  // Ferme le modal de suppression.
   closeDelete(): void {
     this.showDeleteModal.set(false);
   }
 
-  // ----------------------------
-  // Save actions
-  // ----------------------------
-  save(payload: MedFormValue): void {
+  // Cree ou met a jour un stock selon le mode courant du formulaire.
+  save(payload: StockFormValue): void {
     this.loading.set(true);
     this.error.set(null);
 
@@ -164,9 +162,10 @@ export class StockFacade {
           this.showFormModal.set(false);
           this.selectedMedication.set(createdItem);
           this.loading.set(false);
+          this.showFeedback('Le nouveau stock a ete enregistre avec succes.', 'success');
         },
-        error: () => {
-          this.error.set('Impossible d’ajouter le médicament.');
+        error: (error: unknown) => {
+          this.error.set(this.toUiError(error, 'Impossible d ajouter le medicament.'));
           this.loading.set(false);
         }
       });
@@ -177,7 +176,7 @@ export class StockFacade {
     const selected = this.selectedMedication();
 
     if (!selected) {
-      this.error.set('Aucun médicament sélectionné pour la modification.');
+      this.error.set('Aucun medicament selectionne pour la modification.');
       this.loading.set(false);
       return;
     }
@@ -187,26 +186,24 @@ export class StockFacade {
         this.medications.update((items) =>
           items.map((item) => (item.id === updatedItem.id ? updatedItem : item))
         );
-
         this.selectedMedication.set(updatedItem);
         this.showFormModal.set(false);
         this.loading.set(false);
+        this.showFeedback(`Le stock de ${updatedItem.name} a ete modifie avec succes.`, 'success');
       },
-      error: () => {
-        this.error.set('Impossible de modifier le médicament.');
+      error: (error: unknown) => {
+        this.error.set(this.toUiError(error, 'Impossible de modifier le stock.'));
         this.loading.set(false);
       }
     });
   }
 
-  // ----------------------------
-  // Optional future action
-  // ----------------------------
+  // Supprime le stock selectionne puis met a jour la liste locale.
   deleteSelected(): void {
     const selected = this.selectedMedication();
 
     if (!selected) {
-      this.error.set('Aucun médicament sélectionné pour la suppression.');
+      this.error.set('Aucun medicament selectionne pour la suppression.');
       return;
     }
 
@@ -215,6 +212,8 @@ export class StockFacade {
 
     this.stockService.delete(selected.id).subscribe({
       next: () => {
+        const deletedName = selected.name;
+
         this.medications.update((items) =>
           items.filter((item) => item.id !== selected.id)
         );
@@ -224,11 +223,40 @@ export class StockFacade {
         this.showFormModal.set(false);
         this.showDeleteModal.set(false);
         this.loading.set(false);
+        this.showFeedback(`Le stock de ${deletedName} a ete supprime avec succes.`, 'danger');
       },
-      error: () => {
-        this.error.set('Impossible de supprimer le médicament.');
+      error: (error: unknown) => {
+        this.error.set(this.toUiError(error, 'Impossible de supprimer le stock.'));
         this.loading.set(false);
       }
     });
+  }
+
+  // Ferme manuellement le popup de feedback.
+  clearFeedback(): void {
+    this.feedbackMessage.set(null);
+
+    if (this.feedbackTimer) {
+      clearTimeout(this.feedbackTimer);
+      this.feedbackTimer = null;
+    }
+  }
+
+  // Affiche un popup de feedback pendant quelques secondes.
+  private showFeedback(message: string, tone: 'success' | 'danger'): void {
+    this.clearFeedback();
+    this.feedbackTone.set(tone);
+    this.feedbackMessage.set(message);
+    this.feedbackTimer = setTimeout(() => {
+      this.feedbackMessage.set(null);
+      this.feedbackTimer = null;
+    }, 3200);
+  }
+
+  // Convertit une erreur inconnue en message affichable par l interface.
+  private toUiError(error: unknown, fallback: string): string {
+    return error instanceof Error && error.message.trim().length > 0
+      ? error.message
+      : fallback;
   }
 }

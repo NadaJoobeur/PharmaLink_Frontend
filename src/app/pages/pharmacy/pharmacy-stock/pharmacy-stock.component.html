@@ -1,10 +1,36 @@
 <div class="stock-page">
 
-  <!-- Header -->
+  @if (facade.feedbackMessage(); as feedbackMessage) {
+    <div
+      class="stock-page__toast"
+      [class.stock-page__toast--success]="facade.feedbackTone() === 'success'"
+      [class.stock-page__toast--danger]="facade.feedbackTone() === 'danger'"
+      role="alert"
+      aria-live="assertive"
+    >
+      <div class="stock-page__toast-content">
+        <span class="stock-page__toast-text">{{ feedbackMessage }}</span>
+        <button
+          type="button"
+          class="stock-page__toast-close"
+          aria-label="Fermer"
+          (click)="facade.clearFeedback()"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+
   <div class="stock-page__header">
     <div>
-      <h1 class="stock-page__title">Stock médicaments</h1>
-      <p class="stock-page__subtitle">Gérez votre inventaire de médicaments</p>
+      <h1 class="stock-page__title">Stock medicaments</h1>
+      <p class="stock-page__subtitle">Gerez votre inventaire de medicaments</p>
     </div>
 
     <button type="button" class="stock-page__add-btn" (click)="facade.openAdd()">
@@ -18,12 +44,10 @@
     </button>
   </div>
 
-  <!-- Error -->
   @if (facade.error(); as errorMessage) {
     <div class="stock-page__error">{{ errorMessage }}</div>
   }
 
-  <!-- Alert banner -->
   @if (facade.hasAlerts()) {
     <app-stock-alert-banner
       [ruptureCount]="facade.stockCounts().rupture"
@@ -31,7 +55,6 @@
     />
   }
 
-  <!-- Search + Filter tabs sur la même ligne -->
   <div class="stock-page__filters">
     <app-stock-search-filter-bar
       [value]="facade.searchTerm()"
@@ -44,7 +67,6 @@
     />
   </div>
 
-  <!-- Table / Loading -->
   @if (facade.loading()) {
     <div class="stock-page__loading">
       <div class="stock-page__spinner"></div>
@@ -58,7 +80,6 @@
     />
   }
 
-  <!-- Modals -->
   <app-stock-detail-modal
     [visible]="facade.showDetailModal()"
     [medication]="facade.selectedMedication()"

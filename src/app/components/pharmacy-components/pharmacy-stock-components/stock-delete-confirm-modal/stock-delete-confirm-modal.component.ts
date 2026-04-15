@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { StockAlertItem } from '../../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../core/pharmacy/stock/models/stock.model';
 
+// Modal de confirmation de suppression d un medicament du stock.
 @Component({
   selector: 'app-stock-delete-confirm-modal',
   standalone: true,

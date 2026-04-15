@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { StockAlertItem } from '../../../../../models/stock-alerts.model';
+import { StockAlertItem } from '../../../../../core/pharmacy/stock/models/stock.model';
 import { StockStatusBadgeComponent } from '../../pharmacy-stock-components/stock-status-badge/stock-status-badge.component';
 
+// Composant d affichage des alertes stock du dashboard pharmacie.
 @Component({
   selector: 'app-stock-alerts',
   standalone: true,
@@ -14,75 +15,14 @@ import { StockStatusBadgeComponent } from '../../pharmacy-stock-components/stock
 export class StockAlertsComponent {
   private readonly router = inject(Router);
 
-  private readonly medications = signal<readonly StockAlertItem[]>([
-    {
-      id: 'med-1',
-      name: 'Augmentin',
-      dosage: '1 g',
-      dci: 'Amoxicilline + Acide clavulanique',
-      forme: 'Comprimé',
-      laboratoire: 'GSK',
-      quantity: 0,
-      threshold: 10,
-      price: 18.900,
-      stockLevel: 'rupture'
-    },
-    {
-      id: 'med-2',
-      name: 'Doliprane',
-      dosage: '1000 mg',
-      dci: 'Paracétamol',
-      forme: 'Comprimé',
-      laboratoire: 'Sanofi',
-      quantity: 8,
-      threshold: 15,
-      price: 3.500,
-      stockLevel: 'faible'
-    },
-    {
-      id: 'med-3',
-      name: 'Ventoline',
-      dosage: '100 µg',
-      dci: 'Salbutamol',
-      forme: 'Inhalateur',
-      laboratoire: 'GSK',
-      quantity: 0,
-      threshold: 8,
-      price: 12.000,
-      stockLevel: 'rupture'
-    },
-    {
-      id: 'med-4',
-      name: 'Efferalgan',
-      dosage: '500 mg',
-      dci: 'Paracétamol',
-      forme: 'Comprimé effervescent',
-      laboratoire: 'UPSA',
-      quantity: 24,
-      threshold: 10,
-      price: 6.900,
-      stockLevel: 'disponible'
-    },
-    {
-      id: 'med-5',
-      name: 'Smecta',
-      dosage: '3 g',
-      dci: 'Diosmectite',
-      forme: 'Sachet',
-      laboratoire: 'Ipsen',
-      quantity: 5,
-      threshold: 12,
-      price: 8.750,
-      stockLevel: 'faible'
-    }
-  ]);
+  readonly items = input<readonly StockAlertItem[]>([]);
 
   readonly lowStockCount = computed(() =>
-    this.medications().filter((medication) => medication.stockLevel === 'faible').length
+    this.items().filter((medication) => medication.stockLevel === 'faible').length
   );
 
   readonly outOfStockCount = computed(() =>
-    this.medications().filter((medication) => medication.stockLevel === 'rupture').length
+    this.items().filter((medication) => medication.stockLevel === 'rupture').length
   );
 
   readonly totalAlertsCount = computed(() =>
@@ -90,7 +30,7 @@ export class StockAlertsComponent {
   );
 
   readonly stockAlerts = computed(() =>
-    this.medications()
+    this.items()
       .filter((medication) => medication.stockLevel === 'faible' || medication.stockLevel === 'rupture')
       .sort((a, b) => {
         if (a.stockLevel === b.stockLevel) {
@@ -103,6 +43,7 @@ export class StockAlertsComponent {
 
   readonly hasAlerts = computed(() => this.totalAlertsCount() > 0);
 
+  // Redirige vers la page complete de gestion du stock.
   onViewAll(): void {
     this.router.navigate(['/pharmacy/stock']);
   }

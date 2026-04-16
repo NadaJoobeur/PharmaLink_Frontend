@@ -9,10 +9,12 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../../core/auth/services/auth.service';
 import { AuthStorageService } from '../../../../../core/auth/services/auth-storage.service';
 import { UserRole } from '../../../../../core/auth/models/current-user.model';
 
+// Affiche la barre superieure du shell pharmacie avec acces rapide au profil et aux actions globales.
 @Component({
   selector: 'app-topbar',
   standalone: true,
@@ -54,9 +56,14 @@ export class TopbarComponent {
   });
 
   readonly pharmacyName = computed(() => {
-  const name = this.currentUser()?.pharmacyName;
-  return name && name.trim().length > 0 ? name.trim() : '';
-});
+    const name = this.currentUser()?.pharmacyName;
+    return name && name.trim().length > 0 ? name.trim() : '';
+  });
+
+  readonly profilePhotoUrl = computed(() => {
+    const photoPath = this.currentUser()?.photoPath;
+    return photoPath ? `${environment.apiBaseUrl}/uploads/${photoPath}` : null;
+  });
 
   readonly initials = computed(() => {
     const parts = this.pharmacistName().trim().split(' ').filter(Boolean);
@@ -70,7 +77,7 @@ export class TopbarComponent {
     this.authService.refreshCurrentUser();
   }
 
-  // Formate la date affichee dans l'en-tete.
+  // Formate la date affichee dans l en tete.
   private formatCurrentDate(): string {
     const formatted = new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
@@ -113,13 +120,13 @@ export class TopbarComponent {
     this.profileOpen.set(false);
   }
 
-  // Redirige vers les parametres pharmacie.
-  goToSettings(): void {
+  // Redirige vers la page de profil personnel du staff connecte.
+  goToStaffProfile(): void {
     this.closeProfileMenu();
-    this.router.navigate(['/pharmacy/settings']);
+    this.router.navigate(['/pharmacy/staff-profile']);
   }
 
-  // Deconnecte proprement l'utilisateur avant retour au login.
+  // Deconnecte proprement l utilisateur avant retour au login.
   logout(): void {
     this.closeProfileMenu();
     this.authService.logout();

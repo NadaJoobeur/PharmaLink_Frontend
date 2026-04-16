@@ -20,6 +20,7 @@ import { AuthStorageService } from '../../../../core/auth/services/auth-storage.
 import { LoginService } from './login.service';
 
 @Injectable()
+// Orchestre le login standard puis enregistre le contexte utilisateur du shell.
 export class LoginFacade {
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
@@ -28,11 +29,13 @@ export class LoginFacade {
   readonly errorMessage = signal<string | null>(null);
   readonly loading = signal(false);
 
+  // Reinitialise l etat local de la page de connexion.
   initializeLoginPage(): void {
     localStorage.removeItem('tempToken');
     this.errorMessage.set(null);
   }
 
+  // Soumet les identifiants et traite la reponse du backend.
   async submitLogin(credentials: LoginCredentials): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
@@ -47,6 +50,7 @@ export class LoginFacade {
     }
   }
 
+  // Redirige selon le type de reponse recu apres authentification.
   private handleLoginResult(result: LoginResult): void {
     if (result.type === 'direct') {
       this.authStorage.setToken(result.response.token);
@@ -72,13 +76,18 @@ export class LoginFacade {
     this.router.navigate([AUTH_LOGIN_OTP_ROUTE]);
   }
 
-  // Enregistre l'utilisateur dans le format attendu par le shell.
+  // Enregistre l utilisateur dans le format attendu par le shell.
   private storeCurrentUser(response: DirectLoginResponseDto): void {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
       nom: response.nom ?? '',
       prenom: response.prenom ?? '',
       role: response.role,
+      photoPath:
+        typeof response.photoPath === 'string' &&
+        response.photoPath.trim().length > 0
+          ? response.photoPath
+          : null,
       permissions: Array.isArray(response.permissions)
         ? (response.permissions as AssistantPermissionCode[])
         : [],
@@ -94,11 +103,12 @@ export class LoginFacade {
     this.authStorage.setCurrentUser(currentUser);
   }
 
-
+  // Navigue vers le shell associe au role authentifie.
   private navigateByRole(role: UserRole): void {
     this.router.navigate([ROLE_ROUTE_MAP[role] ?? '/auth/login']);
   }
 
+  // Convertit une erreur inconnue en message lisible.
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
       return error.message;

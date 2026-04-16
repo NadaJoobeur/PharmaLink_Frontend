@@ -17,12 +17,11 @@
 
     <div class="topbar__title-block">
       <h1 class="topbar__pharmacy-name">
-  Pharmacie
-  @if (pharmacyName()) {
-    <span class="topbar__pharmacy-name-value">{{ pharmacyName() }}</span>
-  }
-</h1>
-
+        Pharmacie
+        @if (pharmacyName()) {
+          <span class="topbar__pharmacy-name-value">{{ pharmacyName() }}</span>
+        }
+      </h1>
 
       <div class="topbar__date-row">
         <svg
@@ -80,7 +79,17 @@
         aria-haspopup="menu"
         aria-label="Ouvrir le menu profil"
       >
-        <div class="topbar__avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="topbar__avatar" aria-hidden="true">
+          @if (profilePhotoUrl(); as photoUrl) {
+            <img
+              class="topbar__avatar-image"
+              [src]="photoUrl"
+              [alt]="'Photo de profil de ' + pharmacistName()"
+            />
+          } @else {
+            {{ initials() }}
+          }
+        </div>
 
         <div class="topbar__profile-info">
           <span class="topbar__profile-name">{{ pharmacistName() }}</span>
@@ -106,7 +115,7 @@
           <button
             type="button"
             class="topbar__dropdown-item"
-            (click)="goToSettings()"
+            (click)="goToStaffProfile()"
           >
             Parametres
           </button>

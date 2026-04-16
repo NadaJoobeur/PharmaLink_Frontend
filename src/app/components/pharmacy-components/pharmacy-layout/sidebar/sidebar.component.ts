@@ -23,7 +23,8 @@ export type NavIcon =
   | 'notifications'
   | 'reclamations'
   | 'pharmacy'
-  | 'assistants';
+  | 'assistants'
+  | 'profile';
 
 export interface NavItem {
   readonly label: string;
@@ -32,6 +33,7 @@ export interface NavItem {
   readonly badge?: string;
 }
 
+// Affiche la navigation laterale du shell pharmacie selon le role et les permissions.
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -89,6 +91,11 @@ export class SidebarComponent {
       icon: 'pharmacy',
     },
     {
+      label: 'Parametres',
+      route: '/pharmacy/staff-profile',
+      icon: 'profile',
+    },
+    {
       label: 'Assistants',
       route: '/pharmacy/assistants',
       icon: 'assistants',
@@ -115,6 +122,10 @@ export class SidebarComponent {
         return true;
       }
 
+      if (item.route === '/pharmacy/staff-profile') {
+        return true;
+      }
+
       if (item.route === '/pharmacy/reservations') {
         return this.hasPermission(user.permissions, 'RESERVATIONS');
       }
@@ -131,6 +142,7 @@ export class SidebarComponent {
     });
   });
 
+  // Ouvre la sidebar compactee au survol sur desktop.
   @HostListener('mouseenter')
   onMouseEnter(): void {
     if (this.isCompact()) {
@@ -138,25 +150,30 @@ export class SidebarComponent {
     }
   }
 
+  // Referme la sidebar compactee quand le curseur la quitte.
   @HostListener('mouseleave')
   onMouseLeave(): void {
     this.isHoverExpanded.set(false);
   }
 
+  // Ferme la sidebar apres une navigation.
   onNavigate(): void {
     this.closeSidebar.emit();
   }
 
+  // Ferme explicitement la sidebar mobile.
   onClose(): void {
     this.closeSidebar.emit();
   }
 
+  // Deconnecte l utilisateur puis retourne vers l ecran de connexion.
   logout(): void {
     this.authService.logout();
     this.closeSidebar.emit();
     this.router.navigate(['/auth/login']);
   }
 
+  // Verifie qu une permission assistant attendue est bien presente.
   private hasPermission(
     permissions: AssistantPermissionCode[],
     expected: AssistantPermissionCode

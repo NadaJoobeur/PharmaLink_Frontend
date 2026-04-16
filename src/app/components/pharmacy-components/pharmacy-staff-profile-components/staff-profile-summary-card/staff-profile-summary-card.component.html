@@ -1,0 +1,59 @@
+<section class="staff-summary">
+  <div class="staff-summary__identity">
+    <div class="staff-summary__avatar" aria-hidden="true">
+      @if (photoUrl(); as url) {
+        <img
+          class="staff-summary__avatar-image"
+          [src]="url"
+          [alt]="'Photo de profil de ' + (fullName() || 'Utilisateur')"
+        />
+      } @else {
+        {{ initials() || 'SP' }}
+      }
+    </div>
+
+    <div class="staff-summary__content">
+      <p class="staff-summary__eyebrow">Profil personnel</p>
+      <h2 class="staff-summary__name">{{ fullName() || 'Utilisateur' }}</h2>
+      <p class="staff-summary__email">{{ email() }}</p>
+      <span class="staff-summary__badge">{{ roleLabel() }}</span>
+    </div>
+  </div>
+
+  <div class="staff-summary__meta">
+    <div class="staff-summary__photo-actions">
+      <input
+        #photoInput
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        class="staff-summary__file-input"
+        (change)="onFileSelected($event)"
+      />
+
+      <button
+        type="button"
+        class="staff-summary__upload-btn"
+        (click)="photoInput.click()"
+        [disabled]="isUploading()"
+      >
+        {{ isUploading() ? 'Import en cours...' : (photoUrl() ? 'Changer la photo' : 'Ajouter une photo') }}
+      </button>
+    </div>
+
+    <p class="staff-summary__photo-hint">
+      JPG, PNG ou WEBP, 5 Mo maximum.
+    </p>
+
+    @if (uploadSuccess()) {
+      <p class="staff-summary__photo-success">
+        Votre photo de profil a ete mise a jour.
+      </p>
+    }
+
+    @if (uploadError(); as errorMessage) {
+      <p class="staff-summary__photo-error">
+        {{ errorMessage }}
+      </p>
+    }
+  </div>
+</section>

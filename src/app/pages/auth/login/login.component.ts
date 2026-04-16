@@ -26,8 +26,7 @@ import { LoginCredentials } from './login.model';
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-// Cette classe gère l'écran de connexion.
-// Elle orchestre la soumission du login, le stockage utilisateur et la redirection selon le rôle.
+// Cette classe gere l ecran de connexion et la redirection selon le role.
 export class LoginComponent implements OnInit {
   readonly facade = inject(LoginFacade);
 
@@ -46,8 +45,7 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  // Cette méthode traite la réponse après un login classique.
-  // Elle connecte directement les utilisateurs non admin, sinon prépare l'étape TOTP pour l'admin.
+  // Cette methode traite la reponse apres un login classique.
   onLoginSuccess(response: any): void {
     this.errorMessage = '';
 
@@ -59,7 +57,7 @@ export class LoginComponent implements OnInit {
     }
 
     if (!response.tempToken) {
-      this.errorMessage = 'Réponse login invalide : tempToken manquant';
+      this.errorMessage = 'Reponse login invalide : tempToken manquant';
       return;
     }
 
@@ -74,58 +72,58 @@ export class LoginComponent implements OnInit {
     this.step = 2;
   }
 
-  // Cette méthode finalise la connexion d’un administrateur après validation du code TOTP.
-  // Elle sauvegarde le token, enregistre l’utilisateur et redirige vers le dashboard admin.
-  // Cette methode finalise la connexion d'un administrateur apres validation du code TOTP.
-onTotpSuccess(response: AdminLoginResponse): void {
-  this.authStorage.setToken(response.token);
+  // Cette methode finalise la connexion d un administrateur apres validation du code TOTP.
+  onTotpSuccess(response: AdminLoginResponse): void {
+    this.authStorage.setToken(response.token);
 
-  const currentUser: CurrentUser = {
-    email: response.email,
-    nom: response.nom,
-    prenom: response.prenom,
-    role: 'ADMIN',
-    permissions: [],
-    pharmacyId: null,
-    pharmacyName: null,
-  };
+    const currentUser: CurrentUser = {
+      email: response.email,
+      nom: response.nom,
+      prenom: response.prenom,
+      role: 'ADMIN',
+      photoPath: null,
+      permissions: [],
+      pharmacyId: null,
+      pharmacyName: null,
+    };
 
-  this.authStorage.setCurrentUser(currentUser);
+    this.authStorage.setCurrentUser(currentUser);
 
-  localStorage.setItem('admin', JSON.stringify({
-    email: response.email,
-    nom: response.nom,
-    prenom: response.prenom,
-    role: response.role
-  }));
+    localStorage.setItem('admin', JSON.stringify({
+      email: response.email,
+      nom: response.nom,
+      prenom: response.prenom,
+      role: response.role
+    }));
 
-  localStorage.removeItem('tempToken');
-  this.router.navigate(['/admin/dashboard']);
-}
+    localStorage.removeItem('tempToken');
+    this.router.navigate(['/admin/dashboard']);
+  }
 
-
-  // Cette méthode affiche le message d’erreur remonté depuis un enfant ou une action de login.
+  // Cette methode affiche le message d erreur remonte depuis un enfant ou une action de login.
   onError(message: string): void {
     this.errorMessage = message;
   }
 
-  // Cette méthode remet l’interface à l’état initial.
-  // Elle efface le token temporaire et le message d’erreur.
+  // Cette methode remet l interface a l etat initial.
   onBack(): void {
     this.step = 1;
     this.tempToken = '';
     this.errorMessage = '';
   }
 
-  // Cette méthode construit puis sauvegarde l’utilisateur courant dans le stockage local.
-  // Elle normalise aussi les valeurs manquantes avec des valeurs par défaut.
-  // Cette methode construit puis sauvegarde l'utilisateur courant dans le stockage local.
+  // Cette methode construit puis sauvegarde l utilisateur courant dans le stockage local.
   private storeCurrentUser(response: any): void {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
       nom: response.nom ?? '',
       prenom: response.prenom ?? '',
       role: (response.role ?? 'PATIENT') as UserRole,
+      photoPath:
+        typeof response.photoPath === 'string' &&
+        response.photoPath.trim().length > 0
+          ? response.photoPath
+          : null,
       permissions: ((response.permissions ?? []) as string[]) as AssistantPermissionCode[],
       pharmacyId:
         typeof response.pharmacyId === 'number' ? response.pharmacyId : null,
@@ -139,9 +137,7 @@ onTotpSuccess(response: AdminLoginResponse): void {
     this.authStorage.setCurrentUser(currentUser);
   }
 
-
-  // Cette méthode choisit la route selon le rôle de l’utilisateur connecté.
-  // Si le rôle est inconnu, elle renvoie vers la page de login.
+  // Cette methode choisit la route selon le role de l utilisateur connecte.
   private redirectByRole(role: string): void {
     const routes: Record<string, string> = {
       PATIENT: '/patient/dashboard',
@@ -152,12 +148,12 @@ onTotpSuccess(response: AdminLoginResponse): void {
     this.router.navigate([routes[role] ?? '/auth/login']);
   }
 
-  // Cette méthode initialise la page de login au chargement du composant.
+  // Cette methode initialise la page de login au chargement du composant.
   ngOnInit(): void {
     this.facade.initializeLoginPage();
   }
 
-  // Cette méthode envoie les identifiants au facade pour lancer le processus de connexion.
+  // Cette methode envoie les identifiants au facade pour lancer le processus de connexion.
   async handleLoginSubmit(credentials: LoginCredentials): Promise<void> {
     await this.facade.submitLogin(credentials);
   }

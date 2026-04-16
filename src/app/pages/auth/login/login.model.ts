@@ -27,6 +27,7 @@ export interface DirectLoginResponseDto {
   nom: string;
   prenom: string;
   email: string;
+  photoPath?: string | null;
   permissions?: string[];
   pharmacyId?: number | null;
   pharmacyName?: string | null;

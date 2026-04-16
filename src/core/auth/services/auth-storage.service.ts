@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { CurrentUser } from '../models/current-user.model';
 
-// Centralise le stockage auth et expose l'utilisateur courant de maniere reactive.
+// Centralise le stockage auth et expose l utilisateur courant de maniere reactive.
 @Injectable({ providedIn: 'root' })
 export class AuthStorageService {
   private readonly tokenKey = 'token';
@@ -40,19 +40,19 @@ export class AuthStorageService {
     this.currentUserState.set(normalizedUser);
   }
 
-  // Retourne l'utilisateur courant depuis le signal interne.
+  // Retourne l utilisateur courant depuis le signal interne.
   getCurrentUser(): CurrentUser | null {
     return this.currentUserState();
   }
 
-  // Supprime l'utilisateur stocke.
+  // Supprime l utilisateur stocke.
   removeCurrentUser(): void {
     localStorage.removeItem(this.currentUserKey);
     localStorage.removeItem(this.legacyUserKey);
     this.currentUserState.set(null);
   }
 
-  // Vide toutes les donnees d'authentification.
+  // Vide toutes les donnees d authentification.
   clearAuth(): void {
     this.removeToken();
     this.removeCurrentUser();
@@ -60,7 +60,7 @@ export class AuthStorageService {
     localStorage.removeItem('tempToken');
   }
 
-  // Lit puis normalise l'utilisateur stocke en local.
+  // Lit puis normalise l utilisateur stocke en local.
   private readStoredUser(storageKey: string): CurrentUser | null {
     const raw = localStorage.getItem(storageKey);
 
@@ -83,10 +83,15 @@ export class AuthStorageService {
       nom: user.nom ?? '',
       prenom: user.prenom ?? '',
       role: (user.role ?? 'PATIENT') as CurrentUser['role'],
+      photoPath:
+        typeof user.photoPath === 'string' && user.photoPath.trim().length > 0
+          ? user.photoPath
+          : null,
       permissions: Array.isArray(user.permissions) ? user.permissions : [],
       pharmacyId: typeof user.pharmacyId === 'number' ? user.pharmacyId : null,
       pharmacyName:
-        typeof user.pharmacyName === 'string' && user.pharmacyName.trim().length > 0
+        typeof user.pharmacyName === 'string' &&
+        user.pharmacyName.trim().length > 0
           ? user.pharmacyName
           : null,
     };

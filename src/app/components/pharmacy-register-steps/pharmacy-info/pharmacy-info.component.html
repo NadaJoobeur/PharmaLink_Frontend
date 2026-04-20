@@ -1,78 +1,65 @@
 <div class="step-content" [formGroup]="pharmacyForm">
-  <h3>Informations de la pharmacie</h3>
+  @if (showTitle) {
+    <h3>Informations de la pharmacie</h3>
+  }
 
   <div class="fields">
-
-    <!-- Nom de la pharmacie -->
     <div class="field">
       <label>Nom de la pharmacie <span class="required">*</span></label>
-      <input type="text" formControlName="pharmacyName"
-             placeholder="Pharmacie ..."
-             [class.is-invalid]="isFieldInvalid('pharmacyName')" />
+      <input
+        type="text"
+        formControlName="pharmacyName"
+        placeholder="Pharmacie ..."
+        [class.is-invalid]="isFieldInvalid('pharmacyName')"
+      />
       @if (isFieldInvalid('pharmacyName')) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          {{ getFieldError('pharmacyName') }}
-        </p>
+        <p class="field-error">{{ getFieldError('pharmacyName') }}</p>
       }
     </div>
 
-    <!-- Téléphone -->
     <div class="field">
-      <label>Téléphone pharmacie <span class="required">*</span></label>
-      <input type="tel" formControlName="pharmacyPhone"
-             placeholder="XXXXXXXX"
-             [class.is-invalid]="isFieldInvalid('pharmacyPhone')" />
+      <label>Telephone pharmacie <span class="required">*</span></label>
+      <input
+        type="tel"
+        formControlName="pharmacyPhone"
+        placeholder="XXXXXXXX"
+        [class.is-invalid]="isFieldInvalid('pharmacyPhone')"
+      />
       @if (isFieldInvalid('pharmacyPhone')) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          {{ getFieldError('pharmacyPhone') }}
-        </p>
+        <p class="field-error">{{ getFieldError('pharmacyPhone') }}</p>
       }
     </div>
 
-    <!-- Horaires -->
     <div class="field">
       <label>Horaires d'ouverture <span class="required">*</span></label>
 
       <div class="time-range-row">
         <div class="time-field-wrap">
           <span class="sub-label">Ouverture</span>
-          <input type="time" formControlName="openingTime"
-                 [class.is-invalid]="isTimeRangeInvalid()" />
+          <input
+            type="time"
+            formControlName="openingTime"
+            [class.is-invalid]="isTimeRangeInvalid()"
+          />
         </div>
 
-        <span class="time-separator">→</span>
+        <span class="time-separator">-&gt;</span>
 
         <div class="time-field-wrap">
           <span class="sub-label">Fermeture</span>
-          <input type="time" formControlName="closingTime"
-                 [class.is-invalid]="isTimeRangeInvalid()" />
+          <input
+            type="time"
+            formControlName="closingTime"
+            [class.is-invalid]="isTimeRangeInvalid()"
+          />
         </div>
       </div>
 
       @if (isTimeRangeInvalid()) {
         <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          L'heure de fermeture doit être après l'heure d'ouverture
+          L'heure de fermeture doit etre apres l'heure d'ouverture
         </p>
       }
     </div>
-
   </div>
 </div>

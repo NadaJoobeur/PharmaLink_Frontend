@@ -1,0 +1,5 @@
+﻿@import '../_role-edit-card.shared';
+
+.role-edit-card__info-grid {
+  grid-template-columns: minmax(0, 1fr);
+}

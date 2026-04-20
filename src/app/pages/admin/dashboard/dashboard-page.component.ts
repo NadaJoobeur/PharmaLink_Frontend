@@ -38,8 +38,9 @@ export class DashboardPageComponent implements OnInit {
     }
 
     return [
-      { label: 'Pharmacies actives', value: data.stats.activePharmacies, iconKey: 'building' as const, tone: 'teal' as const },
-      { label: 'En attente de validation', value: data.stats.pendingPharmacies, iconKey: 'clock' as const, tone: 'warning' as const },
+      { label: 'Utilisateurs Inscrits', value: data.stats.activePharmacies, iconKey: 'building' as const, tone: 'teal' as const },
+      { label: 'Pharmacies Actives', value: data.stats.pendingPharmacies, iconKey: 'clock' as const, tone: 'warning' as const },
+      { label: 'Assistants Actifs', value: data.stats.totalPatients, iconKey: 'users' as const, tone: 'blue' as const },
       { label: 'Patients inscrits', value: data.stats.totalPatients, iconKey: 'users' as const, tone: 'blue' as const }
     ];
   });

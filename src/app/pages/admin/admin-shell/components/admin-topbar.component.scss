@@ -212,3 +212,8 @@
     font-size: 1rem;
   }
 }
+.admin-topbar__menu-btn {
+  @include respond-to(lg) {
+    display: none;
+  }
+}

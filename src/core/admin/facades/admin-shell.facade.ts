@@ -4,10 +4,12 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { AdminShellNavItem, AdminShellProfile } from '../models/admin-shell.model';
+import { PharmacyValidationFacade } from './pharmacy-validation.facade';
 
 @Injectable({ providedIn: 'root' })
 export class AdminShellFacade {
   private readonly router = inject(Router);
+  private readonly pharmacyValidationFacade = inject(PharmacyValidationFacade);
 
   private readonly sidebarOpenState = signal<boolean>(false);
   private readonly profileOpenState = signal<boolean>(false);
@@ -22,9 +24,9 @@ export class AdminShellFacade {
     { initialValue: this.router.url }
   );
 
-  readonly navItems: ReadonlyArray<AdminShellNavItem> = [
+  private readonly baseNavItems: ReadonlyArray<AdminShellNavItem> = [
     { key: 'dashboard', path: '/admin/dashboard', label: 'Tableau de bord' },
-    { key: 'pharmacies', path: '/admin/pharmacies', label: 'Pharmacies', badge: '3' },
+    { key: 'pharmacies', path: '/admin/pharmacies', label: 'Pharmacies' },
     { key: 'reservations', path: '/admin/reservations', label: 'Reservations' },
     { key: 'medications', path: '/admin/medications', label: 'Medicaments' },
     { key: 'users', path: '/admin/users', label: 'Utilisateurs' },
@@ -42,15 +44,31 @@ export class AdminShellFacade {
   readonly sidebarOpen = computed(() => this.sidebarOpenState());
   readonly profileOpen = computed(() => this.profileOpenState());
   readonly hasNotifications = computed(() => this.notificationsEnabledState());
+  readonly navItems = computed<ReadonlyArray<AdminShellNavItem>>(() => {
+    const pendingPharmacies = this.pharmacyValidationFacade.statusCounts().EN_ATTENTE;
+
+    return this.baseNavItems.map((item) =>
+      item.key === 'pharmacies'
+        ? {
+            ...item,
+            badge: pendingPharmacies > 0 ? String(pendingPharmacies) : undefined
+          }
+        : item
+    );
+  });
 
   readonly activeTitle = computed(() => {
     const currentUrl = this.currentUrlState();
-    const activeItem = this.navItems.find(
+    const activeItem = this.navItems().find(
       (item) => currentUrl === item.path || currentUrl.startsWith(`${item.path}/`)
     );
 
     return activeItem?.label ?? 'Administration';
   });
+
+  constructor() {
+    this.pharmacyValidationFacade.loadPharmacies();
+  }
 
   openSidebar(): void {
     this.sidebarOpenState.set(true);

@@ -1,0 +1,130 @@
+<div class="patient-default-address">
+  <header class="patient-default-address__header">
+    <div class="patient-default-address__header-row">
+      @if (showBackButton()) {
+        <button
+          type="button"
+          class="patient-default-address__back"
+          (click)="back.emit()"
+          aria-label="Retour"
+        >
+          <lucide-icon [img]="chevronLeftIcon" [size]="20" />
+        </button>
+      }
+      <h2>{{ title() }}</h2>
+    </div>
+  </header>
+
+  <div class="patient-default-address__body">
+    @if (status() === 'idle') {
+      <div class="patient-default-address__icon-stack patient-default-address__icon-stack--gradient">
+        <div class="patient-default-address__icon-inner patient-default-address__icon-inner--gradient">
+          <lucide-icon [img]="mapPinIcon" [size]="38" />
+        </div>
+      </div>
+
+      <h3>Activer la localisation</h3>
+      <p class="patient-default-address__lead">
+        PharmaLink a besoin d'acceder a votre position pour definir votre adresse par defaut et trouver les pharmacies proches de vous.
+      </p>
+
+      <div class="patient-default-address__note patient-default-address__note--teal">
+        <lucide-icon [img]="shieldCheckIcon" [size]="18" />
+        <p>
+          Votre position est utilisee uniquement pour cette fonctionnalite. Elle n'est jamais partagee sans votre consentement.
+        </p>
+      </div>
+
+      <button type="button" class="patient-default-address__primary" (click)="request.emit()">
+        <lucide-icon [img]="navigationIcon" [size]="16" />
+        Autoriser la localisation
+      </button>
+
+      @if (showSkipButton()) {
+        <button type="button" class="patient-default-address__secondary" (click)="back.emit()">
+          Plus tard
+        </button>
+      }
+    } @else if (status() === 'loading') {
+      <div class="patient-default-address__loading">
+        <div class="patient-default-address__loading-circle">
+          <span class="patient-default-address__spinner"></span>
+        </div>
+        <p class="patient-default-address__loading-title">Localisation en cours...</p>
+        <p class="patient-default-address__loading-text">
+          Veuillez accepter la demande d'autorisation qui s'affiche dans votre navigateur.
+        </p>
+      </div>
+    } @else if (status() === 'granted') {
+      <div class="patient-default-address__icon-stack patient-default-address__icon-stack--teal">
+        <lucide-icon [img]="checkCircleIcon" [size]="52" />
+      </div>
+
+      <h3>Position detectee</h3>
+      <p class="patient-default-address__lead">
+        Votre adresse par defaut a ete detectee avec succes.
+      </p>
+
+      <div class="patient-default-address__card">
+        <div class="patient-default-address__card-icon">
+          <lucide-icon [img]="mapPinIcon" [size]="16" />
+        </div>
+        <div>
+          <p class="patient-default-address__card-title">Adresse detectee</p>
+          <p class="patient-default-address__card-value">{{ address() }}</p>
+        </div>
+      </div>
+
+      @if (saveError()) {
+        <div class="patient-default-address__error">
+          {{ saveError() }}
+        </div>
+      }
+
+      <button type="button" class="patient-default-address__primary" (click)="confirm.emit()">
+        {{ isSaving() ? 'Enregistrement...' : 'Confirmer et enregistrer' }}
+      </button>
+    } @else if (status() === 'denied') {
+      <div class="patient-default-address__icon-stack patient-default-address__icon-stack--red">
+        <lucide-icon [img]="xCircleIcon" [size]="52" />
+      </div>
+
+      <h3>Permission refusee</h3>
+      <p class="patient-default-address__lead">
+        Vous avez refuse l'acces a votre position. Pour l'activer, modifiez les autorisations dans les parametres de votre navigateur.
+      </p>
+
+      <div class="patient-default-address__note patient-default-address__note--amber">
+        <p>
+          <span class="patient-default-address__note-label">Comment autoriser ?</span>
+          Dans votre navigateur, cliquez sur l'icone cadenas dans la barre d'adresse puis autorisez la localisation.
+        </p>
+      </div>
+
+      <button type="button" class="patient-default-address__primary" (click)="retry.emit()">
+        Reessayer
+      </button>
+
+      @if (showBackToProfile()) {
+        <button type="button" class="patient-default-address__secondary" (click)="back.emit()">
+          Retour au profil
+        </button>
+      }
+    } @else {
+      <div class="patient-default-address__icon-stack patient-default-address__icon-stack--gray">
+        <lucide-icon [img]="mapPinIcon" [size]="52" />
+      </div>
+
+      <h3>Localisation indisponible</h3>
+      <p class="patient-default-address__lead">
+        Votre navigateur ne prend pas en charge la geolocalisation.
+      </p>
+
+      @if (showBackToProfile()) {
+        <button type="button" class="patient-default-address__secondary" (click)="back.emit()">
+          Retour au profil
+        </button>
+      }
+    }
+  </div>
+</div>

@@ -8,14 +8,16 @@
     ></button>
   }
 
-  <app-admin-sidebar
-    [items]="navItems"
-    [isOpen]="sidebarOpen()"
-    [isCompact]="sidebarCompact()"
-    (menuClose)="closeSidebar()"
-    (itemSelected)="closeSidebar()"
-    (logout)="logout()"
-  />
+<app-admin-sidebar
+  [items]="navItems()"
+  [isOpen]="sidebarOpen()"
+  [isCompact]="sidebarCompact()"
+  (menuClose)="closeSidebar()"
+  (itemSelected)="closeSidebar()"
+  (logout)="logout()"
+  (sidebarToggle)="openSidebar()"
+/>
+
 
   <div class="admin-shell__main-column">
     <app-admin-topbar

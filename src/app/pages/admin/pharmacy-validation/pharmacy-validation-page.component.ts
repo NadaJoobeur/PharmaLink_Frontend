@@ -1,22 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
-import { LucideAngularModule, CheckCircle2, Search, Filter } from 'lucide-angular';
+import { LucideAngularModule, CheckCircle2, Filter } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../../core/admin/facades/pharmacy-validation.facade';
 import { PharmacyDocumentType, PharmacyFilter } from '../../../../core/admin/models/pharmacy-validation.model';
 import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
+import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';
 import { PharmacyApproveModalComponent } from './components/pharmacy-approve-modal.component';
 import { PharmacyDetailModalComponent } from './components/pharmacy-detail-modal.component';
 import { PharmacyDocumentViewerModalComponent } from './components/pharmacy-document-viewer-modal.component';
 import { PharmacyRejectModalComponent } from './components/pharmacy-reject-modal.component';
 import { PharmacyValidationListComponent } from './components/pharmacy-validation-list.component';
 
-// Ce fichier orchestre la page admin de gestion des pharmacies.
-// Il branche la façade avec la liste et les modales de la feature.
 @Component({
   selector: 'app-pharmacy-validation-page',
   standalone: true,
   imports: [
     LucideAngularModule,
+    AdminSearchFilterBarComponent,
     PharmacyApproveModalComponent,
     PharmacyDetailModalComponent,
     PharmacyDocumentViewerModalComponent,
@@ -29,7 +29,6 @@ import { PharmacyValidationListComponent } from './components/pharmacy-validatio
 })
 export class PharmacyValidationPageComponent implements OnInit {
   readonly checkCircleIcon = CheckCircle2;
-  readonly searchIcon = Search;
   readonly filterIcon = Filter;
 
   private readonly facade = inject(PharmacyValidationFacade);
@@ -79,10 +78,9 @@ export class PharmacyValidationPageComponent implements OnInit {
     this.facade.setSearch(value);
   }
 
-  // Cette méthode change le filtre de statut actif.
-  // Elle permet de basculer entre tous les statuts supportés.
-  setFilter(value: PharmacyFilter): void {
-    this.facade.setStatusFilter(value);
+  // Cette méthode convertit le filtre reçu depuis la barre partagée.
+  setFilter(value: string): void {
+    this.facade.setStatusFilter(value as PharmacyFilter);
   }
 
   // Cette méthode ouvre le détail d'une pharmacie.

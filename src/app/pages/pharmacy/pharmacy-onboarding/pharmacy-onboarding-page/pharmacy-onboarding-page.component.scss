@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.pharmacy-onboarding {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.pharmacy-onboarding__body {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.pharmacy-onboarding__header {
+  display: grid;
+  gap: 8px;
+}
+
+.pharmacy-onboarding__eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #16803c;
+  text-transform: uppercase;
+}
+
+.pharmacy-onboarding__title {
+  margin: 0;
+  font-size: 2rem;
+  color: #14213d;
+}
+
+.pharmacy-onboarding__subtitle {
+  margin: 0;
+  color: #52606d;
+  line-height: 1.6;
+}
+
+.pharmacy-onboarding__progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.pharmacy-onboarding__segment {
+  height: 8px;
+  border-radius: 8px;
+  background: #d9e2ec;
+}
+
+.pharmacy-onboarding__segment--active {
+  background: #16803c;
+}
+
+.pharmacy-onboarding__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: #52606d;
+}
+
+.pharmacy-onboarding__card {
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.pharmacy-onboarding__loading {
+  color: #52606d;
+}
+
+.pharmacy-onboarding__error {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #f5c2c7;
+  background: #fff1f2;
+  color: #b42318;
+}
+
+.pharmacy-onboarding__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.pharmacy-onboarding__button {
+  min-width: 160px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pharmacy-onboarding__button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.pharmacy-onboarding__button--primary {
+  background: #16803c;
+  color: #ffffff;
+}
+
+.pharmacy-onboarding__button--primary:hover:not(:disabled) {
+  background: #126932;
+}
+
+.pharmacy-onboarding__button--secondary {
+  background: #ffffff;
+  border-color: #cbd2d9;
+  color: #243b53;
+}
+
+.pharmacy-onboarding__button--secondary:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+@media (max-width: 768px) {
+  .pharmacy-onboarding {
+    padding: 16px;
+  }
+
+  .pharmacy-onboarding__title {
+    font-size: 1.6rem;
+  }
+
+  .pharmacy-onboarding__meta,
+  .pharmacy-onboarding__actions {
+    flex-direction: column;
+  }
+
+  .pharmacy-onboarding__button {
+    width: 100%;
+  }
+}

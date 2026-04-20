@@ -1,0 +1,40 @@
+﻿<section class="role-edit-card" [formGroup]="form()">
+  <div class="role-edit-card__section-header">
+    <h2>Champs assistant</h2>
+    <p>Informations metier et permissions associees a ce compte assistant.</p>
+  </div>
+
+  <div class="role-edit-card__info-grid">
+    <div class="role-edit-card__info-item">
+      <span class="role-edit-card__label">Pharmacie</span>
+      <strong class="role-edit-card__value">{{ user().pharmacieName || 'Non rattachee' }}</strong>
+    </div>
+
+    <div class="role-edit-card__info-item">
+      <span class="role-edit-card__label">Pharmacien lie</span>
+      <strong class="role-edit-card__value">{{ user().pharmacienNomComplet || 'Non renseigne' }}</strong>
+    </div>
+  </div>
+
+  <div class="role-edit-card__section-header role-edit-card__section-header--nested">
+    <h3>Permissions</h3>
+    <p>Selectionnez les acces accordes a cet assistant.</p>
+  </div>
+
+  <div class="role-edit-card__permissions">
+    <label class="role-edit-card__permission-item">
+      <input type="checkbox" formControlName="permissionReservations" />
+      <span>Reservations</span>
+    </label>
+
+    <label class="role-edit-card__permission-item">
+      <input type="checkbox" formControlName="permissionStock" />
+      <span>Stock</span>
+    </label>
+
+    <label class="role-edit-card__permission-item">
+      <input type="checkbox" formControlName="permissionNotifications" />
+      <span>Notifications</span>
+    </label>
+  </div>
+</section>

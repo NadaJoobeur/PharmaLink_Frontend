@@ -1,0 +1,22 @@
+﻿@import '../_role-edit-card.shared';
+
+.role-edit-card__permissions {
+  display: grid;
+  gap: 12px;
+}
+
+.role-edit-card__permission-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 12px 14px;
+}
+
+.role-edit-card__permission-item span {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+}

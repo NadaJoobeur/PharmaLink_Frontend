@@ -1,0 +1,118 @@
+:host {
+  display: block;
+}
+
+.admin-user-creation-type-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-user-creation-type-picker__card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    opacity 300ms ease,
+    background-color 300ms ease;
+}
+
+.admin-user-creation-type-picker__card:hover {
+  transform: translateY(-2px);
+  border-color: #99f6e4;
+}
+
+.admin-user-creation-type-picker__card--selected {
+  border: 2px solid #0d9488;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.08);
+}
+
+.admin-user-creation-type-picker__card--dimmed {
+  opacity: 0.6;
+}
+
+.admin-user-creation-type-picker__check {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: transparent;
+  border: 2px solid #d1d5db;
+  transition: all 300ms ease;
+}
+
+.admin-user-creation-type-picker__card--selected .admin-user-creation-type-picker__check {
+  background: #0d9488;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+}
+
+.admin-user-creation-type-picker__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0d9488;
+  flex-shrink: 0;
+}
+
+.admin-user-creation-type-picker__card--selected .admin-user-creation-type-picker__icon {
+  background: #ccfbf1;
+}
+
+.admin-user-creation-type-picker__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.admin-user-creation-type-picker__badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #ecfeff;
+  color: #0f766e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-user-creation-type-picker__title {
+  margin: 0;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.admin-user-creation-type-picker__description {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .admin-user-creation-type-picker {
+    grid-template-columns: 1fr;
+  }
+}

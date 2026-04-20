@@ -1,50 +1,120 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
-import { USER_DATA } from '../data/admin-mock.data';
-import { AppUser, CreateUserPayload, UpdateUserPayload } from '../models/user.model';
+import { environment } from '../../../environments/environment';
+import {
+  AdminCreateAdminPayload,
+  AdminCreateAssistantPayload,
+  AdminCreatePatientPayload,
+  AdminCreatePharmacienForExistingPharmacyPayload,
+  AdminCreatePharmacienWithNewPharmacyPayload,
+  AdminUserCreationResponse,
+} from '../models/admin-user-create.model';
+import { AdminUserDetail } from '../models/admin-user-detail.model';
+import {
+  AdminUserPharmacyOption,
+  AdminUserPharmacySelectionFlow,
+} from '../models/admin-user-pharmacy-option.model';
+import { AdminMessageResponse } from '../models/admin-message-response.model';
+import { AdminUsersListQuery } from '../models/admin-users-list-query.model';
+import { AdminUsersListResponse } from '../models/admin-users-list-response.model';
+import { AdminUserUpdatePayload } from '../models/admin-user-update.model';
 
+// Parle directement avec l API admin des utilisateurs.
 @Injectable({ providedIn: 'root' })
 export class UserManagementRepository {
-  getUsers(): Observable<ReadonlyArray<AppUser>> {
-    return of(USER_DATA);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/admin/users`;
+
+  getUsers(query: AdminUsersListQuery): Observable<AdminUsersListResponse> {
+    let params = new HttpParams();
+
+    if (query.search.trim()) {
+      params = params.set('search', query.search.trim());
+    }
+
+    if (query.role) {
+      params = params.set('role', query.role);
+    }
+
+    return this.http.get<AdminUsersListResponse>(this.baseUrl, { params });
   }
 
-  createUser(users: ReadonlyArray<AppUser>, payload: CreateUserPayload): Observable<ReadonlyArray<AppUser>> {
-    const newUser: AppUser = {
-      id: `u-${Date.now()}`,
-      prenom: payload.prenom,
-      nom: payload.nom,
-      email: payload.email,
-      role: payload.role,
-      createdAt: new Date().toISOString().slice(0, 10),
-      isActive: true
-    };
-
-    return of([...users, newUser]);
-  }
-
-  updateUser(users: ReadonlyArray<AppUser>, id: string, payload: UpdateUserPayload): Observable<ReadonlyArray<AppUser>> {
-    return of(
-      users.map((user) =>
-        user.id === id
-          ? {
-              ...user,
-              prenom: payload.prenom,
-              nom: payload.nom,
-              email: payload.email,
-              role: payload.role
-            }
-          : user
-      )
+  getEligiblePharmacyOptions(
+    flow: AdminUserPharmacySelectionFlow
+  ): Observable<ReadonlyArray<AdminUserPharmacyOption>> {
+    const params = new HttpParams().set('flow', flow);
+    return this.http.get<ReadonlyArray<AdminUserPharmacyOption>>(
+      `${this.baseUrl}/pharmacy-options`,
+      { params }
     );
   }
 
-  deleteUser(users: ReadonlyArray<AppUser>, id: string): Observable<ReadonlyArray<AppUser>> {
-    return of(users.filter((user) => user.id !== id));
+  getUserDetail(userId: number): Observable<AdminUserDetail> {
+    return this.http.get<AdminUserDetail>(`${this.baseUrl}/${userId}`);
   }
 
-  toggleUserActive(users: ReadonlyArray<AppUser>, id: string): Observable<ReadonlyArray<AppUser>> {
-    return of(users.map((user) => (user.id === id ? { ...user, isActive: !user.isActive } : user)));
+  updateUser(
+    userId: number,
+    payload: AdminUserUpdatePayload
+  ): Observable<AdminUserDetail> {
+    return this.http.put<AdminUserDetail>(`${this.baseUrl}/${userId}`, payload);
+  }
+
+  deleteUser(userId: number): Observable<AdminMessageResponse> {
+    return this.http.delete<AdminMessageResponse>(`${this.baseUrl}/${userId}`);
+  }
+
+  createAdmin(
+    payload: AdminCreateAdminPayload
+  ): Observable<AdminUserCreationResponse> {
+    return this.http.post<AdminUserCreationResponse>(
+      `${this.baseUrl}/admins`,
+      payload
+    );
+  }
+
+  createPatient(
+    payload: AdminCreatePatientPayload
+  ): Observable<AdminUserCreationResponse> {
+    return this.http.post<AdminUserCreationResponse>(
+      `${this.baseUrl}/patients`,
+      payload
+    );
+  }
+
+  createAssistant(
+    payload: AdminCreateAssistantPayload
+  ): Observable<AdminUserCreationResponse> {
+    return this.http.post<AdminUserCreationResponse>(
+      `${this.baseUrl}/assistants`,
+      payload
+    );
+  }
+
+  createPharmacienWithNewPharmacy(
+    payload: AdminCreatePharmacienWithNewPharmacyPayload
+  ): Observable<AdminUserCreationResponse> {
+    return this.http.post<AdminUserCreationResponse>(
+      `${this.baseUrl}/pharmaciens/new-pharmacy`,
+      payload
+    );
+  }
+
+  createPharmacienForExistingPharmacy(
+    payload: AdminCreatePharmacienForExistingPharmacyPayload
+  ): Observable<AdminUserCreationResponse> {
+    return this.http.post<AdminUserCreationResponse>(
+      `${this.baseUrl}/pharmacies/${payload.pharmacieId}/pharmaciens`,
+      {
+        prenom: payload.prenom,
+        nom: payload.nom,
+        email: payload.email,
+        telephone: payload.telephone,
+        passwordMode: payload.passwordMode,
+        password: payload.password ?? null,
+      }
+    );
   }
 }

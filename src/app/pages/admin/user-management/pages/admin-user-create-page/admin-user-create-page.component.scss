@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.admin-user-create-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-user-create-page__header {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.admin-user-create-page__selector-shell,
+.admin-user-create-page__form-shell {
+  width: 100%;
+}
+
+.admin-user-create-page__validation-card,
+.admin-user-create-page__skeleton {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-user-create-page__validation-card {
+  padding: 1rem 1.25rem;
+}
+
+.admin-user-create-page__validation-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-user-create-page__validation-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  color: #6b7280;
+  font-size: 0.88rem;
+}
+
+.admin-user-create-page__form-card {
+  background: transparent;
+  animation: admin-user-create-slide-down 300ms ease;
+}
+
+.admin-user-create-page__skeleton {
+  padding: 1.5rem;
+}
+
+.admin-user-create-page__skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-user-create-page__skeleton-line,
+.admin-user-create-page__skeleton-field {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 400% 100%;
+  animation: admin-user-create-shimmer 1.2s ease-in-out infinite;
+}
+
+.admin-user-create-page__skeleton-line {
+  height: 18px;
+  margin-bottom: 1rem;
+}
+
+.admin-user-create-page__skeleton-line--title {
+  width: 32%;
+}
+
+.admin-user-create-page__skeleton-line--footer {
+  width: 24%;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.admin-user-create-page__skeleton-field {
+  height: 52px;
+}
+
+@keyframes admin-user-create-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes admin-user-create-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-user-create-page__header {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .admin-user-create-page__skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}

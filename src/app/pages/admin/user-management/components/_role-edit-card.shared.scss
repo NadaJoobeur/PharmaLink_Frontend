@@ -1,0 +1,96 @@
+.role-edit-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.role-edit-card__section-header {
+  margin-bottom: 16px;
+}
+
+.role-edit-card__section-header h2,
+.role-edit-card__section-header h3 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.role-edit-card__section-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.role-edit-card__section-header--nested {
+  margin-top: 20px;
+}
+
+.role-edit-card__grid,
+.role-edit-card__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.role-edit-card__grid label {
+  display: grid;
+  gap: 7px;
+}
+
+.role-edit-card__grid span,
+.role-edit-card__label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.role-edit-card__grid input,
+.role-edit-card__grid select {
+  border: 1px solid #d6d9de;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.role-edit-card__grid input:focus,
+.role-edit-card__grid select:focus {
+  outline: 2px solid rgba(14, 165, 164, 0.18);
+  border-color: #0ea5a4;
+}
+
+.role-edit-card__info-item {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 14px;
+}
+
+.role-edit-card__value {
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.role-edit-card__note {
+  margin: 16px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .role-edit-card__grid,
+  .role-edit-card__info-grid {
+    grid-template-columns: 1fr;
+  }
+}

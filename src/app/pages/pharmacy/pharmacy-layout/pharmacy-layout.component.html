@@ -5,6 +5,7 @@
     [isOpen]="sidebarOpen()"
     [isCompact]="sidebarCompact()"
     (closeSidebar)="closeSidebar()"
+    (sidebarToggle)="toggleSidebar()"
   />
 
   @if (sidebarOpen()) {

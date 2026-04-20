@@ -1,0 +1,92 @@
+﻿.admin-user-detail-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: start;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.admin-user-detail-header__eyebrow {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.admin-user-detail-header__title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.admin-user-detail-header__badge {
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-user-detail-header__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-user-detail-header__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-user-detail-header__action:hover {
+  transform: translateY(-1px);
+}
+
+.admin-user-detail-header__action--edit {
+  background: #0ea5a4;
+  color: #ffffff;
+}
+
+.admin-user-detail-header__action--edit:hover {
+  background: #0b8c8b;
+}
+
+.admin-user-detail-header__action--delete {
+  background: #fff1f2;
+  color: #dc2626;
+  border-color: #fecdd3;
+}
+
+.admin-user-detail-header__action--delete:hover {
+  background: #ffe4e6;
+}
+
+.admin-user-detail-header__action[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .admin-user-detail-header {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-user-detail-header__actions {
+    justify-content: stretch;
+  }
+
+  .admin-user-detail-header__action {
+    justify-content: center;
+  }
+}

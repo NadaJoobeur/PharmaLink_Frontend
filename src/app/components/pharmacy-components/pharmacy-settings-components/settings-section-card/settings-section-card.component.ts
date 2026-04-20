@@ -8,7 +8,8 @@ export type SettingsSectionIcon =
   | 'building'
   | 'phone'
   | 'map-pin'
-  | 'clock';
+  | 'clock'
+  | 'file-text';
 
 @Component({
   selector: 'app-settings-section-card',

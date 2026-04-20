@@ -1,0 +1,47 @@
+<header class="admin-user-detail-header">
+  <app-admin-back-button
+  [ariaLabel]="'Retour a la liste'"
+  (back)="back.emit()"
+/>
+  <div class="admin-user-detail-header__content">
+    <p class="admin-user-detail-header__eyebrow">Utilisateur #{{ user().id }}</p>
+    <h1 class="admin-user-detail-header__title">{{ user().prenom }} {{ user().nom }}</h1>
+
+    <div class="admin-user-detail-header__badges">
+  <app-admin-status-badge
+    [label]="getRoleLabel(user().role)"
+    [bgClass]="roleBadgeStyles[user().role].bgClass"
+    [textClass]="roleBadgeStyles[user().role].textClass"
+  />
+
+  <app-admin-status-badge
+    [label]="getStatusLabel(user().statut)"
+    [bgClass]="statusBadgeStyles[user().statut].bgClass"
+    [textClass]="statusBadgeStyles[user().statut].textClass"
+  />
+</div>
+
+  </div>
+
+  <div class="admin-user-detail-header__actions">
+    <button
+      type="button"
+      class="admin-user-detail-header__action admin-user-detail-header__action--edit"
+      [disabled]="!editEnabled()"
+      (click)="edit.emit()"
+    >
+      <lucide-icon [img]="editIcon" [size]="16" />
+      <span>Edit</span>
+    </button>
+
+    <button
+      type="button"
+      class="admin-user-detail-header__action admin-user-detail-header__action--delete"
+      [disabled]="!deleteEnabled()"
+      (click)="delete.emit()"
+    >
+      <lucide-icon [img]="deleteIcon" [size]="16" />
+      <span>Supprimer</span>
+    </button>
+  </div>
+</header>

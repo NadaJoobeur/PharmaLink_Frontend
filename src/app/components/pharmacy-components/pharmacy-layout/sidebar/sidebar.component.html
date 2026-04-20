@@ -11,40 +11,41 @@
   class="sidebar"
   [class.sidebar--open]="isOpen()"
   [class.sidebar--compact]="isCompact()"
-  [class.sidebar--expanded]="isHoverExpanded()"
   [attr.aria-hidden]="!isOpen()"
 >
   <div class="sidebar__top">
     <div class="sidebar__brand">
       <div class="sidebar__brand-content">
-        <div class="sidebar__brand-left">
-          <div class="sidebar__brand-icon">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
-              <path d="m8.5 8.5 7 7" />
-            </svg>
-          </div>
+        @if (!isCompact()) {
+          <div class="sidebar__brand-left">
+            <div class="sidebar__brand-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+                <path d="m8.5 8.5 7 7" />
+              </svg>
+            </div>
 
-          <span class="sidebar__brand-name">
-            <span class="sidebar__brand-name-accent">PharmaLink</span>
-          </span>
-        </div>
+            <span class="sidebar__brand-name">
+              <span class="sidebar__brand-name-accent">PharmaLink</span>
+            </span>
+          </div>
+        }
 
         <button
           type="button"
-          class="sidebar__close"
-          (click)="onClose()"
-          aria-label="Fermer"
+          class="sidebar__toggle"
+          (click)="onSidebarToggle()"
+          [attr.aria-label]="isCompact() ? 'Ouvrir la sidebar' : 'Fermer la sidebar'"
         >
           <svg
             width="18"
@@ -56,8 +57,9 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         </button>
       </div>
@@ -71,6 +73,8 @@
         [routerLink]="item.route"
         routerLinkActive="sidebar__nav-item--active"
         [routerLinkActiveOptions]="{ exact: false }"
+        [attr.title]="isCompact() ? item.label : null"
+        [attr.aria-label]="isCompact() ? item.label : null"
         (click)="onNavigate()"
       >
         <span class="sidebar__nav-icon">
@@ -147,6 +151,8 @@
     <button
       class="sidebar__nav-item sidebar__nav-item--logout"
       type="button"
+      [attr.title]="isCompact() ? 'Deconnexion' : null"
+      [attr.aria-label]="isCompact() ? 'Deconnexion' : null"
       (click)="logout()"
     >
       <span class="sidebar__nav-icon">

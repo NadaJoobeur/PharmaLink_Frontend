@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+
+import { onboardingEnforcementGuard } from '../../../core/auth/guards/onboarding-enforcement.guard';
 import { PharmacyLayoutComponent } from './pharmacy-layout/pharmacy-layout.component';
 import { PharmacyDashboardComponent } from './pharmacy-dashboard/pharmacy-dashboard.component';
 import { PharmacyReservationsComponent } from './pharmacy-reservation/pharmacy-reservation.component';
@@ -9,53 +11,61 @@ import { PharmacyAssistantsComponent } from './pharmacy-assistants/pharmacy-assi
 import { PharmacySettingsComponent } from './pharmacy-settings/pharmacy-settings.component';
 import { PharmacySubmitClaimComponent } from './pharmacy-submit-claim/pharmacy-submit-claim.component';
 import { StaffProfileComponent } from './staff-profile/staff-profile.component';
+
 export const PharmacyRoutes: Routes = [
+  {
+    path: 'onboarding',
+    loadComponent: () =>
+      import('./pharmacy-onboarding/pharmacy-onboarding-page/pharmacy-onboarding-page.component').then(
+        (m) => m.PharmacyOnboardingPageComponent
+      ),
+  },
   {
     path: '',
     component: PharmacyLayoutComponent,
+    canActivateChild: [onboardingEnforcementGuard],
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
       {
         path: 'dashboard',
-        component: PharmacyDashboardComponent
+        component: PharmacyDashboardComponent,
       },
       {
         path: 'reservations',
-        component: PharmacyReservationsComponent
+        component: PharmacyReservationsComponent,
       },
       {
         path: 'reservations/:id',
-        component: PharmacyReservationDetailComponent
+        component: PharmacyReservationDetailComponent,
       },
       {
-    path: 'stock',
-      component: PharmacyStockComponent
+        path: 'stock',
+        component: PharmacyStockComponent,
       },
       {
-    path: 'notifications',
-      component: PharmacyNotificationsComponent
+        path: 'notifications',
+        component: PharmacyNotificationsComponent,
       },
       {
-    path: 'reclamations',
-      component: PharmacySubmitClaimComponent
+        path: 'reclamations',
+        component: PharmacySubmitClaimComponent,
       },
       {
-    path: 'assistants',
-      component: PharmacyAssistantsComponent
+        path: 'assistants',
+        component: PharmacyAssistantsComponent,
       },
       {
-    path: 'settings',
-      component: PharmacySettingsComponent
+        path: 'settings',
+        component: PharmacySettingsComponent,
       },
       {
         path: 'staff-profile',
-        component: StaffProfileComponent
+        component: StaffProfileComponent,
       },
-    ]
-  }
+    ],
+  },
 ];
-

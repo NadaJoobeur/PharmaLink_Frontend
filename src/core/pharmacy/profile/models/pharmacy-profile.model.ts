@@ -1,4 +1,3 @@
-// Centralise les modeles frontend et backend du profil pharmacie.
 export interface PharmacyProfile {
   readonly id: string;
   readonly name: string;
@@ -10,6 +9,10 @@ export interface PharmacyProfile {
   readonly city: string;
   readonly postalCode: string;
   readonly pays: string;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  readonly cnoptUploaded: boolean;
+  readonly autorisationUploaded: boolean;
   readonly updatedAt: string | null;
 }
 
@@ -22,19 +25,30 @@ export interface PharmacyProfileCommand {
   readonly city: string;
   readonly postalCode: string;
   readonly pays: string;
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+export interface PharmacyDocumentsCommand {
+  readonly cnopt: File | null;
+  readonly autorisation: File | null;
 }
 
 export interface PharmacyProfileResponseDto {
   readonly id: number;
   readonly nom: string;
-  readonly telephone: string;
-  readonly horaires: string;
+  readonly telephone: string | null;
+  readonly horaires: string | null;
   readonly estOuvert: boolean;
-  readonly numeroBatiment: string;
-  readonly rue: string;
-  readonly ville: string;
-  readonly codePostal: number;
-  readonly pays: string;
+  readonly numeroBatiment: string | null;
+  readonly rue: string | null;
+  readonly ville: string | null;
+  readonly codePostal: number | null;
+  readonly pays: string | null;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  readonly cnoptUploaded: boolean;
+  readonly autorisationUploaded: boolean;
   readonly dateMiseAJour: string | null;
 }
 
@@ -47,6 +61,8 @@ export interface UpdatePharmacyProfileRequestDto {
   readonly ville: string;
   readonly codePostal: number;
   readonly pays: string;
+  readonly latitude: number;
+  readonly longitude: number;
 }
 
 export interface ApiErrorResponseDto {

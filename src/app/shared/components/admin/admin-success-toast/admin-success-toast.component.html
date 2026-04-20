@@ -1,0 +1,25 @@
+@if (visible()) {
+  <div class="admin-success-toast">
+    <div class="admin-success-toast__panel" role="status" aria-live="polite">
+      <button
+        type="button"
+        class="admin-success-toast__close"
+        aria-label="Fermer"
+        (click)="closed.emit()"
+      >
+        x
+      </button>
+
+      <h3>{{ title() }}</h3>
+      <p>{{ message() }}</p>
+
+      @if (details().length) {
+        <ul>
+          @for (detail of details(); track detail) {
+            <li>{{ detail }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}

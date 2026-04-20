@@ -1,0 +1,199 @@
+﻿<div class="admin-user-detail-sections">
+<section class="admin-user-detail-sections__card">
+  <div class="admin-user-detail-sections__section-header">
+    <h2>Informations generales</h2>
+    <p>Informations de compte et donnees visibles.</p>
+  </div>
+
+  <div class="admin-user-detail-sections__grid">
+    @if (getPhotoUrl(user().photoPath); as photoUrl) {
+      <div class="admin-user-detail-sections__item admin-user-detail-sections__item--photo">
+        <span class="admin-user-detail-sections__label">Photo de profil</span>
+
+        <div class="admin-user-detail-sections__photo-content">
+          <img
+            class="admin-user-detail-sections__photo-preview"
+            [src]="photoUrl"
+            [alt]="'Photo de ' + user().prenom + ' ' + user().nom"
+          />
+
+          <a
+            class="admin-user-detail-sections__photo-link"
+            [href]="photoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Voir la photo
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Photo de profil</span>
+        <strong class="admin-user-detail-sections__value">Aucune photo</strong>
+      </div>
+    }
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Prenom</span>
+      <strong class="admin-user-detail-sections__value">{{ user().prenom }}</strong>
+    </div>
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Nom</span>
+      <strong class="admin-user-detail-sections__value">{{ user().nom }}</strong>
+    </div>
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Email</span>
+      <strong class="admin-user-detail-sections__value">{{ user().email }}</strong>
+    </div>
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Telephone</span>
+      <strong class="admin-user-detail-sections__value">{{ user().telephone || 'Non renseigne' }}</strong>
+    </div>
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Role</span>
+      <app-admin-status-badge
+        [label]="getRoleLabel(user().role)"
+        [bgClass]="roleBadgeStyles[user().role].bgClass"
+        [textClass]="roleBadgeStyles[user().role].textClass"
+      />
+    </div>
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Statut</span>
+      <app-admin-status-badge
+        [label]="getStatusLabel(user().statut)"
+        [bgClass]="statusBadgeStyles[user().statut].bgClass"
+        [textClass]="statusBadgeStyles[user().statut].textClass"
+      />
+    </div>
+
+
+    <div class="admin-user-detail-sections__item">
+      <span class="admin-user-detail-sections__label">Cree par admin</span>
+      <strong class="admin-user-detail-sections__value">{{ getBooleanLabel(user().createdByAdmin) }}</strong>
+    </div>
+  </div>
+</section>
+
+
+  <section class="admin-user-detail-sections__card">
+    <div class="admin-user-detail-sections__section-header">
+      <h2>Donnees metier</h2>
+      <p>Informations specifiques au role de cet utilisateur.</p>
+    </div>
+
+    @if (user().role === 'PATIENT') {
+      <div class="admin-user-detail-sections__grid">
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Latitude</span>
+          <strong class="admin-user-detail-sections__value">{{ user().latitude ?? 'Non renseignee' }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Longitude</span>
+          <strong class="admin-user-detail-sections__value">{{ user().longitude ?? 'Non renseignee' }}</strong>
+        </div>
+      </div>
+    }
+
+    @if (user().role === 'ADMIN') {
+      <div class="admin-user-detail-sections__grid">
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">TOTP configure</span>
+          <strong class="admin-user-detail-sections__value">{{ getBooleanLabel(user().totpConfigured) }}</strong>
+        </div>
+      </div>
+    }
+
+    @if (user().role === 'PHARMACIEN') {
+      <div class="admin-user-detail-sections__grid">
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Pharmacie</span>
+          <strong class="admin-user-detail-sections__value">{{ user().pharmacieName || 'Non rattachee' }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Id pharmacie</span>
+          <strong class="admin-user-detail-sections__value">{{ user().pharmacieId ?? 'Non renseigne' }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Pharmacien proprietaire</span>
+          <strong class="admin-user-detail-sections__value">{{ user().pharmacienNomComplet || 'Non renseigne' }}</strong>
+        </div>
+      </div>
+    }
+
+    @if (user().role === 'ASSISTANT') {
+      <div class="admin-user-detail-sections__grid">
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Pharmacie</span>
+          <strong class="admin-user-detail-sections__value">{{ user().pharmacieName || 'Non rattachee' }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Pharmacien lie</span>
+          <strong class="admin-user-detail-sections__value">{{ user().pharmacienNomComplet || 'Non renseigne' }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Statut assistant</span>
+          <strong class="admin-user-detail-sections__value">{{ getAssistantStatusLabel(user().statutAssistant) }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Permissions</span>
+          <strong class="admin-user-detail-sections__value">{{ formatPermissions(user().permissions) }}</strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Dernier envoi invitation</span>
+          <strong class="admin-user-detail-sections__value">
+            {{ user().dateDernierEnvoiInvitation ? (user().dateDernierEnvoiInvitation | date: 'dd MMM yyyy, HH:mm') : 'Jamais' }}
+          </strong>
+        </div>
+
+        <div class="admin-user-detail-sections__item">
+          <span class="admin-user-detail-sections__label">Date activation</span>
+          <strong class="admin-user-detail-sections__value">
+            {{ user().dateActivation ? (user().dateActivation | date: 'dd MMM yyyy, HH:mm') : 'Non active' }}
+          </strong>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="admin-user-detail-sections__card">
+    <div class="admin-user-detail-sections__section-header">
+      <h2>Meta compte</h2>
+      <p>Elements internes utiles au suivi administratif.</p>
+    </div>
+
+    <div class="admin-user-detail-sections__grid">
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Identifiant</span>
+        <strong class="admin-user-detail-sections__value">{{ user().id }}</strong>
+      </div>
+
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Date inscription</span>
+        <strong class="admin-user-detail-sections__value">{{ user().dateInscription | date: 'dd MMM yyyy, HH:mm' }}</strong>
+      </div>
+
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Id pharmacie</span>
+        <strong class="admin-user-detail-sections__value">{{ user().pharmacieId ?? 'Non applicable' }}</strong>
+      </div>
+
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Id pharmacien</span>
+        <strong class="admin-user-detail-sections__value">{{ user().pharmacienId ?? 'Non applicable' }}</strong>
+      </div>
+    </div>
+  </section>
+</div>

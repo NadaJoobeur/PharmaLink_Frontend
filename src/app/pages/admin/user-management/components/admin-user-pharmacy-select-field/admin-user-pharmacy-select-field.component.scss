@@ -1,0 +1,80 @@
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-user-pharmacy-select-field__field {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-user-pharmacy-select-field__field span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.admin-user-pharmacy-select-field__field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+}
+
+.admin-user-pharmacy-select-field__field select:focus {
+  outline: none;
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+}
+
+.admin-user-pharmacy-select-field__summary {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.admin-user-pharmacy-select-field__summary strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.admin-user-pharmacy-select-field__summary small,
+.admin-user-pharmacy-select-field__helper {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.admin-user-pharmacy-select-field__info-box,
+.admin-user-pharmacy-select-field__warning-box {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-user-pharmacy-select-field__info-box {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.admin-user-pharmacy-select-field__warning-box {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.admin-user-pharmacy-select-field__error {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #dc2626;
+}

@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   computed,
   inject,
   input,
@@ -33,7 +32,7 @@ export interface NavItem {
   readonly badge?: string;
 }
 
-// Affiche la navigation laterale du shell pharmacie selon le role et les permissions.
+// Gere la navigation laterale pharmacie et son affichage compact.
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -50,9 +49,8 @@ export class SidebarComponent {
   readonly isOpen = input<boolean>(false);
   readonly isCompact = input<boolean>(false);
   readonly closeSidebar = output<void>();
+  readonly sidebarToggle = output<void>();
 
-  readonly pharmacyName = 'Pharmacie Al Amal';
-  readonly isHoverExpanded = signal(false);
   readonly currentUser = signal<CurrentUser | null>(
     this.authStorage.getCurrentUser()
   );
@@ -142,21 +140,12 @@ export class SidebarComponent {
     });
   });
 
-  // Ouvre la sidebar compactee au survol sur desktop.
-  @HostListener('mouseenter')
-  onMouseEnter(): void {
-    if (this.isCompact()) {
-      this.isHoverExpanded.set(true);
-    }
+  // Bascule la sidebar entre l etat ouvert et compact.
+  onSidebarToggle(): void {
+    this.sidebarToggle.emit();
   }
 
-  // Referme la sidebar compactee quand le curseur la quitte.
-  @HostListener('mouseleave')
-  onMouseLeave(): void {
-    this.isHoverExpanded.set(false);
-  }
-
-  // Ferme la sidebar apres une navigation.
+  // Ferme la sidebar apres une navigation sur mobile.
   onNavigate(): void {
     this.closeSidebar.emit();
   }

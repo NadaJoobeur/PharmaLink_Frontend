@@ -1,0 +1,78 @@
+<section class="admin-user-admin-create-form">
+  <div class="admin-user-admin-create-form__head">
+    <h2>Administrateur</h2>
+    <p>Ce premier flux met en place la creation complete d un admin avec remise des acces.</p>
+  </div>
+
+  <form class="admin-user-admin-create-form__body" [formGroup]="form">
+    <section class="admin-user-admin-create-form__card">
+      <h3>Informations communes</h3>
+
+      <div class="admin-user-admin-create-form__grid">
+        <label>
+          <span>Prenom</span>
+          <input type="text" formControlName="prenom" />
+        </label>
+
+        <label>
+          <span>Nom</span>
+          <input type="text" formControlName="nom" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" />
+        </label>
+
+        <label>
+          <span>Telephone</span>
+          <input type="text" formControlName="telephone" />
+        </label>
+      </div>
+    </section>
+
+    <section class="admin-user-admin-create-form__card">
+      <h3>Acces initial</h3>
+
+      <div class="admin-user-admin-create-form__mode-list">
+        @for (option of passwordModeOptions; track option.value) {
+          <label
+            class="admin-user-admin-create-form__mode-card"
+            [class.admin-user-admin-create-form__mode-card--selected]="form.controls.passwordMode.value === option.value"
+          >
+            <input type="radio" formControlName="passwordMode" [value]="option.value" />
+            <strong>{{ option.label }}</strong>
+            <small>{{ option.helper }}</small>
+          </label>
+        }
+      </div>
+
+      @if (isManualMode()) {
+        <div class="admin-user-admin-create-form__password-block">
+          <label>
+            <span>Mot de passe</span>
+            <input type="password" formControlName="password" />
+          </label>
+          <p>
+            Le mot de passe doit contenir au moins 8 caracteres avec majuscule, minuscule, chiffre et caractere special.
+          </p>
+        </div>
+      } @else {
+        <div class="admin-user-admin-create-form__info-box">
+          Le mot de passe sera genere par le backend puis renvoye dans le message de succes.
+        </div>
+      }
+    </section>
+
+    <section class="admin-user-admin-create-form__foot">
+      <button
+        type="button"
+        class="admin-user-admin-create-form__submit"
+        [disabled]="saving()"
+        (click)="submit()"
+      >
+        {{ saving() ? 'Creation...' : 'Creer l administrateur' }}
+      </button>
+    </section>
+  </form>
+</section>

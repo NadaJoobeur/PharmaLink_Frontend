@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 
 import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
@@ -37,7 +37,19 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'users',
-        loadComponent: () => import('./user-management/user-management-page.component').then((m) => m.UserManagementPageComponent)
+        loadComponent: () => import('./user-management/pages/user-management-page/user-management-page.component').then((m) => m.UserManagementPageComponent)
+      },
+      {
+        path: 'users/new',
+        loadComponent: () => import('./user-management/pages/admin-user-create-page/admin-user-create-page.component').then((m) => m.AdminUserCreatePageComponent)
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () => import('./user-management/pages/admin-user-detail-page/admin-user-detail-page.component').then((m) => m.AdminUserDetailPageComponent)
+      },
+      {
+        path: 'users/:id/edit',
+        loadComponent: () => import('./user-management/pages/admin-user-edit-page/admin-user-edit-page.component').then((m) => m.AdminUserEditPageComponent)
       },
       {
         path: 'reclamations',

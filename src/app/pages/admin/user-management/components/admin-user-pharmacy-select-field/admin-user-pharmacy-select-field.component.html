@@ -1,0 +1,45 @@
+@if (loading()) {
+  <div class="admin-user-pharmacy-select-field__info-box">
+    {{ loadingMessage() }}
+  </div>
+} @else if (!pharmacies().length) {
+  <div class="admin-user-pharmacy-select-field__warning-box">
+    {{ emptyMessage() }}
+  </div>
+} @else {
+  <label class="admin-user-pharmacy-select-field__field">
+    <span>{{ label() }}</span>
+
+    <select [formControl]="control()">
+      <option value="">{{ placeholder() }}</option>
+
+      @for (pharmacy of pharmacies(); track pharmacy.id) {
+        <option [value]="pharmacy.id">
+          {{ buildOptionLabel(pharmacy) }}
+        </option>
+      }
+    </select>
+
+    @if (showError()) {
+      <small class="admin-user-pharmacy-select-field__error">
+        {{ requiredErrorMessage() }}
+      </small>
+    }
+  </label>
+
+  @if (selectedPharmacy(); as pharmacy) {
+    <div class="admin-user-pharmacy-select-field__summary">
+      <strong>{{ pharmacy.name }}</strong>
+      <small>
+        {{ pharmacy.city || 'Ville non renseignee' }} • {{ getStatusLabel(pharmacy.status) }}
+      </small>
+      <small>{{ getPharmacienLabel(pharmacy) }}</small>
+    </div>
+  }
+
+  @if (helperMessage()) {
+    <p class="admin-user-pharmacy-select-field__helper">
+      {{ helperMessage() }}
+    </p>
+  }
+}

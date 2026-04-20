@@ -4,18 +4,17 @@ import { firstValueFrom } from 'rxjs';
 import {
   AUTH_LOGIN_OTP_ROUTE,
   LOGIN_TEMP_TOKEN_MISSING_ERROR,
-  ROLE_ROUTE_MAP,
 } from './login.constants';
 import {
   DirectLoginResponseDto,
   LoginCredentials,
   LoginResult,
-  UserRole,
 } from './login.model';
 import {
   AssistantPermissionCode,
   CurrentUser,
 } from '../../../../core/auth/models/current-user.model';
+import { AuthNavigationService } from '../../../../core/auth/services/auth-navigation.service';
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { LoginService } from './login.service';
 
@@ -25,6 +24,7 @@ export class LoginFacade {
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
   private readonly authStorage = inject(AuthStorageService);
+  private readonly authNavigation = inject(AuthNavigationService);
 
   readonly errorMessage = signal<string | null>(null);
   readonly loading = signal(false);
@@ -54,8 +54,8 @@ export class LoginFacade {
   private handleLoginResult(result: LoginResult): void {
     if (result.type === 'direct') {
       this.authStorage.setToken(result.response.token);
-      this.storeCurrentUser(result.response);
-      this.navigateByRole(result.response.role);
+      const currentUser = this.storeCurrentUser(result.response);
+      this.authNavigation.navigateAfterLogin(currentUser);
       return;
     }
 
@@ -77,7 +77,7 @@ export class LoginFacade {
   }
 
   // Enregistre l utilisateur dans le format attendu par le shell.
-  private storeCurrentUser(response: DirectLoginResponseDto): void {
+  private storeCurrentUser(response: DirectLoginResponseDto): CurrentUser {
     const currentUser: CurrentUser = {
       email: response.email ?? '',
       nom: response.nom ?? '',
@@ -98,14 +98,15 @@ export class LoginFacade {
         response.pharmacyName.trim().length > 0
           ? response.pharmacyName
           : null,
+      onboardingRoute:
+        typeof response.onboardingRoute === 'string' &&
+        response.onboardingRoute.trim().length > 0
+          ? response.onboardingRoute
+          : null,
     };
 
     this.authStorage.setCurrentUser(currentUser);
-  }
-
-  // Navigue vers le shell associe au role authentifie.
-  private navigateByRole(role: UserRole): void {
-    this.router.navigate([ROLE_ROUTE_MAP[role] ?? '/auth/login']);
+    return currentUser;
   }
 
   // Convertit une erreur inconnue en message lisible.

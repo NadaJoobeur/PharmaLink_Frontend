@@ -31,6 +31,7 @@ export interface DirectLoginResponseDto {
   permissions?: string[];
   pharmacyId?: number | null;
   pharmacyName?: string | null;
+  onboardingRoute?: string | null;
 }
 
 export interface AdminTempLoginResponseDto {

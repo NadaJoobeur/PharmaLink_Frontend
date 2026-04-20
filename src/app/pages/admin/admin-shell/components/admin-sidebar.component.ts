@@ -1,10 +1,9 @@
+// Gere la navigation laterale admin et son affichage compact.
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   input,
   output,
-  signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -15,12 +14,11 @@ import {
   Clock3,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquareWarning,
   LucideAngularModule,
-  Shield,
   Stethoscope,
   Users,
-  X,
   BarChart3
 } from 'lucide-angular';
 
@@ -47,21 +45,10 @@ export class AdminSidebarComponent {
   readonly menuClose = output<void>();
   readonly itemSelected = output<void>();
   readonly logout = output<void>();
-  readonly isHoverExpanded = signal(false);
+  readonly sidebarToggle = output<void>();
 
-  readonly shieldIcon = Shield;
-  readonly closeIcon = X;
+  readonly menuIcon = Menu;
   readonly logoutIcon = LogOut;
-
-  @HostListener('mouseenter')
-  onMouseEnter(): void {
-    if (this.isCompact()) this.isHoverExpanded.set(true);
-  }
-
-  @HostListener('mouseleave')
-  onMouseLeave(): void {
-    this.isHoverExpanded.set(false);
-  }
 
   onNavigate(): void {
     this.itemSelected.emit();
@@ -69,6 +56,10 @@ export class AdminSidebarComponent {
 
   onClose(): void {
     this.menuClose.emit();
+  }
+
+  onToggleSidebar(): void {
+    this.sidebarToggle.emit();
   }
 
   onLogout(): void {
@@ -98,5 +89,4 @@ export class AdminSidebarComponent {
         return Bell;
     }
   }
-
 }

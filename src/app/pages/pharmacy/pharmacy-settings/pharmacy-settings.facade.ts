@@ -6,13 +6,13 @@ import { UserRole } from '../../../../core/auth/models/current-user.model';
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import {
+  PharmacyDocumentsCommand,
   PharmacyProfile,
   PharmacyProfileCommand,
 } from '../../../../core/pharmacy/profile/models/pharmacy-profile.model';
 import { PharmacyProfileService } from '../../../../core/pharmacy/profile/services/pharmacy-profile.service';
 
 @Injectable()
-// Gere l'etat local de la page Ma pharmacie et orchestre les appels backend.
 export class PharmacySettingsFacade {
   private readonly pharmacyProfileService = inject(PharmacyProfileService);
   private readonly authStorage = inject(AuthStorageService);
@@ -26,20 +26,19 @@ export class PharmacySettingsFacade {
   readonly settings = signal<PharmacyProfile | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly isSaving = signal<boolean>(false);
+  readonly isUploadingDocuments = signal<boolean>(false);
   readonly saveSuccess = signal<boolean>(false);
+  readonly documentUploadSuccess = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
-  readonly isReadOnly = computed(
-    () => this.currentUserRole() === 'ASSISTANT'
-  );
+  readonly isReadOnly = computed(() => this.currentUserRole() === 'ASSISTANT');
 
   readonly pageSubtitle = computed(() =>
     this.isReadOnly()
       ? 'Informations de votre pharmacie en lecture seule'
-      : 'Gerez les informations de votre pharmacie'
+      : 'Gerez les informations et les documents de votre pharmacie'
   );
 
-  // Charge les informations de la pharmacie du pharmacien connecte.
   load(): void {
     if (this.isReadOnly()) {
       this.error.set('Cette page est reservee au pharmacien.');
@@ -57,20 +56,15 @@ export class PharmacySettingsFacade {
           this.error.set(this.resolveErrorMessage(error));
           return of(null);
         }),
-        finalize(() => {
-          this.isLoading.set(false);
-        })
+        finalize(() => this.isLoading.set(false))
       )
       .subscribe((settings) => {
-        if (!settings) {
-          return;
+        if (settings) {
+          this.settings.set(settings);
         }
-
-        this.settings.set(settings);
       });
   }
 
-  // Enregistre les modifications de la pharmacie.
   save(payload: PharmacyProfileCommand): void {
     if (this.isReadOnly()) {
       return;
@@ -88,27 +82,53 @@ export class PharmacySettingsFacade {
           this.error.set(this.resolveErrorMessage(error));
           return of(null);
         }),
-        finalize(() => {
-          this.isSaving.set(false);
-        })
+        finalize(() => this.isSaving.set(false))
       )
       .subscribe((updatedSettings) => {
-        if (!updatedSettings) {
-          return;
+        if (updatedSettings) {
+          this.settings.set(updatedSettings);
+          this.authService.refreshCurrentUser();
+          this.saveSuccess.set(true);
         }
-
-        this.settings.set(updatedSettings);
-        this.authService.refreshCurrentUser();
-        this.saveSuccess.set(true);
       });
   }
 
-  // Ferme le popup de succes.
+  uploadDocuments(payload: PharmacyDocumentsCommand): void {
+    if (this.isReadOnly()) {
+      return;
+    }
+
+    this.isUploadingDocuments.set(true);
+    this.documentUploadSuccess.set(false);
+    this.error.set(null);
+
+    this.pharmacyProfileService
+      .uploadDocuments(payload)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError((error: unknown) => {
+          this.error.set(this.resolveErrorMessage(error));
+          return of(null);
+        }),
+        finalize(() => this.isUploadingDocuments.set(false))
+      )
+      .subscribe((updatedSettings) => {
+        if (updatedSettings) {
+          this.settings.set(updatedSettings);
+          this.authService.refreshCurrentUser();
+          this.documentUploadSuccess.set(true);
+        }
+      });
+  }
+
   dismissSuccess(): void {
     this.saveSuccess.set(false);
   }
 
-  // Convertit une erreur inconnue en message affichable.
+  dismissDocumentSuccess(): void {
+    this.documentUploadSuccess.set(false);
+  }
+
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
       return error.message;

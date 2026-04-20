@@ -1,0 +1,11 @@
+// Centralise les types exposes par la gestion admin des utilisateurs.
+export type AdminUserRole = 'ADMIN' | 'PATIENT' | 'PHARMACIEN' | 'ASSISTANT';
+
+export type AdminUserStatus = 'ACTIF' | 'INACTIF' | 'SUSPENDED';
+
+export type AdminAssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
+
+export type AdminAssistantPermission =
+  | 'RESERVATIONS'
+  | 'STOCK'
+  | 'NOTIFICATIONS';

@@ -295,3 +295,8 @@
     font-size: 0.76rem;
   }
 }
+.topbar__menu-btn {
+  @include respond-to(lg) {
+    display: none;
+  }
+}

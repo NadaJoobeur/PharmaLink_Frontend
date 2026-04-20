@@ -1,0 +1,22 @@
+<div class="admin-user-edit-page">
+  @if (facade.isLoading()) {
+    <div class="admin-user-edit-page__state">
+      Chargement...
+    </div>
+  }
+
+  @if (facade.error() && !facade.isLoading()) {
+    <div class="admin-user-edit-page__state admin-user-edit-page__state--error">
+      {{ facade.error() }}
+    </div>
+  }
+
+  @if (facade.user(); as user) {
+    <app-admin-user-edit-form
+      [user]="user"
+      [saving]="facade.isSaving()"
+      (cancel)="facade.navigateBack()"
+      (save)="facade.saveUser(user.id, $event)"
+    />
+  }
+</div>

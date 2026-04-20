@@ -7,7 +7,7 @@
           <th>PHARMACIE</th>
           <th>PROPRIÉTAIRE</th>
           <th>VILLE</th>
-          <th>STATUT</th>
+          <th class="pharmacy-validation-list__status-column">STATUT</th>
           <th class="center">VOIR</th>
         </tr>
       </thead>
@@ -27,14 +27,17 @@
             </td>
             <td>{{ pharmacy.owner }}</td>
             <td>{{ pharmacy.city }}</td>
-            <td class="center">
-              <span
-                class="pharmacy-validation-list__status"
-                [ngClass]="[getStatusBgClass(pharmacy), getStatusTextClass(pharmacy)]"
-              >
-                {{ getStatusLabel(pharmacy) }}
-              </span>
+            <td class="pharmacy-validation-list__status-column">
+              <div class="pharmacy-validation-list__status-wrapper">
+                <app-admin-status-badge
+                  class="pharmacy-validation-list__status-badge"
+                  [label]="getStatusLabel(pharmacy)"
+                  [bgClass]="getStatusBgClass(pharmacy)"
+                  [textClass]="getStatusTextClass(pharmacy)"
+                />
+              </div>
             </td>
+
             <td class="center">
               <div class="pharmacy-validation-list__actions">
                 <button type="button" title="Voir détail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
@@ -61,12 +64,14 @@
               <p>{{ pharmacy.owner }}</p>
             </div>
           </div>
-          <span
-            class="pharmacy-validation-list__status"
-            [ngClass]="[getStatusBgClass(pharmacy), getStatusTextClass(pharmacy)]"
-          >
-            {{ getStatusLabel(pharmacy) }}
-          </span>
+          <div class="pharmacy-validation-list__mobile-status">
+            <app-admin-status-badge
+              [label]="getStatusLabel(pharmacy)"
+              [bgClass]="getStatusBgClass(pharmacy)"
+              [textClass]="getStatusTextClass(pharmacy)"
+            />
+          </div>
+
         </div>
 
         <div class="pharmacy-validation-list__mobile-footer">

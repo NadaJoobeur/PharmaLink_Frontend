@@ -43,7 +43,6 @@ export class AuthService {
     private authStorage: AuthStorageService
   ) {}
 
-  // Envoie la requete de login standard.
   login(request: AdminLoginRequest): Observable<AdminTempLoginResponse> {
     return this.http.post<AdminTempLoginResponse>(
       `${this.authBaseUrl}/login`,
@@ -51,7 +50,6 @@ export class AuthService {
     );
   }
 
-  // Verifie le code TOTP admin.
   verifyTotp(request: TotpVerifyRequest): Observable<AdminLoginResponse> {
     return this.http.post<AdminLoginResponse>(
       `${this.adminBaseUrl}/verify-totp`,
@@ -59,7 +57,6 @@ export class AuthService {
     );
   }
 
-  // Charge le QR code pour la configuration TOTP.
   getQrCode(tempToken: string): Observable<QrCodePayload> {
     return this.http.post<QrCodePayload>(
       `${this.adminBaseUrl}/qr-code`,
@@ -67,7 +64,6 @@ export class AuthService {
     );
   }
 
-  // Active le compte pharmacien.
   activate(request: ActivationRequest): Observable<ActivationResponse> {
     return this.http.post<ActivationResponse>(
       `${this.authBaseUrl}/activate`,
@@ -75,7 +71,6 @@ export class AuthService {
     );
   }
 
-  // Active le compte assistant.
   activateAssistant(request: ActivationRequest): Observable<ActivationResponse> {
     return this.http.post<ActivationResponse>(
       `${this.authBaseUrl}/assistants/activate`,
@@ -85,22 +80,23 @@ export class AuthService {
 
   // Recharge le contexte utilisateur courant depuis le backend.
   refreshCurrentUser(): void {
-    if (!this.authStorage.getToken()) {
-      return;
-    }
-
-    this.http
-      .get<CurrentUser>(`${this.authBaseUrl}/me`)
-      .pipe(
-        tap((user) => {
-          this.authStorage.setCurrentUser(user);
-        }),
-        catchError(() => of(null))
-      )
-      .subscribe();
+    this.reloadCurrentUser().subscribe();
   }
 
-  // Informe le backend puis vide le stockage local.
+  // Recharge et retourne l utilisateur courant pour les flux bloquants.
+  reloadCurrentUser(): Observable<CurrentUser | null> {
+    if (!this.authStorage.getToken()) {
+      return of(null);
+    }
+
+    return this.http.get<CurrentUser>(`${this.authBaseUrl}/me`).pipe(
+      tap((user) => {
+        this.authStorage.setCurrentUser(user);
+      }),
+      catchError(() => of(null))
+    );
+  }
+
   logout(): void {
     this.http
       .post<MessageResponse>(`${this.authBaseUrl}/logout`, {})
@@ -113,7 +109,6 @@ export class AuthService {
       .subscribe();
   }
 
-  // Indique si un token est present.
   isLoggedIn(): boolean {
     return !!this.authStorage.getToken();
   }

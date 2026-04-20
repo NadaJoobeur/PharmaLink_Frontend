@@ -1,0 +1,18 @@
+.admin-user-edit-page {
+  display: grid;
+  gap: 24px;
+}
+
+.admin-user-edit-page__state {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 24px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.admin-user-edit-page__state--error {
+  color: #b91c1c;
+  font-weight: 600;
+}

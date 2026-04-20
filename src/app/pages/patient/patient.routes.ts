@@ -1,10 +1,19 @@
 import { Routes } from '@angular/router';
+import { onboardingEnforcementGuard } from '../../../core/auth/guards/onboarding-enforcement.guard';
 import { PatientShellComponent } from './patient-shell/patient-shell.component';
 
 export const patientRoutes: Routes = [
   {
+    path: 'onboarding/location',
+    loadComponent: () =>
+      import('./pages/onboarding-location/patient-onboarding-location-page/patient-onboarding-location-page.component').then(
+        (m) => m.PatientOnboardingLocationPageComponent
+      )
+  },
+  {
     path: '',
     component: PatientShellComponent,
+    canActivateChild: [onboardingEnforcementGuard],
     children: [
       {
         path: 'home',

@@ -1,0 +1,174 @@
+.user-mobile-list__item {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.user-mobile-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.user-mobile-list__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-mobile-list__content {
+  min-width: 0;
+}
+
+.user-mobile-list__avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-mobile-list__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.user-mobile-list__avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ecfeff;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-mobile-list__name {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-mobile-list__badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.user-mobile-list__role-badge,
+.user-mobile-list__status-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  background: var(--badge-bg, #f3f4f6);
+  color: var(--badge-color, #475569);
+}
+
+.user-mobile-list__role-badge--pharmacien {
+  --badge-bg: #dcfce7;
+  --badge-color: #166534;
+}
+
+.user-mobile-list__role-badge--patient {
+  --badge-bg: #e0f2fe;
+  --badge-color: #075985;
+}
+
+.user-mobile-list__role-badge--assistant {
+  --badge-bg: #fef3c7;
+  --badge-color: #92400e;
+}
+
+.user-mobile-list__role-badge--admin {
+  --badge-bg: #fce7f3;
+  --badge-color: #9d174d;
+}
+
+.user-mobile-list__status-badge--actif {
+  --badge-bg: #d1fae5;
+  --badge-color: #065f46;
+}
+
+.user-mobile-list__status-badge--inactif {
+  --badge-bg: #f1f5f9;
+  --badge-color: #64748b;
+}
+
+.user-mobile-list__status-badge--suspended {
+  --badge-bg: #fee2e2;
+  --badge-color: #991b1b;
+}
+
+.user-mobile-list__icon-btn--edit {
+  --action-bg: #e0f2fe;
+  --action-color: #075985;
+  --action-hover-bg: #bae6fd;
+}
+
+.user-mobile-list__icon-btn--delete {
+  --action-bg: #fee2e2;
+  --action-color: #991b1b;
+  --action-hover-bg: #fecaca;
+}
+
+.user-mobile-list__pharmacy-name {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.user-mobile-list__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.user-mobile-list__icon-btn {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--action-bg, #f8fafc);
+  color: var(--action-color, #475569);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.user-mobile-list__icon-btn:hover {
+  transform: translateY(-1px);
+  background: var(--action-hover-bg, #f1f5f9);
+}
+
+
+
+.user-mobile-list__icon-label {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 500;
+  color: #9ca3af;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.user-mobile-list__icon-btn:hover .user-mobile-list__icon-label {
+  opacity: 1;
+}

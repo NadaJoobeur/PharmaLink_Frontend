@@ -1,0 +1,84 @@
+<div class="users-page">
+  <app-admin-success-toast
+    [visible]="!!success()"
+    [message]="success() ?? ''"
+    [durationMs]="3500"
+    (closed)="clearSuccess()"
+  />
+
+  <div class="users-page__topbar">
+    <app-admin-page-header
+      title="Gestion des utilisateurs"
+      subtitle="Consultez les comptes utilisateurs et accedez a leurs actions de detail, modification et suppression"
+    />
+
+    <button
+      type="button"
+      class="users-page__create-btn"
+      (click)="openCreate()"
+    >
+      Nouveau compte
+    </button>
+  </div>
+
+  <app-user-summary-cards
+    [all]="stats().total"
+    [admins]="stats().admins"
+    [assistants]="stats().assistants"
+    [pharmacists]="stats().pharmaciens"
+    [patients]="stats().patients"
+  />
+
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par id, nom, prenom, nom complet ou email..."
+    [searchValue]="search()"
+    [selectedFilter]="roleFilter()"
+    [filters]="roleFilterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
+
+  <section class="users-page__table-card">
+    @if (loading()) {
+      <div class="users-page__loading">Chargement...</div>
+    } @else if (error()) {
+      <div class="users-page__error-banner" role="alert">{{ error() }}</div>
+    } @else if (users().length === 0) {
+      <app-admin-empty-state message="Aucun utilisateur trouve" />
+    } @else {
+      <div class="users-page__desktop-table">
+        <app-user-table
+          [users]="users()"
+          (open)="openUserDetail($event)"
+          (edit)="openUserEdit($event)"
+          (delete)="openDelete($event)"
+        />
+      </div>
+
+      <div class="users-page__mobile-list">
+        <app-user-mobile-list
+          [users]="users()"
+          (open)="openUserDetail($event)"
+          (edit)="openUserEdit($event)"
+          (delete)="openDelete($event)"
+        />
+      </div>
+    }
+  </section>
+</div>
+
+<app-admin-confirm-modal
+  [visible]="deleteConfirmVisible()"
+  title="Supprimer cet utilisateur"
+  [message]="
+    pendingDeletion()
+      ? 'Voulez-vous vraiment supprimer ' + pendingDeletion()!.prenom + ' ' + pendingDeletion()!.nom + ' ? Cette action est definitive.'
+      : 'Voulez-vous vraiment supprimer cet utilisateur ?'
+  "
+  icon="warning"
+  confirmTone="danger"
+  cancelLabel="Annuler"
+  [confirmLabel]="deleting() ? 'Suppression...' : 'Supprimer'"
+  (cancel)="closeDeleteConfirm()"
+  (confirm)="confirmDelete()"
+/>

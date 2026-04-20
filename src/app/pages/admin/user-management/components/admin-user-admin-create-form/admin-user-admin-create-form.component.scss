@@ -1,0 +1,186 @@
+:host {
+  display: block;
+}
+
+.admin-user-admin-create-form {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-user-admin-create-form__head {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-user-admin-create-form__head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-user-admin-create-form__head p {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.admin-user-admin-create-form__body {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-user-admin-create-form__card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.admin-user-admin-create-form__card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-user-admin-create-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-user-admin-create-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-user-admin-create-form label span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.admin-user-admin-create-form input[type='text'],
+.admin-user-admin-create-form input[type='email'],
+.admin-user-admin-create-form input[type='password'] {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+}
+
+.admin-user-admin-create-form input:focus {
+  outline: none;
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+}
+
+.admin-user-admin-create-form__mode-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-user-admin-create-form__mode-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.admin-user-admin-create-form__mode-card input {
+  margin: 0;
+}
+
+.admin-user-admin-create-form__mode-card--selected {
+  border-color: #14b8a6;
+  background: #f0fdfa;
+}
+
+.admin-user-admin-create-form__mode-card strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.admin-user-admin-create-form__mode-card small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.admin-user-admin-create-form__password-block {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-user-admin-create-form__password-block p,
+.admin-user-admin-create-form__info-box {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-user-admin-create-form__password-block p {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.admin-user-admin-create-form__info-box {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.admin-user-admin-create-form__foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-user-admin-create-form__submit {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #0ea5a4;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-user-admin-create-form__submit:hover {
+  background: #0b8c8b;
+}
+
+.admin-user-admin-create-form__submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .admin-user-admin-create-form__grid,
+  .admin-user-admin-create-form__mode-list {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-user-admin-create-form__foot {
+    justify-content: stretch;
+  }
+
+  .admin-user-admin-create-form__submit {
+    width: 100%;
+  }
+}

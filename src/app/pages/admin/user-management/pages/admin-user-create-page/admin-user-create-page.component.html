@@ -1,0 +1,117 @@
+<section class="admin-user-create-page">
+  <app-admin-success-toast
+    [visible]="!!facade.success()"
+    [message]="facade.success()?.message ?? ''"
+    [details]="successToastDetails()"
+    [durationMs]="3500"
+    (closed)="facade.clearSuccess()"
+  />
+
+  <div class="admin-user-create-page__header">
+    <app-admin-back-button
+      [ariaLabel]="'Retour vers les utilisateurs'"
+      (back)="facade.goBack()"
+    />
+
+    <app-admin-page-header title="Nouveau compte" />
+  </div>
+
+  @if (facade.error()) {
+    <app-admin-alert-banner
+      type="error"
+      [message]="facade.error()!"
+    />
+  }
+
+  @if (facade.validationMessages().length) {
+    <section class="admin-user-create-page__validation-card">
+      <h3>Champs a corriger</h3>
+
+      <ul>
+        @for (message of facade.validationMessages(); track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="admin-user-create-page__selector-shell">
+    <app-admin-user-creation-type-picker
+      [options]="facade.creationTypeOptions"
+      [selected]="facade.selectedType()"
+      (selectType)="onSelectType($event)"
+    />
+  </section>
+
+  <section class="admin-user-create-page__form-shell">
+    @if (formSwitching()) {
+      <div class="admin-user-create-page__skeleton">
+        <div class="admin-user-create-page__skeleton-line admin-user-create-page__skeleton-line--title"></div>
+        <div class="admin-user-create-page__skeleton-grid">
+          <div class="admin-user-create-page__skeleton-field"></div>
+          <div class="admin-user-create-page__skeleton-field"></div>
+          <div class="admin-user-create-page__skeleton-field"></div>
+          <div class="admin-user-create-page__skeleton-field"></div>
+        </div>
+        <div class="admin-user-create-page__skeleton-line"></div>
+        <div class="admin-user-create-page__skeleton-line admin-user-create-page__skeleton-line--footer"></div>
+      </div>
+    } @else {
+      <div class="admin-user-create-page__form-card">
+        @if (facade.selectedType() === 'ADMIN') {
+          <app-admin-user-basic-account-create-form
+            title="Administrateur"
+            submitLabel="Creer le compte"
+            [saving]="facade.isSaving()"
+            [showPharmacyName]="false"
+            [showPharmacySelect]="false"
+            (cancel)="facade.goBack()"
+            (submitCreate)="submitBasicForm($event)"
+          />
+        } @else if (facade.selectedType() === 'PATIENT') {
+          <app-admin-user-basic-account-create-form
+            title="Patient"
+            submitLabel="Creer le compte"
+            [saving]="facade.isSaving()"
+            [showPharmacyName]="false"
+            [showPharmacySelect]="false"
+            (cancel)="facade.goBack()"
+            (submitCreate)="submitBasicForm($event)"
+          />
+        } @else if (facade.selectedType() === 'ASSISTANT') {
+          <app-admin-user-assistant-create-form
+            title="Assistant"
+            submitLabel="Creer le compte"
+            [saving]="facade.isSaving()"
+            [pharmacies]="facade.assistantPharmacies()"
+            [isLoadingPharmacies]="facade.isLoadingAssistantPharmacies()"
+            (cancel)="facade.goBack()"
+            (submitCreate)="submitAssistantForm($event)"
+          />
+        } @else if (facade.selectedType() === 'NEW_PHARMACY_PHARMACIEN') {
+          <app-admin-user-basic-account-create-form
+            title="Nouvelle pharmacie + Pharmacien"
+            submitLabel="Creer le compte"
+            [saving]="facade.isSaving()"
+            [showPharmacyName]="true"
+            [showPharmacySelect]="false"
+            (cancel)="facade.goBack()"
+            (submitCreate)="submitBasicForm($event)"
+          />
+        } @else if (facade.selectedType() === 'EXISTING_PHARMACY_PHARMACIEN') {
+          <app-admin-user-basic-account-create-form
+            title="Pharmacien pour pharmacie existante"
+            submitLabel="Creer le compte"
+            [saving]="facade.isSaving()"
+            [showPharmacyName]="false"
+            [showPharmacySelect]="true"
+            [pharmacies]="facade.pharmacienPharmacies()"
+            [isLoadingPharmacies]="facade.isLoadingPharmacienPharmacies()"
+            (cancel)="facade.goBack()"
+            (submitCreate)="submitBasicForm($event)"
+          />
+        }
+      </div>
+    }
+  </section>
+</section>

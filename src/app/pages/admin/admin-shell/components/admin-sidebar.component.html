@@ -1,3 +1,4 @@
+<!-- Affiche la sidebar admin en mode ouvert ou compact. -->
 @if (isOpen()) {
   <button
     class="admin-sidebar__overlay"
@@ -11,33 +12,29 @@
   class="admin-sidebar"
   [class.admin-sidebar--open]="isOpen()"
   [class.admin-sidebar--compact]="isCompact()"
-  [class.admin-sidebar--expanded]="isHoverExpanded()"
   [attr.aria-hidden]="!isOpen()"
   aria-label="Navigation administrateur"
 >
   <div class="admin-sidebar__top">
     <div class="admin-sidebar__brand">
       <div class="admin-sidebar__brand-content">
-        <div class="admin-sidebar__brand-left">
-          <div class="admin-sidebar__brand-icon" aria-hidden="true">
-            <lucide-icon [img]="shieldIcon" [size]="20" />
-          </div>
+        @if (!isCompact()) {
+          <div class="admin-sidebar__brand-left">
 
-          <span class="admin-sidebar__brand-name">PharmaLink</span>
-        </div>
+            <span class="admin-sidebar__brand-name">PharmaLink</span>
+          </div>
+        }
 
         <button
           type="button"
-          class="admin-sidebar__close"
-          aria-label="Fermer le menu"
-          (click)="onClose()"
+          class="admin-sidebar__toggle"
+          [attr.aria-label]="isCompact() ? 'Ouvrir la sidebar' : 'Fermer la sidebar'"
+          (click)="onToggleSidebar()"
         >
-          <lucide-icon [img]="closeIcon" [size]="18" />
+          <lucide-icon [img]="menuIcon" [size]="18" />
         </button>
       </div>
     </div>
-
-    
   </div>
 
   <nav class="admin-sidebar__nav" aria-label="Pages administrateur">
@@ -52,23 +49,35 @@
         <span class="admin-sidebar__nav-icon">
           <lucide-icon [img]="iconFor(item.key)" [size]="18" />
         </span>
+
         <span class="admin-sidebar__nav-label">{{ item.label }}</span>
 
         @if (item.badge; as badge) {
           <span class="admin-sidebar__nav-badge">{{ badge }}</span>
         }
+
+        @if (isCompact()) {
+          <span class="admin-sidebar__nav-tooltip">{{ item.label }}</span>
+        }
       </a>
     }
 
-    <button
-      type="button"
-      class="admin-sidebar__nav-item admin-sidebar__nav-item--logout"
-      (click)="onLogout()"
-    >
-      <span class="admin-sidebar__nav-icon">
-        <lucide-icon [img]="logoutIcon" [size]="18" />
-      </span>
-      <span class="admin-sidebar__nav-label admin-sidebar__nav-label--logout">Deconnexion</span>
-    </button>
+
+<button
+  type="button"
+  class="admin-sidebar__nav-item admin-sidebar__nav-item--logout"
+  (click)="onLogout()"
+>
+  <span class="admin-sidebar__nav-icon">
+    <lucide-icon [img]="logoutIcon" [size]="18" />
+  </span>
+
+  <span class="admin-sidebar__nav-label admin-sidebar__nav-label--logout">Deconnexion</span>
+
+  @if (isCompact()) {
+    <span class="admin-sidebar__nav-tooltip">Deconnexion</span>
+  }
+</button>
+
   </nav>
 </aside>

@@ -1,0 +1,163 @@
+.admin-user-edit-form {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-user-edit-form__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.admin-user-edit-form__header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.admin-user-edit-form__hero h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.admin-user-edit-form__hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.admin-user-edit-form__hero {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-user-edit-form__header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-user-edit-form__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-user-edit-form__btn:hover {
+  transform: translateY(-1px);
+}
+
+.admin-user-edit-form__btn--primary {
+  background: #0ea5a4;
+  color: #ffffff;
+}
+
+.admin-user-edit-form__btn--primary:hover {
+  background: #0b8c8b;
+}
+
+.admin-user-edit-form__btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-user-edit-form__body {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-user-edit-form__card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.admin-user-edit-form__section-header {
+  margin-bottom: 16px;
+}
+
+.admin-user-edit-form__section-header h2 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.admin-user-edit-form__section-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.admin-user-edit-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-user-edit-form__grid label {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-user-edit-form__grid span {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-user-edit-form__grid input,
+.admin-user-edit-form__grid select {
+  border: 1px solid #d6d9de;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.admin-user-edit-form__grid input:focus,
+.admin-user-edit-form__grid select:focus {
+  outline: 2px solid rgba(14, 165, 164, 0.18);
+  border-color: #0ea5a4;
+}
+
+@media (max-width: 768px) {
+  .admin-user-edit-form__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-user-edit-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-user-edit-form__header-actions {
+    justify-content: stretch;
+  }
+
+  .admin-user-edit-form__btn {
+    justify-content: center;
+  }
+}

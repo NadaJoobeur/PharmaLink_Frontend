@@ -1,88 +1,72 @@
 .admin-stat-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 14px;
+  background: #f7f7f6;
+  border-radius: 16px;
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 130px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.07),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  border: none; // suppression du border coloré
+}
+
+.admin-stat-card__header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
 }
 
-.admin-stat-card--teal {
-  border-color: #99f6e4;
-}
-
-.admin-stat-card--warning {
-  border-color: #fcd34d;
-}
-
-.admin-stat-card--blue {
-  border-color: #bfdbfe;
+.admin-stat-card__label {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+  letter-spacing: 0.02em;
 }
 
 .admin-stat-card__icon {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
+  background: rgba(0, 0, 0, 0.05);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #4b5563;
-  background: #f3f4f6;
+  color: #6b7280;
+  flex-shrink: 0;
 }
 
-.admin-stat-card--teal .admin-stat-card__icon {
-  color: #0f766e;
-  background: #ccfbf1;
+.admin-stat-card__value {
+  font-size: 32px;
+  font-weight: 500;
+  color: #111827;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
-.admin-stat-card--warning .admin-stat-card__icon {
-  color: #92400e;
-  background: #fffbeb;
-}
-
-.admin-stat-card--blue .admin-stat-card__icon {
-  color: #1d4ed8;
-  background: #eff6ff;
+.admin-stat-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
 }
 
 .admin-stat-card__trend {
   font-size: 11px;
   font-weight: 500;
-  color: #0f766e;
-  margin-left: auto;
-}
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.06);
+  color: #6b7280;
 
-.admin-stat-card__content {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.admin-stat-card__value {
-  font-size: 22px;
-  font-weight: 600;
-  color: #111827;
-  line-height: 1;
-}
-
-.admin-stat-card__label {
-  font-size: 19px;
-  font-weight: 500;
-  color: #111827;
-  letter-spacing: 0.01em;
-}
-
-@media (max-width: 640px) {
-  .admin-stat-card__content {
-    flex-wrap: wrap;
-    gap: 4px 10px;
+  &--up {
+    background: #e6f3ee;
+    color: #276650;
   }
+}
 
-  .admin-stat-card__trend {
-    margin-left: 0;
-    width: 100%;
-  }
+.admin-stat-card__sub {
+  font-size: 11px;
+  color: #9ca3af;
 }

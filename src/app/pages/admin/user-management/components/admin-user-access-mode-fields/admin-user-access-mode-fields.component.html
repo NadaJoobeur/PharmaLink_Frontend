@@ -1,0 +1,88 @@
+<section class="admin-user-access-mode-fields">
+  <div class="admin-user-access-mode-fields__mode-grid">
+    <button
+      type="button"
+      class="admin-user-access-mode-fields__mode-card"
+      [class.admin-user-access-mode-fields__mode-card--selected]="isSelected('GENERATED')"
+      (click)="selectMode('GENERATED')"
+    >
+      <span class="admin-user-access-mode-fields__mode-icon">A</span>
+
+      <div>
+        <h4 class="admin-user-access-mode-fields__mode-title">Generer automatiquement</h4>
+        <p class="admin-user-access-mode-fields__mode-description">
+          Un mot de passe securise sera envoye par email.
+        </p>
+      </div>
+    </button>
+
+    <button
+      type="button"
+      class="admin-user-access-mode-fields__mode-card"
+      [class.admin-user-access-mode-fields__mode-card--selected]="isSelected('MANUAL')"
+      (click)="selectMode('MANUAL')"
+    >
+      <span class="admin-user-access-mode-fields__mode-icon">M</span>
+
+      <div>
+        <h4 class="admin-user-access-mode-fields__mode-title">Definir manuellement</h4>
+        <p class="admin-user-access-mode-fields__mode-description">
+          Saisir un mot de passe conforme avant l envoi.
+        </p>
+      </div>
+    </button>
+  </div>
+
+  @if (isManualMode()) {
+    <div class="admin-user-access-mode-fields__password-block">
+      <label class="admin-user-access-mode-fields__field">
+        <span class="admin-user-access-mode-fields__field-label">Mot de passe initial</span>
+
+        <div class="admin-user-access-mode-fields__password-input-shell">
+          <input
+            class="admin-user-access-mode-fields__input"
+            [type]="showPassword() ? 'text' : 'password'"
+            [formControl]="passwordControl()"
+            autocomplete="new-password"
+            (focus)="onPasswordFocus()"
+            (blur)="onPasswordBlur()"
+          />
+
+          <button
+            type="button"
+            class="admin-user-access-mode-fields__visibility-button"
+            (click)="togglePasswordVisibility()"
+          >
+            {{ showPassword() ? 'Masquer' : 'Voir' }}
+          </button>
+        </div>
+      </label>
+
+      <div class="admin-user-access-mode-fields__strength">
+        <div class="admin-user-access-mode-fields__strength-meta">
+          <span>Force du mot de passe</span>
+          <span>{{ strengthLabel() }}</span>
+        </div>
+
+        <div class="admin-user-access-mode-fields__strength-bar">
+          <span
+            class="admin-user-access-mode-fields__strength-fill"
+            [class]="strengthClass()"
+            [style.width]="strengthWidth()"
+          ></span>
+        </div>
+      </div>
+
+      <app-password-rules
+        [passwordValue]="getPasswordValue()"
+        [visible]="shouldShowRules()"
+      />
+
+      @if (hasPasswordError()) {
+        <p class="admin-user-access-mode-fields__error">
+          Le mot de passe doit respecter les regles de securite.
+        </p>
+      }
+    </div>
+  }
+</section>

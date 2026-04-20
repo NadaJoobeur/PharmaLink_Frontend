@@ -1,0 +1,100 @@
+<section class="admin-user-edit-form">
+  <header class="admin-user-edit-form__header">
+    <div class="admin-user-edit-form__header-main">
+      <app-admin-back-button
+  [ariaLabel]="'Retour'"
+  (back)="cancel.emit()"
+/>
+      <div class="admin-user-edit-form__hero">
+        <h1>{{ user().prenom }} {{ user().nom }}</h1>
+<div class="admin-user-edit-form__hero-meta">
+  <app-admin-status-badge
+    [label]="getRoleLabel(user().role)"
+    [bgClass]="roleBadgeStyles[user().role].bgClass"
+    [textClass]="roleBadgeStyles[user().role].textClass"
+  />
+
+  <app-admin-status-badge
+    [label]="getStatusLabel(user().statut)"
+    [bgClass]="statusBadgeStyles[user().statut].bgClass"
+    [textClass]="statusBadgeStyles[user().statut].textClass"
+  />
+</div>
+
+      </div>
+    </div>
+
+    <div class="admin-user-edit-form__header-actions">
+      <button
+        type="button"
+        class="admin-user-edit-form__btn admin-user-edit-form__btn--primary"
+        [disabled]="saving() || form.invalid"
+        (click)="submit()"
+      >
+        <lucide-icon [img]="editIcon" [size]="15" />
+        <span>{{ saving() ? 'Enregistrement...' : 'Enregistrer' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <form class="admin-user-edit-form__body" [formGroup]="form">
+    <section class="admin-user-edit-form__card">
+      <div class="admin-user-edit-form__section-header">
+        <h2>Informations communes</h2>
+        <p>Champs principaux modifiables pour ce compte.</p>
+      </div>
+
+      <div class="admin-user-edit-form__grid">
+        <label>
+          <span>Prenom</span>
+          <input type="text" formControlName="prenom" />
+        </label>
+
+        <label>
+          <span>Nom</span>
+          <input type="text" formControlName="nom" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" />
+        </label>
+
+        <label>
+          <span>Telephone</span>
+          <input type="text" formControlName="telephone" />
+        </label>
+
+        <label>
+          <span>Statut</span>
+          <select formControlName="statut">
+            @for (status of statusOptions; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Role</span>
+          <input type="text" [value]="getRoleLabel(user().role)" readonly />
+        </label>
+      </div>
+    </section>
+
+    @if (user().role === 'PATIENT') {
+      <app-admin-user-patient-edit-fields [form]="form" />
+    }
+
+    @if (user().role === 'ADMIN') {
+      <app-admin-user-admin-edit-fields [user]="user()" />
+    }
+
+    @if (user().role === 'PHARMACIEN') {
+      <app-admin-user-pharmacien-edit-fields [user]="user()" />
+    }
+
+    @if (user().role === 'ASSISTANT') {
+      <app-admin-user-assistant-edit-fields [form]="form" [user]="user()" />
+    }
+  </form>
+</section>

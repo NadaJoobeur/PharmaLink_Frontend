@@ -1,11 +1,16 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { AUTH_LOGIN_ROUTE } from '../login/login.constants';
 import { TotpSuccessPayload } from '../login/login.model';
+import { CurrentUser } from '../../../../core/auth/models/current-user.model';
+import { AuthNavigationService } from '../../../../core/auth/services/auth-navigation.service';
+import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class LoginOtpFacade {
   private readonly router = inject(Router);
+  private readonly authStorage = inject(AuthStorageService);
+  private readonly authNavigation = inject(AuthNavigationService);
 
   readonly tempToken = signal<string | null>(null);
 
@@ -22,6 +27,21 @@ export class LoginOtpFacade {
 
   handleTotpSuccess(response: TotpSuccessPayload): void {
     localStorage.setItem('token', response.token);
+
+    const currentUser: CurrentUser = {
+      email: response.email,
+      nom: response.nom,
+      prenom: response.prenom,
+      role: 'ADMIN',
+      photoPath: null,
+      permissions: [],
+      pharmacyId: null,
+      pharmacyName: null,
+      onboardingRoute: null,
+    };
+
+    this.authStorage.setCurrentUser(currentUser);
+
     localStorage.setItem(
       'admin',
       JSON.stringify({
@@ -33,7 +53,7 @@ export class LoginOtpFacade {
     );
 
     localStorage.removeItem('tempToken');
-    this.router.navigate(['/admin/dashboard']);
+    this.authNavigation.navigateAfterLogin(currentUser);
   }
 
   backToLoginPage(): void {

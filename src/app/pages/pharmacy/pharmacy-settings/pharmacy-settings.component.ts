@@ -244,6 +244,11 @@ export class PharmacySettingsComponent {
   // Convertit le formulaire vers la commande attendue par le core.
   private toCommand(): PharmacyProfileCommand {
     const value = this.form.getRawValue();
+    const settings = this.facade.settings();
+
+    if (settings?.latitude === null || settings?.longitude === null) {
+      throw new Error('La position GPS de la pharmacie est introuvable.');
+    }
 
     return {
       name: value.name,
@@ -254,6 +259,8 @@ export class PharmacySettingsComponent {
       postalCode: value.postalCode,
       pays: value.pays,
       openingHours: `${value.openingTime} - ${value.closingTime}`,
+      latitude: settings!.latitude,
+      longitude: settings!.longitude,
     };
   }
 
@@ -264,7 +271,7 @@ export class PharmacySettingsComponent {
   } {
     const parts = value.split(/\s*-\s*/);
 
-    if (parts.length !== 2) {
+    if (parts.length != 2) {
       return {
         openingTime: '08:00',
         closingTime: '22:00',

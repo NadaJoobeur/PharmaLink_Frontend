@@ -18,32 +18,15 @@
     </div>
   }
 
-  <section class="pharmacy-page__filters" aria-label="Recherche et filtres">
-    <div class="pharmacy-page__search-wrapper">
-      <lucide-icon [img]="searchIcon" [size]="16" />
-      <input
-        type="text"
-        [value]="search()"
-        (input)="setSearch($any($event.target).value)"
-        placeholder="Rechercher par nom, ville ou propri&eacute;taire..."
-        aria-label="Rechercher une pharmacie"
-      />
-    </div>
-
-    <div class="pharmacy-page__filter-buttons" role="group" aria-label="Filtrer par statut">
-      @for (filter of filterOptions(); track filter.value) {
-        <button
-          type="button"
-          class="pharmacy-page__filter-button"
-          [class.pharmacy-page__filter-button--active]="statusFilter() === filter.value"
-          (click)="setFilter(filter.value)"
-        >
-          <span>{{ filter.label }}</span>
-          <span class="pharmacy-page__filter-count">{{ filter.count }}</span>
-        </button>
-      }
-    </div>
-  </section>
+  <!-- Cette barre aligne la recherche et les filtres comme les autres pages admin. -->
+  <app-admin-search-filter-bar
+    placeholder="Rechercher par nom, ville ou proprietaire..."
+    [searchValue]="search()"
+    [selectedFilter]="statusFilter()"
+    [filters]="filterOptions()"
+    (searchChange)="setSearch($event)"
+    (filterChange)="setFilter($event)"
+  />
 
   <section class="pharmacy-page__table-card">
     @if (filteredPharmacies().length === 0) {

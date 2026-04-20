@@ -1,0 +1,118 @@
+<section class="pharmacy-onboarding">
+  <app-auth-header />
+
+  <div class="pharmacy-onboarding__body">
+    <header class="pharmacy-onboarding__header">
+      <p class="pharmacy-onboarding__eyebrow">Premiere connexion</p>
+      <h1 class="pharmacy-onboarding__title">Completer votre pharmacie</h1>
+      <p class="pharmacy-onboarding__subtitle">
+        Vous accederez au tableau de bord apres avoir renseigne les informations
+        obligatoires et les documents justificatifs.
+      </p>
+    </header>
+
+    <div class="pharmacy-onboarding__progress" aria-label="Progression">
+      @for (step of steps; track step.id) {
+        <div
+          class="pharmacy-onboarding__segment"
+          [class.pharmacy-onboarding__segment--active]="currentStep() >= step.id"
+        ></div>
+      }
+    </div>
+
+    <div class="pharmacy-onboarding__meta">
+      <span>Etape {{ currentStep() }} sur {{ totalSteps }}</span>
+      <span>{{ steps[currentStep() - 1].label }}</span>
+    </div>
+
+    @if (facade.error(); as errorMessage) {
+      <div class="pharmacy-onboarding__error" role="alert">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <section class="pharmacy-onboarding__card">
+      @if (facade.isLoading()) {
+        <div class="pharmacy-onboarding__loading">
+          Chargement des informations de la pharmacie...
+        </div>
+      }
+
+      <div [hidden]="currentStep() !== 1">
+        <app-pharmacy-info
+          [form]="forms['pharmacy'] ?? null"
+          [showTitle]="false"
+          (formReady)="onFormReady('pharmacy', $event)"
+        />
+      </div>
+
+      <div [hidden]="currentStep() !== 2">
+        <app-pharmacy-location
+          [form]="forms['location'] ?? null"
+          [showTitle]="false"
+          (formReady)="onFormReady('location', $event)"
+        />
+      </div>
+
+      <div [hidden]="currentStep() !== 3">
+        <app-pharmacy-gps
+          [form]="forms['gps'] ?? null"
+          [showTitle]="false"
+          [showNote]="true"
+          (formReady)="onFormReady('gps', $event)"
+        />
+      </div>
+
+      <div [hidden]="currentStep() !== 4">
+        <app-pharmacy-legal-document-fields
+          title="Documents justificatifs"
+          description="Ajoutez le CNOPT et l autorisation pour terminer la completion de votre pharmacie."
+          footerMessage=""
+          [cnoptUploaded]="facade.settings()?.cnoptUploaded ?? false"
+          [autorisationUploaded]="facade.settings()?.autorisationUploaded ?? false"
+          [disabled]="facade.isSubmitting()"
+          (formReady)="onFormReady('document', $event)"
+        />
+      </div>
+    </section>
+
+    <div class="pharmacy-onboarding__actions">
+      @if (currentStep() > 1) {
+        <button
+          class="pharmacy-onboarding__button pharmacy-onboarding__button--secondary"
+          type="button"
+          (click)="goPrevious()"
+          [disabled]="facade.isSubmitting()"
+        >
+          Precedent
+        </button>
+      }
+
+      @if (currentStep() < totalSteps) {
+        <button
+          class="pharmacy-onboarding__button pharmacy-onboarding__button--primary"
+          type="button"
+          (click)="goNext()"
+          [disabled]="facade.isLoading() || facade.isSubmitting()"
+        >
+          Suivant
+        </button>
+      }
+
+      @if (currentStep() === totalSteps) {
+        <button
+          class="pharmacy-onboarding__button pharmacy-onboarding__button--primary"
+          type="button"
+          (click)="submit()"
+          [disabled]="facade.isLoading() || facade.isSubmitting()"
+        >
+          {{
+            facade.isSubmitting()
+              ? 'Finalisation en cours...'
+              : 'Terminer et acceder a la dashboard'
+          }}
+        </button>
+      }
+    </div>
+  </div>
+</section>

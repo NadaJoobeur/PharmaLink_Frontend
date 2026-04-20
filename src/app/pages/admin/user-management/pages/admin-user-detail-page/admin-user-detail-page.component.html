@@ -1,0 +1,46 @@
+<div class="admin-user-detail-page">
+  <app-admin-success-toast
+    [visible]="!!facade.success()"
+    [message]="facade.success() ?? ''"
+    [durationMs]="3500"
+    (closed)="facade.clearSuccess()"
+  />
+
+  @if (facade.isLoading()) {
+    <div class="admin-user-detail-page__state">Chargement...</div>
+  }
+
+  @if (facade.error() && !facade.isLoading()) {
+    <div class="admin-user-detail-page__state admin-user-detail-page__state--error">
+      <p>{{ facade.error() }}</p>
+      <button type="button" class="admin-user-detail-page__back-btn" (click)="facade.navigateBack()">
+        Retour aux utilisateurs
+      </button>
+    </div>
+  }
+
+  @if (facade.user(); as user) {
+    <app-admin-user-detail-header
+      [user]="user"
+      [editEnabled]="true"
+      [deleteEnabled]="true"
+      (back)="facade.navigateBack()"
+      (edit)="facade.navigateToEdit(user.id)"
+      (delete)="facade.openDeleteConfirm()"
+    />
+
+    <app-admin-user-detail-sections [user]="user" />
+
+    <app-admin-confirm-modal
+      [visible]="facade.deleteConfirmVisible()"
+      title="Supprimer cet utilisateur"
+      [message]="'Voulez-vous vraiment supprimer ' + user.prenom + ' ' + user.nom + ' ? Cette action est definitive.'"
+      icon="warning"
+      confirmTone="danger"
+      cancelLabel="Annuler"
+      [confirmLabel]="facade.isDeleting() ? 'Suppression...' : 'Supprimer'"
+      (cancel)="facade.closeDeleteConfirm()"
+      (confirm)="facade.deleteUser(user.id)"
+    />
+  }
+</div>

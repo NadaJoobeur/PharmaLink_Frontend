@@ -1,0 +1,58 @@
+<div class="user-mobile-list">
+  @for (user of users(); track user.id) {
+    <article class="user-mobile-list__item" (click)="open.emit(user.id)">
+      <div class="user-mobile-list__row">
+        <div class="user-mobile-list__identity">
+          @if (getPhotoUrl(user.photoPath); as photoUrl) {
+            <div class="user-mobile-list__avatar">
+              <img [src]="photoUrl" [alt]="'Photo de ' + user.prenom + ' ' + user.nom" />
+            </div>
+          } @else {
+            <span class="user-mobile-list__avatar user-mobile-list__avatar--fallback">{{ getInitials(user) }}</span>
+          }
+
+          <div class="user-mobile-list__content">
+            <p class="user-mobile-list__name">{{ user.prenom }} {{ user.nom }}</p>
+
+            <div class="user-mobile-list__badges">
+              <span [class]="'user-mobile-list__role-badge ' + getRoleClass(user.role)">
+                {{ getRoleLabel(user.role) }}
+              </span>
+
+              <span [class]="'user-mobile-list__status-badge ' + getStatusClass(user.statut)">
+                {{ getStatusLabel(user.statut) }}
+              </span>
+            </div>
+
+            @if (user.pharmacieName) {
+              <small class="user-mobile-list__pharmacy-name">{{ user.pharmacieName }}</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="user-mobile-list__actions">
+  <button
+    type="button"
+    class="user-mobile-list__icon-btn user-mobile-list__icon-btn--edit"
+    aria-label="Modifier"
+    (click)="openEdit($event, user.id)"
+  >
+    <lucide-icon [img]="editIcon" [size]="15" />
+    <span class="user-mobile-list__icon-label">Edit</span>
+  </button>
+
+  <button
+    type="button"
+    class="user-mobile-list__icon-btn user-mobile-list__icon-btn--delete"
+    aria-label="Supprimer"
+    (click)="requestDelete($event, user)"
+  >
+    <lucide-icon [img]="deleteIcon" [size]="15" />
+    <span class="user-mobile-list__icon-label">Supprimer</span>
+  </button>
+</div>
+
+    </article>
+  }
+</div>

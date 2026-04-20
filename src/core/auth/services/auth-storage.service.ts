@@ -94,6 +94,11 @@ export class AuthStorageService {
         user.pharmacyName.trim().length > 0
           ? user.pharmacyName
           : null,
+      onboardingRoute:
+        typeof user.onboardingRoute === 'string' &&
+        user.onboardingRoute.trim().length > 0
+          ? user.onboardingRoute
+          : null,
     };
   }
 }

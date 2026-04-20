@@ -1,0 +1,159 @@
+<div class="step-content">
+  <h3>{{ title }}</h3>
+
+  @if (description.trim().length > 0) {
+    <p class="step-description">
+      {{ description }}
+    </p>
+  }
+
+  <div class="fields">
+    <div class="field">
+      <label>
+        Attestation d'inscription au CNOPT
+        <span class="required">*</span>
+      </label>
+
+      <p class="field-hint">
+        Delivree par le Conseil National de l'Ordre des Pharmaciens de Tunisie
+      </p>
+
+      <button
+        type="button"
+        class="upload-zone"
+        [class.uploaded]="hasCnopt()"
+        [class.is-invalid]="showCnoptRequiredError()"
+        [disabled]="disabled"
+        (click)="cnoptInput.click()"
+      >
+        <input
+          #cnoptInput
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          hidden
+          (change)="onFileSelected($event, 'cnopt')"
+        />
+
+        @if (hasCnopt()) {
+          <div class="upload-success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="upload-label">Attestation CNOPT disponible</p>
+          <p class="upload-filename">{{ resolveCnoptFileName() }}</p>
+          <p class="upload-change">Cliquer pour changer</p>
+        } @else {
+          <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg"
+            width="28" height="28" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="upload-label">Attestation CNOPT</p>
+          <p class="upload-hint">PDF, JPG, JPEG ou PNG - max 5 Mo</p>
+        }
+      </button>
+
+      @if (showCnoptRequiredError()) {
+        <p class="field-error">
+          L'attestation CNOPT est obligatoire
+        </p>
+      }
+
+      @if (cnoptSizeError) {
+        <p class="field-error">
+          Fichier trop volumineux - maximum 5 Mo
+        </p>
+      }
+
+      @if (cnoptFormatError) {
+        <p class="field-error">
+          Seuls les formats PDF, JPG, JPEG et PNG sont acceptes
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label>
+        Autorisation d'ouverture de pharmacie
+        <span class="required">*</span>
+      </label>
+
+      <p class="field-hint">
+        Delivree par le Ministere de la Sante Publique de Tunisie
+      </p>
+
+      <button
+        type="button"
+        class="upload-zone"
+        [class.uploaded]="hasAutorisation()"
+        [class.is-invalid]="showAutorisationRequiredError()"
+        [disabled]="disabled"
+        (click)="autorisationInput.click()"
+      >
+        <input
+          #autorisationInput
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          hidden
+          (change)="onFileSelected($event, 'autorisation')"
+        />
+
+        @if (hasAutorisation()) {
+          <div class="upload-success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="upload-label">Autorisation disponible</p>
+          <p class="upload-filename">{{ resolveAutorisationFileName() }}</p>
+          <p class="upload-change">Cliquer pour changer</p>
+        } @else {
+          <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg"
+            width="28" height="28" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="upload-label">Autorisation d'ouverture</p>
+          <p class="upload-hint">PDF, JPG, JPEG ou PNG - max 5 Mo</p>
+        }
+      </button>
+
+      @if (showAutorisationRequiredError()) {
+        <p class="field-error">
+          L'autorisation d'ouverture est obligatoire
+        </p>
+      }
+
+      @if (autorisationSizeError) {
+        <p class="field-error">
+          Fichier trop volumineux - maximum 5 Mo
+        </p>
+      }
+
+      @if (autorisationFormatError) {
+        <p class="field-error">
+          Seuls les formats PDF, JPG, JPEG et PNG sont acceptes
+        </p>
+      }
+    </div>
+  </div>
+
+      @if (footerMessage.trim().length > 0) {
+    <p class="doc-footer__verify">
+      {{ footerMessage }}
+    </p>
+  }
+
+
+</div>

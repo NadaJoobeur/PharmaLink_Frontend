@@ -1,0 +1,13 @@
+<section class="patient-onboarding-location-page">
+  <app-patient-location-onboarding-flow
+    title="Completer votre position"
+    [showBackButton]="false"
+    [showSkipButton]="false"
+    [showBackToProfile]="false"
+    [isSaving]="isSaving()"
+    [saveError]="saveError()"
+    (request)="requestLocation()"
+    (retry)="retry()"
+    (confirm)="confirmAndSave()"
+  />
+</section>

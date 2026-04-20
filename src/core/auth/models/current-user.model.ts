@@ -15,4 +15,5 @@ export interface CurrentUser {
   permissions: AssistantPermissionCode[];
   pharmacyId: number | null;
   pharmacyName: string | null;
+  onboardingRoute?: string | null;
 }

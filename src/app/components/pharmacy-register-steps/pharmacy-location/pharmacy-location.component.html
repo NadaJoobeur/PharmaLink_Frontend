@@ -1,102 +1,78 @@
 <div class="step-content" [formGroup]="locationForm">
-  <h3>Localisation</h3>
+  @if (showTitle) {
+    <h3>Localisation</h3>
+  }
 
   <div class="fields">
-
     <div class="fields-row">
-
       <div class="field">
-        <label>Numéro bâtiment <span class="required">*</span></label>
-        <input type="text" formControlName="numeroBatiment"
-               placeholder="45"
-               inputmode="numeric"
-               [class.is-invalid]="isFieldInvalid('numeroBatiment')" />
+        <label>Numero batiment <span class="required">*</span></label>
+        <input
+          type="text"
+          formControlName="numeroBatiment"
+          placeholder="45"
+          inputmode="numeric"
+          [class.is-invalid]="isFieldInvalid('numeroBatiment')"
+        />
         @if (isFieldInvalid('numeroBatiment')) {
-          <p class="field-error">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            {{ getFieldError('numeroBatiment') }}
-          </p>
+          <p class="field-error">{{ getFieldError('numeroBatiment') }}</p>
         }
       </div>
 
       <div class="field">
         <label>Rue <span class="required">*</span></label>
-        <input type="text" formControlName="rue"
-               placeholder="Avenue Habib Bourguiba"
-               [class.is-invalid]="isFieldInvalid('rue')" />
+        <input
+          type="text"
+          formControlName="rue"
+          placeholder="Avenue Habib Bourguiba"
+          [class.is-invalid]="isFieldInvalid('rue')"
+        />
         @if (isFieldInvalid('rue')) {
-          <p class="field-error">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            {{ getFieldError('rue') }}
-          </p>
+          <p class="field-error">{{ getFieldError('rue') }}</p>
         }
       </div>
-
     </div>
 
     <div class="field">
       <label>Ville <span class="required">*</span></label>
-      <input type="text" formControlName="ville"
-             placeholder="Tunis"
-             [class.is-invalid]="isFieldInvalid('ville')" />
+      <input
+        type="text"
+        formControlName="ville"
+        placeholder="Tunis"
+        [class.is-invalid]="isFieldInvalid('ville')"
+      />
       @if (isFieldInvalid('ville')) {
-        <p class="field-error">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          {{ getFieldError('ville') }}
-        </p>
+        <p class="field-error">{{ getFieldError('ville') }}</p>
       }
     </div>
 
     <div class="fields-row">
-
       <div class="field">
         <label>Code postal <span class="required">*</span></label>
-        <input type="text" formControlName="codePostal"
-               placeholder="2000"
-               inputmode="numeric"
-               [class.is-invalid]="isFieldInvalid('codePostal')" />
+        <input
+          type="text"
+          formControlName="codePostal"
+          placeholder="2000"
+          inputmode="numeric"
+          [class.is-invalid]="isFieldInvalid('codePostal')"
+        />
         @if (isFieldInvalid('codePostal')) {
-          <p class="field-error">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            {{ getFieldError('codePostal') }}
-          </p>
+          <p class="field-error">{{ getFieldError('codePostal') }}</p>
         }
       </div>
 
       <div class="field">
         <label>Pays <span class="required">*</span></label>
-        <input type="text" formControlName="pays"
-               placeholder="Tunisie"
-               [class.is-invalid]="isFieldInvalid('pays')" />
+        <input
+          type="text"
+          formControlName="pays"
+          placeholder="Tunisie"
+          [class.is-invalid]="isFieldInvalid('pays')"
+        />
         @if (isFieldInvalid('pays')) {
-          <p class="field-error">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            {{ getFieldError('pays') }}
-          </p>
+          <p class="field-error">{{ getFieldError('pays') }}</p>
         }
       </div>
-
     </div>
-
   </div>
 </div>

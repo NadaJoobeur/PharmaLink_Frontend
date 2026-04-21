@@ -1,18 +1,26 @@
 <div class="system-rules-page">
-  <app-admin-page-header title="Règles système" subtitle="Configurez les paramètres de recherche de la plateforme" />
-
-  @if (success()) {
-    <app-admin-alert-banner type="success" message="Paramètres enregistrés avec succès" />
+  @if (activeToast(); as toast) {
+    <div class="system-rules-page__toast-overlay" aria-live="polite" aria-atomic="true">
+      <div class="system-rules-page__toast">
+        <app-admin-alert-banner [type]="toast.type" [message]="toast.message" />
+        <button
+          type="button"
+          class="system-rules-page__toast-close"
+          aria-label="Fermer le toast"
+          (click)="dismissToast()"
+        >
+          <lucide-icon [img]="closeIcon" [size]="16" />
+        </button>
+      </div>
+    </div>
   }
 
-  @if (error()) {
-    <app-admin-alert-banner type="error" [message]="error() ?? ''" />
-  }
+  <app-admin-page-header title="Regles systeme" subtitle="Configurez les parametres de recherche de la plateforme" />
 
   <section class="system-rules-page__card">
     <h3>
       <lucide-icon [img]="mapPinIcon" [size]="16" />
-      Paramètres de recherche
+      Parametres de recherche
     </h3>
 
     <form [formGroup]="rulesForm" class="system-rules-page__rules-list">
@@ -50,7 +58,7 @@
     [visible]="showConfirmModal()"
     icon="warning"
     title="Confirmer les modifications ?"
-    message="Ces modifications affecteront les paramètres de recherche pour l'ensemble des utilisateurs de la plateforme."
+    message="Ces modifications affecteront les parametres de recherche pour l'ensemble des utilisateurs de la plateforme."
     cancelLabel="Annuler"
     confirmLabel="Confirmer"
     (cancel)="closeConfirmModal()"

@@ -5,6 +5,7 @@ import { DEFAULT_SYSTEM_RULES } from '../constants/system-rules.constants';
 import { SystemRule } from '../models/system-rule.model';
 import { SystemRulesService } from '../services/system-rules.service';
 
+// Orchestre les appels backend de lecture et de sauvegarde des regles systeme.
 @Injectable({ providedIn: 'root' })
 export class SystemRulesFacade {
   private readonly service = inject(SystemRulesService);
@@ -12,7 +13,10 @@ export class SystemRulesFacade {
   private readonly rulesState = signal<ReadonlyArray<SystemRule>>([]);
   private readonly loadingState = signal<boolean>(false);
   private readonly errorState = signal<string | null>(null);
-  private readonly successState = signal<boolean>(false);
+  private readonly successState = signal<string | null>(null);
+
+  private errorToastVersion = 0;
+  private successToastVersion = 0;
 
   readonly rules = computed(() => this.rulesState());
   readonly loading = computed(() => this.loadingState());
@@ -30,7 +34,7 @@ export class SystemRulesFacade {
       },
       error: () => {
         this.loadingState.set(false);
-        this.errorState.set('Impossible de charger les regles systeme.');
+        this.showErrorToast('Impossible de charger les regles systeme.');
       }
     });
   }
@@ -45,12 +49,47 @@ export class SystemRulesFacade {
       next: (savedRules) => {
         this.rulesState.set(this.normalizeRules(savedRules));
         this.loadingState.set(false);
-        this.successState.set(true);
-        timer(3000).subscribe(() => this.successState.set(false));
+        this.showSuccessToast('Parametres enregistres avec succes.');
       },
       error: () => {
         this.loadingState.set(false);
-        this.errorState.set('Impossible de sauvegarder les regles systeme.');
+        this.showErrorToast('Impossible de sauvegarder les regles systeme.');
+      }
+    });
+  }
+
+  // Efface le toast d erreur courant.
+  clearError(): void {
+    this.errorToastVersion += 1;
+    this.errorState.set(null);
+  }
+
+  // Efface le toast de succes courant.
+  clearSuccess(): void {
+    this.successToastVersion += 1;
+    this.successState.set(null);
+  }
+
+  // Affiche un toast d erreur puis le masque automatiquement.
+  private showErrorToast(message: string): void {
+    const version = ++this.errorToastVersion;
+    this.errorState.set(message);
+
+    timer(3500).subscribe(() => {
+      if (this.errorToastVersion === version) {
+        this.errorState.set(null);
+      }
+    });
+  }
+
+  // Affiche un toast de succes puis le masque automatiquement.
+  private showSuccessToast(message: string): void {
+    const version = ++this.successToastVersion;
+    this.successState.set(message);
+
+    timer(3500).subscribe(() => {
+      if (this.successToastVersion === version) {
+        this.successState.set(null);
       }
     });
   }

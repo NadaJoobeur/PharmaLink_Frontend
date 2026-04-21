@@ -10,6 +10,7 @@ import { AdminConfirmModalComponent } from '../../../shared/components/admin/adm
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';
+import { AdminSuccessToastComponent } from '../../../shared/components/admin/admin-success-toast/admin-success-toast.component';
 import { MedicationFormModalComponent } from './components/medication-form-modal.component';
 import { MedicationManagementTableComponent } from './components/medication-management-table.component';
 
@@ -21,6 +22,7 @@ import { MedicationManagementTableComponent } from './components/medication-mana
     AdminEmptyStateComponent,
     AdminPageHeaderComponent,
     AdminSearchFilterBarComponent,
+    AdminSuccessToastComponent,
     MedicationFormModalComponent,
     MedicationManagementTableComponent
   ],

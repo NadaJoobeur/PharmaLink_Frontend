@@ -49,6 +49,11 @@ export interface StockCreateRequestDto {
 }
 
 export interface StockUpdateRequestDto {
+  nomCommercial: string;
+  dci: string;
+  dosage: string;
+  forme: BackendFormeGalenique;
+  laboratoire: string;
   quantite: number;
   prixVente: number;
   seuilAlerte: number;

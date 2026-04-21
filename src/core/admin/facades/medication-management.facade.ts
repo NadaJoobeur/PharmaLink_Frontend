@@ -75,6 +75,7 @@ export class MedicationManagementFacade {
 
   readonly selectedMedication = computed(() => {
     const id = this.formState().medicationId ?? this.deleteState().medicationId;
+
     if (!id) {
       return null;
     }
@@ -100,8 +101,9 @@ export class MedicationManagementFacade {
       return matchesSearch && matchesFilter;
     });
 
-    return [...filtered].sort((first, second) =>
-      new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime()
+    return [...filtered].sort(
+      (first, second) =>
+        new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime()
     );
   });
 
@@ -114,10 +116,18 @@ export class MedicationManagementFacade {
       pharmacies: this.service.getPharmacies()
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ medications, pharmacies }) => {
-        this.medicationsState.set(medications);
-        this.pharmaciesState.set(pharmacies);
-        this.loadingState.set(false);
+      .subscribe({
+        next: ({ medications, pharmacies }) => {
+          this.medicationsState.set(medications);
+          this.pharmaciesState.set(pharmacies);
+          this.loadingState.set(false);
+        },
+        error: (error: unknown) => {
+          this.loadingState.set(false);
+          this.medicationsState.set([]);
+          this.pharmaciesState.set([]);
+          this.errorState.set(this.toLoadErrorMessage(error));
+        }
       });
   }
 
@@ -151,17 +161,17 @@ export class MedicationManagementFacade {
       this.service
         .createMedication(payload)
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((createdMedication) => {
-          this.loadingState.set(false);
-
-          if (!createdMedication) {
-            this.errorState.set('Impossible de creer le medicament.');
-            return;
+        .subscribe({
+          next: (createdMedication) => {
+            this.loadingState.set(false);
+            this.medicationsState.update((medications) => [...medications, createdMedication]);
+            this.closeFormModal();
+            this.successState.set('Medicament ajoute avec succes.');
+          },
+          error: (error: unknown) => {
+            this.loadingState.set(false);
+            this.errorState.set(this.toActionErrorMessage(error, 'Impossible de creer le medicament.'));
           }
-
-          this.medicationsState.update((medications) => [...medications, createdMedication]);
-          this.closeFormModal();
-          this.successState.set('Medicament ajoute avec succes.');
         });
 
       return;
@@ -178,20 +188,19 @@ export class MedicationManagementFacade {
     this.service
       .updateMedication(targetMedicationId, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((updatedMedication) => {
-        this.loadingState.set(false);
-
-        if (!updatedMedication) {
-          this.errorState.set('Impossible de modifier le medicament.');
-          return;
+      .subscribe({
+        next: (updatedMedication) => {
+          this.loadingState.set(false);
+          this.medicationsState.update((medications) =>
+            medications.map((item) => (item.id === updatedMedication.id ? updatedMedication : item))
+          );
+          this.closeFormModal();
+          this.successState.set('Medicament modifie avec succes.');
+        },
+        error: (error: unknown) => {
+          this.loadingState.set(false);
+          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de modifier le medicament.'));
         }
-
-        this.medicationsState.update((medications) =>
-          medications.map((item) => (item.id === updatedMedication.id ? updatedMedication : item))
-        );
-
-        this.closeFormModal();
-        this.successState.set('Medicament modifie avec succes.');
       });
   }
 
@@ -204,9 +213,10 @@ export class MedicationManagementFacade {
   }
 
   deleteMedication(): void {
-    const medicationId = this.deleteState().medicationId;
+    const selectedMedication = this.selectedMedication();
 
-    if (!medicationId) {
+    if (!selectedMedication) {
+      this.errorState.set('Aucun medicament selectionne pour la suppression.');
       return;
     }
 
@@ -214,23 +224,42 @@ export class MedicationManagementFacade {
     this.errorState.set(null);
 
     this.service
-      .deleteMedication(medicationId)
+      .deleteMedication(selectedMedication.stockId, selectedMedication.pharmacyId)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((deleted) => {
-        this.loadingState.set(false);
-
-        if (!deleted) {
-          this.errorState.set('Impossible de supprimer le medicament.');
-          return;
+      .subscribe({
+        next: () => {
+          this.loadingState.set(false);
+          this.medicationsState.update((medications) =>
+            medications.filter((item) => item.id !== selectedMedication.id)
+          );
+          this.closeDeleteConfirm();
+          this.successState.set('Medicament supprime avec succes.');
+        },
+        error: (error: unknown) => {
+          this.loadingState.set(false);
+          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de supprimer le medicament.'));
         }
-
-        this.medicationsState.update((medications) => medications.filter((item) => item.id !== medicationId));
-        this.closeDeleteConfirm();
-        this.successState.set('Medicament supprime avec succes.');
       });
   }
 
   clearSuccess(): void {
     this.successState.set(null);
   }
+
+  private toLoadErrorMessage(error: unknown): string {
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return error.message;
+    }
+
+    return 'Impossible de charger les medicaments admin.';
+  }
+
+  private toActionErrorMessage(error: unknown, fallback: string): string {
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return error.message;
+    }
+
+    return fallback;
+  }
 }
+

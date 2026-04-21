@@ -18,14 +18,6 @@
 
       <form class="form-modal__body" [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="form-modal__fields">
-          @if (!isNew()) {
-            <div class="form-modal__preview">
-              <span class="form-modal__preview-label">
-                Les informations du medicament ne sont pas modifiables apres creation.
-              </span>
-            </div>
-          }
-
           <div class="form-modal__field form-modal__field--full">
             <label class="form-modal__label" for="name">
               Nom du medicament <span class="form-modal__required">*</span>

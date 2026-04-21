@@ -2,6 +2,75 @@ export type AdminMedicationStockLevel = 'disponible' | 'faible' | 'rupture';
 
 export type AdminMedicationFilter = 'all' | AdminMedicationStockLevel;
 
+export type BackendAdminMedicationStockStatus =
+  | 'DISPONIBLE'
+  | 'FAIBLE'
+  | 'RUPTURE';
+
+export type BackendMedicationForme =
+  | 'COMPRIME'
+  | 'GELULE'
+  | 'POUDRE'
+  | 'SIROP'
+  | 'INJECTABLE'
+  | 'POMMADE'
+  | 'SUPPOSITOIRE';
+
+export interface BackendAdminMedicationResponse {
+  stockId: number;
+  pharmacieId: number;
+  pharmacieNom: string;
+  pharmacieVille: string;
+  medicamentId: number;
+  nomCommercial: string;
+  dci: string;
+  dosage: string;
+  forme: BackendMedicationForme;
+  laboratoire: string;
+  quantite: number;
+  prixVente: number;
+  seuilAlerte: number;
+  statutStock: BackendAdminMedicationStockStatus;
+  dateMaj: string;
+}
+
+export interface BackendStockResponseDto {
+  stockId: number;
+  pharmacieId: number;
+  medicamentId: number;
+  nomCommercial: string;
+  dci: string;
+  dosage: string;
+  forme: BackendMedicationForme;
+  laboratoire: string;
+  quantite: number;
+  prixVente: number;
+  seuilAlerte: number;
+  dateMaj: string;
+}
+
+export interface BackendStockCreateRequestDto {
+  nomCommercial: string;
+  dci: string;
+  dosage: string;
+  forme: BackendMedicationForme;
+  laboratoire: string;
+  quantite: number;
+  prixVente: number;
+  seuilAlerte: number;
+}
+
+export interface BackendStockUpdateRequestDto {
+  nomCommercial: string;
+  dci: string;
+  dosage: string;
+  forme: BackendMedicationForme;
+  laboratoire: string;
+  quantite: number;
+  prixVente: number;
+  seuilAlerte: number;
+}
+
 export interface AdminMedicationPharmacyOption {
   readonly id: string;
   readonly name: string;
@@ -10,6 +79,8 @@ export interface AdminMedicationPharmacyOption {
 
 export interface AdminMedication {
   readonly id: string;
+  readonly stockId: string;
+  readonly medicamentId: string;
   readonly pharmacyId: string;
   readonly pharmacyName: string;
   readonly pharmacyCity: string;
@@ -54,6 +125,16 @@ export const ADMIN_MEDICATION_FILTER_OPTIONS: ReadonlyArray<AdminMedicationFilte
   { value: 'disponible', label: 'Disponibles' },
   { value: 'faible', label: 'Stock faible' },
   { value: 'rupture', label: 'Rupture' }
+];
+
+export const ADMIN_MEDICATION_FORME_OPTIONS: ReadonlyArray<string> = [
+  'Comprime',
+  'Gelule',
+  'Poudre',
+  'Sirop',
+  'Injectable',
+  'Pommade',
+  'Suppositoire'
 ];
 
 export const ADMIN_MEDICATION_STOCK_LABELS: Readonly<Record<AdminMedicationStockLevel, string>> = {

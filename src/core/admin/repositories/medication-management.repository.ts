@@ -1,131 +1,293 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, map, of, throwError } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, throwError } from 'rxjs';
 
-import { ADMIN_MEDICATION_DATA, ADMIN_PHARMACY_OPTIONS } from '../data/admin-operations-mock.data';
+import { environment } from '../../../environments/environment';
+import { AdminPharmacyResponse } from '../models/admin-pharmacy-response.model';
 import {
   AdminMedication,
   AdminMedicationPayload,
   AdminMedicationPharmacyOption,
-  AdminMedicationStockLevel
+  AdminMedicationStockLevel,
+  BackendAdminMedicationResponse,
+  BackendAdminMedicationStockStatus,
+  BackendMedicationForme,
+  BackendStockCreateRequestDto,
+  BackendStockResponseDto,
+  BackendStockUpdateRequestDto
 } from '../models/medication-management.model';
 
 @Injectable({ providedIn: 'root' })
 export class MedicationManagementRepository {
-  private medications: ReadonlyArray<AdminMedication> = structuredClone(ADMIN_MEDICATION_DATA);
-  private readonly pharmacies: ReadonlyArray<AdminMedicationPharmacyOption> = structuredClone(ADMIN_PHARMACY_OPTIONS);
+  private readonly http = inject(HttpClient);
+  private readonly medicationsBaseUrl = `${environment.apiBaseUrl}/api/admin/medicaments`;
+  private readonly pharmaciesBaseUrl = `${environment.apiBaseUrl}/api/admin/pharmacies`;
+  private readonly stocksBaseUrl = `${environment.apiBaseUrl}/api/pharmacies`;
+
+  private pharmacyOptionsCache: ReadonlyArray<AdminMedicationPharmacyOption> = [];
 
   getAll(): Observable<ReadonlyArray<AdminMedication>> {
-    return of(structuredClone(this.medications)).pipe(delay(200));
+    return this.http
+      .get<ReadonlyArray<BackendAdminMedicationResponse>>(this.medicationsBaseUrl)
+      .pipe(
+        map((items) => items.map((item) => this.mapMedication(item))),
+        catchError((error: HttpErrorResponse) =>
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger les medicaments admin.')))
+        )
+      );
   }
 
   getPharmacies(): Observable<ReadonlyArray<AdminMedicationPharmacyOption>> {
-    return of(structuredClone(this.pharmacies)).pipe(delay(120));
+    return this.http
+      .get<ReadonlyArray<AdminPharmacyResponse>>(this.pharmaciesBaseUrl)
+      .pipe(
+        map((items) => {
+          const options = items.map((item) => this.mapPharmacyOption(item));
+          this.pharmacyOptionsCache = options;
+          return options;
+        }),
+        catchError((error: HttpErrorResponse) =>
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger les pharmacies.')))
+        )
+      );
   }
 
   create(payload: AdminMedicationPayload): Observable<AdminMedication> {
-    const normalizedPayload = this.normalizePayload(payload);
-    const pharmacy = this.pharmacies.find((item) => item.id === normalizedPayload.pharmacyId);
+    const pharmacyId = Number(payload.pharmacyId);
 
-    if (!pharmacy) {
-      return throwError(() => new Error('Pharmacie introuvable pour la creation du medicament.'));
+    if (!Number.isFinite(pharmacyId) || pharmacyId <= 0) {
+      return throwError(() => new Error('Pharmacie invalide pour la creation du medicament.'));
     }
 
-    const createdMedication: AdminMedication = {
-      id: `adm-med-${Date.now()}`,
-      pharmacyId: pharmacy.id,
-      pharmacyName: pharmacy.name,
-      pharmacyCity: pharmacy.city,
-      name: normalizedPayload.name,
-      dci: normalizedPayload.dci,
-      dosage: normalizedPayload.dosage,
-      forme: normalizedPayload.forme,
-      laboratoire: normalizedPayload.laboratoire,
-      quantity: normalizedPayload.quantity,
-      threshold: normalizedPayload.threshold,
-      price: normalizedPayload.price,
-      stockLevel: this.computeStockLevel(normalizedPayload.quantity, normalizedPayload.threshold),
-      updatedAt: new Date().toISOString()
-    };
-
-    this.medications = [...this.medications, createdMedication];
-
-    return of(structuredClone(createdMedication)).pipe(delay(200));
+    return this.http
+      .post<BackendStockResponseDto>(
+        `${this.stocksBaseUrl}/${pharmacyId}/stocks`,
+        this.toCreateRequest(payload)
+      )
+      .pipe(
+        map((response) => this.mapStockResponse(response, String(pharmacyId))),
+        catchError((error: HttpErrorResponse) =>
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de creer le medicament.')))
+        )
+      );
   }
 
   update(id: string, payload: AdminMedicationPayload): Observable<AdminMedication> {
-    const currentMedication = this.medications.find((item) => item.id === id);
+    const pharmacyId = Number(payload.pharmacyId);
 
-    if (!currentMedication) {
-      return throwError(() => new Error(`Medicament introuvable: ${id}`));
+    if (!Number.isFinite(pharmacyId) || pharmacyId <= 0) {
+      return throwError(() => new Error('Pharmacie invalide pour la modification du medicament.'));
     }
 
-    const normalizedPayload = this.normalizePayload(payload);
-    const pharmacy = this.pharmacies.find((item) => item.id === normalizedPayload.pharmacyId);
+    return this.http
+      .put<BackendStockResponseDto>(
+        `${this.stocksBaseUrl}/${pharmacyId}/stocks/${id}`,
+        this.toUpdateRequest(payload)
+      )
+      .pipe(
+        map((response) => this.mapStockResponse(response, String(pharmacyId))),
+        catchError((error: HttpErrorResponse) =>
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de modifier le medicament.')))
+        )
+      );
+  }
 
-    if (!pharmacy) {
-      return throwError(() => new Error('Pharmacie introuvable pour la mise a jour du medicament.'));
+  delete(stockId: string, pharmacyId: string): Observable<void> {
+    const normalizedPharmacyId = Number(pharmacyId);
+
+    if (!Number.isFinite(normalizedPharmacyId) || normalizedPharmacyId <= 0) {
+      return throwError(() => new Error('Pharmacie invalide pour la suppression du medicament.'));
     }
 
-    const updatedMedication: AdminMedication = {
-      ...currentMedication,
-      pharmacyId: pharmacy.id,
-      pharmacyName: pharmacy.name,
-      pharmacyCity: pharmacy.city,
-      name: normalizedPayload.name,
-      dci: normalizedPayload.dci,
-      dosage: normalizedPayload.dosage,
-      forme: normalizedPayload.forme,
-      laboratoire: normalizedPayload.laboratoire,
-      quantity: normalizedPayload.quantity,
-      threshold: normalizedPayload.threshold,
-      price: normalizedPayload.price,
-      stockLevel: this.computeStockLevel(normalizedPayload.quantity, normalizedPayload.threshold),
-      updatedAt: new Date().toISOString()
-    };
-
-    this.medications = this.medications.map((item) => (item.id === id ? updatedMedication : item));
-
-    return of(structuredClone(updatedMedication)).pipe(delay(200));
+    return this.http
+      .delete<void>(`${this.stocksBaseUrl}/${normalizedPharmacyId}/stocks/${stockId}`)
+      .pipe(
+        catchError((error: HttpErrorResponse) =>
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le medicament.')))
+        )
+      );
   }
 
-  delete(id: string): Observable<void> {
-    return of(this.medications).pipe(
-      delay(140),
-      map((medications) => {
-        const hasTarget = medications.some((item) => item.id === id);
-
-        if (!hasTarget) {
-          throw new Error(`Medicament introuvable: ${id}`);
-        }
-
-        this.medications = medications.filter((item) => item.id !== id);
-      })
-    );
-  }
-
-  private normalizePayload(payload: AdminMedicationPayload): AdminMedicationPayload {
+  private mapMedication(response: BackendAdminMedicationResponse): AdminMedication {
     return {
-      pharmacyId: payload.pharmacyId,
-      name: payload.name.trim(),
+      id: String(response.stockId),
+      stockId: String(response.stockId),
+      medicamentId: String(response.medicamentId),
+      pharmacyId: String(response.pharmacieId),
+      pharmacyName: this.normalizeLabel(response.pharmacieNom, 'Pharmacie non renseignee'),
+      pharmacyCity: this.normalizeLabel(response.pharmacieVille, 'Ville non renseignee'),
+      name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
+      dci: this.normalizeLabel(response.dci, '-'),
+      dosage: this.normalizeLabel(response.dosage, '-'),
+      forme: this.toFrontendForme(response.forme),
+      laboratoire: this.normalizeLabel(response.laboratoire, '-'),
+      quantity: Number(response.quantite ?? 0),
+      threshold: Number(response.seuilAlerte ?? 0),
+      price: Number(response.prixVente ?? 0),
+      stockLevel: this.toFrontendStockLevel(response.statutStock),
+      updatedAt: response.dateMaj
+    };
+  }
+
+  private mapStockResponse(
+    response: BackendStockResponseDto,
+    pharmacyId: string
+  ): AdminMedication {
+    const pharmacy = this.pharmacyOptionsCache.find((item) => item.id === pharmacyId);
+
+    return {
+      id: String(response.stockId),
+      stockId: String(response.stockId),
+      medicamentId: String(response.medicamentId),
+      pharmacyId: String(response.pharmacieId),
+      pharmacyName: pharmacy?.name ?? 'Pharmacie non renseignee',
+      pharmacyCity: pharmacy?.city ?? 'Ville non renseignee',
+      name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
+      dci: this.normalizeLabel(response.dci, '-'),
+      dosage: this.normalizeLabel(response.dosage, '-'),
+      forme: this.toFrontendForme(response.forme),
+      laboratoire: this.normalizeLabel(response.laboratoire, '-'),
+      quantity: Number(response.quantite ?? 0),
+      threshold: Number(response.seuilAlerte ?? 0),
+      price: Number(response.prixVente ?? 0),
+      stockLevel: this.computeStockLevel(response.quantite, response.seuilAlerte),
+      updatedAt: response.dateMaj
+    };
+  }
+
+  private mapPharmacyOption(response: AdminPharmacyResponse): AdminMedicationPharmacyOption {
+    return {
+      id: String(response.id),
+      name: this.normalizeLabel(response.nom, 'Pharmacie non renseignee'),
+      city: this.normalizeLabel(response.ville, 'Ville non renseignee')
+    };
+  }
+
+  private toCreateRequest(payload: AdminMedicationPayload): BackendStockCreateRequestDto {
+    return {
+      nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
-      forme: payload.forme.trim(),
+      forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
-      quantity: Math.max(0, Number(payload.quantity) || 0),
-      threshold: Math.max(0, Number(payload.threshold) || 0),
-      price: Math.max(0, Number(payload.price) || 0)
+      quantite: Math.max(0, Number(payload.quantity) || 0),
+      prixVente: Math.max(0, Number(payload.price) || 0),
+      seuilAlerte: Math.max(0, Number(payload.threshold) || 0)
     };
   }
 
-  private computeStockLevel(quantity: number, threshold: number): AdminMedicationStockLevel {
-    if (quantity <= 0) {
+  private toUpdateRequest(payload: AdminMedicationPayload): BackendStockUpdateRequestDto {
+    return {
+      nomCommercial: payload.name.trim(),
+      dci: payload.dci.trim(),
+      dosage: payload.dosage.trim(),
+      forme: this.toBackendForme(payload.forme),
+      laboratoire: payload.laboratoire.trim(),
+      quantite: Math.max(0, Number(payload.quantity) || 0),
+      prixVente: Math.max(0, Number(payload.price) || 0),
+      seuilAlerte: Math.max(0, Number(payload.threshold) || 0)
+    };
+  }
+
+  private toFrontendStockLevel(
+    status: BackendAdminMedicationStockStatus
+  ): AdminMedicationStockLevel {
+    const mapping: Record<BackendAdminMedicationStockStatus, AdminMedicationStockLevel> = {
+      DISPONIBLE: 'disponible',
+      FAIBLE: 'faible',
+      RUPTURE: 'rupture'
+    };
+
+    return mapping[status];
+  }
+
+  private computeStockLevel(
+    quantity: number | null | undefined,
+    threshold: number | null | undefined
+  ): AdminMedicationStockLevel {
+    const safeQuantity = Number(quantity ?? 0);
+    const safeThreshold = Number(threshold ?? 0);
+
+    if (safeQuantity <= 0) {
       return 'rupture';
     }
 
-    if (quantity < threshold) {
+    if (safeQuantity < safeThreshold) {
       return 'faible';
     }
 
     return 'disponible';
+  }
+
+  private toBackendForme(value: string): BackendMedicationForme {
+    const normalized = this.normalizeEnum(value);
+
+    const mapping: Record<string, BackendMedicationForme> = {
+      COMPRIME: 'COMPRIME',
+      GELULE: 'GELULE',
+      POUDRE: 'POUDRE',
+      SIROP: 'SIROP',
+      INJECTABLE: 'INJECTABLE',
+      POMMADE: 'POMMADE',
+      SUPPOSITOIRE: 'SUPPOSITOIRE'
+    };
+
+    const forme = mapping[normalized];
+
+    if (!forme) {
+      throw new Error('La forme galenique saisie est invalide.');
+    }
+
+    return forme;
+  }
+
+  private toFrontendForme(value: BackendMedicationForme): string {
+    const mapping: Record<BackendMedicationForme, string> = {
+      COMPRIME: 'Comprime',
+      GELULE: 'Gelule',
+      POUDRE: 'Poudre',
+      SIROP: 'Sirop',
+      INJECTABLE: 'Injectable',
+      POMMADE: 'Pommade',
+      SUPPOSITOIRE: 'Suppositoire'
+    };
+
+    return mapping[value];
+  }
+
+  private normalizeEnum(value: string | null | undefined): string {
+    return (value ?? '')
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase();
+  }
+
+  private normalizeLabel(value: string | null | undefined, fallback: string): string {
+    const normalized = value?.trim();
+    return normalized && normalized.length > 0 ? normalized : fallback;
+  }
+
+  private toErrorMessage(error: HttpErrorResponse, fallback: string): string {
+    if (error.status === 0) {
+      return 'Impossible de joindre le serveur.';
+    }
+
+    const backendError = error.error as { message?: string } | string | null;
+
+    if (typeof backendError === 'string' && backendError.trim().length > 0) {
+      return backendError;
+    }
+
+    if (
+      backendError &&
+      typeof backendError === 'object' &&
+      backendError.message &&
+      backendError.message.trim().length > 0
+    ) {
+      return backendError.message;
+    }
+
+    return fallback;
   }
 }

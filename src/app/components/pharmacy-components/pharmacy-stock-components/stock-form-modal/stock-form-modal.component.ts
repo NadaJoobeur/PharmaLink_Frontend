@@ -85,7 +85,6 @@ export class StockFormModalComponent {
       }
 
       if (isNew || !med) {
-        this.setMedicationFieldsDisabled(false);
         this.form.reset({
           name: '',
           dci: '',
@@ -99,7 +98,6 @@ export class StockFormModalComponent {
         return;
       }
 
-      this.setMedicationFieldsDisabled(false);
       this.form.reset({
         name: med.name,
         dci: med.dci,
@@ -110,7 +108,6 @@ export class StockFormModalComponent {
         threshold: med.threshold,
         price: Number(med.price),
       });
-      this.setMedicationFieldsDisabled(true);
     });
   }
 
@@ -147,24 +144,5 @@ export class StockFormModalComponent {
   isInvalid(controlName: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[controlName];
     return control.invalid && (control.touched || control.dirty);
-  }
-
-  // Active ou desactive les champs globaux du medicament selon le mode du formulaire.
-  private setMedicationFieldsDisabled(disabled: boolean): void {
-    const controls = [
-      this.form.controls.name,
-      this.form.controls.dci,
-      this.form.controls.dosage,
-      this.form.controls.forme,
-      this.form.controls.laboratoire,
-    ];
-
-    controls.forEach((control) => {
-      if (disabled) {
-        control.disable({ emitEvent: false });
-      } else {
-        control.enable({ emitEvent: false });
-      }
-    });
   }
 }

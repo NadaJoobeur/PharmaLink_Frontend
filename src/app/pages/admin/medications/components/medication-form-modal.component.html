@@ -4,7 +4,7 @@
       <header class="medication-form-modal__header">
         <div>
           <h3>{{ title() }}</h3>
-          <p>Renseignez les informations de medicament pour toutes les pharmacies.</p>
+          <p>Renseignez les informations du medicament et du stock.</p>
         </div>
 
         <button type="button" class="medication-form-modal__close" (click)="onCancel()" aria-label="Fermer">
@@ -23,6 +23,8 @@
             </select>
           </label>
 
+          
+
           <label>
             Nom
             <input type="text" formControlName="name" [class.is-invalid]="isInvalid('name')" />
@@ -40,7 +42,11 @@
 
           <label>
             Forme
-            <input type="text" formControlName="forme" [class.is-invalid]="isInvalid('forme')" />
+            <select formControlName="forme" [class.is-invalid]="isInvalid('forme')">
+              @for (forme of formeOptions; track forme) {
+                <option [value]="forme">{{ forme }}</option>
+              }
+            </select>
           </label>
 
           <label>

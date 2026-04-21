@@ -76,7 +76,7 @@ export class PharmacyStockService {
     });
   }
 
-  // Met a jour uniquement les champs locaux du stock existant.
+  // Met a jour completement le stock existant et son identite medicament.
   update(stockId: string, payload: StockFormValue): Observable<StockAlertItem> {
     return defer(() => {
       const pharmacieId = this.getRequiredPharmacyId();
@@ -124,9 +124,14 @@ export class PharmacyStockService {
     };
   }
 
-  // Convertit le formulaire UI en payload backend de mise a jour du stock.
+  // Convertit le formulaire UI en payload backend de mise a jour complete.
   private toUpdateRequestDto(payload: StockFormValue): StockUpdateRequestDto {
     return {
+      nomCommercial: payload.name.trim(),
+      dci: payload.dci.trim(),
+      dosage: payload.dosage.trim(),
+      forme: this.toBackendForme(payload.forme),
+      laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
       prixVente: Math.max(0, Number(payload.price) || 0),
       seuilAlerte: Math.max(0, Number(payload.threshold) || 0),

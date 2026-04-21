@@ -1,4 +1,11 @@
 <div class="medication-page">
+  <app-admin-success-toast
+    [visible]="!!success()"
+    [message]="success() ?? ''"
+    [durationMs]="3500"
+    (closed)="clearSuccess()"
+  />
+
   <app-admin-page-header
     title="Medicaments"
     subtitle="Visualisez l inventaire global et effectuez des operations CRUD sur tous les medicaments."
@@ -16,13 +23,6 @@
     (searchChange)="setSearch($event)"
     (filterChange)="setFilter($event)"
   />
-
-  @if (success()) {
-    <div class="medication-page__success-banner" role="alert">
-      <span>{{ success() }}</span>
-      <button type="button" class="medication-page__success-close" aria-label="Fermer" (click)="clearSuccess()">x</button>
-    </div>
-  }
 
   @if (error()) {
     <div class="medication-page__error-banner" role="alert">{{ error() }}</div>
@@ -56,6 +56,7 @@
     title="Supprimer le medicament"
     message="Confirmez la suppression definitive de ce medicament."
     icon="warning"
+    confirmTone="danger"
     confirmLabel="Supprimer"
     cancelLabel="Annuler"
     (cancel)="closeDeleteConfirm()"

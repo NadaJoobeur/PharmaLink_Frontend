@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { LucideAngularModule, X } from 'lucide-angular';
 
 import {
+  ADMIN_MEDICATION_FORME_OPTIONS,
   AdminMedication,
   AdminMedicationPayload,
   AdminMedicationPharmacyOption
@@ -29,12 +30,14 @@ export class MedicationFormModalComponent {
   readonly cancel = output<void>();
   readonly save = output<AdminMedicationPayload>();
 
+  readonly formeOptions = ADMIN_MEDICATION_FORME_OPTIONS;
+
   readonly form = this.formBuilder.group({
     pharmacyId: this.formBuilder.control('', [Validators.required]),
     name: this.formBuilder.control('', [Validators.required, Validators.minLength(2)]),
     dci: this.formBuilder.control('', [Validators.required, Validators.minLength(2)]),
     dosage: this.formBuilder.control('', [Validators.required]),
-    forme: this.formBuilder.control('', [Validators.required]),
+    forme: this.formBuilder.control(this.formeOptions[0] ?? '', [Validators.required]),
     laboratoire: this.formBuilder.control('', [Validators.required]),
     quantity: this.formBuilder.control(0, [Validators.required, Validators.min(0)]),
     threshold: this.formBuilder.control(0, [Validators.required, Validators.min(0)]),
@@ -46,6 +49,8 @@ export class MedicationFormModalComponent {
   );
 
   readonly submitLabel = computed(() => (this.mode() === 'create' ? 'Ajouter' : 'Enregistrer'));
+
+  readonly isEditMode = computed(() => this.mode() === 'edit');
 
   constructor() {
     effect(() => {
@@ -69,15 +74,17 @@ export class MedicationFormModalComponent {
           threshold: medication.threshold,
           price: medication.price
         });
+        this.form.controls.pharmacyId.disable({ emitEvent: false });
         return;
       }
 
+      this.form.controls.pharmacyId.enable({ emitEvent: false });
       this.form.reset({
         pharmacyId: this.pharmacyOptions()[0]?.id ?? '',
         name: '',
         dci: '',
         dosage: '',
-        forme: '',
+        forme: this.formeOptions[0] ?? '',
         laboratoire: '',
         quantity: 0,
         threshold: 0,

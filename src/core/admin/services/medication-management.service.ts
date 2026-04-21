@@ -13,25 +13,22 @@ export class MedicationManagementService {
   private readonly repository = inject(MedicationManagementRepository);
 
   getMedications(): Observable<ReadonlyArray<AdminMedication>> {
-    return this.repository.getAll().pipe(catchError(() => of([])));
+    return this.repository.getAll();
   }
 
   getPharmacies(): Observable<ReadonlyArray<AdminMedicationPharmacyOption>> {
-    return this.repository.getPharmacies().pipe(catchError(() => of([])));
+    return this.repository.getPharmacies();
   }
 
-  createMedication(payload: AdminMedicationPayload): Observable<AdminMedication | null> {
-    return this.repository.create(payload).pipe(catchError(() => of(null)));
+  createMedication(payload: AdminMedicationPayload): Observable<AdminMedication> {
+    return this.repository.create(payload);
   }
 
-  updateMedication(id: string, payload: AdminMedicationPayload): Observable<AdminMedication | null> {
-    return this.repository.update(id, payload).pipe(catchError(() => of(null)));
+  updateMedication(id: string, payload: AdminMedicationPayload): Observable<AdminMedication> {
+    return this.repository.update(id, payload);
   }
 
-  deleteMedication(id: string): Observable<boolean> {
-    return this.repository.delete(id).pipe(
-      map(() => true),
-      catchError(() => of(false))
-    );
+  deleteMedication(stockId: string, pharmacyId: string): Observable<void> {
+    return this.repository.delete(stockId, pharmacyId);
   }
 }

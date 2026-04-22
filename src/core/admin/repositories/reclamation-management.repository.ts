@@ -5,7 +5,8 @@ import { ADMIN_RECLAMATION_DATA } from '../data/admin-operations-mock.data';
 import {
   AdminReclamation,
   AdminReclamationResponsePayload,
-  AdminReclamationSubmissionPayload
+  AdminReclamationSubmissionPayload,
+  toReclamationTypeLabel
 } from '../models/reclamation-management.model';
 
 @Injectable({ providedIn: 'root' })
@@ -22,9 +23,9 @@ export class ReclamationManagementRepository {
       sourceRole: payload.sourceRole,
       senderName: payload.senderName,
       senderEmail: payload.senderEmail,
-      claimType: payload.claimType,
+      claimType: toReclamationTypeLabel(payload.claimType, payload.customClaimType),
       message: payload.message,
-      pharmacyName: payload.pharmacyName,
+      pharmacyName: payload.pharmacyName ?? '',
       createdAt: new Date().toISOString(),
       status: 'nouvelle',
       response: null,

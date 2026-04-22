@@ -3,8 +3,8 @@
     <thead>
       <tr>
         <th>ID</th>
-        <th>EXPEDITEUR</th>
-        <th>TYPE DE RECLAMATION</th>
+        <th>EXPÉDITEUR</th>
+        <th>TYPE DE RÉCLAMATION</th>
         <th>PHARMACIE</th>
         <th>DATE</th>
         <th>STATUT</th>
@@ -42,7 +42,7 @@
             <button
               type="button"
               class="reclamation-management-table__action"
-              [attr.aria-label]="'Traiter la reclamation ' + reclamation.id"
+              [attr.aria-label]="'Traiter la réclamation ' + reclamation.id"
               (click)="treat.emit(reclamation.id)"
             >
               <lucide-icon [img]="actionIcon" [size]="15" />

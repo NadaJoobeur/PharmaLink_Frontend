@@ -26,9 +26,9 @@ export interface AdminReservationFilterOption {
 export const ADMIN_RESERVATION_FILTER_OPTIONS: ReadonlyArray<AdminReservationFilterOption> = [
   { value: 'all', label: 'Toutes' },
   { value: ReservationStatus.EnAttente, label: 'En attente' },
-  { value: ReservationStatus.Confirmee, label: 'Confirmees' },
-  { value: ReservationStatus.Recuperee, label: 'Recuperees' },
-  { value: ReservationStatus.Refusee, label: 'Refusees' },
-  { value: ReservationStatus.Expiree, label: 'Expirees' },
-  { value: ReservationStatus.Annulee, label: 'Annulees' }
+  { value: ReservationStatus.Confirmee, label: 'Confirmées' },
+  { value: ReservationStatus.Recuperee, label: 'Récupérées' },
+  { value: ReservationStatus.Refusee, label: 'Refusées' },
+  { value: ReservationStatus.Expiree, label: 'Expirées' },
+  { value: ReservationStatus.Annulee, label: 'Annulées' }
 ];

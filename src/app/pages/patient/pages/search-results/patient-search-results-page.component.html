@@ -61,8 +61,8 @@
       <section class="patient-results__map">
         <app-pharmacy-map
           [pharmacies]="filteredPharmacies()"
-          [medications]="facade.medications"
-          [selectedMedicationIds]="facade.selectedMedications()"
+          [medications]="medicationsView()"
+          [selectedMedicationIds]="selectedMedicationIdsView()"
           (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
         />
       </section>
@@ -110,7 +110,7 @@
                     @for (medicationId of availableMedIds(pharmacy); track medicationId) {
                       <span>
                         <lucide-icon [img]="checkIcon" [size]="11" />
-                        {{ facade.getMedicationNameById(medicationId) }}
+                        {{ getMedicationNameById(medicationId) }}
                       </span>
                     }
                   </div>

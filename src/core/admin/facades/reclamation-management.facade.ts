@@ -162,7 +162,7 @@ export class ReclamationManagementFacade {
         this.loadingState.set(false);
 
         if (!updatedReclamation) {
-          this.errorState.set('Impossible de soumettre une reponse pour cette reclamation.');
+          this.errorState.set('Impossible de soumettre une réponse pour cette réclamation.');
           return;
         }
 
@@ -171,7 +171,7 @@ export class ReclamationManagementFacade {
         );
 
         this.closeTreatment();
-        this.successState.set('Reclamation traitee avec succes.');
+        this.successState.set('Réclamation traitée avec succès.');
       });
   }
 

@@ -24,7 +24,7 @@ import {
   XCircle
 } from 'lucide-angular';
 import { map } from 'rxjs';
-import { firstValueFrom, timer } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { ReservationMedication } from '../../../../../core/patient/models/reservation.model';
@@ -167,21 +167,12 @@ export class PatientReservePageComponent {
     }
 
     this.isSubmitting.set(true);
-    await firstValueFrom(timer(1500));
-
-    this.facade.addReservation({
-      id: `res-${Date.now()}`,
-      pharmacyId: pharmacy.id,
-      medications: this.selectedMeds(),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      deadline: this.deadlineIso(),
-      statusHistory: [{ status: 'pending', date: new Date().toISOString() }],
-      hasOrdonnance: this.facade.hasScannedOrdonnance()
-    });
+    const createdReservation = await firstValueFrom(
+      this.facade.createReservation(pharmacy.id, this.selectedMeds())
+    );
 
     this.isSubmitting.set(false);
-    this.isSuccess.set(true);
+    this.isSuccess.set(Boolean(createdReservation));
   }
 
   formatDeadlineWithHour(deadline: string): string {

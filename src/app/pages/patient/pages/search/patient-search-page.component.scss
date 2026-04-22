@@ -187,6 +187,17 @@
         line-height: 1.45;
       }
 
+      .patient-search__info button {
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin-top: 8px;
+        color: #0ea5a4;
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
       .patient-search__suggestions {
         margin-bottom: 16px;
       }
@@ -374,6 +385,10 @@
           box-shadow:
             0 4px 6px -1px rgba(0, 0, 0, 0.1),
             0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-search__info button:hover {
+          color: #0f766e;
         }
       }
 

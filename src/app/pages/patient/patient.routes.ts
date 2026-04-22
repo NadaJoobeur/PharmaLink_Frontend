@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from '../../../core/auth/guards/auth.guard';
 import { onboardingEnforcementGuard } from '../../../core/auth/guards/onboarding-enforcement.guard';
 import { PatientShellComponent } from './patient-shell/patient-shell.component';
 
@@ -13,6 +14,7 @@ export const patientRoutes: Routes = [
   {
     path: '',
     component: PatientShellComponent,
+    canActivate: [authGuard],
     canActivateChild: [onboardingEnforcementGuard],
     children: [
       {

@@ -66,7 +66,7 @@ export class ReclamationSubmissionFacade {
     context: ReclamationSubmitContext,
     typeOptions: ReadonlyArray<ReclamationTypeOption>
   ): void {
-    const validationErrors = this.validateInput(input);
+    const validationErrors = this.validateInput(input, typeOptions);
 
     if (validationErrors) {
       this.errorsState.set(validationErrors);
@@ -81,7 +81,8 @@ export class ReclamationSubmissionFacade {
       senderName: context.senderName,
       senderEmail: context.senderEmail,
       pharmacyName: context.pharmacyName,
-      claimType: this.resolveClaimTypeLabel(input, typeOptions),
+      claimType: input.claimType.trim(),
+      customClaimType: input.claimType.trim() === 'autre' ? input.customClaimType.trim() : undefined,
       message: input.claimText.trim()
     };
 
@@ -91,7 +92,7 @@ export class ReclamationSubmissionFacade {
       .subscribe((createdReclamation) => {
         if (!createdReclamation) {
           this.statusState.set('idle');
-          this.errorsState.set({ submit: 'La reclamation n a pas pu etre envoyee. Veuillez reessayer.' });
+          this.errorsState.set({ submit: 'La réclamation n’a pas pu être envoyée. Veuillez réessayer.' });
           return;
         }
 
@@ -104,38 +105,32 @@ export class ReclamationSubmissionFacade {
     this.errorsState.set({});
   }
 
-  private validateInput(input: ReclamationSubmitInput): ReclamationSubmitErrors | null {
+  private validateInput(
+    input: ReclamationSubmitInput,
+    typeOptions: ReadonlyArray<ReclamationTypeOption>
+  ): ReclamationSubmitErrors | null {
     const nextErrors: MutableReclamationSubmitErrors = {};
     const claimType = input.claimType.trim();
     const customClaimType = input.customClaimType.trim();
     const claimText = input.claimText.trim();
+    const validClaimTypes = new Set(typeOptions.map((option) => option.value));
 
     if (!claimType) {
-      nextErrors.type = 'Veuillez selectionner un type de reclamation.';
+      nextErrors.type = 'Veuillez sélectionner un type de réclamation.';
+    } else if (!validClaimTypes.has(claimType)) {
+      nextErrors.type = 'Le type de réclamation sélectionné est invalide.';
     }
 
     if (claimType === 'autre' && customClaimType.length < 3) {
-      nextErrors.customType = 'Veuillez preciser le type de reclamation (minimum 3 caracteres).';
+      nextErrors.customType = 'Veuillez préciser le type de réclamation (minimum 3 caractères).';
     }
 
     if (!claimText) {
-      nextErrors.text = 'Veuillez decrire votre reclamation.';
+      nextErrors.text = 'Veuillez décrire votre réclamation.';
     } else if (claimText.length < 20) {
-      nextErrors.text = 'La description doit contenir au moins 20 caracteres.';
+      nextErrors.text = 'La description doit contenir au moins 20 caractères.';
     }
 
     return Object.keys(nextErrors).length > 0 ? nextErrors : null;
-  }
-
-  private resolveClaimTypeLabel(
-    input: ReclamationSubmitInput,
-    typeOptions: ReadonlyArray<ReclamationTypeOption>
-  ): string {
-    if (input.claimType === 'autre') {
-      return input.customClaimType.trim();
-    }
-
-    const selected = typeOptions.find((option) => option.value === input.claimType);
-    return selected?.label ?? input.claimType;
   }
 }

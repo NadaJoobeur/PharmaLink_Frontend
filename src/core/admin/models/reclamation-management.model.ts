@@ -24,8 +24,9 @@ export interface AdminReclamationSubmissionPayload {
   readonly sourceRole: ReclamationSourceRole;
   readonly senderName: string;
   readonly senderEmail: string;
-  readonly pharmacyName: string;
+  readonly pharmacyName: string | null;
   readonly claimType: string;
+  readonly customClaimType?: string;
   readonly message: string;
 }
 
@@ -67,7 +68,7 @@ export const ADMIN_RECLAMATION_STATUS_FILTER_OPTIONS: ReadonlyArray<AdminReclama
   { value: 'all', label: 'Toutes' },
   { value: 'nouvelle', label: 'Nouvelles' },
   { value: 'en_cours', label: 'En cours' },
-  { value: 'traitee', label: 'Traitees' }
+  { value: 'traitee', label: 'Traitées' }
 ];
 
 export const ADMIN_RECLAMATION_SOURCE_FILTER_OPTIONS: ReadonlyArray<AdminReclamationSourceFilterOption> = [
@@ -80,7 +81,7 @@ export const ADMIN_RECLAMATION_SOURCE_FILTER_OPTIONS: ReadonlyArray<AdminReclama
 export const ADMIN_RECLAMATION_STATUS_LABELS: Readonly<Record<ReclamationStatus, string>> = {
   nouvelle: 'Nouvelle',
   en_cours: 'En cours',
-  traitee: 'Traitee'
+  traitee: 'Traitée'
 };
 
 export const ADMIN_RECLAMATION_ROLE_LABELS: Readonly<Record<ReclamationSourceRole, string>> = {
@@ -90,9 +91,9 @@ export const ADMIN_RECLAMATION_ROLE_LABELS: Readonly<Record<ReclamationSourceRol
 };
 
 export const PATIENT_RECLAMATION_TYPE_OPTIONS: ReadonlyArray<ReclamationTypeOption> = [
-  { value: 'reservation_suivi', label: 'Reservation non mise a jour' },
-  { value: 'medicament_indisponible', label: 'Medicament non trouve ou manquant' },
-  { value: 'ordonnance_verification', label: 'Probleme de verification d ordonnance' },
+  { value: 'reservation_suivi', label: 'Réservation non mise à jour' },
+  { value: 'medicament_indisponible', label: 'Médicament non trouvé ou manquant' },
+  { value: 'ordonnance_verification', label: 'Problème de vérification d’ordonnance' },
   { value: 'retard_retrait', label: 'Retard de traitement ou de retrait' },
   { value: 'facturation', label: 'Erreur de facturation ou de prix' },
   { value: 'compte_patient', label: 'Blocage de compte ou de profil patient' },
@@ -100,11 +101,28 @@ export const PATIENT_RECLAMATION_TYPE_OPTIONS: ReadonlyArray<ReclamationTypeOpti
 ];
 
 export const STAFF_RECLAMATION_TYPE_OPTIONS: ReadonlyArray<ReclamationTypeOption> = [
-  { value: 'stock_sync', label: 'Incoherence de stock synchronise' },
-  { value: 'reservation_queue', label: 'Probleme de flux des reservations' },
-  { value: 'assistant_access', label: 'Acces assistant bloque ou limite' },
-  { value: 'notification_bug', label: 'Notifications incorrectes ou dupliquees' },
-  { value: 'catalogue_update', label: 'Mise a jour catalogue impossible' },
-  { value: 'compte_pharmacie', label: 'Parametres compte pharmacie indisponibles' },
+  { value: 'stock_sync', label: 'Incohérence de stock synchronisé' },
+  { value: 'reservation_queue', label: 'Problème de flux des réservations' },
+  { value: 'assistant_access', label: 'Accès assistant bloqué ou limité' },
+  { value: 'notification_bug', label: 'Notifications incorrectes ou dupliquées' },
+  { value: 'catalogue_update', label: 'Mise à jour du catalogue impossible' },
+  { value: 'compte_pharmacie', label: 'Paramètres du compte pharmacie indisponibles' },
   { value: 'autre', label: 'Autre' }
 ];
+
+export const ALL_RECLAMATION_TYPE_OPTIONS: ReadonlyArray<ReclamationTypeOption> = [
+  ...PATIENT_RECLAMATION_TYPE_OPTIONS,
+  ...STAFF_RECLAMATION_TYPE_OPTIONS
+].filter((option, index, options) => options.findIndex((candidate) => candidate.value === option.value) === index);
+
+export const RECLAMATION_TYPE_LABELS: Readonly<Record<string, string>> = Object.fromEntries(
+  ALL_RECLAMATION_TYPE_OPTIONS.map((option) => [option.value, option.label])
+);
+
+export function toReclamationTypeLabel(claimType: string, customClaimType?: string | null): string {
+  if (claimType === 'autre' && customClaimType?.trim()) {
+    return customClaimType.trim();
+  }
+
+  return RECLAMATION_TYPE_LABELS[claimType] ?? claimType;
+}

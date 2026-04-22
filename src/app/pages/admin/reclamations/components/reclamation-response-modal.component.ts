@@ -34,7 +34,7 @@ export class ReclamationResponseModalComponent {
   });
 
   readonly submitLabel = computed(() =>
-    this.form.controls.nextStatus.value === 'traitee' ? 'Envoyer et cloturer' : 'Envoyer la reponse'
+    this.form.controls.nextStatus.value === 'traitee' ? 'Envoyer et clôturer' : 'Envoyer la réponse'
   );
 
   constructor() {

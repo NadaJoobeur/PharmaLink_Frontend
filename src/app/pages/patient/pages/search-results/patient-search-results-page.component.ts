@@ -42,6 +42,9 @@ export class PatientSearchResultsPageComponent {
     this.facade.medications.filter((medication) => this.facade.selectedMedications().includes(medication.id))
   );
 
+  readonly medicationsView = computed(() => this.facade.medications);
+  readonly selectedMedicationIdsView = computed(() => this.facade.selectedMedications());
+
   readonly filteredPharmacies = computed(() => {
     let pharmacies = this.facade.pharmacies.filter((pharmacy) => pharmacy.distanceKm <= this.radiusKm());
 
@@ -103,6 +106,10 @@ export class PatientSearchResultsPageComponent {
 
   onMapPharmacySelected(pharmacyId: string, availableMedicationIds: ReadonlyArray<string>): void {
     this.openReserve(pharmacyId, availableMedicationIds);
+  }
+
+  getMedicationNameById(medicationId: string): string {
+    return this.facade.getMedicationNameById(medicationId);
   }
 
   openReserve(pharmacyId: string, medicationIds: ReadonlyArray<string>): void {

@@ -1,11 +1,11 @@
 <div class="reclamation-page">
   <app-admin-page-header
-    title="Reclamations"
-    subtitle="Consultez, traitez et repondez aux reclamations des patients, pharmaciens et assistants."
+    title="Réclamations"
+    subtitle="Consultez, traitez et répondez aux réclamations des patients, pharmaciens et assistants."
   />
 
   <app-admin-search-filter-bar
-    placeholder="Rechercher par id, expediteur, email, pharmacie ou type de reclamation..."
+    placeholder="Rechercher par id, expéditeur, email, pharmacie ou type de réclamation..."
     [searchValue]="search()"
     [selectedFilter]="statusFilter()"
     [filters]="statusFilterOptions()"
@@ -39,9 +39,9 @@
 
   <section class="reclamation-page__table-card">
     @if (loading()) {
-      <div class="reclamation-page__loading">Chargement des reclamations...</div>
+      <div class="reclamation-page__loading">Chargement des réclamations...</div>
     } @else if (filteredReclamations().length === 0) {
-      <app-admin-empty-state message="Aucune reclamation trouvee" />
+      <app-admin-empty-state message="Aucune réclamation trouvée" />
     } @else {
       <app-reclamation-management-table
         [reclamations]="filteredReclamations()"

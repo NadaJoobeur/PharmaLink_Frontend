@@ -62,7 +62,7 @@ export class SidebarComponent {
       icon: 'dashboard',
     },
     {
-      label: 'Reservations',
+      label: 'Réservations',
       route: '/pharmacy/reservations',
       icon: 'reservations',
       badge: '3',
@@ -79,7 +79,7 @@ export class SidebarComponent {
       badge: '2',
     },
     {
-      label: 'Reclamations',
+      label: 'Réclamations',
       route: '/pharmacy/reclamations',
       icon: 'reclamations',
     },

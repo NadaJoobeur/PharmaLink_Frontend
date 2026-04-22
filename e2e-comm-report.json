@@ -1,0 +1,404 @@
+{
+  "startedAt": "2026-04-19T15:01:51.642Z",
+  "steps": [
+    {
+      "name": "Open root page",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/login",
+      "at": "2026-04-19T15:01:53.344Z"
+    },
+    {
+      "name": "Open login page",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/login",
+      "at": "2026-04-19T15:01:54.018Z"
+    },
+    {
+      "name": "Open account type selection",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/account-type-selection",
+      "at": "2026-04-19T15:01:54.749Z"
+    },
+    {
+      "name": "Open forgot password page",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/forgot-password",
+      "at": "2026-04-19T15:01:55.501Z"
+    },
+    {
+      "name": "Open patient register page",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/patient-register",
+      "at": "2026-04-19T15:01:56.199Z"
+    },
+    {
+      "name": "Register patient user",
+      "status": "ok",
+      "details": "e2e.patient.1776610915501@example.com",
+      "at": "2026-04-19T15:01:56.954Z"
+    },
+    {
+      "name": "Return to login page",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/login",
+      "at": "2026-04-19T15:01:57.526Z"
+    },
+    {
+      "name": "Patient login",
+      "status": "ok",
+      "details": "http://localhost:4200/patient/home",
+      "at": "2026-04-19T15:01:57.861Z"
+    },
+    {
+      "name": "Patient route /patient/home",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/home",
+      "at": "2026-04-19T15:01:58.511Z"
+    },
+    {
+      "name": "Patient route /patient/search",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/search",
+      "at": "2026-04-19T15:01:59.257Z"
+    },
+    {
+      "name": "Patient search submit via Enter",
+      "status": "ok",
+      "details": "afterEnterUrl=http://localhost:4200/patient/search",
+      "at": "2026-04-19T15:01:59.387Z"
+    },
+    {
+      "name": "Patient route /patient/pharmacies",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/pharmacies",
+      "at": "2026-04-19T15:02:00.137Z"
+    },
+    {
+      "name": "Patient route /patient/history",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/history",
+      "at": "2026-04-19T15:02:01.026Z"
+    },
+    {
+      "name": "Patient route /patient/notifications",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/notifications",
+      "at": "2026-04-19T15:02:01.839Z"
+    },
+    {
+      "name": "Patient route /patient/profile",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/profile",
+      "at": "2026-04-19T15:02:02.497Z"
+    },
+    {
+      "name": "Patient route /patient/submit-claim",
+      "status": "ok",
+      "details": "url=http://localhost:4200/patient/submit-claim",
+      "at": "2026-04-19T15:02:03.219Z"
+    },
+    {
+      "name": "Open login for admin",
+      "status": "ok",
+      "details": "url=http://localhost:4200/auth/login",
+      "at": "2026-04-19T15:02:03.900Z"
+    },
+    {
+      "name": "Admin credential login",
+      "status": "ok",
+      "details": "status=200",
+      "at": "2026-04-19T15:02:04.512Z"
+    },
+    {
+      "name": "Admin temp token acquisition",
+      "status": "ok",
+      "details": "tempToken present",
+      "at": "2026-04-19T15:02:04.513Z"
+    },
+    {
+      "name": "Admin QR payload parse",
+      "status": "ok",
+      "details": "totpSecret received",
+      "at": "2026-04-19T15:02:04.543Z"
+    },
+    {
+      "name": "Admin login with TOTP",
+      "status": "ok",
+      "details": "http://localhost:4200/admin/dashboard",
+      "at": "2026-04-19T15:02:05.403Z"
+    },
+    {
+      "name": "Admin route /admin/dashboard",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/dashboard",
+      "at": "2026-04-19T15:02:06.108Z"
+    },
+    {
+      "name": "Admin route /admin/pharmacies",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/pharmacies",
+      "at": "2026-04-19T15:02:06.985Z"
+    },
+    {
+      "name": "Admin route /admin/reservations",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/reservations",
+      "at": "2026-04-19T15:02:07.773Z"
+    },
+    {
+      "name": "Admin route /admin/medications",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/medications",
+      "at": "2026-04-19T15:02:08.436Z"
+    },
+    {
+      "name": "Admin route /admin/statistics",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/statistics",
+      "at": "2026-04-19T15:02:09.042Z"
+    },
+    {
+      "name": "Admin route /admin/rules",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/rules",
+      "at": "2026-04-19T15:02:09.692Z"
+    },
+    {
+      "name": "Admin route /admin/users",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/users",
+      "at": "2026-04-19T15:02:10.496Z"
+    },
+    {
+      "name": "Admin route /admin/reclamations",
+      "status": "ok",
+      "details": "url=http://localhost:4200/admin/reclamations",
+      "at": "2026-04-19T15:02:11.192Z"
+    },
+    {
+      "name": "Capture final screenshot",
+      "status": "ok",
+      "details": "e2e-comm-check-final.png",
+      "at": "2026-04-19T15:02:11.556Z"
+    }
+  ],
+  "apiCalls": [
+    {
+      "method": "POST",
+      "url": "http://localhost:8080/api/auth/patient/register",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8080/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/profile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/medications/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/patient/pharmacies/search?radiusKm=10&onlyOpen=false&patientLatitude=36.8065&patientLongitude=10.1815",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8080/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8080/api/admin/verify-totp",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/admin/pharmacies",
+      "status": 200
+    }
+  ],
+  "apiFailures": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "credentialsUsed": {
+    "patientEmail": "e2e.patient.1776610915501@example.com",
+    "adminEmail": "admin@pharmalink.com"
+  },
+  "finishedAt": "2026-04-19T15:02:11.556Z",
+  "summary": {
+    "totalSteps": 30,
+    "failedSteps": 0,
+    "totalApiCalls": 40,
+    "uniqueApiOutcomes": 9,
+    "apiFailureCount": 0,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0
+  }
+}

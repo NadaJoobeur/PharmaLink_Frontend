@@ -40,7 +40,7 @@ interface ConnectedStaffUser {
 
 const STAFF_LABEL_BY_ROLE: Readonly<Record<StaffReclamationRole, string>> = {
   pharmacien: 'Pharmacien titulaire',
-  assistant: 'Assistant pharmacie'
+  assistant: 'Assistant en pharmacie'
 };
 
 const DEFAULT_PHARMACY_NAME = 'Pharmacie Al Amal';
@@ -124,7 +124,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
     const connectedRole = this.resolveConnectedRole();
     this.detectedRole.set(connectedRole);
     this.form.controls.sourceRole.setValue(connectedRole);
-    this.titleService.set('Reclamations');
+    this.titleService.set('Réclamations');
   }
 
   toggleHistoryPanel(): void {

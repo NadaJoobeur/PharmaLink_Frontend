@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -29,12 +30,6 @@ const STEP_LABELS: Readonly<Record<ScanStep, string>> = {
   validate: 'Validation'
 };
 
-const SIMULATED_OCR_RESULTS: ReadonlyArray<ScanResult> = [
-  { id: 'med1', name: 'Doliprane 1000mg', matched: true, medicationId: 'med1' },
-  { id: 'med5', name: 'Augmentin 1g/125mg', matched: true, medicationId: 'med5' },
-  { id: 'med8', name: 'Ventoline 100\u00b5g', matched: true, medicationId: 'med8' }
-];
-
 @Component({
   selector: 'app-patient-scan-page',
   standalone: true,
@@ -48,10 +43,12 @@ export class PatientScanPageComponent implements OnDestroy {
   private readonly router = inject(Router);
   readonly facade = inject(PatientAppFacade);
   private extractTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly selectedFileState = signal<File | null>(null);
+  private readonly scannedOrdonnanceImageUrlState = signal<string | null>(null);
 
   readonly step = signal<ScanStep>('capture');
   readonly isProcessing = signal(false);
-  readonly ocrResults = signal<ReadonlyArray<ScanResult>>([...SIMULATED_OCR_RESULTS]);
+  readonly ocrResults = signal<ReadonlyArray<ScanResult>>([]);
   readonly removedIds = signal<ReadonlyArray<string>>([]);
   readonly manualAdd = signal('');
 
@@ -79,24 +76,53 @@ export class PatientScanPageComponent implements OnDestroy {
     this.location.back();
   }
 
-  capture(): void {
+  openFilePicker(input: HTMLInputElement): void {
+    input.click();
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.item(0);
+
+    if (!file) {
+      return;
+    }
+
+    this.selectedFileState.set(file);
+    this.removedIds.set([]);
+    this.ocrResults.set([]);
+    this.scannedOrdonnanceImageUrlState.set(null);
     this.step.set('adjust');
   }
 
-  adjustAndAnalyze(): void {
+  async adjustAndAnalyze(): Promise<void> {
+    const selectedFile = this.selectedFileState();
+    if (!selectedFile) {
+      return;
+    }
+
     this.step.set('extract');
     this.isProcessing.set(true);
 
-    // Keep extraction spinner visible for ~2s before step 4, matching Figma flow.
     if (this.extractTimeoutId) {
       clearTimeout(this.extractTimeoutId);
+      this.extractTimeoutId = null;
     }
 
-    this.extractTimeoutId = setTimeout(() => {
+    try {
+      const scanResult = await firstValueFrom(this.facade.extractOrdonnanceFromFile(selectedFile));
+
+      if (scanResult) {
+        this.ocrResults.set(scanResult.results);
+        this.scannedOrdonnanceImageUrlState.set(scanResult.ordonnanceImageUrl);
+      }
+    } catch {
+      this.ocrResults.set([]);
+      this.scannedOrdonnanceImageUrlState.set(null);
+    } finally {
       this.isProcessing.set(false);
       this.step.set('validate');
-      this.extractTimeoutId = null;
-    }, 2000);
+    }
   }
 
   removeResult(id: string): void {
@@ -141,7 +167,10 @@ export class PatientScanPageComponent implements OnDestroy {
       .map((result) => result.medicationId);
 
     this.facade.setSelectedMedications(medicationIds);
-    this.facade.setHasScannedOrdonnance(true);
+    this.facade.setHasScannedOrdonnance(
+      Boolean(this.scannedOrdonnanceImageUrlState()),
+      this.scannedOrdonnanceImageUrlState()
+    );
     void this.router.navigateByUrl('/patient/search-results');
   }
 

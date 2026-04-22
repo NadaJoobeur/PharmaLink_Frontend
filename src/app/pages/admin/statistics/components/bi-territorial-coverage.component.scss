@@ -1,0 +1,120 @@
+.bi-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  box-shadow:
+    0 2px 12px rgba(30, 41, 59, 0.05),
+    0 1px 3px  rgba(30, 41, 59, 0.03);
+  overflow: hidden;
+}
+
+.bi-card__header {
+  padding: 16px 22px 14px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+  background: #fafcfc;
+}
+
+.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8;  margin: 3px 0 0; }
+
+.bi-geo__sub-alert { color: #b45309; font-weight: 500; }
+
+.bi-card__body { padding: 8px 0 4px; }
+
+.bi-geo__empty {
+  padding: 28px;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+// ─── Table ────────────────────────────────────────────────────────────────────
+.bi-geo__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead th {
+    padding: 10px 22px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 12px 22px;
+    font-size: 12px;
+    color: #334155;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.045);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(30, 41, 59, 0.018); }
+}
+
+.bi-geo__th-num   { text-align: right !important; width: 110px; }
+.bi-geo__th-rate  { text-align: right !important; width: 110px; }
+.bi-geo__th-bar   { width: 50%; }
+
+.bi-geo__city {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.bi-geo__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  &--muted { color: #64748b; font-weight: 500; }
+}
+
+// ─── Barre horizontale ────────────────────────────────────────────────────────
+.bi-geo__bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bi-geo__bar-track {
+  flex: 1;
+  height: 7px;
+  background: rgba(30, 41, 59, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bi-geo__bar-fill {
+  height: 100%;
+  background: #0d9488;
+  border-radius: 4px;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bi-geo__bar-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+  min-width: 32px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+// ─── Taux de récupération ─────────────────────────────────────────────────────
+.bi-geo__rate {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  width: 100%;
+
+  &--positive { color: #0d6f6a; }
+  &--neutral  { color: #64748b; }
+  &--negative { color: #b91c1c; }
+}

@@ -58,20 +58,7 @@
         </div>
       </label>
 
-      <div class="admin-user-access-mode-fields__strength">
-        <div class="admin-user-access-mode-fields__strength-meta">
-          <span>Force du mot de passe</span>
-          <span>{{ strengthLabel() }}</span>
-        </div>
 
-        <div class="admin-user-access-mode-fields__strength-bar">
-          <span
-            class="admin-user-access-mode-fields__strength-fill"
-            [class]="strengthClass()"
-            [style.width]="strengthWidth()"
-          ></span>
-        </div>
-      </div>
 
       <app-password-rules
         [passwordValue]="getPasswordValue()"

@@ -4,6 +4,8 @@ import { timer } from 'rxjs';
 
 import { DEFAULT_DOCUMENT_READ_STATE } from '../constants/pharmacy-validation.constants';
 import {
+  EditablePharmacyStatus,
+  PHARMACY_EDITABLE_STATUSES,
   PharmacyDocumentReadState,
   PharmacyDocumentType,
   PharmacyDocumentViewerState,
@@ -13,8 +15,7 @@ import {
 import { Pharmacy } from '../models/pharmacy.model';
 import { PharmacyValidationService } from '../services/pharmacy-validation.service';
 
-// Ce fichier centralise l'état et les actions de la page admin des pharmacies.
-// Il garde la logique métier hors des composants.
+// Ce fichier centralise l etat et les actions de la page admin des pharmacies.
 @Injectable({ providedIn: 'root' })
 export class PharmacyValidationFacade {
   private readonly destroyRef = inject(DestroyRef);
@@ -33,6 +34,8 @@ export class PharmacyValidationFacade {
   private readonly actionMessageState = signal<string>('');
   private readonly loadingState = signal<boolean>(false);
   private readonly errorState = signal<string | null>(null);
+  private readonly editModeState = signal<boolean>(false);
+  private readonly editableStatusState = signal<EditablePharmacyStatus>('ACTIVE');
 
   private readonly documentUrlState = signal<string | null>(null);
   private readonly documentLoadingState = signal<boolean>(false);
@@ -46,6 +49,9 @@ export class PharmacyValidationFacade {
   readonly currentViewerState = computed(() => this.viewerState());
   readonly showApproveConfirm = computed(() => this.showApproveConfirmState());
   readonly showRejectConfirm = computed(() => this.showRejectConfirmState());
+  readonly editMode = computed(() => this.editModeState());
+  readonly editableStatus = computed(() => this.editableStatusState());
+  readonly editableStatuses = computed(() => PHARMACY_EDITABLE_STATUSES);
   readonly isSubModalOpen = computed(() =>
     this.viewerState() !== null || this.showApproveConfirmState() || this.showRejectConfirmState()
   );
@@ -62,8 +68,7 @@ export class PharmacyValidationFacade {
   readonly documentLoading = computed(() => this.documentLoadingState());
   readonly documentError = computed(() => this.documentErrorState());
 
-  // Cette propriété calcule les pharmacies visibles selon la recherche et le filtre choisi.
-  // Elle alimente directement la liste affichée dans la page admin.
+  // Cette propriete calcule les pharmacies visibles selon la recherche et le filtre choisi.
   readonly filteredPharmacies = computed(() => {
     const normalizedSearch = this.searchState().toLowerCase().trim();
     const statusFilter = this.statusFilterState();
@@ -80,8 +85,7 @@ export class PharmacyValidationFacade {
     });
   });
 
-  // Cette propriété calcule les compteurs utilisés par les filtres de statut.
-  // Elle suit les nouveaux statuts backend, y compris APPROUVEE et ACTIVE.
+  // Cette propriete calcule les compteurs utilises par les filtres de statut.
   readonly statusCounts = computed<PharmacyStatusCount>(() => {
     const pharmacies = this.pharmaciesState();
 
@@ -95,8 +99,7 @@ export class PharmacyValidationFacade {
     };
   });
 
-  // Cette propriété retourne l'état de lecture des documents de la pharmacie sélectionnée.
-  // Elle simplifie le branchement avec le modal détail.
+  // Cette propriete retourne l etat de lecture des documents de la pharmacie selectionnee.
   readonly selectedPharmacyDocState = computed<PharmacyDocumentReadState>(() => {
     const selected = this.selectedPharmacyState();
 
@@ -107,8 +110,7 @@ export class PharmacyValidationFacade {
     return this.getDocState(selected.id);
   });
 
-  // Cette propriété indique si les deux documents ont été lus.
-  // Elle sert à activer ou bloquer les actions dans le détail.
+  // Cette propriete indique si les deux documents ont ete lus.
   readonly selectedPharmacyBothDocsRead = computed<boolean>(() => {
     const selected = this.selectedPharmacyState();
 
@@ -119,8 +121,7 @@ export class PharmacyValidationFacade {
     return this.bothDocsRead(selected.id);
   });
 
-  // Cette méthode charge toutes les pharmacies depuis le backend.
-  // Elle initialise aussi l'état de lecture des documents déjà traités.
+  // Cette methode charge toutes les pharmacies depuis le backend.
   loadPharmacies(): void {
     this.loadingState.set(true);
     this.errorState.set(null);
@@ -138,26 +139,89 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode met à jour la recherche texte.
-  // Elle déclenche automatiquement le recalcul de la liste filtrée.
+  // Cette methode met a jour la recherche texte.
   setSearch(value: string): void {
     this.searchState.set(value);
   }
 
-  // Cette méthode change le filtre de statut actif.
-  // Elle permet de naviguer entre EN_ATTENTE, APPROUVEE, ACTIVE et les autres états.
+  // Cette methode change le filtre de statut actif.
   setStatusFilter(filter: PharmacyFilter): void {
     this.statusFilterState.set(filter);
   }
 
-  // Cette méthode sélectionne une pharmacie pour ouvrir son détail.
-  // Elle alimente le modal détail avec les données courantes.
+  // Cette methode selectionne une pharmacie pour ouvrir son detail.
   selectPharmacy(pharmacy: Pharmacy | null): void {
     this.selectedPharmacyState.set(pharmacy);
+    this.editModeState.set(false);
+
+    if (pharmacy && this.isEditableStatus(pharmacy.status)) {
+      this.editableStatusState.set(pharmacy.status);
+    }
   }
 
-  // Cette méthode ouvre la visionneuse et charge le document demandé.
-  // Elle réinitialise d'abord l'état de preview précédent.
+  // Cette methode ouvre le detail directement en mode edition.
+  startEditingPharmacy(pharmacy: Pharmacy): void {
+    this.selectedPharmacyState.set(pharmacy);
+
+    if (!this.isEditableStatus(pharmacy.status)) {
+      this.editModeState.set(false);
+      this.errorState.set('Seules les pharmacies actives ou suspendues peuvent etre modifiees.');
+      return;
+    }
+
+    this.editableStatusState.set(pharmacy.status);
+    this.editModeState.set(true);
+    this.errorState.set(null);
+  }
+
+  // Cette methode ferme le mode edition sans fermer le detail.
+  cancelEditingPharmacy(): void {
+    const selected = this.selectedPharmacyState();
+
+    this.editModeState.set(false);
+
+    if (selected && this.isEditableStatus(selected.status)) {
+      this.editableStatusState.set(selected.status);
+    }
+  }
+
+  // Cette methode met a jour le statut choisi dans le select d edition.
+  setEditableStatus(status: EditablePharmacyStatus): void {
+    this.editableStatusState.set(status);
+  }
+
+  // Cette methode appelle le backend pour sauvegarder le nouveau statut.
+  saveEditedStatus(): void {
+    const selected = this.selectedPharmacyState();
+    const targetStatus = this.editableStatusState();
+
+    if (!selected || !this.isEditableStatus(targetStatus)) {
+      return;
+    }
+
+    this.loadingState.set(true);
+    this.errorState.set(null);
+
+    this.service.updatePharmacyStatus(selected.id, targetStatus)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updatedPharmacy) => {
+          const updatedPharmacies = this.replacePharmacyInList(updatedPharmacy);
+
+          this.pharmaciesState.set(updatedPharmacies);
+          this.selectedPharmacyState.set(updatedPharmacy);
+          this.editModeState.set(false);
+          this.loadingState.set(false);
+          this.setActionMessage(`Le statut de ${updatedPharmacy.name} a ete mis a jour avec succes.`);
+        },
+        error: () => {
+          this.loadingState.set(false);
+          this.errorState.set('Erreur lors de la mise a jour du statut de la pharmacie.');
+        }
+      });
+  }
+
+  // Cette methode ouvre la visionneuse et charge le document demande.
   openViewer(docType: PharmacyDocumentType): void {
     const selected = this.selectedPharmacyState();
 
@@ -204,15 +268,13 @@ export class PharmacyValidationFacade {
       });
   }
 
-  // Cette méthode ferme la visionneuse et nettoie la preview.
-  // Elle évite de laisser une ancienne URL Blob active.
+  // Cette methode ferme la visionneuse et nettoie la preview.
   closeViewer(): void {
     this.viewerState.set(null);
     this.clearDocumentPreview();
   }
 
-  // Cette méthode met à jour la case de confirmation dans la visionneuse.
-  // Elle permet de confirmer explicitement la lecture d'un document.
+  // Cette methode met a jour la case de confirmation dans la visionneuse.
   setViewerChecked(checked: boolean): void {
     const current = this.viewerState();
 
@@ -226,8 +288,7 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode confirme la lecture du document courant.
-  // Elle ne valide la lecture que si le document est bien affiché et coché.
+  // Cette methode confirme la lecture du document courant.
   confirmViewerRead(): void {
     const current = this.viewerState();
 
@@ -245,8 +306,7 @@ export class PharmacyValidationFacade {
     this.closeViewer();
   }
 
-  // Cette méthode ouvre la modale d'approbation uniquement pour une pharmacie en attente.
-  // Elle impose aussi la lecture préalable des deux documents.
+  // Cette methode ouvre la modale d approbation uniquement pour une pharmacie en attente.
   openApproveConfirm(): void {
     const selected = this.selectedPharmacyState();
 
@@ -257,14 +317,12 @@ export class PharmacyValidationFacade {
     this.showApproveConfirmState.set(true);
   }
 
-  // Cette méthode ferme la modale d'approbation.
-  // Elle garde le contrôle de l'état dans la façade.
+  // Cette methode ferme la modale d approbation.
   closeApproveConfirm(): void {
     this.showApproveConfirmState.set(false);
   }
 
-  // Cette méthode ouvre la modale de rejet uniquement pour une pharmacie en attente.
-  // Elle impose aussi la lecture préalable des deux documents.
+  // Cette methode ouvre la modale de rejet uniquement pour une pharmacie en attente.
   openRejectConfirm(): void {
     const selected = this.selectedPharmacyState();
 
@@ -275,20 +333,17 @@ export class PharmacyValidationFacade {
     this.showRejectConfirmState.set(true);
   }
 
-  // Cette méthode ferme la modale de rejet.
-  // Elle garde les composants de présentation simples.
+  // Cette methode ferme la modale de rejet.
   closeRejectConfirm(): void {
     this.showRejectConfirmState.set(false);
   }
 
-  // Cette méthode met à jour le commentaire libre du rejet.
-  // Elle alimente le motif final envoyé au backend.
+  // Cette methode met a jour le commentaire libre du rejet.
   setCustomRejectReason(reason: string): void {
     this.customRejectReasonState.set(reason);
   }
 
-  // Cette méthode ajoute ou retire un motif prédéfini.
-  // Elle maintient la sélection de rejet cohérente.
+  // Cette methode ajoute ou retire un motif predefini.
   toggleRejectReason(reason: string): void {
     this.selectedRejectReasonsState.update((current) =>
       current.includes(reason)
@@ -297,8 +352,7 @@ export class PharmacyValidationFacade {
     );
   }
 
-  // Cette méthode approuve une pharmacie via le backend puis met à jour la liste locale.
-  // Elle synchronise aussi le détail et les états de lecture.
+  // Cette methode approuve une pharmacie via le backend puis met a jour la liste locale.
   approvePharmacy(id: string): void {
     this.loadingState.set(true);
     this.errorState.set(null);
@@ -315,7 +369,7 @@ export class PharmacyValidationFacade {
         this.markAllDocsRead(id);
         this.closeAllModals();
         this.loadingState.set(false);
-        this.setActionMessage(`${selectedName} a été approuvée avec succès`);
+        this.setActionMessage(`${selectedName} a ete approuvee avec succes`);
       },
       error: () => {
         this.loadingState.set(false);
@@ -324,8 +378,7 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode rejette une pharmacie via le backend puis met à jour la liste locale.
-  // Elle bloque l'action tant qu'aucun motif n'est renseigné.
+  // Cette methode rejette une pharmacie via le backend puis met a jour la liste locale.
   rejectPharmacy(id: string): void {
     const motif = this.buildRejectReason();
 
@@ -350,7 +403,7 @@ export class PharmacyValidationFacade {
           this.markAllDocsRead(id);
           this.closeAllModals();
           this.loadingState.set(false);
-          this.setActionMessage(`${selectedName} a été rejetée`);
+          this.setActionMessage(`${selectedName} a ete rejetee`);
         },
         error: () => {
           this.loadingState.set(false);
@@ -359,8 +412,7 @@ export class PharmacyValidationFacade {
       });
   }
 
-  // Cette méthode ferme toutes les modales ouvertes et nettoie l'état temporaire.
-  // Elle est utilisée quand une action se termine ou quand l'utilisateur ferme le détail.
+  // Cette methode ferme toutes les modales ouvertes et nettoie l etat temporaire.
   closeAllModals(): void {
     this.selectedPharmacyState.set(null);
     this.viewerState.set(null);
@@ -368,11 +420,11 @@ export class PharmacyValidationFacade {
     this.showRejectConfirmState.set(false);
     this.selectedRejectReasonsState.set([]);
     this.customRejectReasonState.set('');
+    this.editModeState.set(false);
     this.clearDocumentPreview();
   }
 
-  // Cette méthode retourne l'état de lecture des documents pour une pharmacie donnée.
-  // Toute pharmacie déjà traitée est considérée comme entièrement lue.
+  // Cette methode retourne l etat de lecture des documents pour une pharmacie donnee.
   getDocState(pharmacyId: string): PharmacyDocumentReadState {
     const pharmacy = this.pharmaciesState().find((item) => item.id === pharmacyId);
 
@@ -383,15 +435,13 @@ export class PharmacyValidationFacade {
     return this.docReadStatesState()[pharmacyId] ?? { ...DEFAULT_DOCUMENT_READ_STATE };
   }
 
-  // Cette méthode indique si les deux documents d'une pharmacie ont déjà été lus.
-  // Elle sert à piloter l'activation des boutons d'action.
+  // Cette methode indique si les deux documents d une pharmacie ont deja ete lus.
   bothDocsRead(pharmacyId: string): boolean {
     const state = this.getDocState(pharmacyId);
     return state.cnopt && state.autorisation;
   }
 
-  // Cette méthode marque un document précis comme lu.
-  // Elle conserve les autres états déjà présents.
+  // Cette methode marque un document precis comme lu.
   private markDocAsRead(pharmacyId: string, docType: PharmacyDocumentType): void {
     this.docReadStatesState.update((current) => ({
       ...current,
@@ -402,8 +452,7 @@ export class PharmacyValidationFacade {
     }));
   }
 
-  // Cette méthode marque les deux documents comme lus pour une pharmacie.
-  // Elle est utilisée dès qu'une pharmacie n'est plus en attente.
+  // Cette methode marque les deux documents comme lus pour une pharmacie.
   private markAllDocsRead(pharmacyId: string): void {
     this.docReadStatesState.update((current) => ({
       ...current,
@@ -414,8 +463,7 @@ export class PharmacyValidationFacade {
     }));
   }
 
-  // Cette méthode synchronise l'état de lecture pour les pharmacies déjà traitées.
-  // Elle évite de redemander la lecture des documents après approbation ou rejet.
+  // Cette methode synchronise l etat de lecture pour les pharmacies deja traitees.
   private syncDocReadStates(pharmacies: ReadonlyArray<Pharmacy>): void {
     this.docReadStatesState.update((current) => {
       const nextState: Record<string, PharmacyDocumentReadState> = { ...current };
@@ -433,16 +481,14 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode remplace une pharmacie mise à jour dans la liste locale.
-  // Elle évite un rechargement complet de la page après action.
+  // Cette methode remplace une pharmacie mise a jour dans la liste locale.
   private replacePharmacyInList(updatedPharmacy: Pharmacy): ReadonlyArray<Pharmacy> {
     return this.pharmaciesState().map((pharmacy) =>
       pharmacy.id === updatedPharmacy.id ? updatedPharmacy : pharmacy
     );
   }
 
-  // Cette méthode nettoie l'URL Blob et l'état de prévisualisation courant.
-  // Elle évite une fuite mémoire quand on change de document ou de modal.
+  // Cette methode nettoie l URL Blob et l etat de previsualisation courant.
   private clearDocumentPreview(): void {
     const currentUrl = this.documentUrlState();
 
@@ -455,8 +501,7 @@ export class PharmacyValidationFacade {
     this.documentErrorState.set(null);
   }
 
-  // Cette méthode affiche un message temporaire après une action réussie.
-  // Elle retire automatiquement ce message après quelques secondes.
+  // Cette methode affiche un message temporaire apres une action reussie.
   private setActionMessage(message: string): void {
     this.actionMessageState.set(message);
 
@@ -465,8 +510,7 @@ export class PharmacyValidationFacade {
     });
   }
 
-  // Cette méthode construit le motif final envoyé au backend.
-  // Elle fusionne les motifs cochés et le commentaire libre.
+  // Cette methode construit le motif final envoye au backend.
   private buildRejectReason(): string {
     const selectedReasons = this.selectedRejectReasonsState();
     const customReason = this.customRejectReasonState().trim();
@@ -478,9 +522,14 @@ export class PharmacyValidationFacade {
     }
 
     if (customReason) {
-      parts.push(`- Commentaire complémentaire : ${customReason}`);
+      parts.push(`- Commentaire complementaire : ${customReason}`);
     }
 
     return parts.join('\n').trim();
+  }
+
+  // Cette methode indique si le statut est modifiable dans ce flux admin.
+  private isEditableStatus(status: Pharmacy['status']): status is EditablePharmacyStatus {
+    return status === 'ACTIVE' || status === 'SUSPENDUE';
   }
 }

@@ -1,0 +1,9 @@
+<section class="bi-kpi-band">
+  @for (tile of tiles(); track tile.label) {
+    <div class="bi-kpi-band__cell" [class.bi-kpi-band__cell--anchor]="tile.isAnchor">
+      <p class="bi-kpi-band__value">{{ tile.value }}</p>
+      <p class="bi-kpi-band__label">{{ tile.label }}</p>
+      <p class="bi-kpi-band__hint">{{ tile.hint }}</p>
+    </div>
+  }
+</section>

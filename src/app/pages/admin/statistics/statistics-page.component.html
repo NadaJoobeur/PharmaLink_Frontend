@@ -1,35 +1,57 @@
-<div class="statistics-page">
-  <app-admin-page-header title="Statistiques & Rapports" subtitle="Analysez les performances de la plateforme" />
+<div class="bi-page">
+  <app-admin-page-header
+    title="Cockpit decisionnel"
+    subtitle="Lecture analytique du reseau, du service et de la qualite support"
+  />
 
-  @if (loading()) {
-    <section class="statistics-page__status-card" aria-live="polite">
-      <h3>Chargement des statistiques...</h3>
-      <p>Veuillez patienter pendant la recuperation des donnees.</p>
+  @if (facade.loading()) {
+    <section class="bi-page__status" aria-live="polite">
+      <h3>Calcul des indicateurs en cours...</h3>
+      <p>Aggregation des donnees reelles du systeme.</p>
     </section>
   } @else {
-    @if (error(); as message) {
-      <section class="statistics-page__status-card statistics-page__status-card--error" role="alert">
+    @if (facade.error(); as message) {
+      <section class="bi-page__status bi-page__status--error" role="alert">
         <h3>Une erreur est survenue</h3>
         <p>{{ message }}</p>
       </section>
-    } @else {
-      @if (statisticsData(); as data) {
-        <app-statistics-kpi-grid [stats]="data.stats" />
-
-        <app-statistics-main-grid
-          [areaData]="areaData()"
-          [pieData]="pieData()"
-          [cityBarData]="cityBarData()"
-          [medicationBarData]="medicationBarData()"
-          [statusDistribution]="data.reservationStatusDistribution"
-          [areaOptions]="areaOptions"
-          [pieOptions]="pieOptions"
-          [cityBarOptions]="cityBarOptions"
-          [medicationBarOptions]="medicationBarOptions"
-        />
-
-        <app-statistics-weekly-chart [data]="weeklyBarData()" [options]="weeklyOptions" />
+    } @else if (facade.statisticsData()) {
+      @if (generatedLabel()) {
+        <p class="bi-page__stamp">
+          <span class="bi-page__stamp-dot"></span>
+          Données arrêtées au {{ generatedLabel() }}
+        </p>
       }
+
+      @if (facade.headerKpis(); as kpis) {
+        <app-bi-kpi-band [kpis]="kpis" />
+      }
+
+      <div class="bi-page__main-grid">
+        @if (facade.pharmacyFunnel(); as funnel) {
+          <app-bi-pharmacy-funnel [funnel]="funnel" />
+        }
+
+        @if (facade.reservationFlow(); as flow) {
+          <app-bi-reservation-flow [flow]="flow" />
+        }
+      </div>
+
+      @if (facade.reclamationOverview(); as overview) {
+        <app-bi-reclamation-matrix [overview]="overview" />
+      }
+
+      @if (facade.territorialCoverage(); as coverage) {
+        <app-bi-territorial-coverage [coverage]="coverage" />
+      }
+
+      <div class="bi-page__split">
+        <app-bi-top-medications [medications]="facade.topMedications()" />
+
+        @if (facade.userActivity(); as activity) {
+          <app-bi-user-activity [activity]="activity" />
+        }
+      </div>
     }
   }
 </div>

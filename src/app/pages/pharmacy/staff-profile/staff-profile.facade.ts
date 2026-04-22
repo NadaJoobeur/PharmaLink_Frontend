@@ -4,20 +4,20 @@ import { catchError, finalize, of } from 'rxjs';
 
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import {
-  ChangePasswordCommand,
-  StaffProfile,
-  UpdateStaffProfileCommand,
-} from '../../../../core/staffProfile/models/staff-profile.model';
-import { StaffProfileService } from '../../../../core/staffProfile/services/staff-profile.service';
+  ChangeMyPasswordCommand,
+  MyProfile,
+  UpdateMyProfileCommand,
+} from '../../../../core/myProfile/models/my-profile.model';
+import { MyProfileService } from '../../../../core/myProfile/services/my-profile.service';
 
 // Gere l etat local et les actions metier de la page de profil staff.
 @Injectable()
 export class StaffProfileFacade {
-  private readonly staffProfileService = inject(StaffProfileService);
+  private readonly myProfileService = inject(MyProfileService);
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly profile = signal<StaffProfile | null>(null);
+  readonly profile = signal<MyProfile | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly isSavingProfile = signal<boolean>(false);
   readonly isChangingPassword = signal<boolean>(false);
@@ -39,7 +39,7 @@ export class StaffProfileFacade {
     this.isLoading.set(true);
     this.loadError.set(null);
 
-    this.staffProfileService
+    this.myProfileService
       .getProfile()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -61,12 +61,12 @@ export class StaffProfileFacade {
   }
 
   // Enregistre les nouvelles informations personnelles du membre du staff.
-  saveProfile(command: UpdateStaffProfileCommand): void {
+  saveProfile(command: UpdateMyProfileCommand): void {
     this.isSavingProfile.set(true);
     this.profileError.set(null);
     this.profileSaveSuccess.set(false);
 
-    this.staffProfileService
+    this.myProfileService
       .updateProfile(command)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -90,12 +90,12 @@ export class StaffProfileFacade {
   }
 
   // Envoie la demande de changement de mot de passe du membre du staff.
-  changePassword(command: ChangePasswordCommand): void {
+  changePassword(command: ChangeMyPasswordCommand): void {
     this.isChangingPassword.set(true);
     this.passwordError.set(null);
     this.passwordSaveSuccess.set(false);
 
-    this.staffProfileService
+    this.myProfileService
       .changePassword(command)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -122,7 +122,7 @@ export class StaffProfileFacade {
     this.photoError.set(null);
     this.photoUploadSuccess.set(false);
 
-    this.staffProfileService
+    this.myProfileService
       .uploadProfilePhoto(file)
       .pipe(
         takeUntilDestroyed(this.destroyRef),

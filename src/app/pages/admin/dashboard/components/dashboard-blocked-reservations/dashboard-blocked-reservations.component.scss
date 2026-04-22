@@ -1,0 +1,156 @@
+// ─── Op-card — blocked reservations (soft red left accent) ────────────────────
+.op-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  box-shadow:
+    0 2px 8px  rgba(30, 41, 59, 0.05),
+    0 1px 2px  rgba(30, 41, 59, 0.03);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &--blocked {
+    border-left: 3px solid #fca5a5;
+  }
+}
+
+// ─── Header ────────────────────────────────────────────────────────────────────
+.op-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 16px 12px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+  flex-shrink: 0;
+}
+
+.op-card__header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.op-card__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: 0.005em;
+}
+
+.op-card__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.07);
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-card__link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color 0.12s ease;
+  letter-spacing: 0.01em;
+
+  &:hover { color: #0ea5a4; }
+}
+
+// ─── Scrollable list ───────────────────────────────────────────────────────────
+.op-card__list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 290px;
+  flex: 1;
+}
+
+.op-card__empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+// ─── Row ───────────────────────────────────────────────────────────────────────
+.op-card__row {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.05);
+  transition: background 0.1s ease;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: rgba(30, 41, 59, 0.018); }
+}
+
+.op-card__row-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+
+// ─── Age badge — severity marker ───────────────────────────────────────────────
+.op-card__age {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+
+  &--blocked {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+}
+
+// ─── Patient name ──────────────────────────────────────────────────────────────
+.op-card__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ─── Inline tags ───────────────────────────────────────────────────────────────
+.op-card__tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+
+  &--ord {
+    color: #0f766e;
+    border: 1px solid rgba(15, 118, 110, 0.2);
+    background: #f0fdfa;
+  }
+}
+
+// ─── Secondary line ────────────────────────────────────────────────────────────
+.op-card__sub {
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.op-card__sub-sep {
+  color: #cbd5e1;
+  margin: 0 2px;
+}

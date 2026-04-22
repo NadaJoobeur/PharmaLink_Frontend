@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 import { LucideAngularModule, CheckCircle2, Filter } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../../core/admin/facades/pharmacy-validation.facade';
-import { PharmacyDocumentType, PharmacyFilter } from '../../../../core/admin/models/pharmacy-validation.model';
+import { EditablePharmacyStatus, PharmacyDocumentType, PharmacyFilter } from '../../../../core/admin/models/pharmacy-validation.model';
 import { Pharmacy } from '../../../../core/admin/models/pharmacy.model';
 import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';
 import { PharmacyApproveModalComponent } from './components/pharmacy-approve-modal.component';
@@ -11,6 +11,7 @@ import { PharmacyDocumentViewerModalComponent } from './components/pharmacy-docu
 import { PharmacyRejectModalComponent } from './components/pharmacy-reject-modal.component';
 import { PharmacyValidationListComponent } from './components/pharmacy-validation-list.component';
 
+// Ce fichier orchestre la page admin de validation et de gestion des pharmacies.
 @Component({
   selector: 'app-pharmacy-validation-page',
   standalone: true,
@@ -54,115 +55,121 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly documentError = this.facade.documentError;
   readonly selectedRejectReasons = this.facade.selectedRejectReasons;
   readonly customRejectReason = this.facade.customRejectReason;
+  readonly editMode = this.facade.editMode;
+  readonly editableStatus = this.facade.editableStatus;
 
-  // Cette propriété construit les filtres affichés au-dessus de la liste.
-  // Elle inclut maintenant les pharmacies APPROUVEE et ACTIVE.
+  // Cette propriete construit les filtres affiches au-dessus de la liste.
   readonly filterOptions = computed<ReadonlyArray<{ value: PharmacyFilter; label: string; count: number }>>(() => [
     { value: 'all', label: 'Toutes', count: this.statusCounts().all },
     { value: 'EN_ATTENTE', label: 'En attente', count: this.statusCounts().EN_ATTENTE },
-    { value: 'APPROUVEE', label: 'Approuvées', count: this.statusCounts().APPROUVEE },
+    { value: 'APPROUVEE', label: 'Approuvees', count: this.statusCounts().APPROUVEE },
     { value: 'ACTIVE', label: 'Actives', count: this.statusCounts().ACTIVE },
-    { value: 'REFUSEE', label: 'Rejetées', count: this.statusCounts().REFUSEE },
+    { value: 'REFUSEE', label: 'Rejetees', count: this.statusCounts().REFUSEE },
     { value: 'SUSPENDUE', label: 'Suspendues', count: this.statusCounts().SUSPENDUE }
   ]);
 
-  // Cette méthode charge les pharmacies dès l'ouverture de la page.
-  // Elle initialise la liste, les compteurs et les états liés au détail.
+  // Cette methode charge les pharmacies des l'ouverture de la page.
   ngOnInit(): void {
     this.facade.loadPharmacies();
   }
 
-  // Cette méthode transmet la recherche texte à la façade.
-  // Elle garde le composant concentré sur la présentation.
+  // Cette methode transmet la recherche texte a la facade.
   setSearch(value: string): void {
     this.facade.setSearch(value);
   }
 
-  // Cette méthode convertit le filtre reçu depuis la barre partagée.
+  // Cette methode convertit le filtre recu depuis la barre partagee.
   setFilter(value: string): void {
     this.facade.setStatusFilter(value as PharmacyFilter);
   }
 
-  // Cette méthode ouvre le détail d'une pharmacie.
-  // Elle sélectionne la pharmacie courante dans la façade.
+  // Cette methode ouvre le detail d'une pharmacie en mode lecture.
   openDetail(pharmacy: Pharmacy): void {
     this.facade.selectPharmacy(pharmacy);
   }
 
-  // Cette méthode ferme le détail et réinitialise les sous-modales.
-  // Elle garde l'état de la page propre après fermeture.
+  // Cette methode ouvre le detail d'une pharmacie en mode edition.
+  openEdit(pharmacy: Pharmacy): void {
+    this.facade.startEditingPharmacy(pharmacy);
+  }
+
+  // Cette methode met a jour le statut choisi dans le modal.
+  setEditableStatus(value: EditablePharmacyStatus): void {
+    this.facade.setEditableStatus(value);
+  }
+
+  // Cette methode sauvegarde le statut choisi via le backend.
+  saveEditedStatus(): void {
+    this.facade.saveEditedStatus();
+  }
+
+
+  // Cette methode annule l'edition sans fermer le modal.
+  cancelEdit(): void {
+    this.facade.cancelEditingPharmacy();
+  }
+
+  // Cette methode ferme le detail et reinitialise les sous-modales.
   closeDetail(): void {
     this.facade.closeAllModals();
   }
 
-  // Cette méthode ouvre la visionneuse d'un document.
-  // Elle délègue le chargement réel du fichier à la façade.
+  // Cette methode ouvre la visionneuse d'un document.
   openViewer(docType: PharmacyDocumentType): void {
     this.facade.openViewer(docType);
   }
 
-  // Cette méthode ferme la visionneuse de document.
-  // Elle nettoie aussi la prévisualisation courante.
+  // Cette methode ferme la visionneuse de document.
   closeViewer(): void {
     this.facade.closeViewer();
   }
 
-  // Cette méthode met à jour la case de confirmation dans la visionneuse.
-  // Elle permet de confirmer explicitement la lecture d'un document.
+  // Cette methode met a jour la case de confirmation dans la visionneuse.
   setViewerChecked(checked: boolean): void {
     this.facade.setViewerChecked(checked);
   }
 
-  // Cette méthode confirme la lecture du document affiché.
-  // Elle laisse la façade gérer la mise à jour d'état.
+  // Cette methode confirme la lecture du document affiche.
   confirmViewerRead(): void {
     this.facade.confirmViewerRead();
   }
 
-  // Cette méthode ouvre la modale de confirmation d'approbation.
-  // Elle ne fonctionne que pour une pharmacie encore en attente.
+  // Cette methode ouvre la modale de confirmation d'approbation.
   openApproveConfirm(): void {
     this.facade.openApproveConfirm();
   }
 
-  // Cette méthode ferme la modale d'approbation.
-  // Elle garde la navigation des modales simple.
+  // Cette methode ferme la modale d'approbation.
   closeApproveConfirm(): void {
     this.facade.closeApproveConfirm();
   }
 
-  // Cette méthode ouvre la modale de rejet.
-  // Elle s'appuie sur les règles métier déjà portées par la façade.
+  // Cette methode ouvre la modale de rejet.
   openRejectConfirm(): void {
     this.facade.openRejectConfirm();
   }
 
-  // Cette méthode ferme la modale de rejet.
-  // Elle laisse l'état de sélection sous contrôle de la façade.
+  // Cette methode ferme la modale de rejet.
   closeRejectConfirm(): void {
     this.facade.closeRejectConfirm();
   }
 
-  // Cette méthode lance l'approbation de la pharmacie sélectionnée.
-  // Elle transmet simplement l'identifiant à la façade.
+  // Cette methode lance l'approbation de la pharmacie selectionnee.
   approve(id: string): void {
     this.facade.approvePharmacy(id);
   }
 
-  // Cette méthode met à jour le commentaire libre du rejet.
-  // Elle alimente le motif final construit par la façade.
+  // Cette methode met a jour le commentaire libre du rejet.
   setCustomRejectReason(value: string): void {
     this.facade.setCustomRejectReason(value);
   }
 
-  // Cette méthode coche ou décoche un motif de rejet prédéfini.
-  // Elle garde la sélection des raisons dans la façade.
+  // Cette methode coche ou decoche un motif de rejet predefini.
   toggleRejectReason(value: string): void {
     this.facade.toggleRejectReason(value);
   }
 
-  // Cette méthode lance le rejet de la pharmacie sélectionnée.
-  // Le motif complet est préparé dans la façade avant l'appel backend.
+  // Cette methode lance le rejet de la pharmacie selectionnee.
   reject(id: string): void {
     this.facade.rejectPharmacy(id);
   }

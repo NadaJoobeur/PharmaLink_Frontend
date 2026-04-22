@@ -1,0 +1,34 @@
+<section class="op-card op-card--blocked">
+  <header class="op-card__header">
+    <div class="op-card__header-left">
+      <h3 class="op-card__title">Réservations bloquées</h3>
+      @if (reservations().length > 0) {
+        <span class="op-card__count">{{ reservations().length }}</span>
+      }
+    </div>
+    <button type="button" class="op-card__link" (click)="manage.emit()">Voir tout →</button>
+  </header>
+
+  <div class="op-card__list">
+    @if (reservations().length === 0) {
+      <p class="op-card__empty">Aucune réservation bloquée</p>
+    } @else {
+      @for (res of reservations(); track res.id) {
+        <div class="op-card__row">
+          <div class="op-card__row-main">
+            <span class="op-card__age op-card__age--blocked">{{ res.hoursWaiting }}h</span>
+            <span class="op-card__name">{{ res.patientName }}</span>
+            @if (res.hasOrdonnance) {
+              <span class="op-card__tag op-card__tag--ord">Ord.</span>
+            }
+          </div>
+          <p class="op-card__sub">
+            {{ res.pharmacyName }}, {{ res.pharmacyCity }}
+            <span class="op-card__sub-sep">·</span>
+            {{ res.medicationNames.join(', ') }}
+          </p>
+        </div>
+      }
+    }
+  </div>
+</section>

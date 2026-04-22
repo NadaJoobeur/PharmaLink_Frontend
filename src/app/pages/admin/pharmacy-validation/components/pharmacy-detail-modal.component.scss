@@ -1,5 +1,4 @@
-/* Ce fichier gère le style du modal détail pharmacie. */
-/* Il ajoute les blocs d'information pour invitation expirée, activation et refus. */
+/* Ce fichier gere le style du modal detail pharmacie. */
 
 :host {
   position: fixed;
@@ -96,7 +95,8 @@
 }
 
 .pharmacy-detail-modal__details article small,
-.pharmacy-detail-modal__details-grid article small {
+.pharmacy-detail-modal__details-grid article small,
+.pharmacy-detail-modal__editor-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -112,6 +112,34 @@
   font-size: 13px;
 }
 
+.pharmacy-detail-modal__editor {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #ccfbf1;
+  background: #f0fdfa;
+}
+
+.pharmacy-detail-modal__editor-select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 13px;
+  padding: 0 12px;
+  outline: none;
+}
+
+.pharmacy-detail-modal__editor-hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #115e59;
+}
+
 .pharmacy-detail-modal__section-title {
   display: flex;
   align-items: center;
@@ -120,32 +148,6 @@
   color: #6b7280;
   font-size: 12px;
   font-weight: 600;
-}
-
-.pharmacy-detail-modal__info-box {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  border: 1px solid;
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.pharmacy-detail-modal__info-box p {
-  font-size: 12px;
-  line-height: 1.55;
-}
-
-.pharmacy-detail-modal__info-box--danger {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
-}
-
-.pharmacy-detail-modal__info-box--success {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
 }
 
 .pharmacy-detail-modal__doc-list {
@@ -200,10 +202,6 @@
   color: #dc2626;
 }
 
-.pharmacy-detail-modal__doc-content small {
-  color: #9ca3af;
-}
-
 .pharmacy-detail-modal__doc-status {
   display: inline-flex;
   align-items: center;
@@ -219,10 +217,6 @@
   height: 6px;
   border-radius: 999px;
   background: currentColor;
-}
-
-.pharmacy-detail-modal__doc-status--read {
-  color: #0f766e;
 }
 
 .pharmacy-detail-modal__doc-row button {
@@ -266,6 +260,12 @@
   color: #0b8c8b;
 }
 
+.pharmacy-detail-modal__hint--danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 .pharmacy-detail-modal__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -287,10 +287,14 @@
   cursor: not-allowed;
 }
 
-.pharmacy-detail-modal__actions button:not(:disabled):first-child {
-  border: 1px solid #fecaca;
-  background: #fff;
-  color: #dc2626;
+.pharmacy-detail-modal__actions-secondary {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #4b5563;
+}
+
+.pharmacy-detail-modal__actions-full {
+  grid-column: 1 / -1;
 }
 
 .pharmacy-detail-modal__actions-approve {
@@ -302,15 +306,4 @@
 
 .pharmacy-detail-modal__actions-approve:hover:not(:disabled) {
   background: #0b8c8b;
-}
-
-.pharmacy-detail-modal__actions-approve:disabled {
-  border: 0;
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-.pharmacy-detail-modal__hint--danger {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #b91c1c;
 }

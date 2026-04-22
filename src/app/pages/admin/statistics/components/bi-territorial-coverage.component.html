@@ -1,0 +1,62 @@
+<section class="bi-card bi-geo">
+  <header class="bi-card__header">
+    <div>
+      <h3 class="bi-card__title">Couverture territoriale</h3>
+      <p class="bi-card__sub">
+        {{ coverage().cityCount }} villes couvertes
+        @if (coverage().underTension > 0) {
+          · <span class="bi-geo__sub-alert">{{ coverage().underTension }} sous tension (récupération &lt; 50%)</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  <div class="bi-card__body">
+    @if (coverage().cities.length === 0) {
+      <p class="bi-geo__empty">Aucune donnée territoriale disponible.</p>
+    } @else {
+      <table class="bi-geo__table">
+        <thead>
+          <tr>
+            <th class="bi-geo__th-city">Ville</th>
+            <th class="bi-geo__th-num">Pharmacies</th>
+            <th class="bi-geo__th-num">Actives</th>
+            <th class="bi-geo__th-bar">Réservations</th>
+            <th class="bi-geo__th-rate">Taux récup.</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (city of coverage().cities; track city.city) {
+            <tr>
+              <td class="bi-geo__city">{{ city.city }}</td>
+              <td class="bi-geo__num">{{ city.pharmacyTotal }}</td>
+              <td class="bi-geo__num bi-geo__num--muted">{{ city.pharmacyActive }}</td>
+              <td class="bi-geo__bar-cell">
+                <div class="bi-geo__bar-row">
+                  <div class="bi-geo__bar-track">
+                    <div
+                      class="bi-geo__bar-fill"
+                      [style.width]="barWidth(city.reservationCount, coverage().maxReservations)"
+                    ></div>
+                  </div>
+                  <span class="bi-geo__bar-count">{{ city.reservationCount }}</span>
+                </div>
+              </td>
+              <td>
+                <span
+                  class="bi-geo__rate bi-geo__rate--{{ completionTone(city.completionRate, city.reservationCount) }}"
+                >
+                  @if (city.reservationCount === 0) {
+                    —
+                  } @else {
+                    {{ city.completionRate }}%
+                  }
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

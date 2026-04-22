@@ -1,0 +1,39 @@
+<section class="bi-card bi-flow">
+  <header class="bi-card__header">
+    <div>
+      <h3 class="bi-card__title">Flux des réservations</h3>
+      <p class="bi-card__sub">{{ flow().total }} réservations analysées · répartition par statut et indicateurs de qualité</p>
+    </div>
+  </header>
+
+  <div class="bi-flow__body">
+    <div class="bi-flow__bars">
+      @for (bar of flow().bars; track bar.status) {
+        <div class="bi-flow__bar">
+          <div class="bi-flow__bar-head">
+            <span class="bi-flow__bar-label">{{ bar.label }}</span>
+            <span class="bi-flow__bar-meta">
+              <strong>{{ bar.count }}</strong>
+              <span class="bi-flow__bar-share">{{ bar.share }}%</span>
+            </span>
+          </div>
+          <div class="bi-flow__bar-track">
+            <div
+              class="bi-flow__bar-fill bi-flow__bar-fill--{{ bar.tone }}"
+              [style.width]="barWidth(bar.share)"
+            ></div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="bi-flow__kpis">
+      @for (k of kpis(); track k.label) {
+        <div class="bi-flow__kpi bi-flow__kpi--{{ k.tone }}">
+          <p class="bi-flow__kpi-value">{{ k.value }}</p>
+          <p class="bi-flow__kpi-label">{{ k.label }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

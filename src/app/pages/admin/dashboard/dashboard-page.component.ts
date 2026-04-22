@@ -1,23 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Chart, ChartData, ChartOptions } from 'chart.js';
 
 import { AdminDashboardFacade } from '../../../../core/admin/facades/admin-dashboard.facade';
+import { DashboardStats } from '../../../../core/admin/models/admin-dashboard.model';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
-import { DashboardKpiGridComponent } from './components/dashboard-kpi-grid.component';
-import { DashboardMonthlyChartComponent } from './components/dashboard-monthly-chart.component';
-import { DashboardPendingPharmaciesComponent } from './components/dashboard-pending-pharmacies.component';
-import { DashboardTopMedicationsComponent } from './components/dashboard-top-medications.component';
+import { DashboardAlertBannerComponent } from './components/dashboard-alert-banner/dashboard-alert-banner.component';
+import { DashboardBlockedReservationsComponent } from './components/dashboard-blocked-reservations/dashboard-blocked-reservations.component';
+import { DashboardKpiGridComponent, DashboardKpiItem } from './components/dashboard-kpi-grid/dashboard-kpi-grid.component';
+import { DashboardUrgentPharmaciesComponent } from './components/dashboard-urgent-pharmacies/dashboard-urgent-pharmacies.component';
+import { DashboardUrgentReclamationsComponent } from './components/dashboard-urgent-reclamations/dashboard-urgent-reclamations.component';
 
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
   imports: [
     AdminPageHeaderComponent,
+    DashboardAlertBannerComponent,
     DashboardKpiGridComponent,
-    DashboardMonthlyChartComponent,
-    DashboardPendingPharmaciesComponent,
-    DashboardTopMedicationsComponent
+    DashboardBlockedReservationsComponent,
+    DashboardUrgentReclamationsComponent,
+    DashboardUrgentPharmaciesComponent
   ],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
@@ -25,117 +27,48 @@ import { DashboardTopMedicationsComponent } from './components/dashboard-top-med
 })
 export class DashboardPageComponent implements OnInit {
   private readonly router = inject(Router);
-  private readonly facade = inject(AdminDashboardFacade);
+  protected readonly facade = inject(AdminDashboardFacade);
 
-  readonly loading = this.facade.loading;
-  readonly error = this.facade.error;
   readonly dashboardData = this.facade.dashboardData;
 
-  readonly kpis = computed(() => {
-    const data = this.dashboardData();
-    if (!data) {
-      return [];
-    }
+  readonly kpis = computed((): ReadonlyArray<DashboardKpiItem> => {
+    const stats = this.dashboardData()?.stats as DashboardStats | undefined;
+    if (!stats) return [];
 
     return [
-      { label: 'Utilisateurs Inscrits', value: data.stats.activePharmacies, iconKey: 'building' as const, tone: 'teal' as const },
-      { label: 'Pharmacies Actives', value: data.stats.pendingPharmacies, iconKey: 'clock' as const, tone: 'warning' as const },
-      { label: 'Assistants Actifs', value: data.stats.totalPatients, iconKey: 'users' as const, tone: 'blue' as const },
-      { label: 'Patients inscrits', value: data.stats.totalPatients, iconKey: 'users' as const, tone: 'blue' as const }
+      {
+        label: 'Pharmacies actives',
+        sublabel: 'établissements validés',
+        value: stats.activePharmacies,
+        isAnchor: true,
+        trend: { delta: '+2', label: 'ce mois', up: true }
+      },
+      {
+        label: 'Pharmaciens',
+        sublabel: 'inscrits et actifs',
+        value: stats.totalPharmaciens,
+        trend: { delta: '+1', label: 'ce mois', up: true }
+      },
+      {
+        label: 'Assistants',
+        sublabel: 'rattachés à une pharmacie',
+        value: stats.totalAssistants,
+        trend: { delta: '+2', label: 'ce mois', up: true }
+      },
+      {
+        label: 'Patients',
+        sublabel: 'utilisateurs enregistrés',
+        value: stats.totalPatients,
+        trend: { delta: '+3', label: 'cette semaine', up: true }
+      }
     ];
   });
-
-  readonly lineChartData = computed<ChartData<'line'>>(() => {
-    const data = this.dashboardData();
-    return {
-      labels: data?.monthlyStats.map((item) => item.month) ?? [],
-      datasets: [
-        {
-          data: data?.monthlyStats.map((item) => item.reservations) ?? [],
-          label: 'Reservations',
-          borderColor: '#0EA5A4',
-          backgroundColor: '#0EA5A420',
-          borderWidth: 2,
-          pointRadius: 4,
-          pointBackgroundColor: '#0EA5A4',
-          tension: 0.3
-        },
-        {
-          data: data?.monthlyStats.map((item) => item.pharmacies) ?? [],
-          label: 'Pharmacies',
-          borderColor: '#2563EB',
-          backgroundColor: '#2563EB20',
-          borderWidth: 2,
-          pointRadius: 4,
-          pointBackgroundColor: '#2563EB',
-          tension: 0.3
-        }
-      ]
-    };
-  });
-
-  readonly lineChartOptions: ChartOptions<'line'> = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-        labels: {
-          color: '#6B7280',
-          boxWidth: 12,
-          boxHeight: 12,
-          generateLabels: (chart) => {
-            const labels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
-            return labels.map((item) => ({
-              ...item,
-              lineWidth: 0,
-              strokeStyle: 'transparent',
-              fillStyle: item.strokeStyle
-            }));
-          },
-          font: {
-            size: 12
-          }
-        }
-      }
-    },
-    scales: {
-      x: {
-        border: {
-          display: false
-        },
-        grid: {
-          color: '#F3F4F6'
-        },
-        ticks: {
-          color: '#9CA3AF',
-          font: {
-            size: 12
-          }
-        }
-      },
-      y: {
-        border: {
-          display: false
-        },
-        grid: {
-          color: '#F3F4F6'
-        },
-        ticks: {
-          color: '#9CA3AF',
-          font: {
-            size: 12
-          }
-        }
-      }
-    }
-  };
 
   ngOnInit(): void {
     this.facade.loadDashboard();
   }
 
-  navigateToPharmacies(): void {
-    this.router.navigate(['/admin/pharmacies']);
+  navigate(path: string): void {
+    this.router.navigateByUrl(path);
   }
 }

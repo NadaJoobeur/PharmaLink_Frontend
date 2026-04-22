@@ -2,65 +2,125 @@
   display: block;
 }
 
-.statistics-page {
+.bi-page {
   display: grid;
   gap: 20px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .statistics-page > app-statistics-kpi-grid,
-  .statistics-page > app-statistics-main-grid,
-  .statistics-page > app-statistics-weekly-chart,
-  .statistics-page > .statistics-page__status-card {
-    opacity: 0;
-    transform: translateY(8px);
-    animation: statistics-page-fade-up 420ms ease-out forwards;
-  }
-
-  .statistics-page > app-statistics-kpi-grid {
-    animation-delay: 40ms;
-  }
-
-  .statistics-page > app-statistics-main-grid {
-    animation-delay: 120ms;
-  }
-
-  .statistics-page > app-statistics-weekly-chart {
-    animation-delay: 200ms;
-  }
-
-  .statistics-page > .statistics-page__status-card {
-    animation-delay: 60ms;
-  }
+app-bi-kpi-band,
+app-bi-pharmacy-funnel,
+app-bi-reservation-flow,
+app-bi-reclamation-matrix,
+app-bi-territorial-coverage,
+app-bi-top-medications,
+app-bi-user-activity {
+  display: block;
+  min-width: 0;
 }
 
-.statistics-page__status-card {
+.bi-page__status {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   background: #ffffff;
   padding: 16px;
 }
 
-.statistics-page__status-card h3 {
+.bi-page__status h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
   color: #111827;
 }
 
-.statistics-page__status-card p {
+.bi-page__status p {
   margin: 6px 0 0;
   font-size: 12px;
   font-weight: 400;
   color: #6b7280;
 }
 
-.statistics-page__status-card--error {
+.bi-page__status--error {
   border-color: #fecaca;
   background: #fff7f7;
 }
 
-@keyframes statistics-page-fade-up {
+.bi-page__stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.bi-page__stamp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #14b8a6;
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12);
+  flex-shrink: 0;
+}
+
+.bi-page__main-grid,
+.bi-page__split {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.bi-page__main-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.bi-page__split {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bi-page > app-bi-kpi-band,
+  .bi-page > .bi-page__main-grid,
+  .bi-page > app-bi-reclamation-matrix,
+  .bi-page > app-bi-territorial-coverage,
+  .bi-page > .bi-page__split,
+  .bi-page > .bi-page__status,
+  .bi-page > .bi-page__stamp {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: bi-page-fade-up 420ms ease-out forwards;
+  }
+
+  .bi-page > .bi-page__stamp {
+    animation-delay: 40ms;
+  }
+
+  .bi-page > app-bi-kpi-band {
+    animation-delay: 90ms;
+  }
+
+  .bi-page > .bi-page__main-grid {
+    animation-delay: 150ms;
+  }
+
+  .bi-page > app-bi-reclamation-matrix {
+    animation-delay: 210ms;
+  }
+
+  .bi-page > app-bi-territorial-coverage {
+    animation-delay: 270ms;
+  }
+
+  .bi-page > .bi-page__split {
+    animation-delay: 330ms;
+  }
+
+  .bi-page > .bi-page__status {
+    animation-delay: 60ms;
+  }
+}
+
+@keyframes bi-page-fade-up {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -69,5 +129,12 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 1080px) {
+  .bi-page__main-grid,
+  .bi-page__split {
+    grid-template-columns: 1fr;
   }
 }

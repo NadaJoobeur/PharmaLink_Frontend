@@ -1,0 +1,175 @@
+// ─── Situation board — pale minéral-teal, harmonisé avec la sidebar ───────────
+.situation-board {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: linear-gradient(135deg, #f7fbfb 0%, #edf4f4 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(33, 156, 163, 0.16);
+  box-shadow:
+    0 2px 10px rgba(26, 107, 114, 0.05),
+    0 1px 3px  rgba(30, 41, 59, 0.03);
+  overflow: hidden;
+  min-height: 54px;
+  position: relative;
+
+  // Accent teal à gauche — signature sidebar, renforce la hiérarchie
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(180deg, #219ca3 0%, #1a8a91 100%);
+  }
+
+  @media (max-width: 680px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+// ─── Colonne "live" gauche ────────────────────────────────────────────────────
+.situation-board__live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 14px 20px 14px 22px;
+  border-right: 1px solid rgba(33, 156, 163, 0.13);
+
+  @media (max-width: 680px) {
+    border-right: none;
+    border-bottom: 1px solid rgba(33, 156, 163, 0.13);
+    padding: 12px 18px 12px 20px;
+  }
+}
+
+.situation-board__live-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #0f7479;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+}
+
+// ─── Dot vert animé — live pulse ──────────────────────────────────────────────
+.situation-board__pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.32);
+    animation: s-pulse 2.2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+  }
+}
+
+@keyframes s-pulse {
+  0%   { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+// ─── Zone des alertes ─────────────────────────────────────────────────────────
+.situation-board__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 10px 18px;
+}
+
+// ─── Chip d'alerte — surface blanche, bordure minérale ────────────────────────
+.situation-board__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 41, 59, 0.09);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+  box-shadow: 0 1px 2px rgba(30, 41, 59, 0.035);
+
+  &:hover {
+    background: #fbfefe;
+    border-color: rgba(33, 156, 163, 0.3);
+    box-shadow: 0 2px 8px rgba(26, 107, 114, 0.08);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(33, 156, 163, 0.4);
+    outline-offset: 2px;
+  }
+}
+
+// ─── Dot 6px par type d'alerte ────────────────────────────────────────────────
+.situation-board__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.situation-board__item--red    .situation-board__dot { background: #ef4444; }
+.situation-board__item--amber  .situation-board__dot { background: #f59e0b; }
+.situation-board__item--yellow .situation-board__dot { background: #eab308; }
+
+// ─── Count figure ─────────────────────────────────────────────────────────────
+.situation-board__count {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+// ─── Description ──────────────────────────────────────────────────────────────
+.situation-board__label {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.2;
+}
+
+// ─── Âge — chip neutre ────────────────────────────────────────────────────────
+.situation-board__age {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #64748b;
+  background: rgba(30, 41, 59, 0.05);
+  border-radius: 4px;
+  padding: 2px 6px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+// ─── Flèche → mouvement teal au hover ─────────────────────────────────────────
+.situation-board__arrow {
+  color: #cbd5e1;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+
+  .situation-board__item:hover & {
+    color: #0f7479;
+    transform: translateX(2px);
+  }
+}

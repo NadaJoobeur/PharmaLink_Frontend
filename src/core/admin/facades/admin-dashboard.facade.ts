@@ -6,26 +6,34 @@ import { AdminDashboardService, DashboardData } from '../services/admin-dashboar
 export class AdminDashboardFacade {
   private readonly service = inject(AdminDashboardService);
 
-  private readonly dashboardDataState = signal<DashboardData | null>(null);
-  private readonly loadingState = signal<boolean>(false);
-  private readonly errorState = signal<string | null>(null);
+  private readonly _data = signal<DashboardData | null>(null);
+  private readonly _loading = signal<boolean>(false);
+  private readonly _error = signal<string | null>(null);
 
-  readonly dashboardData = computed(() => this.dashboardDataState());
-  readonly loading = computed(() => this.loadingState());
-  readonly error = computed(() => this.errorState());
+  readonly loading = computed(() => this._loading());
+  readonly error = computed(() => this._error());
+  readonly dashboardData = computed(() => this._data());
+
+  // Computed signals exposés directement aux composants enfants
+  readonly criticalAlerts = computed(() => this._data()?.criticalAlerts ?? []);
+  readonly urgentPharmacies = computed(() => this._data()?.urgentPharmacies ?? []);
+  readonly blockedReservations = computed(() => this._data()?.blockedReservations ?? []);
+  readonly urgentReclamations = computed(() => this._data()?.urgentReclamations ?? []);
+
+  readonly hasCriticalAlerts = computed(() => this.criticalAlerts().length > 0);
 
   loadDashboard(): void {
-    this.loadingState.set(true);
-    this.errorState.set(null);
+    this._loading.set(true);
+    this._error.set(null);
 
     this.service.getDashboardData().subscribe({
       next: (data) => {
-        this.dashboardDataState.set(data);
-        this.loadingState.set(false);
+        this._data.set(data);
+        this._loading.set(false);
       },
       error: () => {
-        this.loadingState.set(false);
-        this.errorState.set('Impossible de charger le tableau de bord.');
+        this._loading.set(false);
+        this._error.set('Impossible de charger le tableau de bord.');
       }
     });
   }

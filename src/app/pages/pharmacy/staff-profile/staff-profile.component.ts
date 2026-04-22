@@ -20,9 +20,9 @@ import { StaffPersonalInfoFormComponent } from '../../../components/pharmacy-com
 import { StaffPasswordFormComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-password-form/staff-password-form.component';
 import { PageTitleService } from '../../../../services/page-title.service';
 import {
-  ChangePasswordCommand,
-  UpdateStaffProfileCommand,
-} from '../../../../core/staffProfile/models/staff-profile.model';
+  ChangeMyPasswordCommand,
+  UpdateMyProfileCommand,
+} from '../../../../core/myProfile/models/my-profile.model';
 import { StaffProfileFacade } from './staff-profile.facade';
 
 // Verifie que la confirmation correspond bien au nouveau mot de passe.
@@ -229,7 +229,7 @@ export class StaffProfileComponent {
   }
 
   // Convertit le formulaire profil vers la commande attendue par le core.
-  private toProfileCommand(): UpdateStaffProfileCommand {
+  private toProfileCommand(): UpdateMyProfileCommand {
     const value = this.profileForm.getRawValue();
 
     return {
@@ -240,7 +240,7 @@ export class StaffProfileComponent {
   }
 
   // Convertit le formulaire mot de passe vers la commande attendue par le core.
-  private toPasswordCommand(): ChangePasswordCommand {
+  private toPasswordCommand(): ChangeMyPasswordCommand {
     const value = this.passwordForm.getRawValue();
 
     return {

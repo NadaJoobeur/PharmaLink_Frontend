@@ -76,7 +76,22 @@ $sb-compact-w:     4rem;
   color: $sb-text-on;
   white-space: nowrap;
 }
-
+.sidebar__brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  color: $sb-text-on;
+}
+.sidebar__brand-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
 .admin-sidebar__toggle {
   display: inline-flex;
   align-items: center;

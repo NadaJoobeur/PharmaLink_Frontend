@@ -3,12 +3,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
+import { AuthService } from '../../auth/services/auth.service';
+import { AuthStorageService } from '../../auth/services/auth-storage.service';
 import { AdminShellNavItem, AdminShellProfile } from '../models/admin-shell.model';
 import { PharmacyValidationFacade } from './pharmacy-validation.facade';
 
+// Gere l etat global du shell admin et sa navigation laterale.
 @Injectable({ providedIn: 'root' })
 export class AdminShellFacade {
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly authStorage = inject(AuthStorageService);
   private readonly pharmacyValidationFacade = inject(PharmacyValidationFacade);
 
   private readonly sidebarOpenState = signal<boolean>(false);
@@ -32,18 +37,39 @@ export class AdminShellFacade {
     { key: 'users', path: '/admin/users', label: 'Utilisateurs' },
     { key: 'reclamations', path: '/admin/reclamations', label: 'Reclamations' },
     { key: 'statistics', path: '/admin/statistics', label: 'Statistiques' },
-    { key: 'rules', path: '/admin/rules', label: 'Regles systeme' }
+    { key: 'rules', path: '/admin/rules', label: 'Regles systeme' },
+    { key: 'settings', path: '/admin/settings', label: 'Parametres' }
   ];
 
-  readonly profile = signal<AdminShellProfile>({
-    name: 'Admin PharmaLink',
-    role: 'Administrateur',
-    email: 'admin@pharmalink.com'
+  readonly profile = computed<AdminShellProfile>(() => {
+    const currentUser = this.authStorage.currentUser();
+
+    if (!currentUser) {
+      return {
+        name: 'Administrateur',
+        role: 'Administrateur',
+        email: '',
+        photoPath: null
+      };
+    }
+
+    const fullName = [currentUser.prenom?.trim(), currentUser.nom?.trim()]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+
+    return {
+      name: fullName || 'Administrateur',
+      role: this.toRoleLabel(currentUser.role),
+      email: currentUser.email,
+      photoPath: currentUser.photoPath
+    };
   });
 
   readonly sidebarOpen = computed(() => this.sidebarOpenState());
   readonly profileOpen = computed(() => this.profileOpenState());
   readonly hasNotifications = computed(() => this.notificationsEnabledState());
+
   readonly navItems = computed<ReadonlyArray<AdminShellNavItem>>(() => {
     const pendingPharmacies = this.pharmacyValidationFacade.statusCounts().EN_ATTENTE;
 
@@ -93,6 +119,23 @@ export class AdminShellFacade {
   logout(): void {
     this.profileOpenState.set(false);
     this.sidebarOpenState.set(false);
+    this.authService.logout();
     this.router.navigate(['/auth/login']);
+  }
+
+  // Convertit le role technique en libelle lisible.
+  private toRoleLabel(role: string): string {
+    switch (role) {
+      case 'ADMIN':
+        return 'Administrateur';
+      case 'PHARMACIEN':
+        return 'Pharmacien';
+      case 'ASSISTANT':
+        return 'Assistant';
+      case 'PATIENT':
+        return 'Patient';
+      default:
+        return 'Utilisateur';
+    }
   }
 }

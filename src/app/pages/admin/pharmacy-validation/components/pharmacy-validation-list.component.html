@@ -5,10 +5,11 @@
       <thead>
         <tr>
           <th>PHARMACIE</th>
-          <th>PROPRIÉTAIRE</th>
+          <th>PROPRIETAIRE</th>
           <th>VILLE</th>
           <th class="pharmacy-validation-list__status-column">STATUT</th>
           <th class="center">VOIR</th>
+          <th class="center">ACTIONS</th>
         </tr>
       </thead>
       <tbody>
@@ -40,8 +41,29 @@
 
             <td class="center">
               <div class="pharmacy-validation-list__actions">
-                <button type="button" title="Voir détail" (click)="$event.stopPropagation(); view.emit(pharmacy)">
+                <button
+                  type="button"
+                  class="pharmacy-validation-list__btn pharmacy-validation-list__btn--view"
+                  title="Voir detail"
+                  aria-label="Voir detail"
+                  (click)="$event.stopPropagation(); view.emit(pharmacy)"
+                >
                   <lucide-icon [img]="eyeIcon" [size]="16" />
+                </button>
+              </div>
+            </td>
+
+            <td class="center">
+              <div class="pharmacy-validation-list__actions">
+                <button
+                  type="button"
+                  class="pharmacy-validation-list__btn pharmacy-validation-list__btn--edit"
+                  [disabled]="!canEdit(pharmacy)"
+                  [title]="canEdit(pharmacy) ? 'Modifier le statut' : 'Edition disponible seulement pour les pharmacies actives ou suspendues'"
+                  aria-label="Modifier la pharmacie"
+                  (click)="$event.stopPropagation(); editRequested.emit(pharmacy)"
+                >
+                  <lucide-icon [img]="editIcon" [size]="15" />
                 </button>
               </div>
             </td>
@@ -71,15 +93,31 @@
               [textClass]="getStatusTextClass(pharmacy)"
             />
           </div>
-
         </div>
 
         <div class="pharmacy-validation-list__mobile-footer">
           <span>{{ pharmacy.city }} - {{ pharmacy.createdAt | formatDate }}</span>
-          <span class="pharmacy-validation-list__mobile-view">
-            <lucide-icon [img]="eyeIcon" [size]="14" />
-            Voir
-          </span>
+
+          <div class="pharmacy-validation-list__mobile-actions">
+            <button
+              type="button"
+              class="pharmacy-validation-list__btn pharmacy-validation-list__btn--view"
+              aria-label="Voir detail"
+              (click)="$event.stopPropagation(); view.emit(pharmacy)"
+            >
+              <lucide-icon [img]="eyeIcon" [size]="14" />
+            </button>
+
+            <button
+              type="button"
+              class="pharmacy-validation-list__btn pharmacy-validation-list__btn--edit"
+              [disabled]="!canEdit(pharmacy)"
+              aria-label="Modifier la pharmacie"
+              (click)="$event.stopPropagation(); editRequested.emit(pharmacy)"
+            >
+              <lucide-icon [img]="editIcon" [size]="14" />
+            </button>
+          </div>
         </div>
       </article>
     }

@@ -19,11 +19,15 @@ import {
 
 import { PHARMACY_DOCUMENT_INFO, PHARMACY_DOCUMENTS } from '../../../../../core/admin/constants/pharmacy-validation.constants';
 import { PHARMACY_STATUS_LABELS } from '../../../../../core/admin/constants/admin-status.constants';
-import { PharmacyDocumentReadState, PharmacyDocumentType } from '../../../../../core/admin/models/pharmacy-validation.model';
+import {
+  EditablePharmacyStatus,
+  PHARMACY_EDITABLE_STATUSES,
+  PharmacyDocumentReadState,
+  PharmacyDocumentType
+} from '../../../../../core/admin/models/pharmacy-validation.model';
 import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
 
-// Ce fichier pilote le modal de détail d'une pharmacie.
-// Il affiche aussi l'état spécial d'une invitation expirée sans changer le statut métier.
+// Ce fichier pilote le modal de detail et son mode edition de statut.
 @Component({
   selector: 'app-pharmacy-detail-modal',
   standalone: true,
@@ -44,7 +48,6 @@ export class PharmacyDetailModalComponent {
   readonly clockIcon = Clock;
   readonly warningIcon = AlertTriangle;
   readonly checkIcon = CheckCircle2;
-
   readonly awardIcon = Award;
   readonly shieldCheckIcon = ShieldCheck;
 
@@ -52,27 +55,36 @@ export class PharmacyDetailModalComponent {
   readonly docReadState = input.required<PharmacyDocumentReadState>();
   readonly bothDocsRead = input.required<boolean>();
   readonly blockBackdrop = input<boolean>(false);
+  readonly editMode = input<boolean>(false);
+  readonly editableStatus = input<EditablePharmacyStatus>('ACTIVE');
 
   readonly docs = PHARMACY_DOCUMENTS;
   readonly docInfo = PHARMACY_DOCUMENT_INFO;
+  readonly editableStatuses = PHARMACY_EDITABLE_STATUSES;
 
   readonly close = output<void>();
   readonly openViewer = output<PharmacyDocumentType>();
   readonly approve = output<void>();
   readonly reject = output<void>();
+  readonly editableStatusChange = output<EditablePharmacyStatus>();
+  readonly cancelEdit = output<void>();
+  readonly saveStatus = output<void>();
 
-  // Cette méthode retourne le libellé affiché dans le badge du détail.
-  // Une invitation expirée est signalée clairement à l'admin.
+  // Cette methode retourne le libelle affiche dans le badge du detail.
   getStatusLabel(pharmacy: Pharmacy): string {
     if (pharmacy.status === 'APPROUVEE' && pharmacy.invitationExpiree) {
-      return 'Invitation expirée';
+      return 'Invitation expiree';
     }
 
     return PHARMACY_STATUS_LABELS[pharmacy.status];
   }
 
-  // Cette méthode retourne les couleurs du badge de statut.
-  // Elle met en rouge une pharmacie approuvée dont l'invitation a expiré.
+  // Cette methode retourne le libelle affiche dans le select d edition.
+  getEditableStatusLabel(status: EditablePharmacyStatus): string {
+    return PHARMACY_STATUS_LABELS[status];
+  }
+
+  // Cette methode retourne les couleurs du badge de statut.
   getStatusColor(pharmacy: Pharmacy): { bg: string; text: string } {
     if (pharmacy.status === 'APPROUVEE' && pharmacy.invitationExpiree) {
       return { bg: '#fef2f2', text: '#b91c1c' };
@@ -97,15 +109,19 @@ export class PharmacyDetailModalComponent {
     return { bg: '#fffbeb', text: '#92400e' };
   }
 
-  // Cette méthode retourne l'icône à afficher pour chaque document.
-  // Elle garde le template léger et lisible.
+  // Cette methode retourne l'icone a afficher pour chaque document.
   getDocIcon(docType: PharmacyDocumentType): typeof Award | typeof ShieldCheck {
     return docType === 'cnopt' ? this.awardIcon : this.shieldCheckIcon;
   }
 
-  // Cette méthode indique si un document a déjà été marqué comme lu.
-  // Elle sert au style et au texte des pièces justificatives.
+  // Cette methode indique si un document a deja ete marque comme lu.
   isRead(docType: PharmacyDocumentType): boolean {
     return this.docReadState()[docType];
+  }
+
+  // Cette methode remonte le nouveau statut choisi dans le select.
+  onEditableStatusChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as EditablePharmacyStatus;
+    this.editableStatusChange.emit(value);
   }
 }

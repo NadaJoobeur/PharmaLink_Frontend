@@ -1,0 +1,25 @@
+<div class="situation-board">
+  <div class="situation-board__live">
+    <span class="situation-board__pulse" aria-hidden="true"></span>
+    <span class="situation-board__live-label">Situation en cours</span>
+  </div>
+
+  <div class="situation-board__items">
+    @for (alert of alerts(); track alert.type) {
+      <button
+        type="button"
+        class="situation-board__item"
+        [class.situation-board__item--red]="alert.type === 'blocked_reservations'"
+        [class.situation-board__item--amber]="alert.type === 'urgent_reclamations'"
+        [class.situation-board__item--yellow]="alert.type === 'overdue_pharmacies'"
+        (click)="navigate.emit(alert.routerLink)"
+      >
+        <span class="situation-board__dot" aria-hidden="true"></span>
+        <strong class="situation-board__count">{{ alert.count }}</strong>
+        <span class="situation-board__label">{{ getLabel(alert.type) }}</span>
+        <span class="situation-board__age">{{ alert.maxAgeLabel }}</span>
+        <span class="situation-board__arrow" aria-hidden="true">→</span>
+      </button>
+    }
+  </div>
+</div>

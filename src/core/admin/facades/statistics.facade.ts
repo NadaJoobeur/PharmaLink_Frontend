@@ -1,31 +1,42 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { StatisticsService, StatisticsData } from '../services/statistics.service';
+import { StatisticsService } from '../services/statistics.service';
+import { BiStatisticsData } from '../models/bi-statistics.model';
 
 @Injectable({ providedIn: 'root' })
 export class StatisticsFacade {
   private readonly service = inject(StatisticsService);
 
-  private readonly statisticsDataState = signal<StatisticsData | null>(null);
-  private readonly loadingState = signal<boolean>(false);
-  private readonly errorState = signal<string | null>(null);
+  private readonly _data = signal<BiStatisticsData | null>(null);
+  private readonly _loading = signal<boolean>(false);
+  private readonly _error = signal<string | null>(null);
 
-  readonly statisticsData = computed(() => this.statisticsDataState());
-  readonly loading = computed(() => this.loadingState());
-  readonly error = computed(() => this.errorState());
+  readonly statisticsData = computed(() => this._data());
+  readonly loading = computed(() => this._loading());
+  readonly error = computed(() => this._error());
+
+  // Sections — computed signals exposés directement aux composants
+  readonly headerKpis           = computed(() => this._data()?.headerKpis ?? null);
+  readonly pharmacyFunnel       = computed(() => this._data()?.pharmacyFunnel ?? null);
+  readonly reservationFlow      = computed(() => this._data()?.reservationFlow ?? null);
+  readonly reclamationOverview  = computed(() => this._data()?.reclamationOverview ?? null);
+  readonly territorialCoverage  = computed(() => this._data()?.territorialCoverage ?? null);
+  readonly topMedications       = computed(() => this._data()?.topMedications ?? []);
+  readonly userActivity         = computed(() => this._data()?.userActivity ?? null);
+  readonly generatedAt          = computed(() => this._data()?.generatedAt ?? null);
 
   loadStatistics(): void {
-    this.loadingState.set(true);
-    this.errorState.set(null);
+    this._loading.set(true);
+    this._error.set(null);
 
     this.service.getStatisticsData().subscribe({
       next: (data) => {
-        this.statisticsDataState.set(data);
-        this.loadingState.set(false);
+        this._data.set(data);
+        this._loading.set(false);
       },
       error: () => {
-        this.loadingState.set(false);
-        this.errorState.set('Impossible de charger les statistiques.');
+        this._loading.set(false);
+        this._error.set('Impossible de charger les statistiques.');
       }
     });
   }

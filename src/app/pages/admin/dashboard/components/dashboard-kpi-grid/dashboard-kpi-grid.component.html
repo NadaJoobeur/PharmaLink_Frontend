@@ -1,0 +1,23 @@
+<section class="kpi-band">
+  @for (item of items(); track item.label) {
+    <div class="kpi-band__stat" [class.kpi-band__stat--anchor]="item.isAnchor">
+      <p class="kpi-band__figure">{{ item.value }}</p>
+      <p class="kpi-band__label">{{ item.label }}</p>
+
+      @if (item.sublabel) {
+        <p class="kpi-band__sublabel">{{ item.sublabel }}</p>
+      }
+
+      @if (item.trend) {
+        <span
+          class="kpi-band__trend"
+          [class.kpi-band__trend--up]="item.trend.up"
+          [class.kpi-band__trend--down]="!item.trend.up"
+        >
+          {{ item.trend.up ? '↑' : '↓' }}&thinsp;{{ item.trend.delta }}
+          <span class="kpi-band__trend-period">{{ item.trend.label }}</span>
+        </span>
+      }
+    </div>
+  }
+</section>

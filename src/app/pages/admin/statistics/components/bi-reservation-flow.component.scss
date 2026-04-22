@@ -1,0 +1,140 @@
+.bi-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  box-shadow:
+    0 2px 12px rgba(30, 41, 59, 0.05),
+    0 1px 3px  rgba(30, 41, 59, 0.03);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bi-card__header {
+  padding: 16px 22px 14px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+  background: #fafcfc;
+}
+
+.bi-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.bi-card__sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 3px 0 0;
+}
+
+// ─── Body en 2 colonnes ───────────────────────────────────────────────────────
+.bi-flow__body {
+  padding: 18px 22px 20px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 26px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Barres de statut ─────────────────────────────────────────────────────────
+.bi-flow__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bi-flow__bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.bi-flow__bar-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.bi-flow__bar-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+
+  strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bi-flow__bar-share {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.bi-flow__bar-track {
+  height: 8px;
+  background: rgba(30, 41, 59, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bi-flow__bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &--positive { background: #0d9488; }
+  &--neutral  { background: #94a3b8; }
+  &--warning  { background: #f59e0b; }
+  &--negative { background: #e11d48; }
+}
+
+// ─── Mini-KPIs grille ─────────────────────────────────────────────────────────
+.bi-flow__kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  align-content: start;
+}
+
+.bi-flow__kpi {
+  background: #f8fafc;
+  border: 1px solid rgba(30, 41, 59, 0.06);
+  border-radius: 9px;
+  padding: 11px 13px;
+  border-left: 2px solid #cbd5e1;
+
+  &--positive { border-left-color: #0d9488; }
+  &--warning  { border-left-color: #f59e0b; }
+  &--negative { border-left-color: #ef4444; }
+  &--neutral  { border-left-color: #94a3b8; }
+}
+
+.bi-flow__kpi-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 3px;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+
+  .bi-flow__kpi--positive & { color: #0d6f6a; }
+  .bi-flow__kpi--warning  & { color: #b45309; }
+  .bi-flow__kpi--negative & { color: #b91c1c; }
+}
+
+.bi-flow__kpi-label {
+  font-size: 10.5px;
+  color: #64748b;
+  margin: 0;
+  letter-spacing: 0.005em;
+}

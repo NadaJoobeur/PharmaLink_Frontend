@@ -1,0 +1,131 @@
+<header class="admin-topbar">
+  <div class="admin-topbar__left">
+    <button
+      type="button"
+      class="admin-topbar__menu-btn"
+      aria-label="Ouvrir le menu"
+      (click)="openMenu.emit()"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+    </button>
+
+    <div class="admin-topbar__title-block">
+      <h1 class="admin-topbar__title">{{ title() }}</h1>
+      <span class="admin-topbar__date">{{ currentDate }}</span>
+    </div>
+  </div>
+
+  <div class="admin-topbar__right">
+    <div class="admin-topbar__profile-wrap">
+      <button
+        id="admin-profile-trigger"
+        type="button"
+        class="admin-topbar__profile-btn"
+        [class.admin-topbar__profile-btn--open]="profileOpen()"
+        aria-label="Ouvrir le menu du profil"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="profileOpen()"
+        (click)="toggleProfileMenu.emit()"
+      >
+        <span class="admin-topbar__avatar">
+          @if (photoUrl(); as url) {
+            <img class="admin-topbar__avatar-img" [src]="url" [alt]="profile().name" />
+          } @else if (initials()) {
+            <span class="admin-topbar__avatar-initials">{{ initials() }}</span>
+          } @else {
+            <lucide-icon [img]="userIcon" [size]="15" />
+          }
+        </span>
+
+        <span class="admin-topbar__profile-text">
+          <span class="admin-topbar__profile-name">{{ profile().name }}</span>
+          <span class="admin-topbar__profile-role">{{ profile().role }}</span>
+        </span>
+
+        <lucide-icon
+          class="admin-topbar__chevron"
+          [class.admin-topbar__chevron--open]="profileOpen()"
+          [img]="chevronIcon"
+          [size]="14"
+        />
+      </button>
+
+      @if (profileOpen()) {
+        <button
+          type="button"
+          class="admin-topbar__overlay"
+          aria-label="Fermer le menu du profil"
+          (click)="closeProfileMenu.emit()"
+        ></button>
+
+        <div
+          class="topbar-dropdown"
+          role="menu"
+          aria-labelledby="admin-profile-trigger"
+        >
+          <div class="topbar-dropdown__header">
+            <div class="topbar-dropdown__avatar-lg">
+              @if (photoUrl(); as url) {
+                <img [src]="url" [alt]="profile().name" />
+              } @else if (initials()) {
+                <span>{{ initials() }}</span>
+              } @else {
+                <lucide-icon [img]="userIcon" [size]="18" />
+              }
+            </div>
+
+            <div class="topbar-dropdown__identity">
+              <span class="topbar-dropdown__fullname">{{ profile().name }}</span>
+              <span class="topbar-dropdown__role-pill">
+                <lucide-icon [img]="shieldIcon" [size]="10" />
+                {{ profile().role }}
+              </span>
+              <span class="topbar-dropdown__email">{{ profile().email }}</span>
+            </div>
+          </div>
+
+          <div class="topbar-dropdown__section">
+            <a
+              routerLink="/admin/settings"
+              class="topbar-dropdown__item"
+              role="menuitem"
+              (click)="closeProfileMenu.emit()"
+            >
+              <span class="topbar-dropdown__item-icon">
+                <lucide-icon [img]="settingsIcon" [size]="15" />
+              </span>
+              Parametres du compte
+            </a>
+          </div>
+
+          <div class="topbar-dropdown__footer">
+            <button
+              type="button"
+              class="topbar-dropdown__logout"
+              role="menuitem"
+              (click)="logout.emit()"
+            >
+              <span class="topbar-dropdown__item-icon">
+                <lucide-icon [img]="logoutIcon" [size]="15" />
+              </span>
+              Deconnexion
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</header>

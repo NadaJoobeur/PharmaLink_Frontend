@@ -1,5 +1,6 @@
-// Ce fichier regroupe les types utilisés par la page de validation des pharmacies.
-// Il porte les filtres, les compteurs et l'état de lecture des documents.
+// Ce fichier regroupe les types utilises par la page admin des pharmacies.
+
+import { PharmacyStatus } from './pharmacy.model';
 
 export type PharmacyFilter =
   | 'all'
@@ -10,6 +11,7 @@ export type PharmacyFilter =
   | 'SUSPENDUE';
 
 export type PharmacyDocumentType = 'cnopt' | 'autorisation';
+export type EditablePharmacyStatus = Extract<PharmacyStatus, 'ACTIVE' | 'SUSPENDUE'>;
 
 export interface PharmacyDocumentReadState {
   readonly cnopt: boolean;
@@ -36,6 +38,11 @@ export interface PharmacyRejectReasonOption {
   readonly value: string;
 }
 
+export const PHARMACY_EDITABLE_STATUSES: ReadonlyArray<EditablePharmacyStatus> = [
+  'ACTIVE',
+  'SUSPENDUE'
+];
+
 export const PHARMACY_REJECT_REASONS: ReadonlyArray<PharmacyRejectReasonOption> = [
   {
     label: 'Documents illisibles',
@@ -43,30 +50,30 @@ export const PHARMACY_REJECT_REASONS: ReadonlyArray<PharmacyRejectReasonOption> 
   },
   {
     label: 'CNOPT invalide',
-    value: "L'attestation d'inscription au CNOPT est invalide ou expirée."
+    value: "L'attestation d'inscription au CNOPT est invalide ou expiree."
   },
   {
     label: 'Autorisation invalide',
     value: "L'autorisation d'ouverture de pharmacie est invalide ou non conforme."
   },
   {
-    label: 'Informations incohérentes',
-    value: 'Les informations déclarées ne correspondent pas aux documents fournis.'
+    label: 'Informations incoherentes',
+    value: 'Les informations declarees ne correspondent pas aux documents fournis.'
   },
   {
-    label: 'Adresse ou GPS incohérents',
-    value: "L'adresse ou la localisation GPS est incohérente."
+    label: 'Adresse ou GPS incoherents',
+    value: "L'adresse ou la localisation GPS est incoherente."
   },
   {
-    label: 'Pièces manquantes',
-    value: 'Des pièces justificatives obligatoires sont manquantes.'
+    label: 'Pieces manquantes',
+    value: 'Des pieces justificatives obligatoires sont manquantes.'
   },
   {
-    label: 'Compléments nécessaires',
-    value: "Le dossier nécessite des compléments d'information."
+    label: 'Complements necessaires',
+    value: "Le dossier necessite des complements d'information."
   },
   {
-    label: 'Suspicion de non-conformité',
+    label: 'Suspicion de non-conformite',
     value: 'Suspicion de document non authentique ou non conforme.'
   }
 ];

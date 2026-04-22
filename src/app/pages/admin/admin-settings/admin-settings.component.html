@@ -1,0 +1,53 @@
+<section class="admin-settings">
+  <header class="admin-settings__header">
+    <div>
+      <h1 class="admin-settings__title">Parametres du profil</h1>
+      <p class="admin-settings__subtitle">{{ facade.pageSubtitle() }}</p>
+    </div>
+  </header>
+
+  @if (facade.loadError(); as errorMessage) {
+    <div class="admin-settings__error" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (facade.isLoading() && !facade.profile()) {
+    <div class="admin-settings__loading">
+      Chargement de votre profil...
+    </div>
+  }
+
+  @if (facade.profile(); as profile) {
+    <app-staff-profile-summary-card
+      [nom]="profile.nom"
+      [prenom]="profile.prenom"
+      [email]="profile.email"
+      [role]="profile.role"
+      [photoPath]="profile.photoPath"
+      [isUploading]="facade.isUploadingPhoto()"
+      [uploadError]="facade.photoError()"
+      [uploadSuccess]="facade.photoUploadSuccess()"
+      (photoSelected)="onPhotoSelected($event)"
+    />
+
+    <app-staff-personal-info-form
+      [form]="profileForm"
+      [roleLabel]="roleLabel()"
+      [isSaving]="facade.isSavingProfile()"
+      [error]="facade.profileError()"
+      [success]="facade.profileSaveSuccess()"
+      (saveRequested)="onSubmitProfile()"
+      (resetRequested)="resetProfileForm()"
+    />
+
+    <app-staff-password-form
+      [form]="passwordForm"
+      [isSaving]="facade.isChangingPassword()"
+      [error]="facade.passwordError()"
+      [success]="facade.passwordSaveSuccess()"
+      (saveRequested)="onSubmitPassword()"
+      (resetRequested)="resetPasswordForm()"
+    />
+  }
+</section>

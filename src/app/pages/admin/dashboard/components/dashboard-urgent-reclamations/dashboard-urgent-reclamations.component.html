@@ -1,0 +1,38 @@
+<section class="op-card op-card--reclamations">
+  <header class="op-card__header">
+    <div class="op-card__header-left">
+      <h3 class="op-card__title">Réclamations urgentes</h3>
+      @if (reclamations().length > 0) {
+        <span class="op-card__count">{{ reclamations().length }}</span>
+      }
+    </div>
+    <button type="button" class="op-card__link" (click)="manage.emit()">Voir tout →</button>
+  </header>
+
+  <div class="op-card__list">
+    @if (reclamations().length === 0) {
+      <p class="op-card__empty">Aucune réclamation urgente</p>
+    } @else {
+      @for (rec of reclamations(); track rec.id) {
+        <div
+          class="op-card__row"
+          [class.op-card__row--critical]="rec.urgencyLevel === 'critical'"
+          [class.op-card__row--high]="rec.urgencyLevel === 'high'"
+        >
+          <div class="op-card__row-main">
+            <span class="op-card__urgency-dot op-card__urgency-dot--{{ rec.urgencyLevel }}" aria-hidden="true"></span>
+            <span class="op-card__name">{{ rec.senderName }}</span>
+            <span class="op-card__age op-card__age--reclamation">{{ rec.hoursOpen }}h</span>
+          </div>
+          <p class="op-card__sub">
+            {{ rec.claimType }}
+            <span class="op-card__sub-sep">·</span>
+            <span class="op-card__role">{{ rec.sourceRole }}</span>
+            <span class="op-card__sub-sep">·</span>
+            <span class="op-card__urgency-label op-card__urgency-label--{{ rec.urgencyLevel }}">{{ getUrgencyLabel(rec.urgencyLevel) }}</span>
+          </p>
+        </div>
+      }
+    }
+  </div>
+</section>

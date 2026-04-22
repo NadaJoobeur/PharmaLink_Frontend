@@ -1,4 +1,4 @@
-<!-- Ce template affiche le détail complet d'une pharmacie dans un modal. -->
+<!-- Ce template affiche le detail complet d'une pharmacie dans un modal. -->
 @if (pharmacy(); as selected) {
   <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
     @if (!blockBackdrop()) {
@@ -7,7 +7,7 @@
 
     <div class="pharmacy-detail-modal__panel" (click)="$event.stopPropagation()">
       <header class="pharmacy-detail-modal__header">
-        <h3>Détail pharmacie</h3>
+        <h3>{{ editMode() ? 'Modifier pharmacie' : 'Detail pharmacie' }}</h3>
         <button type="button" (click)="close.emit()" aria-label="Fermer">
           <lucide-icon [img]="closeIcon" [size]="20" />
         </button>
@@ -33,7 +33,7 @@
         <article>
           <small>
             <lucide-icon [img]="userIcon" [size]="14" />
-            Propriétaire
+            Proprietaire
           </small>
           <p>{{ selected.owner }}</p>
         </article>
@@ -47,7 +47,7 @@
         <article>
           <small>
             <lucide-icon [img]="phoneIcon" [size]="14" />
-            Téléphone
+            Telephone
           </small>
           <p>{{ selected.phone }}</p>
         </article>
@@ -60,6 +60,26 @@
         </article>
       </div>
 
+      @if (editMode()) {
+        <div class="pharmacy-detail-modal__editor">
+          <small class="pharmacy-detail-modal__editor-label">Statut admin</small>
+
+          <select
+            class="pharmacy-detail-modal__editor-select"
+            [value]="editableStatus()"
+            (change)="onEditableStatusChange($event)"
+          >
+            @for (status of editableStatuses; track status) {
+              <option [value]="status">{{ getEditableStatusLabel(status) }}</option>
+            }
+          </select>
+
+          <p class="pharmacy-detail-modal__editor-hint">
+            Seuls les statuts Active et Suspendue sont modifiables dans ce flux.
+          </p>
+        </div>
+      }
+
       <div class="pharmacy-detail-modal__details">
         <article>
           <small>
@@ -68,6 +88,7 @@
           </small>
           <p>{{ selected.address }}, {{ selected.city }}</p>
         </article>
+
         <article>
           <small>
             <lucide-icon [img]="clockIcon" [size]="14" />
@@ -79,14 +100,14 @@
         @if (selected.status === 'APPROUVEE' && selected.invitationExpiree) {
           <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--danger">
             <lucide-icon [img]="warningIcon" [size]="16" />
-            <p>Le lien d’invitation a expiré sans que le pharmacien active son compte.</p>
+            <p>Le lien d'invitation a expire sans que le pharmacien active son compte.</p>
           </div>
         }
 
         @if (selected.status === 'ACTIVE') {
           <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
             <lucide-icon [img]="checkIcon" [size]="16" />
-            <p>Le pharmacien a activé son compte. La pharmacie est maintenant opérationnelle.</p>
+            <p>Le pharmacien a active son compte. La pharmacie est maintenant operationnelle.</p>
           </div>
         }
 
@@ -133,14 +154,14 @@
           @if (selected.status === 'EN_ATTENTE' && !bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--warning">
               <lucide-icon [img]="warningIcon" [size]="16" />
-              <p>Lisez et confirmez les deux documents pour débloquer les boutons d'approbation ou de rejet.</p>
+              <p>Lisez et confirmez les deux documents pour debloquer les boutons d'approbation ou de rejet.</p>
             </div>
           }
 
           @if (selected.status === 'EN_ATTENTE' && bothDocsRead()) {
             <div class="pharmacy-detail-modal__hint pharmacy-detail-modal__hint--success">
               <lucide-icon [img]="checkIcon" [size]="16" />
-              <p>Les deux documents ont été lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
+              <p>Les deux documents ont ete lus. Vous pouvez maintenant statuer sur cette pharmacie.</p>
             </div>
           }
         </article>
@@ -151,26 +172,49 @@
           <button
             type="button"
             [disabled]="!bothDocsRead()"
-            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            [title]="!bothDocsRead() ? 'Lisez d abord les deux documents' : ''"
             (click)="reject.emit()"
           >
             Rejeter
           </button>
+
           <button
             type="button"
             class="pharmacy-detail-modal__actions-approve"
             [disabled]="!bothDocsRead()"
-            [title]="!bothDocsRead() ? 'Lisez d\'abord les deux documents' : ''"
+            [title]="!bothDocsRead() ? 'Lisez d abord les deux documents' : ''"
             (click)="approve.emit()"
           >
             Approuver
           </button>
         </div>
-      }
-
-      @if (selected.status !== 'EN_ATTENTE') {
+      } @else if (editMode()) {
         <div class="pharmacy-detail-modal__actions">
-          <button type="button" style="grid-column: 1 / -1;" (click)="close.emit()">Fermer</button>
+          <button
+            type="button"
+            class="pharmacy-detail-modal__actions-secondary"
+            (click)="cancelEdit.emit()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="pharmacy-detail-modal__actions-approve"
+            (click)="saveStatus.emit()"
+          >
+            Enregistrer
+          </button>
+        </div>
+      } @else {
+        <div class="pharmacy-detail-modal__actions">
+          <button
+            type="button"
+            class="pharmacy-detail-modal__actions-secondary pharmacy-detail-modal__actions-full"
+            (click)="close.emit()"
+          >
+            Fermer
+          </button>
         </div>
       }
     </div>

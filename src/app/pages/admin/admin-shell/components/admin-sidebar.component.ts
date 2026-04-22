@@ -19,7 +19,8 @@ import {
   LucideAngularModule,
   Stethoscope,
   Users,
-  BarChart3
+  BarChart3,
+  User
 } from 'lucide-angular';
 
 import { AdminShellMenuKey, AdminShellNavItem } from '../../../../../core/admin/models/admin-shell.model';
@@ -85,6 +86,8 @@ export class AdminSidebarComponent {
         return BarChart3;
       case 'rules':
         return Cog;
+      case 'settings':
+        return User;
       default:
         return Bell;
     }

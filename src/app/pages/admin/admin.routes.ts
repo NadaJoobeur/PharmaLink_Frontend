@@ -2,6 +2,7 @@
 
 import { AdminShellComponent } from './admin-shell/admin-shell.component';
 
+// Regroupe les routes disponibles dans l espace administrateur.
 export const adminRoutes: Routes = [
   {
     path: '',
@@ -34,6 +35,10 @@ export const adminRoutes: Routes = [
       {
         path: 'rules',
         loadComponent: () => import('./system-rules/system-rules-page.component').then((m) => m.SystemRulesPageComponent)
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./admin-settings/admin-settings.component').then((m) => m.AdminSettingsPageComponent)
       },
       {
         path: 'users',

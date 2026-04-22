@@ -1,5 +1,4 @@
 /* Ce fichier porte le style de la liste admin des pharmacies. */
-/* Il ajoute aussi les couleurs nécessaires pour APPROUVEE, ACTIVE et SUSPENDUE. */
 
 .pharmacy-validation-list__desktop-table {
   overflow: auto;
@@ -23,14 +22,9 @@
   text-align: left;
   letter-spacing: 0.02em;
 }
-/* Cette classe aligne l entete STATUT avec sa colonne. */
+
 .pharmacy-validation-list th.pharmacy-validation-list__status-column {
   text-align: center;
-}
-
-.pharmacy-validation-list th:last-child,
-.pharmacy-validation-list td:last-child {
-  min-width: 110px;
 }
 
 .pharmacy-validation-list td {
@@ -73,17 +67,6 @@
   justify-content: center;
 }
 
-.pharmacy-validation-list__pharmacy-cell p {
-  color: #111827;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pharmacy-validation-list__pharmacy-cell small {
-  color: #9ca3af;
-  font-size: 11px;
-}
-
 .pharmacy-validation-list__name {
   display: block;
   color: #111827;
@@ -100,11 +83,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
-/* Cette classe centre la colonne statut comme dans les autres tableaux. */
 .pharmacy-validation-list__status-column {
   width: 180px;
   min-width: 180px;
@@ -112,7 +94,6 @@
   vertical-align: middle;
 }
 
-/* Cette classe garde le badge exactement au centre de la colonne. */
 .pharmacy-validation-list__status-wrapper {
   display: flex;
   justify-content: center;
@@ -120,41 +101,41 @@
   width: 100%;
 }
 
-/* Cette classe donne la meme largeur visuelle a tous les badges de statut. */
 .pharmacy-validation-list__status-badge {
   display: inline-flex;
   justify-content: center;
   width: 128px;
 }
 
-
-/* Cette classe garde le badge aligne a droite sur mobile. */
-.pharmacy-validation-list__mobile-status {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pharmacy-validation-list__documents-pill {
-  display: inline-flex;
-  border-radius: 6px;
-  background: #f3f4f6;
-  color: #4b5563;
-  font-size: 12px;
-  padding: 4px 8px;
-}
-
-.pharmacy-validation-list__actions button {
+.pharmacy-validation-list__btn {
   border: 0;
   border-radius: 8px;
   padding: 6px;
-  background: transparent;
-  color: #9ca3af;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.pharmacy-validation-list__actions button:hover {
-  background: #f0fdfa;
-  color: #0ea5a4;
+.pharmacy-validation-list__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pharmacy-validation-list__btn--view {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.pharmacy-validation-list__btn--view:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.pharmacy-validation-list__btn--edit {
+  color: #0f766e;
+  background: #ecfeff;
+}
+
+.pharmacy-validation-list__btn--edit:hover:not(:disabled) {
+  background: #ccfbf1;
 }
 
 .pharmacy-validation-list__mobile-list {
@@ -207,6 +188,11 @@
   color: #6b7280;
 }
 
+.pharmacy-validation-list__mobile-status {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .pharmacy-validation-list__mobile-footer {
   display: flex;
   align-items: center;
@@ -216,13 +202,10 @@
   color: #9ca3af;
 }
 
-.pharmacy-validation-list__mobile-view {
+.pharmacy-validation-list__mobile-actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #0ea5a4;
-  font-size: 11px;
-  font-weight: 500;
+  gap: 6px;
 }
 
 @media (max-width: 768px) {
@@ -234,4 +217,3 @@
     display: block;
   }
 }
-

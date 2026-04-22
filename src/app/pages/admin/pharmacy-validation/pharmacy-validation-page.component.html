@@ -1,7 +1,7 @@
 <div class="pharmacy-page">
   <div class="pharmacy-page__header">
     <h1>Gestion des pharmacies</h1>
-    <p>Validez et g&eacute;rez les pharmacies inscrites sur la plateforme</p>
+    <p>Validez et gerez les pharmacies inscrites sur la plateforme</p>
   </div>
 
   @if (actionMessage()) {
@@ -18,7 +18,6 @@
     </div>
   }
 
-  <!-- Cette barre aligne la recherche et les filtres comme les autres pages admin. -->
   <app-admin-search-filter-bar
     placeholder="Rechercher par nom, ville ou proprietaire..."
     [searchValue]="search()"
@@ -32,12 +31,13 @@
     @if (filteredPharmacies().length === 0) {
       <div class="pharmacy-page__empty-state">
         <lucide-icon [img]="filterIcon" [size]="40" />
-        <p>Aucune pharmacie trouv&eacute;e</p>
+        <p>Aucune pharmacie trouvee</p>
       </div>
     } @else {
       <app-pharmacy-validation-list
         [pharmacies]="filteredPharmacies()"
         (view)="openDetail($event)"
+        (editRequested)="openEdit($event)"
       />
     }
   </section>
@@ -48,14 +48,19 @@
       [docReadState]="selectedPharmacyDocState()"
       [bothDocsRead]="selectedPharmacyBothDocsRead()"
       [blockBackdrop]="isSubModalOpen()"
+      [editMode]="editMode()"
+      [editableStatus]="editableStatus()"
       (close)="closeDetail()"
       (openViewer)="openViewer($event)"
       (approve)="openApproveConfirm()"
       (reject)="openRejectConfirm()"
+      (editableStatusChange)="setEditableStatus($event)"
+      (cancelEdit)="cancelEdit()"
+      (saveStatus)="saveEditedStatus()"
     />
 
     @if (currentViewerState(); as viewer) {
-            <app-pharmacy-document-viewer-modal
+      <app-pharmacy-document-viewer-modal
         [viewerState]="viewer"
         [pharmacy]="selected"
         [isAlreadyRead]="selectedPharmacyDocState()[viewer.docType]"
@@ -76,7 +81,7 @@
       />
     }
 
-        @if (showRejectConfirm()) {
+    @if (showRejectConfirm()) {
       <app-pharmacy-reject-modal
         [pharmacy]="selected"
         [selectedReasons]="selectedRejectReasons()"

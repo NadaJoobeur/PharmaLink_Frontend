@@ -1,0 +1,51 @@
+<section class="bi-card bi-funnel">
+  <header class="bi-card__header">
+    <div>
+      <h3 class="bi-card__title">Cycle de vie des pharmacies</h3>
+      <p class="bi-card__sub">De la demande d'adhésion à l'activation effective dans le réseau</p>
+    </div>
+  </header>
+
+  <div class="bi-card__body">
+    <div class="bi-funnel__steps">
+      @for (step of funnel().steps; track step.status) {
+        <div class="bi-funnel__step bi-funnel__step--{{ step.status }}">
+          <div class="bi-funnel__step-head">
+            <span class="bi-funnel__step-label">{{ step.label }}</span>
+            <span class="bi-funnel__step-meta">
+              <strong>{{ step.count }}</strong>
+              <span class="bi-funnel__step-share">{{ step.share }}%</span>
+            </span>
+          </div>
+          <div class="bi-funnel__bar-track">
+            <div class="bi-funnel__bar-fill" [style.width]="barWidth(step.share)"></div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <aside class="bi-funnel__signals">
+      <p class="bi-funnel__signals-title">Points de vigilance</p>
+
+      <div class="bi-funnel__signal" [class.bi-funnel__signal--alert]="funnel().signals.attenteEnRetard > 0">
+        <span class="bi-funnel__signal-value">{{ funnel().signals.attenteEnRetard }}</span>
+        <span class="bi-funnel__signal-label">demandes sans réponse depuis plus de 7 jours</span>
+      </div>
+
+      <div class="bi-funnel__signal" [class.bi-funnel__signal--alert]="funnel().signals.invitationsExpirees > 0">
+        <span class="bi-funnel__signal-value">{{ funnel().signals.invitationsExpirees }}</span>
+        <span class="bi-funnel__signal-label">lien d'activation expiré à renvoyer</span>
+      </div>
+
+      <div class="bi-funnel__signal" [class.bi-funnel__signal--warn]="funnel().signals.approuveesNonActives > 0">
+        <span class="bi-funnel__signal-value">{{ funnel().signals.approuveesNonActives }}</span>
+        <span class="bi-funnel__signal-label">pharmacies approuvées en attente d'activation</span>
+      </div>
+
+      <div class="bi-funnel__signal">
+        <span class="bi-funnel__signal-value">{{ funnel().signals.maxWaitingDays }}<span class="bi-funnel__signal-unit">j</span></span>
+        <span class="bi-funnel__signal-label">délai de la demande la plus ancienne</span>
+      </div>
+    </aside>
+  </div>
+</section>

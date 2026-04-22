@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { AdminShellFacade } from '../../../../core/admin/facades/admin-shell.facade';
 import { AdminSidebarComponent } from './components/admin-sidebar.component';
-import { AdminTopbarComponent } from './components/admin-topbar.component';
+import { AdminTopbarComponent } from './components/admin-topbar/admin-topbar.component';
 
 @Component({
   selector: 'app-admin-shell',

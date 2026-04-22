@@ -5,50 +5,51 @@ import { Observable, map } from 'rxjs';
 import { AdminPharmacyResponse } from '../models/admin-pharmacy-response.model';
 import { AdminPharmacyRejectRequest } from '../models/admin-pharmacy-reject-request.model';
 import { Pharmacy, PharmacyStatus } from '../models/pharmacy.model';
-import { PharmacyDocumentType } from '../models/pharmacy-validation.model';
+import { EditablePharmacyStatus, PharmacyDocumentType } from '../models/pharmacy-validation.model';
 
-// Ce fichier parle directement avec l'API admin des pharmacies.
-// Il transforme la rÃ©ponse backend en modÃ¨le simple pour l'Ã©cran admin.
+// Ce fichier parle directement avec l API admin des pharmacies.
 @Injectable({ providedIn: 'root' })
 export class PharmacyValidationRepository {
   private readonly baseUrl = 'http://localhost:8080/api/admin/pharmacies';
 
   constructor(private readonly http: HttpClient) {}
 
-  // Cette mÃ©thode charge toutes les pharmacies depuis l'API admin.
-  // Elle mappe la rÃ©ponse backend vers le modÃ¨le utilisÃ© par le front.
+  // Cette methode charge toutes les pharmacies depuis l API admin.
   getPharmacies(): Observable<ReadonlyArray<Pharmacy>> {
     return this.http.get<ReadonlyArray<AdminPharmacyResponse>>(this.baseUrl).pipe(
       map((pharmacies) => pharmacies.map((pharmacy) => this.mapToViewModel(pharmacy)))
     );
   }
 
-  // Cette mÃ©thode appelle l'endpoint backend d'approbation d'une pharmacie.
-  // Elle retourne la pharmacie mise Ã  jour pour rafraÃ®chir l'Ã©cran.
+  // Cette methode appelle l endpoint backend d approbation d une pharmacie.
   approvePharmacy(id: string): Observable<Pharmacy> {
     return this.http.put<AdminPharmacyResponse>(`${this.baseUrl}/${id}/valider`, {}).pipe(
       map((response) => this.mapToViewModel(response))
     );
   }
 
-  // Cette mÃ©thode appelle l'endpoint backend de rejet avec le motif saisi.
-  // Elle retourne la pharmacie mise Ã  jour aprÃ¨s le rejet.
+  // Cette methode appelle l endpoint backend de rejet avec le motif saisi.
   rejectPharmacy(id: string, request: AdminPharmacyRejectRequest): Observable<Pharmacy> {
     return this.http.put<AdminPharmacyResponse>(`${this.baseUrl}/${id}/refuser`, request).pipe(
       map((response) => this.mapToViewModel(response))
     );
   }
 
-  // Cette mÃ©thode tÃ©lÃ©charge un document justificatif sous forme de Blob.
-  // Elle est utilisÃ©e par la visionneuse dans le modal dÃ©tail.
+  // Cette methode met a jour le statut admin d une pharmacie.
+  updatePharmacyStatus(id: string, status: EditablePharmacyStatus): Observable<Pharmacy> {
+    return this.http.put<AdminPharmacyResponse>(`${this.baseUrl}/${id}/status`, { statut: status }).pipe(
+      map((response) => this.mapToViewModel(response))
+    );
+  }
+
+  // Cette methode telecharge un document justificatif sous forme de Blob.
   getDocumentBlob(id: string, docType: PharmacyDocumentType): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/${id}/documents/${docType}`, {
       responseType: 'blob'
     });
   }
 
-  // Cette mÃ©thode transforme la rÃ©ponse backend en modÃ¨le d'affichage admin.
-  // Elle conserve uniquement les champs utiles Ã  la liste et au dÃ©tail.
+  // Cette methode transforme la reponse backend en modele d affichage admin.
   private mapToViewModel(response: AdminPharmacyResponse): Pharmacy {
     return {
       id: response.id.toString(),
@@ -69,8 +70,7 @@ export class PharmacyValidationRepository {
     };
   }
 
-  // Cette mÃ©thode aligne le statut brut de l'API avec le type attendu par le front.
-  // Elle Ã©vite qu'un statut inattendu casse le rendu.
+  // Cette methode aligne le statut brut de l API avec le type attendu par le front.
   private mapStatus(status: AdminPharmacyResponse['statut']): PharmacyStatus {
     if (
       status === 'EN_ATTENTE' ||

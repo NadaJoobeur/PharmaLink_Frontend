@@ -1,3 +1,4 @@
+// Decrit la navigation et le profil affiches dans le shell admin.
 export type AdminShellMenuKey =
   | 'dashboard'
   | 'pharmacies'
@@ -6,7 +7,8 @@ export type AdminShellMenuKey =
   | 'users'
   | 'reclamations'
   | 'statistics'
-  | 'rules';
+  | 'rules'
+  | 'settings';
 
 export interface AdminShellNavItem {
   readonly key: AdminShellMenuKey;
@@ -19,4 +21,5 @@ export interface AdminShellProfile {
   readonly name: string;
   readonly role: string;
   readonly email: string;
+  readonly photoPath: string | null;
 }

@@ -12,6 +12,7 @@
               type="text"
               [value]="query()"
               (input)="query.set($any($event.target).value)"
+              (keydown.enter)="$event.preventDefault(); onSearchSubmit()"
               placeholder="Nom du m&eacute;dicament ou DCI..."
               autofocus
             />
@@ -90,6 +91,9 @@
                 Vous pouvez rechercher par nom commercial (ex&nbsp;: Doliprane) ou par DCI
                 (ex&nbsp;: Parac&eacute;tamol). Utilisez les filtres pour affiner par forme et dosage.
               </span>
+              <button type="button" (click)="viewNearbyPharmacies()">
+                Voir les pharmacies proches
+              </button>
             </div>
           </article>
         }

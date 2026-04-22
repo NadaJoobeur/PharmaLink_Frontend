@@ -4,9 +4,9 @@
         <div class="patient-reserve-success__badge">
           <lucide-icon [img]="checkCircleIcon" [size]="40" />
         </div>
-        <h2>Reservation envoyee</h2>
+        <h2>Réservation envoyée</h2>
         <p>En attente de validation par la pharmacie</p>
-        <small>Sous reserve de validation par la pharmacie.</small>
+        <small>Sous réserve de validation par la pharmacie.</small>
 
         @if (pharmacy(); as pharmacy) {
           <article class="patient-reserve-success__card">
@@ -28,10 +28,10 @@
         }
 
         <button type="button" class="patient-reserve-success__primary" (click)="goTo('/patient/history')">
-          Voir mes reservations
+          Voir mes réservations
         </button>
         <button type="button" class="patient-reserve-success__ghost" (click)="goTo('/patient/home')">
-          Retour a l'accueil
+          Retour à l'accueil
         </button>
       </section>
     } @else {
@@ -43,7 +43,7 @@
                 <lucide-icon [img]="arrowLeftIcon" [size]="22" />
               </button>
               <div>
-                <h3>Creer une reservation</h3>
+                <h3>Créer une réservation</h3>
                 <p>{{ pharmacy.name }}</p>
               </div>
             </div>
@@ -58,7 +58,7 @@
                   <p>{{ pharmacy.address }}</p>
                   <small [class.patient-reserve__hours--open]="pharmacy.openNow">
                     <lucide-icon [img]="clockIcon" [size]="12" />
-                    {{ pharmacy.openNow ? 'Ouvert' : 'Ferme' }} - {{ pharmacy.hours }}
+                    {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }} - {{ pharmacy.hours }}
                   </small>
                 </div>
               </div>
@@ -69,17 +69,17 @@
                 <lucide-icon [img]="fileTextIcon" [size]="18" />
                 <div>
                   <p>Ordonnance jointe</p>
-                  <small>L'ordonnance scannee sera automatiquement jointe a cette reservation.</small>
+                  <small>L'ordonnance scannée sera automatiquement jointe à cette réservation.</small>
                 </div>
               </article>
             }
 
-            <h4 class="patient-reserve__section">Medicaments selectionnes</h4>
+            <h4 class="patient-reserve__section">Médicaments sélectionnés</h4>
 
             @if (selectedMeds().length === 0) {
               <div class="patient-reserve__empty">
                 <lucide-icon [img]="pillIcon" [size]="24" />
-                <p>Aucun medicament selectionne</p>
+                  <p>Aucun médicament sélectionné</p>
               </div>
             } @else {
               <div class="patient-reserve__meds">
@@ -103,7 +103,7 @@
                       </div>
 
                       <div class="patient-reserve__quantity">
-                        <span>Quantite</span>
+                        <span>Quantité</span>
                         <div>
                           <button type="button" (click)="updateQuantity(selected.medicationId, -1)">
                             <lucide-icon [img]="minusIcon" [size]="14" />
@@ -122,7 +122,7 @@
 
             @if (availableMeds().length > 0) {
               <div class="patient-reserve__add-wrap">
-                <p>Ajouter un medicament disponible</p>
+                <p>Ajouter un médicament disponible</p>
                 <div>
                   @for (medication of availableMeds().slice(0, 5); track medication.id) {
                     <button type="button" (click)="addMedication(medication.id)">
@@ -136,9 +136,9 @@
             <article class="patient-reserve__deadline">
               <lucide-icon [img]="infoIcon" [size]="18" />
               <div>
-                <p>Delai de recuperation</p>
+                <p>Délai de récupération</p>
                 <small>
-                  Retrait avant le <strong>{{ formatDeadlineDay(deadlineIso()) }} a 18h00</strong>
+                  Retrait avant le <strong>{{ formatDeadlineDay(deadlineIso()) }} à 18h00</strong>
                 </small>
               </div>
             </article>
@@ -146,7 +146,7 @@
             <article class="patient-reserve__warning">
               <lucide-icon [img]="warningIcon" [size]="18" />
               <p>
-                Sous reserve de validation par la pharmacie. La reservation ne constitue pas
+                  Sous réserve de validation par la pharmacie. La réservation ne constitue pas
                 un achat garanti.
               </p>
             </article>
@@ -173,7 +173,7 @@
                 [disabled]="selectedMeds().length === 0"
                 (click)="showConfirm.set(true)"
               >
-                Envoyer la reservation
+                  Envoyer la réservation
                 <lucide-icon [img]="chevronRightIcon" [size]="18" />
               </button>
             }

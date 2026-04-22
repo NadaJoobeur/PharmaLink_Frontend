@@ -21,15 +21,15 @@ import {
   ReclamationStatus,
   ReclamationTypeOption
 } from '../../../../../core/admin/models/reclamation-management.model';
-import { ReclamationManagementService } from '../../../../../core/admin/services/reclamation-management.service';
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
-import { ReclamationSubmissionFacade } from '../../../../../core/reclamation/facades/reclamation-submission.facade';
+import { PatientReclamationSubmissionFacade } from '../../../../../core/patient/facades/patient-reclamation-submission.facade';
+import { PatientReclamationService } from '../../../../../core/patient/services/patient-reclamation.service';
 
 @Component({
   selector: 'app-patient-submit-claim-page',
   standalone: true,
   imports: [ReactiveFormsModule, LucideAngularModule],
-  providers: [ReclamationSubmissionFacade],
+  providers: [PatientReclamationSubmissionFacade],
   templateUrl: './patient-submit-claim-page.component.html',
   styleUrl: './patient-submit-claim-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,12 +39,13 @@ export class PatientSubmitClaimPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly patientFacade = inject(PatientAppFacade);
-  private readonly reclamationService = inject(ReclamationManagementService);
-  private readonly submissionFacade = inject(ReclamationSubmissionFacade);
+  private readonly reclamationService = inject(PatientReclamationService);
+  private readonly submissionFacade = inject(PatientReclamationSubmissionFacade);
   private readonly senderEmail = this.resolveSenderEmail();
 
   readonly status = this.submissionFacade.status;
   readonly selectOpen = signal(false);
+  readonly pharmacySelectOpen = signal(false);
   readonly errors = this.submissionFacade.errors;
   readonly historyOpen = signal(false);
   readonly historyLoading = signal(false);
@@ -57,6 +58,7 @@ export class PatientSubmitClaimPageComponent {
   readonly form = this.formBuilder.group({
     claimType: this.formBuilder.control(''),
     customClaimType: this.formBuilder.control('', [Validators.maxLength(120)]),
+    pharmacyName: this.formBuilder.control(''),
     claimText: this.formBuilder.control('', [Validators.maxLength(1000)])
   });
 
@@ -68,11 +70,25 @@ export class PatientSubmitClaimPageComponent {
     initialValue: this.form.controls.claimText.value
   });
 
+  readonly pharmacyNameValue = toSignal(this.form.controls.pharmacyName.valueChanges, {
+    initialValue: this.form.controls.pharmacyName.value
+  });
+
   readonly isCustomClaimType = computed(() => this.claimTypeValue() === 'autre');
+
+  readonly pharmacyOptions = computed(() => {
+    const names = this.patientFacade.pharmacies
+      .map((pharmacy) => pharmacy.name.trim())
+      .filter((name) => name.length > 0);
+
+    return [...new Set(names)].sort((left, right) => left.localeCompare(right, 'fr', { sensitivity: 'base' }));
+  });
 
   readonly selectedLabel = computed(() =>
     this.claimTypes.find((type) => type.value === this.claimTypeValue())?.label ?? ''
   );
+
+  readonly selectedPharmacyLabel = computed(() => this.pharmacyNameValue().trim());
 
   readonly textCount = computed(() => this.claimTextValue().length);
 
@@ -87,7 +103,7 @@ export class PatientSubmitClaimPageComponent {
 
   backToHelpCenter(): void {
     this.submissionFacade.resetSubmissionState();
-    void this.router.navigateByUrl('/patient/help');
+    void this.router.navigateByUrl('/patient/profile');
   }
 
   toggleHistoryPanel(): void {
@@ -158,6 +174,17 @@ export class PatientSubmitClaimPageComponent {
     this.submissionFacade.clearError('submit');
   }
 
+  togglePharmacySelect(): void {
+    this.pharmacySelectOpen.update((value) => !value);
+    this.submissionFacade.clearError('submit');
+  }
+
+  selectPharmacy(pharmacyName: string): void {
+    this.form.controls.pharmacyName.setValue(pharmacyName);
+    this.pharmacySelectOpen.set(false);
+    this.submissionFacade.clearError('submit');
+  }
+
   submit(): void {
     this.submissionFacade.submit(
       {
@@ -169,7 +196,7 @@ export class PatientSubmitClaimPageComponent {
         sourceRole: 'patient',
         senderName: this.patientFacade.userName,
         senderEmail: this.senderEmail,
-        pharmacyName: this.resolvePharmacyName()
+        pharmacyName: this.resolvePharmacyName(this.form.controls.pharmacyName.value)
       },
       this.claimTypes
     );
@@ -190,14 +217,10 @@ export class PatientSubmitClaimPageComponent {
     this.submissionFacade.clearError('submit');
   }
 
-  private resolvePharmacyName(): string {
-    const latestReservation = this.patientFacade.reservations()[0];
+  private resolvePharmacyName(selectedPharmacyName: string): string | null {
+    const selected = selectedPharmacyName.trim();
 
-    if (!latestReservation) {
-      return 'Pharmacie non precisee';
-    }
-
-    return this.patientFacade.getPharmacyNameById(latestReservation.pharmacyId) || 'Pharmacie non precisee';
+    return selected.length > 0 ? selected : null;
   }
 
   private loadHistory(): void {
@@ -226,7 +249,7 @@ export class PatientSubmitClaimPageComponent {
   }
 
   private resolveSenderEmail(): string {
-    const fallbackEmail = 'sarah.benali@email.com';
+    const fallbackEmail = this.patientFacade.userEmail || 'patient@pharmalink.local';
 
     if (typeof localStorage === 'undefined') {
       return fallbackEmail;

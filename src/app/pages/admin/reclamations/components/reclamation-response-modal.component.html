@@ -3,7 +3,7 @@
     <div class="reclamation-response-modal__dialog" (click)="$event.stopPropagation()">
       <header class="reclamation-response-modal__header">
         <div>
-          <h3>Traiter la reclamation {{ selected.id }}</h3>
+          <h3>Traiter la réclamation {{ selected.id }}</h3>
           <p>{{ selected.senderName }} | {{ selected.senderEmail }}</p>
         </div>
 
@@ -19,17 +19,17 @@
 
       <form class="reclamation-response-modal__form" [formGroup]="form" (ngSubmit)="submit()">
         <label>
-          Reponse administrateur
+          Réponse administrateur
           <textarea
             rows="6"
             formControlName="response"
             [class.is-invalid]="isInvalid('response')"
-            placeholder="Saisissez une reponse claire et actionnable..."
+            placeholder="Saisissez une réponse claire et actionnable..."
           ></textarea>
         </label>
 
         <fieldset class="reclamation-response-modal__status">
-          <legend>Statut apres reponse</legend>
+          <legend>Statut après réponse</legend>
 
           <label>
             <input type="radio" value="en_cours" formControlName="nextStatus" />
@@ -38,7 +38,7 @@
 
           <label>
             <input type="radio" value="traitee" formControlName="nextStatus" />
-            Marquer traitee
+            Marquer traitée
           </label>
         </fieldset>
 

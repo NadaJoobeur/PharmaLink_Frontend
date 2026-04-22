@@ -107,7 +107,7 @@ export const ADMIN_RESERVATION_DATA: ReadonlyArray<AdminReservationRecord> = [
     updatedAt: '2026-03-30T12:00:00.000Z',
     confirmedAt: null,
     expiresAt: null,
-    refusalReason: 'Delai de recuperation depasse.'
+    refusalReason: 'Délai de récupération dépassé.'
   },
   {
     id: 'res-106',
@@ -334,8 +334,8 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'patient',
     senderName: 'Hajer Ben Salem',
     senderEmail: 'hajer.bensalem@email.com',
-    claimType: 'Reservation non mise a jour',
-    message: 'La reservation est marquee comme livree mais je ne l ai pas recue en pharmacie.',
+    claimType: 'Réservation non mise à jour',
+    message: 'La réservation est marquée comme livrée mais je ne l’ai pas reçue en pharmacie.',
     pharmacyName: 'Pharmacie Centrale',
     createdAt: '2026-04-05T09:12:00.000Z',
     status: 'nouvelle',
@@ -347,12 +347,12 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'pharmacien',
     senderName: 'Mina Chaabane',
     senderEmail: 'mina.chaabane@mail.com',
-    claimType: 'Incoherence de stock synchronise',
-    message: 'Le stock affiche une difference avec notre inventaire reel pour plusieurs references.',
+    claimType: 'Incohérence de stock synchronisé',
+    message: 'Le stock affiche une différence avec notre inventaire réel pour plusieurs références.',
     pharmacyName: 'Pharmacie Atlas',
     createdAt: '2026-04-04T16:40:00.000Z',
     status: 'en_cours',
-    response: 'Demande bien recue. Une verification technique est en cours.',
+    response: 'Demande bien reçue. Une vérification technique est en cours.',
     respondedAt: '2026-04-04T17:10:00.000Z'
   },
   {
@@ -360,8 +360,8 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'assistant',
     senderName: 'Salma Khelifi',
     senderEmail: 'salma.khelifi@mail.com',
-    claimType: 'Acces assistant bloque ou limite',
-    message: 'Le module reservations reste bloque apres la connexion depuis le poste assistant.',
+    claimType: 'Accès assistant bloqué ou limité',
+    message: 'Le module réservations reste bloqué après la connexion depuis le poste assistant.',
     pharmacyName: 'Pharmacie Palmier',
     createdAt: '2026-04-03T08:25:00.000Z',
     status: 'nouvelle',
@@ -373,12 +373,12 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'patient',
     senderName: 'Nour Trabelsi',
     senderEmail: 'nour.trabelsi@email.com',
-    claimType: 'Medicament non trouve ou manquant',
-    message: 'Une partie de ma reservation etait manquante lors du retrait.',
+    claimType: 'Médicament non trouvé ou manquant',
+    message: 'Une partie de ma réservation était manquante lors du retrait.',
     pharmacyName: 'Pharmacie Palmier',
     createdAt: '2026-04-02T13:05:00.000Z',
     status: 'traitee',
-    response: 'Nous avons procede au remboursement partiel et mis a jour votre dossier.',
+    response: 'Nous avons procédé au remboursement partiel et mis à jour votre dossier.',
     respondedAt: '2026-04-02T15:42:00.000Z'
   },
   {
@@ -386,12 +386,12 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'pharmacien',
     senderName: 'Nabil Jlassi',
     senderEmail: 'nabil.jlassi@mail.com',
-    claimType: 'Acces assistant bloque ou limite',
+    claimType: 'Accès assistant bloqué ou limité',
     message: 'Le compte de mon assistant est en attente depuis plus de 48h.',
     pharmacyName: 'Pharmacie Medina',
     createdAt: '2026-04-05T07:55:00.000Z',
     status: 'en_cours',
-    response: 'Le dossier est passe en priorite haute, reponse finale prevue aujourd hui.',
+    response: 'Le dossier est passé en priorité haute, réponse finale prévue aujourd’hui.',
     respondedAt: '2026-04-05T08:20:00.000Z'
   },
   {
@@ -399,12 +399,12 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     sourceRole: 'assistant',
     senderName: 'Amine Triki',
     senderEmail: 'amine.triki@pharma.tn',
-    claimType: 'Notifications incorrectes ou dupliquees',
-    message: 'Je recois deux notifications identiques a chaque nouvelle reservation.',
+    claimType: 'Notifications incorrectes ou dupliquées',
+    message: 'Je reçois deux notifications identiques à chaque nouvelle réservation.',
     pharmacyName: 'Pharmacie Centrale',
     createdAt: '2026-04-01T18:30:00.000Z',
     status: 'traitee',
-    response: 'Le probleme a ete corrige lors du dernier correctif de notifications.',
+    response: 'Le problème a été corrigé lors du dernier correctif de notifications.',
     respondedAt: '2026-04-02T09:00:00.000Z'
   }
 ];

@@ -1,15 +1,14 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { merge, timer } from 'rxjs';
+import { merge } from 'rxjs';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import {
   EDIT_PERSONAL_INFO_DEFAULTS,
   EditPersonalInfoFormControls,
   EditPersonalInfoFormValue,
-  PASSWORD_MOCK_CURRENT,
   PASSWORD_VISIBILITY_DEFAULTS,
   PasswordField,
   PasswordStrength,
@@ -32,33 +31,29 @@ export class EditPersonalInfoFacade {
   readonly isSaving = computed(() => this.saveState() === 'saving');
 
   readonly form = this.formBuilder.group<EditPersonalInfoFormControls>({
-    firstName: this.formBuilder.control(this.initialFormValue().firstName, {
-      validators: [Validators.required]
-    }),
-    lastName: this.formBuilder.control(this.initialFormValue().lastName, {
-      validators: [Validators.required]
-    }),
-    email: this.formBuilder.control(this.initialFormValue().email, {
+    firstName: this.formBuilder.control('', { validators: [Validators.required] }),
+    lastName: this.formBuilder.control('', { validators: [Validators.required] }),
+    email: this.formBuilder.control('', {
       validators: [Validators.required, Validators.email]
     }),
-    phone: this.formBuilder.control(this.initialFormValue().phone, {
+    phone: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    birthDate: this.formBuilder.control(this.initialFormValue().birthDate, {
+    birthDate: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    address: this.formBuilder.control(this.initialFormValue().address, {
+    address: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    city: this.formBuilder.control(this.initialFormValue().city, {
+    city: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    postalCode: this.formBuilder.control(this.initialFormValue().postalCode, {
+    postalCode: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    currentPassword: this.formBuilder.control(this.initialFormValue().currentPassword),
-    newPassword: this.formBuilder.control(this.initialFormValue().newPassword),
-    confirmPassword: this.formBuilder.control(this.initialFormValue().confirmPassword)
+    currentPassword: this.formBuilder.control(''),
+    newPassword: this.formBuilder.control(''),
+    confirmPassword: this.formBuilder.control('')
   });
 
   readonly passwordStrength = computed<PasswordStrength | null>(() => {
@@ -105,7 +100,9 @@ export class EditPersonalInfoFacade {
   });
 
   constructor() {
+    this.patientFacade.initialize();
     this.bindPasswordFeedbackReset();
+    this.bindProfileToForm();
   }
 
   togglePasswordVisibility(field: PasswordField): void {
@@ -134,16 +131,33 @@ export class EditPersonalInfoFacade {
 
     this.saveState.set('saving');
 
-    timer(800)
+    const formValue = this.form.getRawValue();
+
+    this.patientFacade
+      .saveProfile({
+        firstName: formValue.firstName.trim(),
+        lastName: formValue.lastName.trim(),
+        email: formValue.email.trim().toLowerCase(),
+        phone: formValue.phone.trim(),
+        birthDate: formValue.birthDate,
+        address: formValue.address.trim(),
+        city: formValue.city.trim(),
+        postalCode: formValue.postalCode.trim(),
+        currentPassword: formValue.currentPassword || undefined,
+        newPassword: formValue.newPassword || undefined,
+        confirmPassword: formValue.confirmPassword || undefined
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.saveState.set('success');
-          void this.router.navigateByUrl('/patient/profile');
-        },
-        error: () => {
+      .subscribe((profile) => {
+        if (!profile) {
           this.saveState.set('error');
+          this.passwordError.set('Impossible de mettre a jour le profil. Veuillez reessayer.');
+          return;
         }
+
+        this.saveState.set('success');
+        this.passwordSuccess.set(this.hasPendingPasswordChange());
+        void this.router.navigateByUrl('/patient/profile');
       });
   }
 
@@ -152,13 +166,58 @@ export class EditPersonalInfoFacade {
   }
 
   resetForm(): void {
-    this.form.reset(this.initialFormValue());
+    const profile = this.patientFacade.profile();
+
+    if (profile) {
+      this.form.reset({
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        email: profile.email,
+        phone: profile.phone,
+        birthDate: profile.birthDate,
+        address: profile.address,
+        city: profile.city,
+        postalCode: profile.postalCode,
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+    } else {
+      this.form.reset(this.initialFormValue());
+    }
+
     this.form.markAsPristine();
     this.form.markAsUntouched();
     this.passwordError.set(null);
     this.passwordSuccess.set(false);
     this.showPasswords.set(PASSWORD_VISIBILITY_DEFAULTS);
     this.saveState.set('idle');
+  }
+
+  private bindProfileToForm(): void {
+    effect(
+      () => {
+        const profile = this.patientFacade.profile();
+        if (!profile) {
+          return;
+        }
+
+        this.form.patchValue(
+          {
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            email: profile.email,
+            phone: profile.phone,
+            birthDate: profile.birthDate,
+            address: profile.address,
+            city: profile.city,
+            postalCode: profile.postalCode
+          },
+          { emitEvent: false }
+        );
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   private bindPasswordFeedbackReset(): void {
@@ -188,11 +247,6 @@ export class EditPersonalInfoFacade {
       return false;
     }
 
-    if (currentPassword !== PASSWORD_MOCK_CURRENT) {
-      this.passwordError.set('Mot de passe actuel incorrect.');
-      return false;
-    }
-
     if (nextPassword.length < 6) {
       this.passwordError.set('Le nouveau mot de passe doit contenir au moins 6 caracteres.');
       return false;
@@ -203,7 +257,6 @@ export class EditPersonalInfoFacade {
       return false;
     }
 
-    this.passwordSuccess.set(true);
     return true;
   }
 
@@ -214,12 +267,23 @@ export class EditPersonalInfoFacade {
   }
 
   private initialFormValue(): EditPersonalInfoFormValue {
-    const [firstName = '', lastName = ''] = this.patientFacade.userName.split(' ');
+    const profile = this.patientFacade.profile();
 
-    return {
-      ...EDIT_PERSONAL_INFO_DEFAULTS,
-      firstName,
-      lastName
-    };
+    if (profile) {
+      return {
+        ...EDIT_PERSONAL_INFO_DEFAULTS,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        email: profile.email,
+        phone: profile.phone,
+        birthDate: profile.birthDate,
+        address: profile.address,
+        city: profile.city,
+        postalCode: profile.postalCode
+      };
+    }
+
+    return { ...EDIT_PERSONAL_INFO_DEFAULTS };
   }
+
 }

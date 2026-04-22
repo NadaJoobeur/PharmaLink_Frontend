@@ -12,15 +12,15 @@
 
             <button type="button" class="patient-submit-claim__history-toggle" (click)="toggleHistoryPanel()">
               <lucide-icon [img]="historyIcon" [size]="16" />
-              {{ historyOpen() ? 'Masquer' : 'Mes reclamations' }}
+              {{ historyOpen() ? 'Masquer' : 'Mes réclamations' }}
             </button>
           </div>
         </header>
 
         @if (historyOpen()) {
-          <section class="patient-submit-claim__history" aria-label="Historique des reclamations">
+          <section class="patient-submit-claim__history" aria-label="Historique des réclamations">
             <div class="patient-submit-claim__history-toolbar">
-              <p>Consultez vos reclamations deja envoyees, leur etat et la reponse admin.</p>
+              <p>Consultez vos réclamations déjà envoyées, leur état et la réponse admin.</p>
               <button
                 type="button"
                 class="patient-submit-claim__history-refresh"
@@ -33,11 +33,11 @@
             </div>
 
             @if (historyLoading()) {
-              <p class="patient-submit-claim__history-state">Chargement des reclamations...</p>
+              <p class="patient-submit-claim__history-state">Chargement des réclamations...</p>
             } @else if (historyError()) {
               <p class="patient-submit-claim__history-state patient-submit-claim__history-state--error">{{ historyError() }}</p>
             } @else if (historyItems().length === 0) {
-              <p class="patient-submit-claim__history-state">Aucune reclamation passee pour le moment.</p>
+              <p class="patient-submit-claim__history-state">Aucune réclamation passée pour le moment.</p>
             } @else {
               <ul class="patient-submit-claim__history-list">
                 @for (item of historyItems(); track item.id) {
@@ -113,15 +113,15 @@
 
             <button type="button" class="patient-submit-claim__history-toggle" (click)="toggleHistoryPanel()">
               <lucide-icon [img]="historyIcon" [size]="16" />
-              {{ historyOpen() ? 'Masquer' : 'Mes reclamations' }}
+              {{ historyOpen() ? 'Masquer' : 'Mes réclamations' }}
             </button>
           </div>
         </header>
 
         @if (historyOpen()) {
-          <section class="patient-submit-claim__history" aria-label="Historique des reclamations">
+          <section class="patient-submit-claim__history" aria-label="Historique des réclamations">
             <div class="patient-submit-claim__history-toolbar">
-              <p>Consultez vos reclamations deja envoyees, leur etat et la reponse admin.</p>
+              <p>Consultez vos réclamations déjà envoyées, leur état et la réponse admin.</p>
               <button
                 type="button"
                 class="patient-submit-claim__history-refresh"
@@ -134,11 +134,11 @@
             </div>
 
             @if (historyLoading()) {
-              <p class="patient-submit-claim__history-state">Chargement des reclamations...</p>
+              <p class="patient-submit-claim__history-state">Chargement des réclamations...</p>
             } @else if (historyError()) {
               <p class="patient-submit-claim__history-state patient-submit-claim__history-state--error">{{ historyError() }}</p>
             } @else if (historyItems().length === 0) {
-              <p class="patient-submit-claim__history-state">Aucune reclamation passee pour le moment.</p>
+              <p class="patient-submit-claim__history-state">Aucune réclamation passée pour le moment.</p>
             } @else {
               <ul class="patient-submit-claim__history-list">
                 @for (item of historyItems(); track item.id) {
@@ -234,11 +234,11 @@
 
               @if (isCustomClaimType()) {
                 <div class="patient-submit-claim__custom-type">
-                  <label>Precisez le type de reclamation <span>*</span></label>
+                  <label>Précisez le type de réclamation <span>*</span></label>
                   <input
                     type="text"
                     formControlName="customClaimType"
-                    placeholder="Exemple : probleme de recuperation du ticket"
+                    placeholder="Exemple : problème de récupération du ticket"
                     class="patient-submit-claim__input"
                     [class.patient-submit-claim__input--error]="!!errors().customType"
                     (input)="clearCustomTypeError()"
@@ -249,6 +249,63 @@
                   }
                 </div>
               }
+
+              <div class="patient-submit-claim__pharmacy-field">
+                <label>Pharmacie concernée (optionnel)</label>
+                <div class="patient-submit-claim__select-wrap">
+                  <button
+                    type="button"
+                    class="patient-submit-claim__select"
+                    [class.patient-submit-claim__select--open]="pharmacySelectOpen()"
+                    (click)="togglePharmacySelect()"
+                  >
+                    @if (selectedPharmacyLabel()) {
+                      <span>{{ selectedPharmacyLabel() }}</span>
+                    } @else {
+                      <span class="patient-submit-claim__placeholder">Sélectionnez une pharmacie (optionnel)&hellip;</span>
+                    }
+                    <lucide-icon
+                      [img]="chevronDownIcon"
+                      [size]="16"
+                      [class.patient-submit-claim__chevron--open]="pharmacySelectOpen()"
+                    />
+                  </button>
+
+                  @if (pharmacySelectOpen()) {
+                    <div class="patient-submit-claim__options">
+                      <button
+                        type="button"
+                        class="patient-submit-claim__option"
+                        [class.patient-submit-claim__option--selected]="!pharmacyNameValue()"
+                        (click)="selectPharmacy('')"
+                      >
+                        @if (!pharmacyNameValue()) {
+                          <lucide-icon [img]="checkCircleIcon" [size]="14" class="patient-submit-claim__option-check" />
+                        }
+                        <span [class.patient-submit-claim__option-label--offset]="pharmacyNameValue() !== ''">
+                          Aucune pharmacie spécifique
+                        </span>
+                      </button>
+
+                      @for (pharmacyName of pharmacyOptions(); track pharmacyName) {
+                        <button
+                          type="button"
+                          class="patient-submit-claim__option"
+                          [class.patient-submit-claim__option--selected]="pharmacyNameValue() === pharmacyName"
+                          (click)="selectPharmacy(pharmacyName)"
+                        >
+                          @if (pharmacyNameValue() === pharmacyName) {
+                            <lucide-icon [img]="checkCircleIcon" [size]="14" class="patient-submit-claim__option-check" />
+                          }
+                          <span [class.patient-submit-claim__option-label--offset]="pharmacyNameValue() !== pharmacyName">
+                            {{ pharmacyName }}
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
 
             <div>

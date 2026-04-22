@@ -1,36 +1,683 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, switchMap } from 'rxjs';
 
 import {
-  PATIENT_INITIAL_NOTIFICATIONS,
-  PATIENT_INITIAL_RESERVATIONS,
-  PATIENT_MEDICATIONS,
-  PATIENT_NAME,
-  PATIENT_PHARMACIES
-} from '../data/patient-mock.data';
+  AdminReclamation,
+  AdminReclamationSubmissionPayload,
+  ReclamationStatus,
+  toReclamationTypeLabel
+} from '../../admin/models/reclamation-management.model';
+import { environment } from '../../../environments/environment';
 import { Medication } from '../models/medication.model';
-import { PatientNotification } from '../models/notification.model';
-import { Pharmacy } from '../models/pharmacy.model';
-import { Reservation } from '../models/reservation.model';
+import { NotificationType, PatientNotification } from '../models/notification.model';
+import { Pharmacy, PharmacyStockLevel } from '../models/pharmacy.model';
+import {
+  Reservation,
+  ReservationHistoryEntry,
+  ReservationMedication,
+  ReservationStatus
+} from '../models/reservation.model';
+import { ScanResult } from '../models/scan.model';
+
+interface ApiArrayWrapper<T> {
+  readonly content?: T[];
+  readonly data?: T[];
+  readonly items?: T[];
+  readonly results?: T[];
+}
+
+interface MedicationApi {
+  readonly id: number;
+  readonly name: string;
+  readonly dci?: string;
+  readonly form?: string;
+  readonly dosageAmount?: string;
+  readonly dosageUnit?: string;
+  readonly genericMedicament?: boolean;
+  readonly genericOfId?: number | null;
+}
+
+interface PharmacyMedicationApi {
+  readonly medicationId: number;
+  readonly medicationName?: string;
+  readonly available: boolean;
+  readonly stock?: number | null;
+}
+
+interface PharmacyApi {
+  readonly pharmacyId: number;
+  readonly name: string;
+  readonly address: string;
+  readonly distanceKm: number;
+  readonly phone: string;
+  readonly open: boolean;
+  readonly hours?: string;
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly medications: PharmacyMedicationApi[];
+}
+
+interface ReservationMedicationApi {
+  readonly medicationId: number;
+  readonly medicationName?: string;
+  readonly quantity: number;
+}
+
+interface ReservationStatusHistoryApi {
+  readonly status: string;
+  readonly date: string;
+  readonly note?: string;
+}
+
+interface ReservationApi {
+  readonly reservationId: number;
+  readonly pharmacyId: number;
+  readonly status: string;
+  readonly hasOrdonnance?: boolean;
+  readonly ordonnanceImageUrl?: string | null;
+  readonly createdAt: string;
+  readonly updatedAt?: string;
+  readonly expiresAt: string;
+  readonly statusHistory?: ReservationStatusHistoryApi[];
+  readonly medications: ReservationMedicationApi[];
+}
+
+interface NotificationApi {
+  readonly id: number;
+  readonly title: string;
+  readonly message: string;
+  readonly type: string;
+  readonly read: boolean;
+  readonly reservationId?: number | null;
+  readonly createdAt: string;
+}
+
+interface ProfileApi {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly birthDate: string;
+  readonly address: string;
+  readonly city: string;
+  readonly postalCode: string;
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
+}
+
+interface OrdonnanceApiMedication {
+  readonly id: number;
+  readonly medicationId?: number | null;
+  readonly detectedName: string;
+  readonly detectedDosage?: string;
+}
+
+interface OrdonnanceApi {
+  readonly id: number;
+  readonly imageUrl?: string;
+  readonly medications?: OrdonnanceApiMedication[];
+}
+
+interface ReclamationApi {
+  readonly id: number;
+  readonly sourceRole: string;
+  readonly senderName: string;
+  readonly senderEmail: string;
+  readonly pharmacyName: string | null;
+  readonly claimType: string;
+  readonly customClaimType?: string | null;
+  readonly message: string;
+  readonly status: string;
+  readonly response: string | null;
+  readonly respondedAt: string | null;
+  readonly createdAt: string;
+}
+
+export interface PatientProfile {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly birthDate: string;
+  readonly address: string;
+  readonly city: string;
+  readonly postalCode: string;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+}
+
+export interface UpdatePatientProfilePayload {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly birthDate: string;
+  readonly address: string;
+  readonly city: string;
+  readonly postalCode: string;
+  readonly currentPassword?: string;
+  readonly newPassword?: string;
+  readonly confirmPassword?: string;
+}
+
+export interface SearchPharmaciesPayload {
+  readonly radiusKm: number;
+  readonly onlyOpen: boolean;
+  readonly medicationIds?: ReadonlyArray<string>;
+  readonly patientLatitude: number;
+  readonly patientLongitude: number;
+}
+
+export interface CreateReservationPayload {
+  readonly pharmacyId: string;
+  readonly hasOrdonnance: boolean;
+  readonly ordonnanceImageUrl: string | null;
+  readonly medicaments: ReadonlyArray<ReservationMedication>;
+}
+
+export interface ScanOrdonnanceResult {
+  readonly ordonnanceImageUrl: string | null;
+  readonly results: ReadonlyArray<ScanResult>;
+}
+
+const MEDICATION_FORM_LABELS: Readonly<Record<string, string>> = {
+  COMPRIME: 'Comprime',
+  GELULE: 'Gelule',
+  SIROP: 'Sirop',
+  INJECTABLE: 'Injectable',
+  POMMADE: 'Pommade',
+  SUPPOSITOIRE: 'Suppositoire',
+  POUDRE: 'Poudre'
+};
 
 @Injectable({ providedIn: 'root' })
 export class PatientRepository {
-  getPatientName(): string {
-    return PATIENT_NAME;
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiBaseUrl;
+
+  getProfile(): Observable<PatientProfile> {
+    return this.http.get<ProfileApi>(`${this.baseUrl}/api/patient/profile`).pipe(
+      map((profile) => this.toProfile(profile))
+    );
   }
 
-  getMedications(): ReadonlyArray<Medication> {
-    return PATIENT_MEDICATIONS;
+  updateProfile(payload: UpdatePatientProfilePayload): Observable<PatientProfile> {
+    return this.http.put<ProfileApi>(`${this.baseUrl}/api/patient/profile`, payload).pipe(
+      map((profile) => this.toProfile(profile))
+    );
   }
 
-  getPharmacies(): ReadonlyArray<Pharmacy> {
-    return PATIENT_PHARMACIES;
+  updateLocation(latitude: number, longitude: number): Observable<PatientProfile> {
+    return this.http
+      .patch<ProfileApi>(`${this.baseUrl}/api/patient/profile/location`, {
+        latitude,
+        longitude
+      })
+      .pipe(map((profile) => this.toProfile(profile)));
   }
 
-  getInitialReservations(): ReadonlyArray<Reservation> {
-    return PATIENT_INITIAL_RESERVATIONS;
+  searchMedications(query?: {
+    readonly text?: string;
+    readonly form?: string;
+    readonly dosageAmount?: string;
+    readonly dosageUnit?: string;
+  }): Observable<ReadonlyArray<Medication>> {
+    let params = new HttpParams();
+
+    if (query?.text?.trim()) {
+      params = params.set('query', query.text.trim());
+    }
+
+    if (query?.form?.trim()) {
+      params = params.set('form', query.form.trim());
+    }
+
+    if (query?.dosageAmount?.trim()) {
+      params = params.set('dosageAmount', query.dosageAmount.trim());
+    }
+
+    if (query?.dosageUnit?.trim()) {
+      params = params.set('dosageUnit', query.dosageUnit.trim());
+    }
+
+    return this.http
+      .get<MedicationApi[] | ApiArrayWrapper<MedicationApi>>(`${this.baseUrl}/api/medications/search`, { params })
+      .pipe(map((payload) => this.toMedications(payload)));
   }
 
-  getInitialNotifications(): ReadonlyArray<PatientNotification> {
-    return PATIENT_INITIAL_NOTIFICATIONS;
+  searchPharmacies(payload: SearchPharmaciesPayload): Observable<ReadonlyArray<Pharmacy>> {
+    let params = new HttpParams()
+      .set('radiusKm', String(payload.radiusKm))
+      .set('onlyOpen', String(payload.onlyOpen))
+      .set('patientLatitude', String(payload.patientLatitude))
+      .set('patientLongitude', String(payload.patientLongitude));
+
+    for (const medicationId of payload.medicationIds ?? []) {
+      params = params.append('medicationIds', medicationId);
+    }
+
+    return this.http
+      .get<PharmacyApi[] | ApiArrayWrapper<PharmacyApi>>(`${this.baseUrl}/api/patient/pharmacies/search`, {
+        params
+      })
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toPharmacy(item))));
+  }
+
+  getReservations(): Observable<ReadonlyArray<Reservation>> {
+    return this.http
+      .get<ReservationApi[] | ApiArrayWrapper<ReservationApi>>(`${this.baseUrl}/api/reservations`)
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toReservation(item))));
+  }
+
+  getReservationById(reservationId: string): Observable<Reservation> {
+    return this.http
+      .get<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}`)
+      .pipe(map((item) => this.toReservation(item)));
+  }
+
+  createReservation(payload: CreateReservationPayload): Observable<Reservation> {
+    return this.http
+      .post<ReservationApi>(`${this.baseUrl}/api/reservations`, {
+        pharmacyId: payload.pharmacyId,
+        hasOrdonnance: payload.hasOrdonnance,
+        ordonnanceImageUrl: payload.ordonnanceImageUrl,
+        medications: payload.medicaments.map((medication) => ({
+          medicationId: medication.medicationId,
+          quantity: medication.quantity
+        }))
+      })
+      .pipe(map((item) => this.toReservation(item)));
+  }
+
+  updateReservationStatus(reservationId: string, status: ReservationStatus): Observable<Reservation> {
+    return this.http
+      .patch<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}/status`, { status })
+      .pipe(map((item) => this.toReservation(item)));
+  }
+
+  getNotifications(): Observable<ReadonlyArray<PatientNotification>> {
+    return this.http
+      .get<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications`)
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+  }
+
+  markNotificationRead(notificationId: string): Observable<PatientNotification> {
+    return this.http
+      .patch<NotificationApi>(`${this.baseUrl}/api/notifications/${notificationId}/read`, {})
+      .pipe(map((item) => this.toNotification(item)));
+  }
+
+  extractOrdonnanceFromFile(file: File): Observable<ScanOrdonnanceResult> {
+    const formData = new FormData();
+    formData.append('imageFile', file);
+
+    return this.http.post<OrdonnanceApi>(`${this.baseUrl}/api/patient/ordonnances`, formData).pipe(
+      map((createdOrdonnance) => ({
+        ordonnanceId: String(createdOrdonnance.id),
+        imageUrl: createdOrdonnance.imageUrl ?? null
+      })),
+      switchMap((context) =>
+        this.http
+          .post<OrdonnanceApi>(`${this.baseUrl}/api/patient/ordonnances/${context.ordonnanceId}/extract`, {})
+          .pipe(
+            map((extracted) => ({
+              ordonnanceImageUrl: extracted.imageUrl ?? context.imageUrl,
+              results: this.toScanResults(extracted)
+            }))
+          )
+      )
+    );
+  }
+
+  getReclamations(): Observable<ReadonlyArray<AdminReclamation>> {
+    return this.http
+      .get<ReclamationApi[] | ApiArrayWrapper<ReclamationApi>>(`${this.baseUrl}/api/reclamations`)
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toReclamation(item))));
+  }
+
+  submitReclamation(payload: AdminReclamationSubmissionPayload): Observable<AdminReclamation> {
+    return this.http
+      .post<ReclamationApi>(`${this.baseUrl}/api/reclamations`, payload)
+      .pipe(map((item) => this.toReclamation(item)));
+  }
+
+  private toProfile(profile: ProfileApi): PatientProfile {
+    return {
+      firstName: profile.firstName ?? '',
+      lastName: profile.lastName ?? '',
+      email: profile.email ?? '',
+      phone: profile.phone ?? '',
+      birthDate: profile.birthDate ?? '',
+      address: profile.address ?? '',
+      city: profile.city ?? '',
+      postalCode: profile.postalCode ?? '',
+      latitude: profile.latitude ?? null,
+      longitude: profile.longitude ?? null
+    };
+  }
+
+  private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
+    const medications = this.unwrapArray(payload).map((medication) => ({
+      id: String(medication.id),
+      name: medication.name,
+      dci: medication.dci ?? medication.name,
+      dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
+      form: this.mapMedicationForm(medication.form),
+      generic: Boolean(medication.genericMedicament),
+      genericOf: medication.genericOfId != null ? String(medication.genericOfId) : undefined
+    }));
+
+    const medicationNameById = new Map(medications.map((medication) => [medication.id, medication.name]));
+
+    return medications.map((medication) => ({
+      ...medication,
+      genericOf: medication.genericOf ? medicationNameById.get(medication.genericOf) : undefined
+    }));
+  }
+
+  private toPharmacy(pharmacy: PharmacyApi): Pharmacy {
+    return {
+      id: String(pharmacy.pharmacyId),
+      name: pharmacy.name,
+      address: pharmacy.address,
+      distance: `${pharmacy.distanceKm.toFixed(1)} km`,
+      distanceKm: pharmacy.distanceKm,
+      phone: pharmacy.phone,
+      openNow: Boolean(pharmacy.open),
+      hours: pharmacy.hours ?? 'Horaires indisponibles',
+      lat: pharmacy.latitude,
+      lng: pharmacy.longitude,
+      medications: (pharmacy.medications ?? []).map((medication) => ({
+        medicationId: String(medication.medicationId),
+        available: Boolean(medication.available),
+        stock: this.mapStockLevel(medication.stock)
+      }))
+    };
+  }
+
+  private mapStockLevel(stock: number | null | undefined): PharmacyStockLevel {
+    if (stock == null || stock <= 0) {
+      return 'out';
+    }
+
+    if (stock <= 3) {
+      return 'low';
+    }
+
+    return 'high';
+  }
+
+  private toReservation(reservation: ReservationApi): Reservation {
+    const status = this.toReservationStatus(reservation.status);
+    const statusHistory = this.toReservationHistory(status, reservation.createdAt, reservation.statusHistory);
+
+    return {
+      id: String(reservation.reservationId),
+      pharmacyId: String(reservation.pharmacyId),
+      medications: (reservation.medications ?? []).map((medication) => ({
+        medicationId: String(medication.medicationId),
+        quantity: medication.quantity
+      })),
+      status,
+      createdAt: reservation.createdAt,
+      deadline: reservation.expiresAt,
+      statusHistory,
+      hasOrdonnance: Boolean(reservation.hasOrdonnance)
+    };
+  }
+
+  private toReservationHistory(
+    status: ReservationStatus,
+    createdAt: string,
+    historyPayload?: ReservationStatusHistoryApi[]
+  ): ReadonlyArray<ReservationHistoryEntry> {
+    if (Array.isArray(historyPayload) && historyPayload.length > 0) {
+      return historyPayload
+        .map((entry) => ({
+          status: this.toReservationStatus(entry.status),
+          date: entry.date,
+          note: entry.note
+        }))
+        .sort((left, right) => new Date(left.date).getTime() - new Date(right.date).getTime());
+    }
+
+    return [{ status, date: createdAt }];
+  }
+
+  private toReservationStatus(status: string): ReservationStatus {
+    const normalized = status.trim().toLowerCase();
+
+    switch (normalized) {
+      case 'confirmed':
+        return 'confirmed';
+      case 'refused':
+        return 'refused';
+      case 'cancelled':
+        return 'cancelled';
+      case 'expired':
+        return 'expired';
+      case 'retrieved':
+        return 'retrieved';
+      default:
+        return 'pending';
+    }
+  }
+
+  private toNotification(notification: NotificationApi): PatientNotification {
+    const localizedTitle = this.localizeNotificationTitle(notification.title, notification.message);
+    const localizedMessage = this.localizeNotificationMessage(notification.message);
+
+    return {
+      id: String(notification.id),
+      title: localizedTitle,
+      message: localizedMessage,
+      time: this.toRelativeTime(notification.createdAt),
+      read: Boolean(notification.read),
+      type: this.toNotificationType(notification.type),
+      reservationId: notification.reservationId != null ? String(notification.reservationId) : undefined
+    };
+  }
+
+  private localizeNotificationTitle(title: string, message: string): string {
+    const normalizedTitle = title.trim().toLowerCase();
+
+    if (normalizedTitle === 'reservation created') {
+      return 'réservation créée';
+    }
+
+    if (normalizedTitle === 'reservation status updated') {
+      return /status\s+is\s+now\s+cancelled\./i.test(message)
+        ? 'réservation annulée'
+        : 'statut de réservation mis à jour';
+    }
+
+    return title;
+  }
+
+  private localizeNotificationMessage(message: string): string {
+    const createdMatch = /^Your reservation #(\d+) is pending confirmation\.$/i.exec(message.trim());
+    if (createdMatch) {
+      return `Votre réservation #${createdMatch[1]} est en attente de confirmation.`;
+    }
+
+    const statusMatch = /^Your reservation #(\d+) status is now ([a-z_]+)\.$/i.exec(message.trim());
+    if (!statusMatch) {
+      return message;
+    }
+
+    const reservationId = statusMatch[1];
+    const statusLabel = this.toLocalizedReservationStatusLabel(statusMatch[2]);
+
+    if (statusLabel === 'annulée') {
+      return `Votre réservation #${reservationId} a été annulée.`;
+    }
+
+    return `Le statut de votre réservation #${reservationId} est maintenant ${statusLabel}.`;
+  }
+
+  private toLocalizedReservationStatusLabel(status: string): string {
+    switch (status.trim().toLowerCase()) {
+      case 'pending':
+        return 'en attente';
+      case 'confirmed':
+        return 'confirmée';
+      case 'refused':
+        return 'refusée';
+      case 'cancelled':
+        return 'annulée';
+      case 'expired':
+        return 'expirée';
+      case 'retrieved':
+        return 'récupérée';
+      default:
+        return status;
+    }
+  }
+
+  private toNotificationType(type: string): NotificationType {
+    switch ((type ?? '').trim().toUpperCase()) {
+      case 'ALERT':
+        return 'warning';
+      case 'RESERVATION':
+        return 'info';
+      case 'INFO':
+      default:
+        return 'success';
+    }
+  }
+
+  private toRelativeTime(dateValue: string): string {
+    const date = new Date(dateValue);
+    const diffSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+    if (Number.isNaN(date.getTime()) || diffSeconds < 60) {
+      return "À l'instant";
+    }
+
+    if (diffSeconds < 3600) {
+      return `Il y a ${Math.floor(diffSeconds / 60)} min`;
+    }
+
+    if (diffSeconds < 86400) {
+      return `Il y a ${Math.floor(diffSeconds / 3600)} h`;
+    }
+
+    return `Il y a ${Math.floor(diffSeconds / 86400)} j`;
+  }
+
+  private toScanResults(ordonnance: OrdonnanceApi): ReadonlyArray<ScanResult> {
+    return (ordonnance.medications ?? [])
+      .filter((medication) => medication.medicationId != null)
+      .map((medication) => ({
+        id: String(medication.id),
+        name: [medication.detectedName, medication.detectedDosage].filter(Boolean).join(' '),
+        matched: medication.medicationId != null,
+        medicationId: String(medication.medicationId)
+      }));
+  }
+
+  private toReclamation(reclamation: ReclamationApi): AdminReclamation {
+    return {
+      id: String(reclamation.id),
+      sourceRole: this.normalizeReclamationRole(reclamation.sourceRole),
+      senderName: reclamation.senderName,
+      senderEmail: reclamation.senderEmail,
+      claimType: toReclamationTypeLabel(reclamation.claimType, reclamation.customClaimType),
+      message: reclamation.message,
+      pharmacyName: reclamation.pharmacyName ?? '',
+      createdAt: reclamation.createdAt,
+      status: this.normalizeReclamationStatus(reclamation.status),
+      response: reclamation.response,
+      respondedAt: reclamation.respondedAt
+    };
+  }
+
+  private normalizeReclamationRole(sourceRole: string): AdminReclamation['sourceRole'] {
+    const normalized = sourceRole.trim().toLowerCase();
+
+    if (normalized.includes('pharmacien')) {
+      return 'pharmacien';
+    }
+
+    if (normalized.includes('assistant')) {
+      return 'assistant';
+    }
+
+    return 'patient';
+  }
+
+  private normalizeReclamationStatus(status: string): ReclamationStatus {
+    const normalized = this.normalizeText(status);
+
+    if (normalized.includes('cours')) {
+      return 'en_cours';
+    }
+
+    if (normalized.includes('traitee')) {
+      return 'traitee';
+    }
+
+    return 'nouvelle';
+  }
+
+  private normalizeText(value: string): string {
+    return value
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  private mapMedicationForm(form: string | undefined): string {
+    if (!form) {
+      return '';
+    }
+
+    const key = form.toUpperCase();
+    return MEDICATION_FORM_LABELS[key] ?? form;
+  }
+
+  private formatDosage(amount?: string, unit?: string): string {
+    const normalizedAmount = amount?.trim() ?? '';
+    const normalizedUnit = unit?.trim() ?? '';
+
+    if (!normalizedAmount && !normalizedUnit) {
+      return '';
+    }
+
+    if (!normalizedAmount) {
+      return normalizedUnit;
+    }
+
+    if (!normalizedUnit) {
+      return normalizedAmount;
+    }
+
+    return `${normalizedAmount}${normalizedUnit}`;
+  }
+
+  private unwrapArray<T>(payload: T[] | ApiArrayWrapper<T>): T[] {
+    if (Array.isArray(payload)) {
+      return payload;
+    }
+
+    if (Array.isArray(payload.content)) {
+      return payload.content;
+    }
+
+    if (Array.isArray(payload.data)) {
+      return payload.data;
+    }
+
+    if (Array.isArray(payload.items)) {
+      return payload.items;
+    }
+
+    if (Array.isArray(payload.results)) {
+      return payload.results;
+    }
+
+    return [];
   }
 }

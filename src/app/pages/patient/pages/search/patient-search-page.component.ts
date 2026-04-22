@@ -80,6 +80,23 @@ export class PatientSearchPageComponent {
     this.dosageUnit.set('mg');
   }
 
+  viewNearbyPharmacies(): void {
+    this.facade.setSelectedMedications([]);
+    this.facade.setSearchQuery('');
+    void this.router.navigateByUrl('/patient/search-results');
+  }
+
+  onSearchSubmit(): void {
+    const matchedResults = this.results();
+
+    if (matchedResults.length === 1) {
+      this.selectMedication(matchedResults[0].id);
+      return;
+    }
+
+    this.searchAll();
+  }
+
   selectMedication(medicationId: string): void {
     this.facade.setSelectedMedications([medicationId]);
     this.facade.setSearchQuery(this.query());

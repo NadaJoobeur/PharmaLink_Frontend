@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
 import {
   CheckCircle2,
@@ -9,6 +10,8 @@ import {
   ShieldCheck,
   XCircle
 } from 'lucide-angular';
+
+import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 
 type Status = 'idle' | 'loading' | 'granted' | 'denied' | 'unavailable';
 
@@ -21,6 +24,7 @@ type Status = 'idle' | 'loading' | 'granted' | 'denied' | 'unavailable';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PatientDefaultAddressPageComponent {
+  private readonly facade = inject(PatientAppFacade);
   readonly status = signal<Status>('idle');
   readonly address = signal<string | null>(null);
 
@@ -59,7 +63,8 @@ export class PatientDefaultAddressPageComponent {
           this.address.set(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
         }
 
-        this.status.set('granted');
+        const saved = await firstValueFrom(this.facade.updateLocation(latitude, longitude));
+        this.status.set(saved ? 'granted' : 'denied');
       },
       () => {
         this.status.set('denied');

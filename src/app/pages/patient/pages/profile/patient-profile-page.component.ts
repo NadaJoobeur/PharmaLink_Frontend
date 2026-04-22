@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Bell,
@@ -33,6 +33,9 @@ interface ProfileMenuSection {
 export class PatientProfilePageComponent {
   readonly facade = inject(PatientAppFacade);
   private readonly router = inject(Router);
+
+  readonly userName = computed(() => this.facade.userName);
+  readonly userEmail = computed(() => this.facade.userEmail);
 
   readonly sections: ReadonlyArray<ProfileMenuSection> = [
     {

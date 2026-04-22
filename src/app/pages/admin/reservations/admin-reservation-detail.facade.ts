@@ -45,7 +45,7 @@ export class AdminReservationDetailFacade {
 
     const timeline: TimelineEvent[] = [
       {
-        label: 'Reservation creee',
+        label: 'Réservation créée',
         time: this.formatDate(reservation.createdAt),
         status: 'done'
       }
@@ -53,7 +53,7 @@ export class AdminReservationDetailFacade {
 
     if (reservation.confirmedAt) {
       timeline.push({
-        label: 'Reservation confirmee',
+        label: 'Réservation confirmée',
         time: this.formatDate(reservation.confirmedAt),
         status: 'done'
       });
@@ -61,7 +61,7 @@ export class AdminReservationDetailFacade {
 
     if (reservation.status === ReservationStatus.Recuperee) {
       timeline.push({
-        label: 'Recuperee par le patient',
+        label: 'Récupérée par le patient',
         time: this.formatDate(reservation.updatedAt),
         status: 'done'
       });
@@ -69,7 +69,7 @@ export class AdminReservationDetailFacade {
 
     if (reservation.status === ReservationStatus.Refusee) {
       timeline.push({
-        label: 'Reservation refusee',
+        label: 'Réservation refusée',
         time: this.formatDate(reservation.updatedAt),
         status: 'done'
       });

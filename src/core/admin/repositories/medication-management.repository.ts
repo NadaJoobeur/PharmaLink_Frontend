@@ -63,7 +63,7 @@ export class MedicationManagementRepository {
     const pharmacy = this.pharmacies.find((item) => item.id === normalizedPayload.pharmacyId);
 
     if (!pharmacy) {
-      return throwError(() => new Error('Pharmacie introuvable pour la mise a jour du medicament.'));
+      return throwError(() => new Error('Pharmacie introuvable pour la mise à jour du médicament.'));
     }
 
     const updatedMedication: AdminMedication = {

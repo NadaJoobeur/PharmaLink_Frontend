@@ -141,7 +141,7 @@ export const PATIENT_INITIAL_RESERVATIONS: ReadonlyArray<Reservation> = [
     deadline: '2026-02-23T18:00:00',
     statusHistory: [
       { status: 'pending', date: '2026-02-22T14:30:00' },
-      { status: 'confirmed', date: '2026-02-22T15:10:00', note: 'Confirmee par la pharmacie' }
+      { status: 'confirmed', date: '2026-02-22T15:10:00', note: 'Confirmée par la pharmacie' }
     ]
   },
   {
@@ -156,8 +156,8 @@ export const PATIENT_INITIAL_RESERVATIONS: ReadonlyArray<Reservation> = [
     deadline: '2026-02-23T20:00:00',
     statusHistory: [
       { status: 'pending', date: '2026-02-21T10:00:00' },
-      { status: 'confirmed', date: '2026-02-21T10:45:00', note: 'Confirmee par la pharmacie' },
-      { status: 'retrieved', date: '2026-02-22T09:00:00', note: 'Recuperee par le patient' }
+      { status: 'confirmed', date: '2026-02-21T10:45:00', note: 'Confirmée par la pharmacie' },
+      { status: 'retrieved', date: '2026-02-22T09:00:00', note: 'Récupérée par le patient' }
     ],
     hasOrdonnance: true
   },
@@ -170,8 +170,8 @@ export const PATIENT_INITIAL_RESERVATIONS: ReadonlyArray<Reservation> = [
     deadline: '2026-02-19T19:30:00',
     statusHistory: [
       { status: 'pending', date: '2026-02-18T16:00:00' },
-      { status: 'confirmed', date: '2026-02-18T16:30:00', note: 'Confirmee par la pharmacie' },
-      { status: 'expired', date: '2026-02-19T19:30:00', note: 'Delai de recuperation depasse' }
+      { status: 'confirmed', date: '2026-02-18T16:30:00', note: 'Confirmée par la pharmacie' },
+      { status: 'expired', date: '2026-02-19T19:30:00', note: 'Délai de récupération dépassé' }
     ]
   }
 ];
@@ -217,9 +217,9 @@ export const PATIENT_INITIAL_NOTIFICATIONS: ReadonlyArray<PatientNotification> =
 
 export const RESERVATION_STATUS_LABELS: Readonly<Record<ReservationStatus, string>> = {
   pending: 'En attente',
-  confirmed: 'Confirmee',
-  refused: 'Refusee',
-  cancelled: 'Annulee',
-  expired: 'Expiree',
-  retrieved: 'Recuperee'
+  confirmed: 'Confirmée',
+  refused: 'Refusée',
+  cancelled: 'Annulée',
+  expired: 'Expirée',
+  retrieved: 'Récupérée'
 };

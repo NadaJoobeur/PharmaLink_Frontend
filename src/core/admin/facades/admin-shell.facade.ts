@@ -25,12 +25,12 @@ export class AdminShellFacade {
   readonly navItems: ReadonlyArray<AdminShellNavItem> = [
     { key: 'dashboard', path: '/admin/dashboard', label: 'Tableau de bord' },
     { key: 'pharmacies', path: '/admin/pharmacies', label: 'Pharmacies', badge: '3' },
-    { key: 'reservations', path: '/admin/reservations', label: 'Reservations' },
-    { key: 'medications', path: '/admin/medications', label: 'Medicaments' },
+    { key: 'reservations', path: '/admin/reservations', label: 'Réservations' },
+    { key: 'medications', path: '/admin/medications', label: 'Médicaments' },
     { key: 'users', path: '/admin/users', label: 'Utilisateurs' },
-    { key: 'reclamations', path: '/admin/reclamations', label: 'Reclamations' },
+    { key: 'reclamations', path: '/admin/reclamations', label: 'Réclamations' },
     { key: 'statistics', path: '/admin/statistics', label: 'Statistiques' },
-    { key: 'rules', path: '/admin/rules', label: 'Regles systeme' }
+    { key: 'rules', path: '/admin/rules', label: 'Règles système' }
   ];
 
   readonly profile = signal<AdminShellProfile>({

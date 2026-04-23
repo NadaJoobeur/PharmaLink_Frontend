@@ -5,6 +5,7 @@ import {
   ChevronRight,
   LucideAngularModule,
   MapPin,
+  ShieldCheck,
   User
 } from 'lucide-angular';
 
@@ -46,6 +47,12 @@ export class PatientProfilePageComponent {
           label: 'Modifier Informations Personnelles',
           color: '#0EA5A4',
           path: '/patient/edit-personal-info'
+        },
+        {
+          icon: ShieldCheck,
+          label: 'Sécurité du compte',
+          color: '#0B8C8B',
+          path: '/patient/account-security'
         },
         {
           icon: MapPin,

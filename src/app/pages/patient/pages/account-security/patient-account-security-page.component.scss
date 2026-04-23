@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.account-security {
+  min-height: 100%;
+  background: #f8fffe;
+}
+
+.account-security__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 24px 20px 16px;
+}
+
+.account-security__header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.account-security__header-row h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.account-security__back-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.account-security__content {
+  padding: 20px 20px 40px;
+  display: grid;
+  gap: 24px;
+}
+
+.account-security__section {
+  display: block;
+}
+
+.account-security__card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.account-security__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.account-security__input::placeholder {
+  color: #9ca3af;
+}
+
+.account-security__password-toggle {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.account-security__divider {
+  border-top: 1px solid #f3f4f6;
+}
+
+.account-security__strength {
+  margin-top: 8px;
+}
+
+.account-security__strength-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.account-security__strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.account-security__strength-text {
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+
+.account-security__match-text {
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+
+.account-security__match-text--error {
+  color: #dc2626;
+}
+
+.account-security__match-text--success {
+  color: #0ea5a4;
+}
+
+.account-security__feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.account-security__feedback--error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.account-security__feedback--success {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0ea5a4;
+}
+
+.account-security__feedback-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.account-security__actions {
+  display: grid;
+  gap: 12px;
+}
+
+.account-security__save-btn,
+.account-security__cancel-btn {
+  width: 100%;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.account-security__save-btn {
+  border: none;
+  background: #0ea5a4;
+  color: #ffffff;
+}
+
+.account-security__save-btn--saving {
+  background: #0b8c8b;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.account-security__cancel-btn {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+}
+
+.account-security__notice {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.account-security__notice p {
+  margin: 0;
+  color: #2563eb;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #0ea5a4;
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .account-security__back-btn:hover,
+  .account-security__cancel-btn:hover {
+    background: #f9fafb;
+  }
+
+  .account-security__save-btn:not(:disabled):hover {
+    background: #0b8c8b;
+  }
+
+  .account-security__password-toggle:hover {
+    color: #6b7280;
+  }
+}
+
+.account-security__back-btn:active {
+  background: #e5e7eb;
+}
+
+.account-security__save-btn:not(:disabled):active,
+.account-security__cancel-btn:active {
+  transform: scale(0.98);
+}

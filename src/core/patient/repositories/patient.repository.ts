@@ -8,6 +8,7 @@ import {
   ReclamationStatus,
   toReclamationTypeLabel
 } from '../../admin/models/reclamation-management.model';
+import { decodeEscapedUnicode } from '../../utils/text-encoding.util';
 import { environment } from '../../../environments/environment';
 import { Medication } from '../models/medication.model';
 import { NotificationType, PatientNotification } from '../models/notification.model';
@@ -344,14 +345,14 @@ export class PatientRepository {
 
   private toProfile(profile: ProfileApi): PatientProfile {
     return {
-      firstName: profile.firstName ?? '',
-      lastName: profile.lastName ?? '',
-      email: profile.email ?? '',
-      phone: profile.phone ?? '',
-      birthDate: profile.birthDate ?? '',
-      address: profile.address ?? '',
-      city: profile.city ?? '',
-      postalCode: profile.postalCode ?? '',
+      firstName: decodeEscapedUnicode(profile.firstName),
+      lastName: decodeEscapedUnicode(profile.lastName),
+      email: decodeEscapedUnicode(profile.email),
+      phone: decodeEscapedUnicode(profile.phone),
+      birthDate: decodeEscapedUnicode(profile.birthDate),
+      address: decodeEscapedUnicode(profile.address),
+      city: decodeEscapedUnicode(profile.city),
+      postalCode: decodeEscapedUnicode(profile.postalCode),
       latitude: profile.latitude ?? null,
       longitude: profile.longitude ?? null
     };
@@ -360,8 +361,8 @@ export class PatientRepository {
   private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
     const medications = this.unwrapArray(payload).map((medication) => ({
       id: String(medication.id),
-      name: medication.name,
-      dci: medication.dci ?? medication.name,
+      name: decodeEscapedUnicode(medication.name),
+      dci: decodeEscapedUnicode(medication.dci ?? medication.name),
       dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
       form: this.mapMedicationForm(medication.form),
       generic: Boolean(medication.genericMedicament),
@@ -379,13 +380,13 @@ export class PatientRepository {
   private toPharmacy(pharmacy: PharmacyApi): Pharmacy {
     return {
       id: String(pharmacy.pharmacyId),
-      name: pharmacy.name,
-      address: pharmacy.address,
+      name: decodeEscapedUnicode(pharmacy.name),
+      address: decodeEscapedUnicode(pharmacy.address),
       distance: `${pharmacy.distanceKm.toFixed(1)} km`,
       distanceKm: pharmacy.distanceKm,
-      phone: pharmacy.phone,
+      phone: decodeEscapedUnicode(pharmacy.phone),
       openNow: Boolean(pharmacy.open),
-      hours: pharmacy.hours ?? 'Horaires indisponibles',
+      hours: decodeEscapedUnicode(pharmacy.hours) || 'Horaires indisponibles',
       lat: pharmacy.latitude,
       lng: pharmacy.longitude,
       medications: (pharmacy.medications ?? []).map((medication) => ({
@@ -437,7 +438,7 @@ export class PatientRepository {
         .map((entry) => ({
           status: this.toReservationStatus(entry.status),
           date: entry.date,
-          note: entry.note
+          note: decodeEscapedUnicode(entry.note)
         }))
         .sort((left, right) => new Date(left.date).getTime() - new Date(right.date).getTime());
     }
@@ -465,8 +466,10 @@ export class PatientRepository {
   }
 
   private toNotification(notification: NotificationApi): PatientNotification {
-    const localizedTitle = this.localizeNotificationTitle(notification.title, notification.message);
-    const localizedMessage = this.localizeNotificationMessage(notification.message);
+    const decodedTitle = decodeEscapedUnicode(notification.title);
+    const decodedMessage = decodeEscapedUnicode(notification.message);
+    const localizedTitle = this.localizeNotificationTitle(decodedTitle, decodedMessage);
+    const localizedMessage = this.localizeNotificationMessage(decodedMessage);
 
     return {
       id: String(notification.id),
@@ -531,7 +534,7 @@ export class PatientRepository {
       case 'retrieved':
         return 'récupérée';
       default:
-        return status;
+        return decodeEscapedUnicode(status);
     }
   }
 
@@ -581,14 +584,14 @@ export class PatientRepository {
     return {
       id: String(reclamation.id),
       sourceRole: this.normalizeReclamationRole(reclamation.sourceRole),
-      senderName: reclamation.senderName,
-      senderEmail: reclamation.senderEmail,
+      senderName: decodeEscapedUnicode(reclamation.senderName),
+      senderEmail: decodeEscapedUnicode(reclamation.senderEmail),
       claimType: toReclamationTypeLabel(reclamation.claimType, reclamation.customClaimType),
-      message: reclamation.message,
-      pharmacyName: reclamation.pharmacyName ?? '',
+      message: decodeEscapedUnicode(reclamation.message),
+      pharmacyName: decodeEscapedUnicode(reclamation.pharmacyName),
       createdAt: reclamation.createdAt,
       status: this.normalizeReclamationStatus(reclamation.status),
-      response: reclamation.response,
+      response: decodeEscapedUnicode(reclamation.response),
       respondedAt: reclamation.respondedAt
     };
   }

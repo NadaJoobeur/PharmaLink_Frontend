@@ -84,6 +84,13 @@ export const patientRoutes: Routes = [
           )
       },
       {
+        path: 'account-security',
+        loadComponent: () =>
+          import('./pages/account-security/patient-account-security-page.component').then(
+            (m) => m.PatientAccountSecurityPageComponent
+          )
+      },
+      {
         path: 'location-permission',
         loadComponent: () =>
           import('./pages/default-address/patient-default-address-page.component').then(

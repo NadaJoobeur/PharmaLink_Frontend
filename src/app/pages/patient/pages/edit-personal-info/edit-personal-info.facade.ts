@@ -125,10 +125,6 @@ export class EditPersonalInfoFacade {
     this.passwordError.set(null);
     this.passwordSuccess.set(false);
 
-    if (!this.validatePasswordSection()) {
-      return;
-    }
-
     this.saveState.set('saving');
 
     const formValue = this.form.getRawValue();
@@ -142,10 +138,7 @@ export class EditPersonalInfoFacade {
         birthDate: formValue.birthDate,
         address: formValue.address.trim(),
         city: formValue.city.trim(),
-        postalCode: formValue.postalCode.trim(),
-        currentPassword: formValue.currentPassword || undefined,
-        newPassword: formValue.newPassword || undefined,
-        confirmPassword: formValue.confirmPassword || undefined
+        postalCode: formValue.postalCode.trim()
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((profile) => {
@@ -156,7 +149,59 @@ export class EditPersonalInfoFacade {
         }
 
         this.saveState.set('success');
-        this.passwordSuccess.set(this.hasPendingPasswordChange());
+        this.passwordSuccess.set(false);
+        void this.router.navigateByUrl('/patient/profile');
+      });
+  }
+
+  savePasswordOnly(): void {
+    if (this.isSaving()) {
+      return;
+    }
+
+    this.passwordError.set(null);
+    this.passwordSuccess.set(false);
+
+    if (!this.validatePasswordSection(true)) {
+      return;
+    }
+
+    const profile = this.patientFacade.profile();
+
+    if (!profile) {
+      this.saveState.set('error');
+      this.passwordError.set('Impossible de charger votre profil. Veuillez reessayer.');
+      return;
+    }
+
+    this.saveState.set('saving');
+
+    const formValue = this.form.getRawValue();
+
+    this.patientFacade
+      .saveProfile({
+        firstName: profile.firstName.trim(),
+        lastName: profile.lastName.trim(),
+        email: profile.email.trim().toLowerCase(),
+        phone: profile.phone.trim(),
+        birthDate: profile.birthDate,
+        address: profile.address.trim(),
+        city: profile.city.trim(),
+        postalCode: profile.postalCode.trim(),
+        currentPassword: formValue.currentPassword || undefined,
+        newPassword: formValue.newPassword || undefined,
+        confirmPassword: formValue.confirmPassword || undefined
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updatedProfile) => {
+        if (!updatedProfile) {
+          this.saveState.set('error');
+          this.passwordError.set('Impossible de modifier le mot de passe. Veuillez reessayer.');
+          return;
+        }
+
+        this.saveState.set('success');
+        this.passwordSuccess.set(true);
         void this.router.navigateByUrl('/patient/profile');
       });
   }
@@ -192,6 +237,31 @@ export class EditPersonalInfoFacade {
     this.passwordSuccess.set(false);
     this.showPasswords.set(PASSWORD_VISIBILITY_DEFAULTS);
     this.saveState.set('idle');
+  }
+
+  resetPasswordSection(): void {
+    this.form.patchValue(
+      {
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      },
+      { emitEvent: false }
+    );
+    this.form.controls.currentPassword.markAsPristine();
+    this.form.controls.newPassword.markAsPristine();
+    this.form.controls.confirmPassword.markAsPristine();
+    this.form.controls.currentPassword.markAsUntouched();
+    this.form.controls.newPassword.markAsUntouched();
+    this.form.controls.confirmPassword.markAsUntouched();
+
+    this.passwordError.set(null);
+    this.passwordSuccess.set(false);
+    this.showPasswords.set(PASSWORD_VISIBILITY_DEFAULTS);
+
+    if (this.saveState() !== 'saving') {
+      this.saveState.set('idle');
+    }
   }
 
   private bindProfileToForm(): void {
@@ -233,8 +303,13 @@ export class EditPersonalInfoFacade {
       });
   }
 
-  private validatePasswordSection(): boolean {
+  private validatePasswordSection(requireChange: boolean = false): boolean {
     if (!this.hasPendingPasswordChange()) {
+      if (requireChange) {
+        this.passwordError.set('Veuillez renseigner les champs de mot de passe.');
+        return false;
+      }
+
       return true;
     }
 

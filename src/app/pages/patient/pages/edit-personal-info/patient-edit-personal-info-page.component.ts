@@ -9,6 +9,7 @@ import { EditPersonalInfoFacade } from './edit-personal-info.facade';
   selector: 'app-patient-edit-personal-info-page',
   standalone: true,
   imports: [ReactiveFormsModule, EditPersonalInfoFormComponent],
+  providers: [EditPersonalInfoFacade],
   templateUrl: './patient-edit-personal-info-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

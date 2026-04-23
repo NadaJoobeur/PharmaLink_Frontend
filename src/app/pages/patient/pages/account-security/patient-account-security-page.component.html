@@ -1,0 +1,165 @@
+<div class="account-security">
+  <header class="account-security__header">
+    <div class="account-security__header-row">
+      <button
+        type="button"
+        class="account-security__back-btn"
+        (click)="facade.cancel()"
+        aria-label="Retour au profil"
+      >
+        <lucide-icon [img]="chevronLeftIcon" [size]="20" />
+      </button>
+      <h2>Sécurité du compte</h2>
+    </div>
+  </header>
+
+  <form class="account-security__content" [formGroup]="facade.form" (ngSubmit)="facade.savePasswordOnly()">
+    <section class="account-security__section">
+      <app-edit-personal-info-section-header
+        [icon]="shieldCheckIcon"
+        title="Modifier mot de passe"
+        description="Mettez à jour votre mot de passe de connexion"
+      />
+
+      <div class="account-security__card">
+        <app-edit-personal-info-field label="Mot de passe actuel">
+          <app-edit-personal-info-input-wrapper [icon]="lockIcon">
+            <input
+              [type]="facade.showPasswords().currentPassword ? 'text' : 'password'"
+              formControlName="currentPassword"
+              class="account-security__input"
+              placeholder="........"
+            />
+            <button
+              type="button"
+              class="account-security__password-toggle"
+              (click)="facade.togglePasswordVisibility('currentPassword')"
+              aria-label="Afficher ou masquer le mot de passe actuel"
+            >
+              @if (facade.showPasswords().currentPassword) {
+                <lucide-icon [img]="eyeOffIcon" [size]="15" />
+              } @else {
+                <lucide-icon [img]="eyeIcon" [size]="15" />
+              }
+            </button>
+          </app-edit-personal-info-input-wrapper>
+        </app-edit-personal-info-field>
+
+        <div class="account-security__divider"></div>
+
+        <app-edit-personal-info-field label="Nouveau mot de passe">
+          <app-edit-personal-info-input-wrapper [icon]="lockIcon">
+            <input
+              [type]="facade.showPasswords().newPassword ? 'text' : 'password'"
+              formControlName="newPassword"
+              class="account-security__input"
+              placeholder="........"
+            />
+            <button
+              type="button"
+              class="account-security__password-toggle"
+              (click)="facade.togglePasswordVisibility('newPassword')"
+              aria-label="Afficher ou masquer le nouveau mot de passe"
+            >
+              @if (facade.showPasswords().newPassword) {
+                <lucide-icon [img]="eyeOffIcon" [size]="15" />
+              } @else {
+                <lucide-icon [img]="eyeIcon" [size]="15" />
+              }
+            </button>
+          </app-edit-personal-info-input-wrapper>
+
+          @if (facade.passwordStrength(); as strength) {
+            <div class="account-security__strength">
+              <div class="account-security__strength-track">
+                <div
+                  class="account-security__strength-fill"
+                  [style.width]="strength.width"
+                  [style.backgroundColor]="strength.color"
+                ></div>
+              </div>
+              <p class="account-security__strength-text" [style.color]="strength.color">
+                Sécurité : {{ strength.level }}
+              </p>
+            </div>
+          }
+        </app-edit-personal-info-field>
+
+        <app-edit-personal-info-field label="Confirmer le nouveau mot de passe">
+          <app-edit-personal-info-input-wrapper [icon]="lockIcon" [borderColor]="facade.confirmBorderColor()">
+            <input
+              [type]="facade.showPasswords().confirmPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              class="account-security__input"
+              placeholder="........"
+            />
+            <button
+              type="button"
+              class="account-security__password-toggle"
+              (click)="facade.togglePasswordVisibility('confirmPassword')"
+              aria-label="Afficher ou masquer la confirmation du mot de passe"
+            >
+              @if (facade.showPasswords().confirmPassword) {
+                <lucide-icon [img]="eyeOffIcon" [size]="15" />
+              } @else {
+                <lucide-icon [img]="eyeIcon" [size]="15" />
+              }
+            </button>
+          </app-edit-personal-info-input-wrapper>
+
+          @if (facade.passwordMatchState() === 'mismatch') {
+            <p class="account-security__match-text account-security__match-text--error">
+              Les mots de passe ne correspondent pas.
+            </p>
+          }
+
+          @if (facade.passwordMatchState() === 'match' && facade.form.controls.newPassword.value.length > 0) {
+            <p class="account-security__match-text account-security__match-text--success">
+              Les mots de passe correspondent.
+            </p>
+          }
+        </app-edit-personal-info-field>
+
+        @if (facade.passwordError(); as errorMessage) {
+          <div class="account-security__feedback account-security__feedback--error">
+            <lucide-icon [img]="alertCircleIcon" [size]="15" />
+            <p class="account-security__feedback-text">{{ errorMessage }}</p>
+          </div>
+        }
+
+        @if (facade.passwordSuccess()) {
+          <div class="account-security__feedback account-security__feedback--success">
+            <lucide-icon [img]="checkCircleIcon" [size]="15" />
+            <p class="account-security__feedback-text">Mot de passe mis à jour avec succès.</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="account-security__actions">
+      <button
+        type="submit"
+        class="account-security__save-btn"
+        [class.account-security__save-btn--saving]="facade.isSaving()"
+        [disabled]="facade.isSaving()"
+      >
+        @if (facade.isSaving()) {
+          Enregistrement...
+        } @else {
+          Mettre à jour le mot de passe
+        }
+      </button>
+
+      <button type="button" class="account-security__cancel-btn" (click)="facade.resetPasswordSection()">
+        Réinitialiser
+      </button>
+    </div>
+
+    <aside class="account-security__notice" aria-label="Conseils de sécurité">
+      <p>
+        <strong>Conseil :</strong> Utilisez un mot de passe unique avec au moins 10 caractères,
+        chiffres et symboles pour renforcer la protection de votre compte.
+      </p>
+    </aside>
+  </form>
+</div>

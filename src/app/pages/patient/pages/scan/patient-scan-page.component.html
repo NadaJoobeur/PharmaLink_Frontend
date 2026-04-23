@@ -56,7 +56,7 @@
 
             <p class="patient-scan__privacy">
               <lucide-icon [img]="shieldIcon" [size]="14" />
-              Les informations sensibles non n\u00e9cessaires sont masqu\u00e9es
+              Les informations sensibles non nécessaires sont masquées
             </p>
           </div>
         }
@@ -102,7 +102,7 @@
           <div class="patient-scan__processing">
             <div><span></span></div>
             <h3>Analyse en cours...</h3>
-            <p>Extraction des m\u00e9dicaments de votre ordonnance</p>
+            <p>Extraction des médicaments de votre ordonnance</p>
           </div>
         }
 
@@ -111,12 +111,12 @@
             <article class="patient-scan__warning">
               <lucide-icon [img]="warningIcon" [size]="18" />
               <p>
-                V\u00e9rifiez les m\u00e9dicaments d\u00e9tect\u00e9s avant de confirmer.
+                Vérifiez les médicaments détectés avant de confirmer.
                 L'OCR peut contenir des erreurs.
               </p>
             </article>
 
-            <p class="patient-scan__label">M\u00e9dicaments d\u00e9tect\u00e9s</p>
+            <p class="patient-scan__label">Médicaments détectés</p>
             <div class="patient-scan__results">
               @for (result of visibleResults(); track result.id) {
                 <article>
@@ -124,7 +124,7 @@
                   <div>
                     <p>{{ result.name }}</p>
                     @if (result.matched) {
-                      <small>\u2713 Correspondance trouv\u00e9e</small>
+                      <small>✓ Correspondance trouvée</small>
                     }
                   </div>
                   <button type="button" (click)="removeResult(result.id)">
@@ -138,7 +138,7 @@
               <input
                 type="text"
                 [value]="manualAdd()"
-                placeholder="Ajouter un m\u00e9dicament..."
+                placeholder="Ajouter un médicament..."
                 (input)="onManualInput($event)"
                 (keydown.enter)="addManual()"
               />

@@ -89,7 +89,7 @@
     <div class="patient-map__legend">
       <span><i class="patient-map__dot patient-map__dot--you"></i> Vous</span>
       <span><i class="patient-map__dot patient-map__dot--open"></i> Ouverte</span>
-      <span><i class="patient-map__dot patient-map__dot--closed"></i> Ferm\u00e9e</span>
+      <span><i class="patient-map__dot patient-map__dot--closed"></i> Fermée</span>
     </div>
   </div>
 
@@ -101,7 +101,7 @@
             <h4>{{ pharmacy.name }}</h4>
             <span class="patient-map__state" [class.patient-map__state--closed]="!pharmacy.openNow">
               <lucide-icon [img]="clockIcon" [size]="9" />
-              {{ pharmacy.openNow ? 'Ouvert' : 'Ferm\u00e9' }}
+              {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }}
             </span>
           </div>
           <p class="patient-map__detail-meta">
@@ -113,7 +113,7 @@
           </p>
         </div>
 
-        <button type="button" class="patient-map__close" (click)="closeDetail()" aria-label="Fermer les d\u00e9tails de la pharmacie">
+        <button type="button" class="patient-map__close" (click)="closeDetail()" aria-label="Fermer les détails de la pharmacie">
           <lucide-icon [img]="closeIcon" [size]="16" />
         </button>
       </div>
@@ -137,7 +137,7 @@
           <span>{{ pharmacy.hours }}</span>
         </span>
         <button type="button" class="patient-map__cta" (click)="reserve(pharmacy)">
-          R\u00e9server <lucide-icon [img]="chevronRightIcon" [size]="14" />
+          Réserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
         </button>
       </div>
     </article>

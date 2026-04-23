@@ -40,7 +40,11 @@ export class SetupTotpComponent implements OnInit {
           // Génération locale du QR à partir de l'otpauthUrl
           this.qrCodeImageUrl = await QRCode.toDataURL(response.otpauthUrl, {
             width: 220,
-            margin: 1
+            margin: 1,
+            color: {
+              dark: '#0B8C8B',
+              light: '#FFFFFF'
+            }
           });
 
           this.totpSecret = response.totpSecret;
@@ -60,7 +64,7 @@ export class SetupTotpComponent implements OnInit {
   // On garde tempToken pour la vérification TOTP
   onConfirm(): void {
     // Navigate to login, which will show the TOTP form since tempToken is in localStorage
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/auth/login-otp']);
   }
 
   copySecret(): void {

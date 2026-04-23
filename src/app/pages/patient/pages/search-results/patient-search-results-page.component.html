@@ -13,7 +13,7 @@
                   <span>{{ medication.name }}@if (idx < selectedMedicationsView().length - 1) {, }</span>
                 }
               } @else {
-                Tous les m\u00e9dicaments
+                Tous les médicaments
               }
             </p>
           </div>
@@ -71,15 +71,15 @@
         <div class="patient-results__list-head">
           <lucide-icon [img]="listIcon" [size]="14" />
           <p>
-            {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s} trouv\u00e9e@if (filteredPharmacies().length > 1) {s}
+            {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s} trouvée@if (filteredPharmacies().length > 1) {s}
           </p>
         </div>
 
         @if (filteredPharmacies().length === 0) {
           <div class="patient-results__empty">
             <span><lucide-icon [img]="mapPinIcon" [size]="28" /></span>
-            <p>Aucune pharmacie trouv\u00e9e</p>
-            <small>Essayez d'\u00e9largir le rayon de recherche</small>
+            <p>Aucune pharmacie trouvée</p>
+            <small>Essayez d'élargir le rayon de recherche</small>
           </div>
         } @else {
           <div class="patient-results__grid">
@@ -99,7 +99,7 @@
                   </div>
                   <span [class.patient-results__state--open]="pharmacy.openNow">
                     <lucide-icon [img]="clockIcon" [size]="10" />
-                    {{ pharmacy.openNow ? 'Ouvert' : 'Ferm\u00e9' }}
+                    {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }}
                   </span>
                 </div>
 
@@ -122,7 +122,7 @@
                     {{ pharmacy.hours }}
                   </span>
                   <span>
-                    R\u00e9server <lucide-icon [img]="chevronRightIcon" [size]="14" />
+                    Réserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
                   </span>
                 </div>
               </button>

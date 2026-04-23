@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { merge } from 'rxjs';
 
@@ -16,19 +16,220 @@ import {
   SaveState
 } from './edit-personal-info.model';
 
+const TUNISIA_CITY_OPTIONS = [
+  'Ariana',
+  'Akouda',
+  'Agareb',
+  'Ain Draham',
+  'Amdoun',
+  'Bab Bhar',
+  'Bab Souika',
+  'Beja',
+  'Bekalta',
+  'Bembla',
+  'Ben Arous',
+  'Ben Gardane',
+  'Beni Khalled',
+  'Bir Ali Ben Khelifa',
+  'Bir Lahmar',
+  'Bir Mcherga',
+  'Borj El Amri',
+  'Bou Arada',
+  'Bou Hajla',
+  'Bou Mhel El Bassatine',
+  'Bouficha',
+  'Bousalem',
+  'Carthage',
+  'Chebba',
+  'Chebika',
+  'Chihia',
+  'Cite El Khadra',
+  'Degache',
+  'Dehiba',
+  'Dar Chaabane El Fehri',
+  'Douar Hicher',
+  'Douz',
+  'Djerba Ajim',
+  'Djerba Houmt Souk',
+  'Djerba Midoun',
+  'Djebel Jelloud',
+  'El Ain',
+  'El Faouar',
+  'El Fahs',
+  'El Hamma',
+  'El Jem',
+  'El Kabaria',
+  'El Kram',
+  'El Ksour',
+  'El Menzah',
+  'El Mourouj',
+  'El Omrane',
+  'El Omrane Superieur',
+  'Enfidha',
+  'Ettadhamen',
+  'Ettahrir',
+  'Ezzahra',
+  'Ezzouhour',
+  'Fernana',
+  'Feriana',
+  'Fouchana',
+  'Foussana',
+  'Gabes',
+  'Gaafour',
+  'Gafsa',
+  'Ghardimaou',
+  'Ghar El Melh',
+  'Ghomrassen',
+  'Grombalia',
+  'Haffouz',
+  'Hajeb El Ayoun',
+  'Hammam Chott',
+  'Hammam Lif',
+  'Hammam Sousse',
+  'Hammam Zriba',
+  'Hergla',
+  'Jammel',
+  'Jebeniana',
+  'Jedaida',
+  'Jendouba',
+  'Jilma',
+  'Kalaa Kebira',
+  'Kalaa Khasba',
+  'Kalaa Seghira',
+  'Kalaat El Andalous',
+  'Kasserine',
+  'Kairouan',
+  'Kebili',
+  'Kelibia',
+  'Kesra',
+  'Kerkennah',
+  'Kondar',
+  'Korba',
+  'Ksar Hellal',
+  'Ksibet El Mediouni',
+  'Ksour Essef',
+  'La Goulette',
+  'La Marsa',
+  'La Soukra',
+  'Le Bardo',
+  'Le Kef',
+  'Mahdia',
+  'Mahras',
+  'Makthar',
+  'Manouba',
+  'Mareth',
+  'Mateur',
+  'Medenine',
+  'Medjez El Bab',
+  'Medenine',
+  'Megrine',
+  'Mellouleche',
+  'Metlaoui',
+  'Metouia',
+  'Menzel Bourguiba',
+  'Menzel Bouzaiene',
+  'Menzel Habib',
+  'Menzel Jemil',
+  'Menzel Temime',
+  'Mnihla',
+  'Mohamedia',
+  'Moknine',
+  'Monastir',
+  'Mornag',
+  'Msaken',
+  'Nabeul',
+  'Nadhour',
+  'Nefta',
+  'Nefza',
+  'Nebeur',
+  'Oued Ellil',
+  'Oueslatia',
+  'Ouled Chamekh',
+  'Rades',
+  'Raoued',
+  'Redeyef',
+  'Regueb',
+  'Remada',
+  'Ras Jebel',
+  'Rouhia',
+  'Sakiet Eddaier',
+  'Sakiet Ezzit',
+  'Sakiet Sidi Youssef',
+  'Sayada',
+  'Sbikha',
+  'Sbeitla',
+  'Sejnane',
+  'Sened',
+  'Sfax',
+  'Sidi Bou Ali',
+  'Sidi Bou Said',
+  'Sidi Bouzid',
+  'Sidi El Heni',
+  'Sidi Hassine',
+  'Sidi Thabet',
+  'Siliana',
+  'Soliman',
+  'Sousse',
+  'Souk Lahad',
+  'Tabarka',
+  'Tajerouine',
+  'Takelsa',
+  'Tameghza',
+  'Tataouine',
+  'Teboulba',
+  'Tebourba',
+  'Teboursouk',
+  'Testour',
+  'Thala',
+  'Thyna',
+  'Tinja',
+  'Tozeur',
+  'Tunis',
+  'Utique',
+  'Zaghouan',
+  'Zarzis',
+  'Zriba'
+] as const;
+
+function normalizeCity(value: string | null | undefined): string {
+  return (value ?? '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function tunisiaCityValidator(control: AbstractControl<string>): ValidationErrors | null {
+  const normalizedValue = normalizeCity(control.value);
+
+  if (!normalizedValue) {
+    return null;
+  }
+
+  const isKnownTunisiaCity = TUNISIA_CITY_OPTIONS.some(
+    (city) => normalizeCity(city) === normalizedValue
+  );
+
+  return isKnownTunisiaCity ? null : { tunisiaCity: true };
+}
+
 @Injectable({ providedIn: 'root' })
 export class EditPersonalInfoFacade {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly patientFacade = inject(PatientAppFacade);
   private readonly router = inject(Router);
+  private profileSuccessToastTimeoutId: number | null = null;
+  private loadedProfileValidationState: { city: string; postalCode: string } | null = null;
 
   readonly saveState = signal<SaveState>('idle');
   readonly passwordError = signal<string | null>(null);
   readonly passwordSuccess = signal(false);
+  readonly profileSuccessToastVisible = signal(false);
   readonly showPasswords = signal<PasswordVisibilityState>(PASSWORD_VISIBILITY_DEFAULTS);
 
   readonly isSaving = computed(() => this.saveState() === 'saving');
+  readonly tunisiaCityOptions = TUNISIA_CITY_OPTIONS;
 
   readonly form = this.formBuilder.group<EditPersonalInfoFormControls>({
     firstName: this.formBuilder.control('', { validators: [Validators.required] }),
@@ -46,10 +247,10 @@ export class EditPersonalInfoFacade {
       validators: [Validators.required]
     }),
     city: this.formBuilder.control('', {
-      validators: [Validators.required]
+      validators: [Validators.required, this.createCityValidator()]
     }),
     postalCode: this.formBuilder.control('', {
-      validators: [Validators.required]
+      validators: [Validators.required, this.createPostalCodeValidator()]
     }),
     currentPassword: this.formBuilder.control(''),
     newPassword: this.formBuilder.control(''),
@@ -103,6 +304,9 @@ export class EditPersonalInfoFacade {
     this.patientFacade.initialize();
     this.bindPasswordFeedbackReset();
     this.bindProfileToForm();
+    this.destroyRef.onDestroy(() => {
+      this.clearProfileSuccessToastTimeout();
+    });
   }
 
   togglePasswordVisibility(field: PasswordField): void {
@@ -150,7 +354,7 @@ export class EditPersonalInfoFacade {
 
         this.saveState.set('success');
         this.passwordSuccess.set(false);
-        void this.router.navigateByUrl('/patient/profile');
+        this.showProfileSuccessToast();
       });
   }
 
@@ -211,6 +415,7 @@ export class EditPersonalInfoFacade {
   }
 
   resetForm(): void {
+    this.hideProfileSuccessToast();
     const profile = this.patientFacade.profile();
 
     if (profile) {
@@ -272,6 +477,11 @@ export class EditPersonalInfoFacade {
           return;
         }
 
+        this.loadedProfileValidationState = {
+          city: profile.city,
+          postalCode: profile.postalCode
+        };
+
         this.form.patchValue(
           {
             firstName: profile.firstName,
@@ -285,6 +495,9 @@ export class EditPersonalInfoFacade {
           },
           { emitEvent: false }
         );
+
+        this.form.controls.city.updateValueAndValidity({ emitEvent: false });
+        this.form.controls.postalCode.updateValueAndValidity({ emitEvent: false });
       },
       { allowSignalWrites: true }
     );
@@ -339,6 +552,63 @@ export class EditPersonalInfoFacade {
     const { currentPassword, newPassword, confirmPassword } = this.form.getRawValue();
 
     return Boolean(currentPassword || newPassword || confirmPassword);
+  }
+
+  private createCityValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = typeof control.value === 'string' ? control.value : '';
+      const normalizedValue = normalizeCity(value);
+
+      if (!normalizedValue) {
+        return null;
+      }
+
+      const loadedCity = this.loadedProfileValidationState?.city;
+      if (loadedCity && normalizeCity(loadedCity) === normalizedValue) {
+        return null;
+      }
+
+      return tunisiaCityValidator(control as AbstractControl<string>);
+    };
+  }
+
+  private createPostalCodeValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = typeof control.value === 'string' ? control.value.trim() : '';
+
+      if (!value) {
+        return null;
+      }
+
+      const loadedPostalCode = this.loadedProfileValidationState?.postalCode?.trim();
+      if (loadedPostalCode && loadedPostalCode === value) {
+        return null;
+      }
+
+      return /^\d{4}$/.test(value) ? null : { pattern: true };
+    };
+  }
+
+  private showProfileSuccessToast(): void {
+    this.clearProfileSuccessToastTimeout();
+    this.profileSuccessToastVisible.set(true);
+    this.profileSuccessToastTimeoutId = window.setTimeout(() => {
+      this.profileSuccessToastVisible.set(false);
+      this.profileSuccessToastTimeoutId = null;
+      void this.router.navigateByUrl('/patient/profile');
+    }, 3500);
+  }
+
+  private hideProfileSuccessToast(): void {
+    this.clearProfileSuccessToastTimeout();
+    this.profileSuccessToastVisible.set(false);
+  }
+
+  private clearProfileSuccessToastTimeout(): void {
+    if (this.profileSuccessToastTimeoutId !== null) {
+      window.clearTimeout(this.profileSuccessToastTimeoutId);
+      this.profileSuccessToastTimeoutId = null;
+    }
   }
 
   private initialFormValue(): EditPersonalInfoFormValue {

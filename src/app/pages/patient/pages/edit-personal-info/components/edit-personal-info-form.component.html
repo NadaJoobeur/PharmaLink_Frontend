@@ -1,5 +1,11 @@
 
     <div class="edit-personal-info">
+      @if (showProfileSuccessToast) {
+        <div class="edit-personal-info__toast-backdrop" aria-hidden="true"></div>
+        <div class="edit-personal-info__toast" role="status" aria-live="polite">
+          Vos informations ont bien &eacute;t&eacute; enregistr&eacute;es.
+        </div>
+      }
       <header class="edit-personal-info__header">
         <div class="edit-personal-info__header-row">
           <button
@@ -14,7 +20,7 @@
         </div>
       </header>
 
-      <form class="edit-personal-info__content" [formGroup]="form()" (ngSubmit)="saveClicked.emit()">
+      <form class="edit-personal-info__content" [formGroup]="form" (ngSubmit)="saveClicked.emit()">
         <section class="edit-personal-info__section">
           <app-edit-personal-info-section-header
             [icon]="userIcon"
@@ -98,7 +104,7 @@
                   type="text"
                   formControlName="address"
                   class="edit-personal-info__input"
-                  placeholder="Num&eacute;ro et rue"
+                  placeholder="Rue"
                 />
               </app-edit-personal-info-input-wrapper>
             </app-edit-personal-info-field>
@@ -110,20 +116,61 @@
                     type="text"
                     formControlName="postalCode"
                     class="edit-personal-info__input"
-                    placeholder="75000"
+                    inputmode="numeric"
+                    maxlength="4"
+                    placeholder="1000"
                   />
                 </div>
+                @if (form.controls.postalCode.touched && form.controls.postalCode.hasError('pattern')) {
+                  <p class="edit-personal-info__field-error">Le code postal doit contenir exactement 4 chiffres.</p>
+                }
               </app-edit-personal-info-field>
 
               <app-edit-personal-info-field label="Ville">
-                <div class="edit-personal-info__plain-input">
-                  <input
-                    type="text"
-                    formControlName="city"
-                    class="edit-personal-info__input"
-                    placeholder="Paris"
-                  />
+                <div class="edit-personal-info__city-autocomplete">
+                  <div class="edit-personal-info__plain-input edit-personal-info__plain-input--city">
+                    <input
+                      type="text"
+                      formControlName="city"
+                      class="edit-personal-info__input"
+                      placeholder="Tunis"
+                      autocomplete="off"
+                      (input)="onCityInput($event)"
+                      (focus)="openCitySuggestions()"
+                      (blur)="closeCitySuggestions()"
+                    />
+                    <button
+                      type="button"
+                      class="edit-personal-info__city-toggle"
+                      aria-label="Afficher les villes"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="toggleCitySuggestions()"
+                    >
+                      <lucide-icon
+                        [img]="chevronUpIcon"
+                        [size]="18"
+                      />
+                    </button>
+                  </div>
+
+                  @if (showCitySuggestions()) {
+                    <div class="edit-personal-info__city-suggestions" role="listbox" aria-label="Villes tunisiennes">
+                      @for (city of filteredCityOptions(); track city) {
+                        <button
+                          type="button"
+                          class="edit-personal-info__city-option"
+                          (mousedown)="$event.preventDefault()"
+                          (click)="selectCity(city)"
+                        >
+                          {{ city }}
+                        </button>
+                      }
+                    </div>
+                  }
                 </div>
+                @if (form.controls.city.touched && form.controls.city.hasError('tunisiaCity')) {
+                  <p class="edit-personal-info__field-error">Choisissez une ville tunisienne proposee dans la liste.</p>
+                }
               </app-edit-personal-info-field>
             </div>
           </div>
@@ -133,10 +180,10 @@
           <button
             type="submit"
             class="edit-personal-info__save-btn"
-            [class.edit-personal-info__save-btn--saving]="isSaving()"
-            [disabled]="isSaving()"
+            [class.edit-personal-info__save-btn--saving]="isSaving"
+            [disabled]="isSaving"
           >
-            @if (isSaving()) {
+            @if (isSaving) {
               Enregistrement&hellip;
             } @else {
               Enregistrer les modifications

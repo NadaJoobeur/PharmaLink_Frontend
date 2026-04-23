@@ -12,6 +12,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { StockFormValue } from '../../../../../core/pharmacy/stock/models/stock-form.model';
 import {
+  STOCK_DOSAGE_UNIT_OPTIONS,
   STOCK_FORME_OPTIONS,
   StockAlertItem,
   StockLevel
@@ -38,11 +39,13 @@ export class StockFormModalComponent {
   readonly cancelled = output<void>();
 
   readonly formeOptions = STOCK_FORME_OPTIONS;
+  readonly dosageUnitOptions = STOCK_DOSAGE_UNIT_OPTIONS;
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
     dci: ['', [Validators.required]],
     dosage: ['', [Validators.required]],
+    dosageUnit: ['mg', [Validators.required]],
     forme: ['', [Validators.required]],
     laboratoire: ['', [Validators.required]],
     quantity: [0, [Validators.required, Validators.min(0)]],
@@ -89,6 +92,7 @@ export class StockFormModalComponent {
           name: '',
           dci: '',
           dosage: '',
+          dosageUnit: 'mg',
           forme: '',
           laboratoire: '',
           quantity: 0,
@@ -101,7 +105,8 @@ export class StockFormModalComponent {
       this.form.reset({
         name: med.name,
         dci: med.dci,
-        dosage: med.dosage,
+        dosage: med.dosageAmount,
+        dosageUnit: med.dosageUnit,
         forme: med.forme,
         laboratoire: med.laboratoire,
         quantity: med.quantity,
@@ -122,6 +127,7 @@ export class StockFormModalComponent {
       name: this.form.controls.name.getRawValue().trim(),
       dci: this.form.controls.dci.getRawValue().trim(),
       dosage: this.form.controls.dosage.getRawValue().trim(),
+      dosageUnit: this.form.controls.dosageUnit.getRawValue().trim(),
       forme: this.form.controls.forme.getRawValue().trim(),
       laboratoire: this.form.controls.laboratoire.getRawValue().trim(),
       quantity: Number(this.form.controls.quantity.getRawValue()),

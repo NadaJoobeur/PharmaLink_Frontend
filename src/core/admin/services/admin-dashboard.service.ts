@@ -67,31 +67,55 @@ export class AdminDashboardService {
   private buildUrgentPharmacies(pharmacies: ReadonlyArray<Pharmacy>, now: number): ReadonlyArray<DashboardUrgentPharmacy> {
     return pharmacies
       .map((p) => {
-        const daysWaiting = Math.floor((now - new Date(p.createdAt).getTime()) / 86_400_000);
-        return { id: p.id, name: p.name, owner: p.owner, city: p.city, submittedAt: p.createdAt, daysWaiting, urgencyLevel: this.pharmacyUrgency(daysWaiting) };
+        const hoursWaiting = this.diffInHours(now, p.createdAt);
+        const daysWaiting = Math.floor(hoursWaiting / 24);
+        return {
+          id: p.id,
+          name: p.name,
+          owner: p.owner,
+          city: p.city,
+          submittedAt: p.createdAt,
+          hoursWaiting,
+          daysWaiting,
+          waitingAgeLabel: this.formatAge(hoursWaiting),
+          urgencyLevel: this.pharmacyUrgency(hoursWaiting)
+        };
       })
-      .sort((a, b) => b.daysWaiting - a.daysWaiting);
+      .sort((a, b) => b.hoursWaiting - a.hoursWaiting);
   }
 
   private buildBlockedReservations(reservations: ReadonlyArray<AdminReservationRecord>, now: number): ReadonlyArray<DashboardBlockedReservation> {
     return reservations
-      .map((r) => ({
-        id: r.id,
-        patientName: r.patientName,
-        pharmacyName: r.pharmacyName,
-        pharmacyCity: r.pharmacyCity,
-        medicationNames: r.medications.map((m) => m.name),
-        hasOrdonnance: r.hasOrdonnance,
-        hoursWaiting: Math.floor((now - new Date(r.createdAt).getTime()) / 3_600_000)
-      }))
+      .map((r) => {
+        const hoursWaiting = this.diffInHours(now, r.createdAt);
+        return {
+          id: r.id,
+          patientName: r.patientName,
+          pharmacyName: r.pharmacyName,
+          pharmacyCity: r.pharmacyCity,
+          medicationNames: r.medications.map((m) => m.name),
+          hasOrdonnance: r.hasOrdonnance,
+          hoursWaiting,
+          waitingAgeLabel: this.formatAge(hoursWaiting)
+        };
+      })
       .sort((a, b) => b.hoursWaiting - a.hoursWaiting);
   }
 
   private buildUrgentReclamations(reclamations: ReadonlyArray<AdminReclamation>, now: number): ReadonlyArray<DashboardUrgentReclamation> {
     return reclamations
       .map((r) => {
-        const hoursOpen = Math.floor((now - new Date(r.createdAt).getTime()) / 3_600_000);
-        return { id: r.id, senderName: r.senderName, claimType: r.claimType, sourceRole: r.sourceRole, status: r.status, hoursOpen, urgencyLevel: this.reclamationUrgency(hoursOpen) };
+        const hoursOpen = this.diffInHours(now, r.createdAt);
+        return {
+          id: r.id,
+          senderName: r.senderName,
+          claimType: r.claimType,
+          sourceRole: r.sourceRole,
+          status: r.status,
+          hoursOpen,
+          openAgeLabel: this.formatAge(hoursOpen),
+          urgencyLevel: this.reclamationUrgency(hoursOpen)
+        };
       })
       .sort((a, b) => b.hoursOpen - a.hoursOpen);
   }
@@ -114,15 +138,15 @@ export class AdminDashboardService {
 
     const overduePharmacies = pharmacies.filter((p) => p.urgencyLevel === 'high');
     if (overduePharmacies.length > 0) {
-      alerts.push({ type: 'overdue_pharmacies', count: overduePharmacies.length, maxAgeLabel: `${overduePharmacies[0].daysWaiting}j`, routerLink: '/admin/pharmacies' });
+      alerts.push({ type: 'overdue_pharmacies', count: overduePharmacies.length, maxAgeLabel: overduePharmacies[0].waitingAgeLabel, routerLink: '/admin/pharmacies' });
     }
 
     return alerts;
   }
 
-  private pharmacyUrgency(days: number): Exclude<DashboardUrgencyLevel, 'critical'> {
-    if (days >= 7) return 'high';
-    if (days >= 3) return 'medium';
+  private pharmacyUrgency(hours: number): Exclude<DashboardUrgencyLevel, 'critical'> {
+    if (hours >= 48) return 'high';
+    if (hours >= 24) return 'medium';
     return 'low';
   }
 
@@ -135,6 +159,10 @@ export class AdminDashboardService {
 
   private formatAge(hours: number): string {
     return hours >= 24 ? `${Math.floor(hours / 24)}j` : `${hours}h`;
+  }
+
+  private diffInHours(now: number, isoDate: string): number {
+    return Math.max(0, Math.floor((now - new Date(isoDate).getTime()) / 3_600_000));
   }
 
   private emptyDashboard(): DashboardData {

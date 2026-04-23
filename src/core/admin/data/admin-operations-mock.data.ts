@@ -3,6 +3,8 @@ import { AdminMedicationPharmacyOption } from '../models/medication-management.m
 import { AdminReclamation } from '../models/reclamation-management.model';
 import { AdminReservationRecord } from '../models/reservation-management.model';
 
+const isoHoursAgo = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString();
+
 export const ADMIN_PHARMACY_OPTIONS: ReadonlyArray<AdminMedicationPharmacyOption> = [
   { id: 'ph-1', name: 'Pharmacie Centrale', city: 'Tunis'    },
   { id: 'ph-2', name: 'Pharmacie Palmier',  city: 'Sfax'     },
@@ -49,7 +51,7 @@ export const ADMIN_RESERVATION_DATA: ReadonlyArray<AdminReservationRecord> = [
     patientName: 'Meriem Dabbous', patientPhone: '+216 21 009 115', patientEmail: 'meriem.dabbous@email.com',
     medications: [{ medicationId: 'med-8', name: 'Smecta', dosage: '3g', quantity: 3 }],
     status: ReservationStatus.EnAttente, hasOrdonnance: true, notes: null,
-    createdAt: '2026-04-05T11:18:00.000Z', updatedAt: '2026-04-05T11:18:00.000Z',
+    createdAt: isoHoursAgo(19), updatedAt: isoHoursAgo(19),
     confirmedAt: null, expiresAt: null, refusalReason: null
   },
   {
@@ -89,7 +91,7 @@ export const ADMIN_RESERVATION_DATA: ReadonlyArray<AdminReservationRecord> = [
     patientName: 'Ines Jouini', patientPhone: '+216 28 551 003', patientEmail: 'ines.jouini@email.com',
     medications: [{ medicationId: 'med-6', name: 'Clexane', dosage: '40mg', quantity: 1 }],
     status: ReservationStatus.EnAttente, hasOrdonnance: true, notes: null,
-    createdAt: '2026-04-12T12:01:00.000Z', updatedAt: '2026-04-12T12:01:00.000Z',
+    createdAt: isoHoursAgo(7), updatedAt: isoHoursAgo(7),
     confirmedAt: null, expiresAt: null, refusalReason: null
   },
   // Deux nouvelles réservations bloquées
@@ -102,7 +104,7 @@ export const ADMIN_RESERVATION_DATA: ReadonlyArray<AdminReservationRecord> = [
       { medicationId: 'med-11', name: 'Ibuprofène',  dosage: '200mg', quantity: 1 }
     ],
     status: ReservationStatus.EnAttente, hasOrdonnance: true, notes: null,
-    createdAt: '2026-04-10T09:30:00.000Z', updatedAt: '2026-04-10T09:30:00.000Z',
+    createdAt: isoHoursAgo(29), updatedAt: isoHoursAgo(29),
     confirmedAt: null, expiresAt: null, refusalReason: null
   },
   {
@@ -114,7 +116,7 @@ export const ADMIN_RESERVATION_DATA: ReadonlyArray<AdminReservationRecord> = [
       { medicationId: 'med-12', name: 'Ibuprofène',  dosage: '400mg',  quantity: 1 }
     ],
     status: ReservationStatus.EnAttente, hasOrdonnance: false, notes: null,
-    createdAt: '2026-04-15T14:20:00.000Z', updatedAt: '2026-04-15T14:20:00.000Z',
+    createdAt: isoHoursAgo(4), updatedAt: isoHoursAgo(4),
     confirmedAt: null, expiresAt: null, refusalReason: null
   }
 ];
@@ -124,22 +126,22 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
     id: 'rec-201', sourceRole: 'patient', senderName: 'Hajer Ben Salem', senderEmail: 'hajer.bensalem@email.com',
     claimType: 'Réservation non mise à jour',
     message: 'La réservation est marquée comme livrée mais je ne l\'ai pas reçue en pharmacie.',
-    pharmacyName: 'Pharmacie Centrale', createdAt: '2026-04-05T09:12:00.000Z',
+    pharmacyName: 'Pharmacie Centrale', createdAt: isoHoursAgo(8),
     status: 'nouvelle', response: null, respondedAt: null
   },
   {
     id: 'rec-202', sourceRole: 'pharmacien', senderName: 'Mina Chaabane', senderEmail: 'mina.chaabane@mail.com',
     claimType: 'Incohérence de stock synchronisé',
     message: 'Le stock affiche une différence avec notre inventaire réel pour plusieurs références.',
-    pharmacyName: 'Pharmacie Atlas', createdAt: '2026-04-04T16:40:00.000Z',
+    pharmacyName: 'Pharmacie Atlas', createdAt: isoHoursAgo(18),
     status: 'en_cours', response: 'Demande bien reçue. Une vérification technique est en cours.',
-    respondedAt: '2026-04-04T17:10:00.000Z'
+    respondedAt: isoHoursAgo(17.5)
   },
   {
     id: 'rec-203', sourceRole: 'assistant', senderName: 'Salma Khelifi', senderEmail: 'salma.khelifi@mail.com',
     claimType: 'Accès assistant bloqué',
     message: 'Le module réservations reste bloqué après la connexion depuis le poste assistant.',
-    pharmacyName: 'Pharmacie Palmier', createdAt: '2026-04-03T08:25:00.000Z',
+    pharmacyName: 'Pharmacie Palmier', createdAt: isoHoursAgo(31),
     status: 'nouvelle', response: null, respondedAt: null
   },
   {
@@ -153,9 +155,9 @@ export const ADMIN_RECLAMATION_DATA: ReadonlyArray<AdminReclamation> = [
   {
     id: 'rec-205', sourceRole: 'pharmacien', senderName: 'Nabil Jlassi', senderEmail: 'nabil.jlassi@mail.com',
     claimType: 'Accès assistant bloqué',
-    message: 'Le compte de mon assistant est en attente depuis plus de 48h.',
-    pharmacyName: 'Pharmacie Medina', createdAt: '2026-04-05T07:55:00.000Z',
+    message: 'Le compte de mon assistant est en attente depuis hier et doit etre traite rapidement.',
+    pharmacyName: 'Pharmacie Medina', createdAt: isoHoursAgo(42),
     status: 'en_cours', response: 'Le dossier est passé en priorité haute.',
-    respondedAt: '2026-04-05T08:20:00.000Z'
+    respondedAt: isoHoursAgo(41.5)
   }
 ];

@@ -22,6 +22,8 @@ export const STOCK_FORME_OPTIONS = [
   'Suppositoire',
 ] as const;
 
+export const STOCK_DOSAGE_UNIT_OPTIONS = ['mg', 'ug', 'g', 'ml', 'UI', '%', 'mg/ml'] as const;
+
 export interface StockResponseDto {
   stockId: number;
   pharmacieId: number;
@@ -29,6 +31,7 @@ export interface StockResponseDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendFormeGalenique;
   laboratoire: string;
   quantite: number;
@@ -41,6 +44,7 @@ export interface StockCreateRequestDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendFormeGalenique;
   laboratoire: string;
   quantite: number;
@@ -52,6 +56,7 @@ export interface StockUpdateRequestDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendFormeGalenique;
   laboratoire: string;
   quantite: number;
@@ -67,6 +72,8 @@ export interface StockAlertItem {
   readonly price: number;
   readonly name: string;
   readonly dosage: string;
+  readonly dosageAmount: string;
+  readonly dosageUnit: string;
   readonly dci: string;
   readonly laboratoire: string;
   readonly quantity: number;

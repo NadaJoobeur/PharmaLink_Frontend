@@ -22,7 +22,7 @@
           <div class="op-card__row-main">
             <span class="op-card__urgency-dot op-card__urgency-dot--{{ rec.urgencyLevel }}" aria-hidden="true"></span>
             <span class="op-card__name">{{ rec.senderName }}</span>
-            <span class="op-card__age op-card__age--reclamation">{{ rec.hoursOpen }}h</span>
+            <span class="op-card__age op-card__age--reclamation">{{ rec.openAgeLabel }}</span>
           </div>
           <p class="op-card__sub">
             {{ rec.claimType }}

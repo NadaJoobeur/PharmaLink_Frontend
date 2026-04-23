@@ -16,7 +16,7 @@
       @for (res of reservations(); track res.id) {
         <div class="op-card__row">
           <div class="op-card__row-main">
-            <span class="op-card__age op-card__age--blocked">{{ res.hoursWaiting }}h</span>
+            <span class="op-card__age op-card__age--blocked">{{ res.waitingAgeLabel }}</span>
             <span class="op-card__name">{{ res.patientName }}</span>
             @if (res.hasOrdonnance) {
               <span class="op-card__tag op-card__tag--ord">Ord.</span>

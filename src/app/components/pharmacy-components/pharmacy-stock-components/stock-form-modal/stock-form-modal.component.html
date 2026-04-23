@@ -39,7 +39,18 @@
             <label class="form-modal__label" for="dosage">Dosage</label>
             <input id="dosage" type="text" class="form-modal__input"
                    [class.is-invalid]="isInvalid('dosage')"
-                   formControlName="dosage" placeholder="500 mg"/>
+                   formControlName="dosage" placeholder="500"/>
+          </div>
+
+          <div class="form-modal__field">
+            <label class="form-modal__label" for="dosageUnit">Unite dosage</label>
+            <select id="dosageUnit" class="form-modal__input"
+                    [class.is-invalid]="isInvalid('dosageUnit')"
+                    formControlName="dosageUnit">
+              @for (option of dosageUnitOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
           </div>
 
           <div class="form-modal__field">

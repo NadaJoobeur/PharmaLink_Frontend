@@ -3,6 +3,8 @@ import { Pharmacy } from '../models/pharmacy.model';
 import { SystemRule } from '../models/system-rule.model';
 import { AppUser } from '../models/user.model';
 
+const isoHoursAgo = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString();
+
 export const PHARMACY_DATA: Pharmacy[] = [
   {
     id: 'ph-1',
@@ -31,7 +33,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '77 Avenue Hedi Chaker',
     openingHours: '09:00 - 20:00',
     documentsCount: 1,
-    createdAt: '2026-04-01',
+    createdAt: isoHoursAgo(42),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,
@@ -82,7 +84,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '8 Rue Farhat Hached',
     openingHours: '08:00 - 20:00',
     documentsCount: 2,
-    createdAt: '2026-04-05',
+    createdAt: isoHoursAgo(29),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,
@@ -99,7 +101,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '22 Avenue Bourguiba',
     openingHours: '08:00 - 21:00',
     documentsCount: 1,
-    createdAt: '2026-04-10',
+    createdAt: isoHoursAgo(18),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,
@@ -116,7 +118,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '3 Rue Hannibal',
     openingHours: '09:00 - 22:00',
     documentsCount: 2,
-    createdAt: '2026-03-28',
+    createdAt: isoHoursAgo(11),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,
@@ -133,7 +135,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '17 Avenue 7 Novembre',
     openingHours: '08:30 - 20:30',
     documentsCount: 1,
-    createdAt: '2026-04-14',
+    createdAt: isoHoursAgo(5),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,
@@ -150,7 +152,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     address: '6 Rue Okba Ibn Nafaa',
     openingHours: '08:00 - 20:00',
     documentsCount: 2,
-    createdAt: '2026-04-18',
+    createdAt: isoHoursAgo(23),
     updatedAt: null,
     activationLinkSentAt: null,
     invitationExpiree: false,

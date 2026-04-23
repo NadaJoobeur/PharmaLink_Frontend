@@ -3,6 +3,7 @@ export interface StockFormValue {
   name: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: string;
   laboratoire: string;
   quantity: number;

@@ -15,7 +15,9 @@ export interface DashboardUrgentPharmacy {
   readonly owner: string;
   readonly city: string;
   readonly submittedAt: string;
+  readonly hoursWaiting: number;
   readonly daysWaiting: number;
+  readonly waitingAgeLabel: string;
   readonly urgencyLevel: Exclude<DashboardUrgencyLevel, 'critical'>;
 }
 
@@ -27,6 +29,7 @@ export interface DashboardBlockedReservation {
   readonly medicationNames: ReadonlyArray<string>;
   readonly hasOrdonnance: boolean;
   readonly hoursWaiting: number;
+  readonly waitingAgeLabel: string;
 }
 
 export interface DashboardUrgentReclamation {
@@ -36,6 +39,7 @@ export interface DashboardUrgentReclamation {
   readonly sourceRole: ReclamationSourceRole;
   readonly status: ReclamationStatus;
   readonly hoursOpen: number;
+  readonly openAgeLabel: string;
   readonly urgencyLevel: DashboardUrgencyLevel;
 }
 

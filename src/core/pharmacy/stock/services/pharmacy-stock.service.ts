@@ -7,6 +7,7 @@ import { AuthStorageService } from '../../../auth/services/auth-storage.service'
 import { StockFormValue } from '../models/stock-form.model';
 import {
   BackendFormeGalenique,
+  STOCK_DOSAGE_UNIT_OPTIONS,
   StockAlertItem,
   StockCreateRequestDto,
   StockLevel,
@@ -116,6 +117,7 @@ export class PharmacyStockService {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -130,6 +132,7 @@ export class PharmacyStockService {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -146,7 +149,9 @@ export class PharmacyStockService {
       pharmacieId: String(response.pharmacieId),
       name: response.nomCommercial,
       dci: response.dci,
-      dosage: response.dosage,
+      dosage: this.formatDosage(response.dosage, response.dosageUnit),
+      dosageAmount: response.dosage,
+      dosageUnit: response.dosageUnit,
       forme: this.toFrontendForme(response.forme),
       laboratoire: response.laboratoire,
       quantity: response.quantite,
@@ -168,6 +173,21 @@ export class PharmacyStockService {
     }
 
     return 'disponible';
+  }
+
+  // Normalise l unite de dosage envoyee au backend.
+  private normalizeDosageUnit(value: string): string {
+    const normalized = value.trim();
+
+    if (!normalized) {
+      throw new Error('L unite de dosage est obligatoire.');
+    }
+
+    if (!STOCK_DOSAGE_UNIT_OPTIONS.includes(normalized as (typeof STOCK_DOSAGE_UNIT_OPTIONS)[number])) {
+      throw new Error('L unite de dosage saisie est invalide.');
+    }
+
+    return normalized;
   }
 
   // Retourne l identifiant de la pharmacie connectee.
@@ -217,6 +237,26 @@ export class PharmacyStockService {
     };
 
     return mapping[value];
+  }
+
+  // Construit le dosage lisible a partir de la valeur et de l unite.
+  private formatDosage(amount: string, unit: string): string {
+    const normalizedAmount = amount?.trim() ?? '';
+    const normalizedUnit = unit?.trim() ?? '';
+
+    if (!normalizedAmount && !normalizedUnit) {
+      return '';
+    }
+
+    if (!normalizedAmount) {
+      return normalizedUnit;
+    }
+
+    if (!normalizedUnit) {
+      return normalizedAmount;
+    }
+
+    return `${normalizedAmount} ${normalizedUnit}`;
   }
 
   // Normalise une valeur texte pour les comparaisons internes.

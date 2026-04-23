@@ -83,11 +83,15 @@ export class PatientDataService {
       return true;
     }
 
-    const needle = `${amount.trim()}${unit}`.toLowerCase();
-    return medicationDosage.toLowerCase().includes(needle);
+    const needle = this.normalizeDosageUnit(`${amount.trim()}${unit}`);
+    return this.normalizeDosageUnit(medicationDosage).includes(needle);
   }
 
   private normalize(value: string): string {
     return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  private normalizeDosageUnit(value: string): string {
+    return value.toLowerCase().replaceAll('µg', 'ug');
   }
 }

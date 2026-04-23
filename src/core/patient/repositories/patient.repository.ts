@@ -239,7 +239,7 @@ export class PatientRepository {
     }
 
     if (query?.dosageUnit?.trim()) {
-      params = params.set('dosageUnit', query.dosageUnit.trim());
+      params = params.set('dosageUnit', this.normalizeDosageUnitForApi(query.dosageUnit));
     }
 
     return this.http
@@ -658,6 +658,17 @@ export class PatientRepository {
     }
 
     return `${normalizedAmount}${normalizedUnit}`;
+  }
+
+  // Normalise l unite de dosage envoyee au backend patient.
+  private normalizeDosageUnitForApi(value: string): string {
+    const normalized = value.trim();
+
+    if (normalized === 'µg') {
+      return 'ug';
+    }
+
+    return normalized;
   }
 
   private unwrapArray<T>(payload: T[] | ApiArrayWrapper<T>): T[] {

@@ -44,12 +44,7 @@
 
       <div class="admin-user-assistant-create-form__grid">
         <label class="admin-user-assistant-create-form__field">
-          <span class="admin-user-assistant-create-form__field-label">
-            <span>Prenom</span>
-            @if (isControlValid('prenom')) {
-              <small>OK</small>
-            }
-          </span>
+          <span class="admin-user-assistant-create-form__field-label">Prenom</span>
           <input type="text" formControlName="prenom" autocomplete="off" />
           @if (hasControlError('prenom')) {
             <small class="admin-user-assistant-create-form__error">
@@ -59,12 +54,7 @@
         </label>
 
         <label class="admin-user-assistant-create-form__field">
-          <span class="admin-user-assistant-create-form__field-label">
-            <span>Nom</span>
-            @if (isControlValid('nom')) {
-              <small>OK</small>
-            }
-          </span>
+          <span class="admin-user-assistant-create-form__field-label">Nom</span>
           <input type="text" formControlName="nom" autocomplete="off" />
           @if (hasControlError('nom')) {
             <small class="admin-user-assistant-create-form__error">
@@ -74,12 +64,7 @@
         </label>
 
         <label class="admin-user-assistant-create-form__field">
-          <span class="admin-user-assistant-create-form__field-label">
-            <span>Email</span>
-            @if (isControlValid('email')) {
-              <small>OK</small>
-            }
-          </span>
+          <span class="admin-user-assistant-create-form__field-label">Email</span>
           <input
             type="email"
             formControlName="email"
@@ -97,12 +82,7 @@
         </label>
 
         <label class="admin-user-assistant-create-form__field">
-          <span class="admin-user-assistant-create-form__field-label">
-            <span>Telephone</span>
-            @if (isControlValid('telephone')) {
-              <small>OK</small>
-            }
-          </span>
+          <span class="admin-user-assistant-create-form__field-label">Telephone</span>
           <input type="text" formControlName="telephone" autocomplete="off" />
           @if (hasControlError('telephone')) {
             <small class="admin-user-assistant-create-form__error">
@@ -123,10 +103,12 @@
 
       <div class="admin-user-assistant-create-form__permissions">
         @for (option of permissionOptions; track option.value) {
-          <label class="admin-user-assistant-create-form__permission-card">
+          <label class="admin-user-assistant-create-form__permission-item">
             <input type="checkbox" [formControlName]="option.controlName" />
-            <strong>{{ option.label }}</strong>
-            <small>{{ option.description }}</small>
+            <span class="admin-user-assistant-create-form__permission-body">
+              <strong>{{ option.label }}</strong>
+              <small>{{ option.description }}</small>
+            </span>
           </label>
         }
       </div>

@@ -1,35 +1,25 @@
 <section class="admin-user-access-mode-fields">
-  <div class="admin-user-access-mode-fields__mode-grid">
+  <div class="admin-user-access-mode-fields__mode-toggle" role="group" aria-label="Mode d acces initial">
     <button
       type="button"
-      class="admin-user-access-mode-fields__mode-card"
-      [class.admin-user-access-mode-fields__mode-card--selected]="isSelected('GENERATED')"
+      class="admin-user-access-mode-fields__mode-btn"
+      [class.admin-user-access-mode-fields__mode-btn--selected]="isSelected('GENERATED')"
       (click)="selectMode('GENERATED')"
+      [attr.aria-pressed]="isSelected('GENERATED')"
     >
-      <span class="admin-user-access-mode-fields__mode-icon">A</span>
-
-      <div>
-        <h4 class="admin-user-access-mode-fields__mode-title">Generer automatiquement</h4>
-        <p class="admin-user-access-mode-fields__mode-description">
-          Un mot de passe securise sera envoye par email.
-        </p>
-      </div>
+      <span class="admin-user-access-mode-fields__mode-dot"></span>
+      Generer automatiquement
     </button>
 
     <button
       type="button"
-      class="admin-user-access-mode-fields__mode-card"
-      [class.admin-user-access-mode-fields__mode-card--selected]="isSelected('MANUAL')"
+      class="admin-user-access-mode-fields__mode-btn"
+      [class.admin-user-access-mode-fields__mode-btn--selected]="isSelected('MANUAL')"
       (click)="selectMode('MANUAL')"
+      [attr.aria-pressed]="isSelected('MANUAL')"
     >
-      <span class="admin-user-access-mode-fields__mode-icon">M</span>
-
-      <div>
-        <h4 class="admin-user-access-mode-fields__mode-title">Definir manuellement</h4>
-        <p class="admin-user-access-mode-fields__mode-description">
-          Saisir un mot de passe conforme avant l envoi.
-        </p>
-      </div>
+      <span class="admin-user-access-mode-fields__mode-dot"></span>
+      Definir manuellement
     </button>
   </div>
 

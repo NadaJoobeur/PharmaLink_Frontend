@@ -4,18 +4,20 @@
 
 .admin-user-basic-account-create-form {
   display: grid;
-  gap: 1.25rem;
-  padding: 1.5rem;
+  gap: 1rem;
+  padding: 1.25rem;
 }
 
 .admin-user-basic-account-create-form__head {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .admin-user-basic-account-create-form__head h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 700;
   color: #111827;
 }
@@ -23,54 +25,55 @@
 .admin-user-basic-account-create-form__head p {
   margin: 0;
   color: #6b7280;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .admin-user-basic-account-create-form__body {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .admin-user-basic-account-create-form__section {
   display: grid;
-  gap: 1rem;
-  padding: 1.2rem;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  background: #ffffff;
+  border-radius: 8px;
+  background: #fafafa;
 }
 
 .admin-user-basic-account-create-form__section-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid #f3f4f6;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .admin-user-basic-account-create-form__section-header h3 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #111827;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .admin-user-basic-account-create-form__section-header p {
-  margin: 0.25rem 0 0;
-  color: #6b7280;
-  font-size: 0.84rem;
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.75rem;
 }
 
 .admin-user-basic-account-create-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.625rem;
 }
 
 .admin-user-basic-account-create-form__field {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.3rem;
 }
 
 .admin-user-basic-account-create-form__field--full {
@@ -78,62 +81,54 @@
 }
 
 .admin-user-basic-account-create-form__field-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: #111827;
-  font-size: 0.88rem;
+  color: #374151;
+  font-size: 0.76rem;
   font-weight: 600;
-}
-
-.admin-user-basic-account-create-form__field-label small {
-  color: #10b981;
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 .admin-user-basic-account-create-form__field input {
   width: 100%;
-  min-height: 46px;
-  padding: 0.8rem 0.9rem;
+  height: 36px;
+  padding: 0 0.75rem;
   border: 1px solid #d1d5db;
-  border-radius: 10px;
+  border-radius: 7px;
   background: #ffffff;
   color: #111827;
   font: inherit;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .admin-user-basic-account-create-form__field input:focus {
   outline: none;
   border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
 }
 
 .admin-user-basic-account-create-form__error {
   color: #ef4444;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
 }
 
 .admin-user-basic-account-create-form__footer {
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
-  background: transparent;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
 }
 
 .admin-user-basic-account-create-form__secondary-action,
 .admin-user-basic-account-create-form__primary-action {
-  min-height: 44px;
+  height: 36px;
   padding: 0 1rem;
-  border-radius: 8px;
+  border-radius: 7px;
   font: inherit;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 200ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .admin-user-basic-account-create-form__secondary-action {
@@ -144,6 +139,7 @@
 
 .admin-user-basic-account-create-form__secondary-action:hover {
   border-color: #9ca3af;
+  background: #f9fafb;
 }
 
 .admin-user-basic-account-create-form__primary-action {
@@ -153,8 +149,9 @@
 }
 
 .admin-user-basic-account-create-form__primary-action:hover {
-  background: #0f766e;
-  border-color: #0f766e;
+  background: #0ea89e;
+  border-color: #0ea89e;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.28);
 }
 
 .admin-user-basic-account-create-form__primary-action:disabled {
@@ -166,7 +163,7 @@
 
 @media (max-width: 900px) {
   .admin-user-basic-account-create-form {
-    padding: 1rem;
+    padding: 0.875rem;
   }
 
   .admin-user-basic-account-create-form__grid {
@@ -180,5 +177,6 @@
   .admin-user-basic-account-create-form__secondary-action,
   .admin-user-basic-account-create-form__primary-action {
     width: 100%;
+    justify-content: center;
   }
 }

@@ -29,10 +29,12 @@ export class AdminUserDetailSectionsComponent {
   readonly statusBadgeStyles = ADMIN_USER_STATUS_BADGE_STYLES;
 
   private readonly permissionLabels: Record<AdminAssistantPermission, string> = {
-    RESERVATIONS: 'Reservations',
-    STOCK: 'Stock',
-    NOTIFICATIONS: 'Notifications'
-  };
+  RESERVATIONS: 'Reservations',
+  STOCK: 'Stock',
+  NOTIFICATIONS: 'Notifications',
+  RECLAMATIONS: 'Reclamations'
+};
+
 
   getRoleLabel(role: AdminUserDetail['role']): string {
     return ADMIN_USER_ROLE_LABELS[role];

@@ -1,7 +1,8 @@
 export type AssistantBackendPermission =
   | 'RESERVATIONS'
   | 'STOCK'
-  | 'NOTIFICATIONS';
+  | 'NOTIFICATIONS'
+  | 'RECLAMATIONS';
 
 export interface AssistantCreateRequest {
   nom: string;

@@ -34,6 +34,7 @@ function permissionsRequiredValidator(
     'permissionReservations',
     'permissionStock',
     'permissionNotifications',
+    'permissionReclamations',
   ].some((controlName) => group.get(controlName)?.value === true);
 
   return hasPermission ? null : { permissionsRequired: true };
@@ -66,34 +67,42 @@ export class AdminUserAssistantCreateFormComponent {
   readonly cancel = output<void>();
   readonly submitCreate = output<AdminCreateAssistantPayload>();
 
-  readonly permissionOptions: ReadonlyArray<{
-    value: AdminAssistantPermission;
-    label: string;
-    description: string;
-    controlName:
-      | 'permissionReservations'
-      | 'permissionStock'
-      | 'permissionNotifications';
-  }> = [
-    {
-      value: 'RESERVATIONS',
-      label: 'Reservations',
-      description: 'Gestion des reservations.',
-      controlName: 'permissionReservations',
-    },
-    {
-      value: 'STOCK',
-      label: 'Stock',
-      description: 'Suivi et mouvements de stock.',
-      controlName: 'permissionStock',
-    },
-    {
-      value: 'NOTIFICATIONS',
-      label: 'Notifications',
-      description: 'Alertes et notifications.',
-      controlName: 'permissionNotifications',
-    },
-  ];
+ readonly permissionOptions: ReadonlyArray<{
+  value: AdminAssistantPermission;
+  label: string;
+  description: string;
+  controlName:
+    | 'permissionReservations'
+    | 'permissionStock'
+    | 'permissionNotifications'
+    | 'permissionReclamations';
+}> = [
+  {
+    value: 'RESERVATIONS',
+    label: 'Reservations',
+    description: 'Gestion des reservations.',
+    controlName: 'permissionReservations',
+  },
+  {
+    value: 'STOCK',
+    label: 'Stock',
+    description: 'Suivi et mouvements de stock.',
+    controlName: 'permissionStock',
+  },
+  {
+    value: 'NOTIFICATIONS',
+    label: 'Notifications',
+    description: 'Alertes et notifications.',
+    controlName: 'permissionNotifications',
+  },
+  {
+    value: 'RECLAMATIONS',
+    label: 'Reclamations',
+    description: 'Soumission et suivi des reclamations.',
+    controlName: 'permissionReclamations',
+  },
+];
+
 
   readonly form = this.fb.group(
     {
@@ -128,6 +137,7 @@ export class AdminUserAssistantCreateFormComponent {
       permissionReservations: this.fb.control(false, { nonNullable: true }),
       permissionStock: this.fb.control(false, { nonNullable: true }),
       permissionNotifications: this.fb.control(false, { nonNullable: true }),
+      permissionReclamations: this.fb.control(false, { nonNullable: true }),
     },
     {
       validators: [permissionsRequiredValidator],
@@ -202,24 +212,30 @@ export class AdminUserAssistantCreateFormComponent {
   }
 
   private resolvePermissions(raw: {
-    permissionReservations: boolean;
-    permissionStock: boolean;
-    permissionNotifications: boolean;
-  }): ReadonlyArray<AdminAssistantPermission> {
-    const permissions: AdminAssistantPermission[] = [];
+  permissionReservations: boolean;
+  permissionStock: boolean;
+  permissionNotifications: boolean;
+  permissionReclamations: boolean;
+}): ReadonlyArray<AdminAssistantPermission> {
+  const permissions: AdminAssistantPermission[] = [];
 
-    if (raw.permissionReservations) {
-      permissions.push('RESERVATIONS');
-    }
-
-    if (raw.permissionStock) {
-      permissions.push('STOCK');
-    }
-
-    if (raw.permissionNotifications) {
-      permissions.push('NOTIFICATIONS');
-    }
-
-    return permissions;
+  if (raw.permissionReservations) {
+    permissions.push('RESERVATIONS');
   }
+
+  if (raw.permissionStock) {
+    permissions.push('STOCK');
+  }
+
+  if (raw.permissionNotifications) {
+    permissions.push('NOTIFICATIONS');
+  }
+
+  if (raw.permissionReclamations) {
+    permissions.push('RECLAMATIONS');
+  }
+
+  return permissions;
+}
+
 }

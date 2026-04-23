@@ -65,15 +65,17 @@ export class AssistantService {
 
   // Convertit une permission UI vers la valeur attendue par le backend.
   private toBackendPermission(permission: Permission): AssistantBackendPermission {
-    switch (permission) {
-      case 'reservations':
-        return 'RESERVATIONS';
-      case 'stock':
-        return 'STOCK';
-      case 'notifications':
-        return 'NOTIFICATIONS';
-    }
+  switch (permission) {
+    case 'reservations':
+      return 'RESERVATIONS';
+    case 'stock':
+      return 'STOCK';
+    case 'notifications':
+      return 'NOTIFICATIONS';
+    case 'reclamations':
+      return 'RECLAMATIONS';
   }
+}
 
   // Convertit une permission backend vers la valeur utilisée dans le frontend.
   private toFrontendPermission(permission: AssistantBackendPermission): Permission {
@@ -84,6 +86,8 @@ export class AssistantService {
         return 'stock';
       case 'NOTIFICATIONS':
         return 'notifications';
+      case 'RECLAMATIONS':
+        return 'reclamations';
     }
   }
 }

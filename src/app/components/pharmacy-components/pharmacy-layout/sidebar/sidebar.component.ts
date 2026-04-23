@@ -135,7 +135,9 @@ export class SidebarComponent {
       if (item.route === '/pharmacy/notifications') {
         return this.hasPermission(user.permissions, 'NOTIFICATIONS');
       }
-
+      if (item.route === '/pharmacy/reclamations') {
+        return this.hasPermission(user.permissions, 'RECLAMATIONS');
+      }
       return false;
     });
   });

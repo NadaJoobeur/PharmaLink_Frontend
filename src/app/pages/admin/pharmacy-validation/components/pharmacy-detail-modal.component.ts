@@ -17,6 +17,9 @@ import {
   X
 } from 'lucide-angular';
 
+import {
+  ADMIN_USER_DISPLAY_STATUS_LABELS
+} from '../../../../../core/admin/constants/admin-user.constants';
 import { PHARMACY_DOCUMENT_INFO, PHARMACY_DOCUMENTS } from '../../../../../core/admin/constants/pharmacy-validation.constants';
 import { PHARMACY_STATUS_LABELS } from '../../../../../core/admin/constants/admin-status.constants';
 import {
@@ -26,12 +29,13 @@ import {
   PharmacyDocumentType
 } from '../../../../../core/admin/models/pharmacy-validation.model';
 import { Pharmacy } from '../../../../../core/admin/models/pharmacy.model';
+import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 
 // Ce fichier pilote le modal de detail et son mode edition de statut.
 @Component({
   selector: 'app-pharmacy-detail-modal',
   standalone: true,
-  imports: [NgClass, LucideAngularModule],
+  imports: [NgClass, LucideAngularModule, AdminStatusBadgeComponent],
   templateUrl: './pharmacy-detail-modal.component.html',
   styleUrl: './pharmacy-detail-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -109,7 +113,43 @@ export class PharmacyDetailModalComponent {
     return { bg: '#fffbeb', text: '#92400e' };
   }
 
-  // Cette methode retourne l'icone a afficher pour chaque document.
+  getOwnerActivationLabel(pharmacy: Pharmacy): string | null {
+    if (pharmacy.status === 'EN_ATTENTE') {
+      return null;
+    }
+
+    if (!pharmacy.ownerActivationStatus) {
+      return null;
+    }
+
+    return ADMIN_USER_DISPLAY_STATUS_LABELS[pharmacy.ownerActivationStatus];
+  }
+
+  getOwnerActivationBgClass(pharmacy: Pharmacy): string {
+    switch (pharmacy.ownerActivationStatus) {
+      case 'ACTIF':
+        return 'status-success-bg';
+      case 'SUSPENDU':
+        return 'status-danger-bg';
+      case 'EN_ATTENTE_ACTIVATION':
+      default:
+        return 'status-blue-bg';
+    }
+  }
+
+  getOwnerActivationTextClass(pharmacy: Pharmacy): string {
+    switch (pharmacy.ownerActivationStatus) {
+      case 'ACTIF':
+        return 'status-success-text';
+      case 'SUSPENDU':
+        return 'status-danger-text';
+      case 'EN_ATTENTE_ACTIVATION':
+      default:
+        return 'status-blue-text';
+    }
+  }
+
+  // Cette methode retourne l icone a afficher pour chaque document.
   getDocIcon(docType: PharmacyDocumentType): typeof Award | typeof ShieldCheck {
     return docType === 'cnopt' ? this.awardIcon : this.shieldCheckIcon;
   }

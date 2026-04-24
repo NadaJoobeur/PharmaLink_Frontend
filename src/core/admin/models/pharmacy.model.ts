@@ -1,6 +1,6 @@
-// Ce fichier définit le modèle utilisé par l'écran admin des pharmacies.
-// Il contient seulement les champs nécessaires à la liste et au modal.
+import { AdminUserDisplayStatus } from './admin-user.types';
 
+// Ce fichier definit le modele utilise par l ecran admin des pharmacies.
 export type PharmacyStatus =
   | 'EN_ATTENTE'
   | 'APPROUVEE'
@@ -24,4 +24,5 @@ export interface Pharmacy {
   readonly invitationExpiree: boolean;
   readonly refusalReason: string | null;
   readonly status: PharmacyStatus;
+  readonly ownerActivationStatus?: AdminUserDisplayStatus | null;
 }

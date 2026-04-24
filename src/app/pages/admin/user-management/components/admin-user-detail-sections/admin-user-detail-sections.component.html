@@ -66,11 +66,12 @@
     <div class="admin-user-detail-sections__item">
       <span class="admin-user-detail-sections__label">Statut</span>
       <app-admin-status-badge
-        [label]="getStatusLabel(user().statut)"
-        [bgClass]="statusBadgeStyles[user().statut].bgClass"
-        [textClass]="statusBadgeStyles[user().statut].textClass"
+        [label]="getStatusLabel(user())"
+        [bgClass]="getStatusStyle(user()).bgClass"
+        [textClass]="getStatusStyle(user()).textClass"
       />
     </div>
+
 
 
     <div class="admin-user-detail-sections__item">

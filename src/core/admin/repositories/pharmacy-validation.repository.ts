@@ -66,7 +66,8 @@ export class PharmacyValidationRepository {
       activationLinkSentAt: response.dateEnvoiLienActivation,
       invitationExpiree: response.invitationExpiree,
       refusalReason: response.motifRefus,
-      status: this.mapStatus(response.statut)
+      status: this.mapStatus(response.statut),
+      ownerActivationStatus: response.ownerActivationStatus ?? this.mapOwnerActivationStatus(response.statut)
     };
   }
 
@@ -83,5 +84,23 @@ export class PharmacyValidationRepository {
     }
 
     return 'EN_ATTENTE';
+  }
+
+  // Cette methode deduit l etat d activation du pharmacien si le backend ne l a pas encore fourni.
+  private mapOwnerActivationStatus(
+    status: AdminPharmacyResponse['statut']
+  ): AdminPharmacyResponse['ownerActivationStatus'] {
+    switch (status) {
+      case 'EN_ATTENTE':
+      case 'APPROUVEE':
+        return 'EN_ATTENTE_ACTIVATION';
+      case 'ACTIVE':
+        return 'ACTIF';
+      case 'SUSPENDUE':
+        return 'SUSPENDU';
+      case 'REFUSEE':
+      default:
+        return null;
+    }
   }
 }

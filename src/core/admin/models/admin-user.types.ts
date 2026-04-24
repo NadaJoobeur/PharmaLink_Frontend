@@ -3,6 +3,8 @@ export type AdminUserRole = 'ADMIN' | 'PATIENT' | 'PHARMACIEN' | 'ASSISTANT';
 
 export type AdminUserStatus = 'ACTIF' | 'INACTIF' | 'SUSPENDED';
 
+export type AdminUserDisplayStatus = 'ACTIF' | 'SUSPENDU' | 'EN_ATTENTE_ACTIVATION';
+
 export type AdminAssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
 
 export type AdminAssistantPermission =
@@ -10,4 +12,3 @@ export type AdminAssistantPermission =
   | 'STOCK'
   | 'NOTIFICATIONS'
   | 'RECLAMATIONS';
-

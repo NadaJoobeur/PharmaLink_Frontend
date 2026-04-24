@@ -2,13 +2,19 @@
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule, SquarePen } from 'lucide-angular';
 
-import { ADMIN_USER_ROLE_LABELS, ADMIN_USER_STATUS_LABELS } from '../../../../../../core/admin/constants/admin-user.constants';
+import {
+  ADMIN_USER_DISPLAY_STATUS_LABELS,
+  ADMIN_USER_ROLE_LABELS,
+  ADMIN_USER_STATUS_LABELS,
+  resolveAdminUserDisplayStatus
+} from '../../../../../../core/admin/constants/admin-user.constants';
 import { AdminUserDetail } from '../../../../../../core/admin/models/admin-user-detail.model';
 import { AdminAssistantPermission } from '../../../../../../core/admin/models/admin-user.types';
 import { AdminUserUpdatePayload } from '../../../../../../core/admin/models/admin-user-update.model';
 import {
+  ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES,
   ADMIN_USER_ROLE_BADGE_STYLES,
-  ADMIN_USER_STATUS_BADGE_STYLES
+  AdminUserBadgeStyle
 } from '../../constants/user-badge.constants';
 import { AdminBackButtonComponent } from '../../../../../shared/components/back-button/back-button.component';
 import { AdminStatusBadgeComponent } from '../../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
@@ -17,19 +23,21 @@ import { AdminUserAssistantEditFieldsComponent } from '../admin-user-assistant-e
 import { AdminUserPatientEditFieldsComponent } from '../admin-user-patient-edit-fields/admin-user-patient-edit-fields.component';
 import { AdminUserPharmacienEditFieldsComponent } from '../admin-user-pharmacien-edit-fields/admin-user-pharmacien-edit-fields.component';
 
+type EditableAdminUserStatus = 'ACTIF' | 'SUSPENDED';
+
 @Component({
   selector: 'app-admin-user-edit-form',
   standalone: true,
-imports: [
-  ReactiveFormsModule,
-  LucideAngularModule,
-  AdminBackButtonComponent,
-  AdminStatusBadgeComponent,
-  AdminUserPatientEditFieldsComponent,
-  AdminUserAdminEditFieldsComponent,
-  AdminUserPharmacienEditFieldsComponent,
-  AdminUserAssistantEditFieldsComponent
-],
+  imports: [
+    ReactiveFormsModule,
+    LucideAngularModule,
+    AdminBackButtonComponent,
+    AdminStatusBadgeComponent,
+    AdminUserPatientEditFieldsComponent,
+    AdminUserAdminEditFieldsComponent,
+    AdminUserPharmacienEditFieldsComponent,
+    AdminUserAssistantEditFieldsComponent
+  ],
   templateUrl: './admin-user-edit-form.component.html',
   styleUrl: './admin-user-edit-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -45,27 +53,36 @@ export class AdminUserEditFormComponent implements OnInit {
   readonly cancel = output<void>();
   readonly save = output<AdminUserUpdatePayload>();
 
-  readonly statusOptions = Object.entries(ADMIN_USER_STATUS_LABELS).map(([value, label]) => ({ value, label }));
+  // L admin ne peut modifier que les statuts metier visibles.
+  readonly statusOptions: ReadonlyArray<{ value: EditableAdminUserStatus; label: string }> = [
+    { value: 'ACTIF', label: ADMIN_USER_STATUS_LABELS.ACTIF },
+    { value: 'SUSPENDED', label: ADMIN_USER_STATUS_LABELS.SUSPENDED }
+  ];
 
   readonly form = this.fb.group({
     prenom: this.fb.control('', { nonNullable: true, validators: [Validators.required] }),
     nom: this.fb.control('', { nonNullable: true, validators: [Validators.required] }),
     email: this.fb.control('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     telephone: this.fb.control<string | null>(null),
-    statut: this.fb.control<'ACTIF' | 'INACTIF' | 'SUSPENDED'>('ACTIF', { nonNullable: true }),
+    statut: this.fb.control<EditableAdminUserStatus>('ACTIF', { nonNullable: true }),
     latitude: this.fb.control<number | null>(null),
     longitude: this.fb.control<number | null>(null),
     permissionReservations: this.fb.control(false, { nonNullable: true }),
     permissionStock: this.fb.control(false, { nonNullable: true }),
     permissionNotifications: this.fb.control(false, { nonNullable: true }),
     permissionReclamations: this.fb.control(false, { nonNullable: true })
-
   });
-    readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
-  readonly statusBadgeStyles = ADMIN_USER_STATUS_BADGE_STYLES;
 
-  getStatusLabel(status: AdminUserDetail['statut']): string {
-    return ADMIN_USER_STATUS_LABELS[status];
+  readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
+
+  getStatusLabel(user: AdminUserDetail): string {
+    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+    return ADMIN_USER_DISPLAY_STATUS_LABELS[status];
+  }
+
+  getStatusStyle(user: AdminUserDetail): AdminUserBadgeStyle {
+    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+    return ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES[status];
   }
 
   ngOnInit(): void {
@@ -76,14 +93,13 @@ export class AdminUserEditFormComponent implements OnInit {
       nom: currentUser.nom,
       email: currentUser.email,
       telephone: currentUser.telephone,
-      statut: currentUser.statut,
+      statut: currentUser.statut === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIF',
       latitude: currentUser.latitude,
       longitude: currentUser.longitude,
       permissionReservations: currentUser.permissions?.includes('RESERVATIONS') ?? false,
       permissionStock: currentUser.permissions?.includes('STOCK') ?? false,
       permissionNotifications: currentUser.permissions?.includes('NOTIFICATIONS') ?? false,
       permissionReclamations: currentUser.permissions?.includes('RECLAMATIONS') ?? false
-
     });
   }
 
@@ -112,25 +128,24 @@ export class AdminUserEditFormComponent implements OnInit {
   }
 
   private extractPermissions(raw: ReturnType<typeof this.form.getRawValue>): ReadonlyArray<AdminAssistantPermission> {
-  const permissions: AdminAssistantPermission[] = [];
+    const permissions: AdminAssistantPermission[] = [];
 
-  if (raw.permissionReservations) {
-    permissions.push('RESERVATIONS');
+    if (raw.permissionReservations) {
+      permissions.push('RESERVATIONS');
+    }
+
+    if (raw.permissionStock) {
+      permissions.push('STOCK');
+    }
+
+    if (raw.permissionNotifications) {
+      permissions.push('NOTIFICATIONS');
+    }
+
+    if (raw.permissionReclamations) {
+      permissions.push('RECLAMATIONS');
+    }
+
+    return permissions;
   }
-
-  if (raw.permissionStock) {
-    permissions.push('STOCK');
-  }
-
-  if (raw.permissionNotifications) {
-    permissions.push('NOTIFICATIONS');
-  }
-
-  if (raw.permissionReclamations) {
-    permissions.push('RECLAMATIONS');
-  }
-
-  return permissions;
-}
-
 }

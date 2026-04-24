@@ -1,11 +1,16 @@
 ﻿import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { LucideAngularModule, ArrowLeft, SquarePen, Trash2 } from 'lucide-angular';
+import { LucideAngularModule, SquarePen, Trash2 } from 'lucide-angular';
 
-import { ADMIN_USER_ROLE_LABELS, ADMIN_USER_STATUS_LABELS } from '../../../../../../core/admin/constants/admin-user.constants';
+import {
+  ADMIN_USER_DISPLAY_STATUS_LABELS,
+  ADMIN_USER_ROLE_LABELS,
+  resolveAdminUserDisplayStatus
+} from '../../../../../../core/admin/constants/admin-user.constants';
 import { AdminUserDetail } from '../../../../../../core/admin/models/admin-user-detail.model';
 import {
+  ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES,
   ADMIN_USER_ROLE_BADGE_STYLES,
-  ADMIN_USER_STATUS_BADGE_STYLES
+  AdminUserBadgeStyle
 } from '../../constants/user-badge.constants';
 import { AdminBackButtonComponent } from '../../../../../shared/components/back-button/back-button.component';
 import { AdminStatusBadgeComponent } from '../../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
@@ -20,7 +25,6 @@ import { AdminStatusBadgeComponent } from '../../../../../shared/components/admi
 })
 export class AdminUserDetailHeaderComponent {
   readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
-  readonly statusBadgeStyles = ADMIN_USER_STATUS_BADGE_STYLES;
   readonly editIcon = SquarePen;
   readonly deleteIcon = Trash2;
 
@@ -36,7 +40,13 @@ export class AdminUserDetailHeaderComponent {
     return ADMIN_USER_ROLE_LABELS[role];
   }
 
-  getStatusLabel(status: AdminUserDetail['statut']): string {
-    return ADMIN_USER_STATUS_LABELS[status];
+  getStatusLabel(user: AdminUserDetail): string {
+    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+    return ADMIN_USER_DISPLAY_STATUS_LABELS[status];
+  }
+
+  getStatusStyle(user: AdminUserDetail): AdminUserBadgeStyle {
+    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+    return ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES[status];
   }
 }

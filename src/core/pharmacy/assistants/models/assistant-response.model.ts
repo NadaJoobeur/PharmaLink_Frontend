@@ -1,10 +1,13 @@
-// Représente le statut technique du compte utilisateur côté backend.
+// Represente le statut technique du compte utilisateur cote backend.
 export type AssistantUserStatus = 'ACTIF' | 'INACTIF' | 'SUSPENDED';
 
-// Représente le statut métier de l'assistant dans le flux d'invitation.
+// Represente le statut metier de l'assistant dans le flux d'invitation.
 export type AssistantInvitationStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
 
-// Décrit la réponse backend reçue pour un assistant de pharmacie.
+// Represente le statut metier expose au frontend.
+export type AssistantDisplayStatus = 'ACTIF' | 'SUSPENDU' | 'EN_ATTENTE_ACTIVATION';
+
+// Decrit la reponse backend recue pour un assistant de pharmacie.
 export interface AssistantResponse {
   readonly id: number;
   readonly nom: string;
@@ -13,6 +16,7 @@ export interface AssistantResponse {
   readonly telephone: string;
   readonly pharmacieId: number;
   readonly statut: AssistantUserStatus;
+  readonly displayStatus: AssistantDisplayStatus;
   readonly statutAssistant: AssistantInvitationStatus;
   readonly permissions: string[];
   readonly dateInscription: string;

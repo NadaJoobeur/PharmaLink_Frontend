@@ -23,7 +23,7 @@ export class AssistantTableComponent {
     return `${assistant.prenom} ${assistant.nom}`;
   }
 
-  // Retourne le libellé lisible d'une permission.
+  // Retourne le libelle lisible d'une permission.
   getPermissionLabel(key: string): string {
     return this.allPermissions.find((permission) => permission.key === key)?.label ?? key;
   }
@@ -37,13 +37,21 @@ export class AssistantTableComponent {
     }).format(new Date(iso));
   }
 
-  // Indique si l'assistant est déjà activé.
+  // Indique si l'assistant est deja operationnel.
   isActiveStatus(assistant: Assistant): boolean {
-    return assistant.status === 'ACTIVE';
+    return assistant.status === 'ACTIF';
   }
 
-  // Retourne le libellé métier du statut assistant.
+  // Retourne le libelle metier du statut assistant.
   getStatusLabel(assistant: Assistant): string {
-    return this.isActiveStatus(assistant) ? 'Actif' : 'En attente';
+    switch (assistant.status) {
+      case 'ACTIF':
+        return 'Actif';
+      case 'SUSPENDU':
+        return 'Suspendu';
+      case 'EN_ATTENTE_ACTIVATION':
+      default:
+        return 'En attente d activation';
+    }
   }
 }

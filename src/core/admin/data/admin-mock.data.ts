@@ -4,7 +4,6 @@ import { SystemRule } from '../models/system-rule.model';
 import { AppUser } from '../models/user.model';
 
 const isoHoursAgo = (hours: number): string => new Date(Date.now() - hours * 3_600_000).toISOString();
-
 export const PHARMACY_DATA: Pharmacy[] = [
   {
     id: 'ph-1',
@@ -21,7 +20,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: '2026-01-15T10:00:00',
     invitationExpiree: false,
     refusalReason: null,
-    status: 'ACTIVE'
+    status: 'ACTIVE',
+    ownerActivationStatus: 'ACTIF'
   },
   {
     id: 'ph-2',
@@ -38,7 +38,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-3',
@@ -47,7 +48,7 @@ export const PHARMACY_DATA: Pharmacy[] = [
     city: 'Sousse',
     phone: '73-111333',
     email: 'atlas@pharmalink.tn',
-    address: '5 Rue de la République',
+    address: '5 Rue de la Republique',
     openingHours: '08:30 - 21:30',
     documentsCount: 2,
     createdAt: '2026-02-18',
@@ -55,7 +56,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: '2026-02-20T09:30:00',
     invitationExpiree: true,
     refusalReason: null,
-    status: 'APPROUVEE'
+    status: 'APPROUVEE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-4',
@@ -72,7 +74,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: 'Les documents fournis sont illisibles ou incomplets.',
-    status: 'REFUSEE'
+    status: 'REFUSEE',
+    ownerActivationStatus: null
   },
   {
     id: 'ph-5',
@@ -89,7 +92,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-6',
@@ -106,7 +110,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-7',
@@ -123,13 +128,14 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-8',
     name: 'Pharmacie Jasmin',
     owner: 'Sonia Haddad',
-    city: 'Gabès',
+    city: 'Gabes',
     phone: '75-889900',
     email: 'jasmin@pharmalink.tn',
     address: '17 Avenue 7 Novembre',
@@ -140,7 +146,8 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   },
   {
     id: 'ph-9',
@@ -157,9 +164,11 @@ export const PHARMACY_DATA: Pharmacy[] = [
     activationLinkSentAt: null,
     invitationExpiree: false,
     refusalReason: null,
-    status: 'EN_ATTENTE'
+    status: 'EN_ATTENTE',
+    ownerActivationStatus: 'EN_ATTENTE_ACTIVATION'
   }
 ];
+
 
 export const USER_DATA: AppUser[] = [
   { id: 'u-1', prenom: 'Ayoub',   nom: 'Trabelsi',  email: 'ayoub.trabelsi@mail.com',   telephone: '21111111', adresse: 'Tunis',    role: 'patient',    createdAt: '2026-01-04', isActive: true  },

@@ -39,6 +39,26 @@
         </article>
         <article>
           <small>
+            <lucide-icon [img]="userIcon" [size]="14" />
+            Statut activation pharmacien
+          </small>
+
+          @if (getOwnerActivationLabel(selected); as ownerActivationLabel) {
+            <div style="margin-top: 6px;">
+              <app-admin-status-badge
+                [label]="ownerActivationLabel"
+                [bgClass]="getOwnerActivationBgClass(selected)"
+                [textClass]="getOwnerActivationTextClass(selected)"
+              />
+            </div>
+          } @else {
+            <span class="pharmacy-detail-modal__status-badge pharmacy-detail-modal__status-badge--na">
+              Non applicable
+            </span>
+          }
+        </article>
+        <article>
+          <small>
             <lucide-icon [img]="mapPinIcon" [size]="14" />
             Ville
           </small>

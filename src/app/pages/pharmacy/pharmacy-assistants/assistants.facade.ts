@@ -3,7 +3,7 @@ import { Assistant } from '../../../../core/pharmacy/assistants/models/assistant
 import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
 import { AssistantService } from '../../../../core/pharmacy/assistants/services/assistant.service';
 
-// Gère l'état local de la page assistants et orchestre les appels backend.
+// Gere l'etat local de la page assistants et orchestre les appels backend.
 @Injectable()
 export class AssistantsFacade {
 
@@ -29,7 +29,7 @@ export class AssistantsFacade {
 
   readonly totalCount = computed(() => this._assistants().length);
   readonly activeCount = computed(() =>
-    this._assistants().filter((assistant) => assistant.status === 'ACTIVE').length
+    this._assistants().filter((assistant) => assistant.status === 'ACTIF').length
   );
   readonly isEmpty = computed(() => this._assistants().length === 0);
 
@@ -55,7 +55,7 @@ export class AssistantsFacade {
     });
   }
 
-  // Ouvre le modal d'ajout et réinitialise les messages précédents.
+  // Ouvre le modal d'ajout et reinitialise les messages precedents.
   openAdd(): void {
     this._error.set(null);
     this._success.set(null);
@@ -69,8 +69,16 @@ export class AssistantsFacade {
     this._selectedAssistant.set(null);
   }
 
-  // Ouvre le modal de modification.
+  // Ouvre le modal de modification pour un assistant deja active ou suspendu.
   openEdit(assistant: Assistant): void {
+    this._error.set(null);
+    this._success.set(null);
+
+    if (assistant.status === 'EN_ATTENTE_ACTIVATION') {
+      this._error.set('Un assistant en attente d activation ne peut pas encore etre suspendu ou reactive.');
+      return;
+    }
+
     this._selectedAssistant.set(assistant);
     this._showEditModal.set(true);
   }
@@ -93,13 +101,13 @@ export class AssistantsFacade {
     this._selectedAssistant.set(null);
   }
 
-  // Efface les messages d'erreur et de succès.
+  // Efface les messages d'erreur et de succes.
   clearFeedback(): void {
     this._error.set(null);
     this._success.set(null);
   }
 
-  // En création, envoie l'invitation puis recharge la liste pour afficher l'assistant en attente.
+  // En creation, envoie l'invitation puis recharge la liste pour afficher l'assistant en attente.
   save(value: AssistantFormValue): void {
     const selected = this._selectedAssistant();
     const isNew = !selected;
@@ -125,12 +133,33 @@ export class AssistantsFacade {
       return;
     }
 
-    this._error.set('La modification assistant sera branchee dans une etape suivante.');
-  }
+    if (value.isActive == null) {
+      this._error.set('Le statut assistant est obligatoire.');
+      return;
+    }
 
-  // Garde la place pour une future activation ou suspension manuelle.
-  toggleActive(): void {
-    this._error.set('L activation/desactivation sera branchee dans une etape suivante.');
+    this._isLoading.set(true);
+
+    this.assistantService.updateStatus(selected.id, value.isActive).subscribe({
+      next: (updatedAssistant) => {
+        this._assistants.update((items) =>
+          items.map((assistant) =>
+            assistant.id === updatedAssistant.id ? updatedAssistant : assistant
+          )
+        );
+        this._success.set(
+          updatedAssistant.status === 'ACTIF'
+            ? 'Assistant reactive avec succes.'
+            : 'Assistant suspendu avec succes.'
+        );
+        this._isLoading.set(false);
+        this.closeEdit();
+      },
+      error: (err) => {
+        this._isLoading.set(false);
+        this._error.set(err?.error?.message || 'Erreur lors de la mise a jour du statut assistant.');
+      },
+    });
   }
 
   // Garde la place pour une future suppression assistant.

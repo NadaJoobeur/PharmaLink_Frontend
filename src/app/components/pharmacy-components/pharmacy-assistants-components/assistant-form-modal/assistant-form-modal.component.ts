@@ -20,7 +20,7 @@ interface AssistantForm {
   isActive: FormControl<boolean>;
 }
 
-// Gère le formulaire d'invitation et de modification d'un assistant.
+// Gere le formulaire d'invitation et de modification d'un assistant.
 @Component({
   selector: 'app-assistant-form-modal',
   standalone: true,
@@ -40,7 +40,7 @@ export class AssistantFormModalComponent {
 
   readonly allPermissions = ALL_PERMISSIONS;
 
-  // Les permissions sont gérées à part pour garder un contrôle simple sur le UI.
+  // Les permissions sont gerees a part pour garder un controle simple sur le UI.
   selectedPermissions: Permission[] = [];
   permissionError = false;
 
@@ -52,12 +52,12 @@ export class AssistantFormModalComponent {
     isActive: this.fb.nonNullable.control(true),
   });
 
-  // Adapte le titre selon le mode création ou modification.
+  // Adapte le titre selon le mode creation ou modification.
   readonly modalTitle = computed(() =>
-    this.isNew() ? 'Inviter un assistant' : 'Modifier l assistant'
+    this.isNew() ? 'Inviter un assistant' : 'Modifier le statut de l assistant'
   );
 
-  // Adapte le libellé du bouton principal.
+  // Adapte le libelle du bouton principal.
   readonly submitLabel = computed(() =>
     this.isNew() ? 'Envoyer l invitation' : 'Enregistrer'
   );
@@ -73,6 +73,8 @@ export class AssistantFormModalComponent {
       this.permissionError = false;
 
       if (isNew || !ast) {
+        this.enableProfileFields();
+
         this.form.reset({
           nom: '',
           prenom: '',
@@ -85,25 +87,31 @@ export class AssistantFormModalComponent {
         return;
       }
 
+      this.disableProfileFields();
+
       this.form.reset({
         nom: ast.nom,
         prenom: ast.prenom,
         email: ast.email,
         phone: ast.phone,
-        isActive: ast.status === 'ACTIVE',
+        isActive: ast.status === 'ACTIF',
       });
 
       this.selectedPermissions = [...ast.permissions];
     });
   }
 
-  // Vérifie si une permission est déjà cochée.
+  // Verifie si une permission est deja cochee.
   hasPermission(key: Permission): boolean {
     return this.selectedPermissions.includes(key);
   }
 
-  // Ajoute ou retire une permission de la sélection courante.
+  // Ajoute ou retire une permission de la selection courante.
   togglePermission(key: Permission): void {
+    if (!this.isNew()) {
+      return;
+    }
+
     if (this.hasPermission(key)) {
       this.selectedPermissions = this.selectedPermissions.filter((permission) => permission !== key);
     } else {
@@ -115,20 +123,20 @@ export class AssistantFormModalComponent {
     }
   }
 
-  // Vérifie si un champ doit afficher son état invalide.
+  // Verifie si un champ doit afficher son etat invalide.
   isInvalid(field: keyof AssistantForm): boolean {
     const control = this.form.controls[field];
     return control.invalid && (control.touched || control.dirty);
   }
 
-  // Valide le formulaire puis émet les données vers la page.
+  // Valide le formulaire puis emet les donnees vers la page.
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
-    if (this.selectedPermissions.length === 0) {
+    if (this.isNew() && this.selectedPermissions.length === 0) {
       this.permissionError = true;
       return;
     }
@@ -153,5 +161,21 @@ export class AssistantFormModalComponent {
   // Ferme le modal sans enregistrer.
   onCancel(): void {
     this.cancelled.emit();
+  }
+
+  // Reactive les champs de profil pendant la creation.
+  private enableProfileFields(): void {
+    this.form.controls.nom.enable({ emitEvent: false });
+    this.form.controls.prenom.enable({ emitEvent: false });
+    this.form.controls.email.enable({ emitEvent: false });
+    this.form.controls.phone.enable({ emitEvent: false });
+  }
+
+  // Fige les champs de profil pendant la mise a jour de statut.
+  private disableProfileFields(): void {
+    this.form.controls.nom.disable({ emitEvent: false });
+    this.form.controls.prenom.disable({ emitEvent: false });
+    this.form.controls.email.disable({ emitEvent: false });
+    this.form.controls.phone.disable({ emitEvent: false });
   }
 }

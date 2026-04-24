@@ -69,11 +69,12 @@
 
           <td class="user-table__cell--center">
             <app-admin-status-badge
-              [label]="getStatusLabel(user.statut)"
-              [bgClass]="getStatusStyle(user.statut).bgClass"
-              [textClass]="getStatusStyle(user.statut).textClass"
+              [label]="getStatusLabel(user)"
+              [bgClass]="getStatusStyle(user).bgClass"
+              [textClass]="getStatusStyle(user).textClass"
             />
           </td>
+
 
 
 
@@ -81,13 +82,16 @@
 <td class="user-table__cell--center">
   <div class="user-table__actions">
     <button
-      type="button"
-      class="user-table__icon-btn user-table__icon-btn--edit"
-      aria-label="Modifier"
-      (click)="openEdit($event, user.id)"
-    >
-      <lucide-icon [img]="editIcon" [size]="15" />
+        type="button"
+        class="user-table__icon-btn user-table__icon-btn--edit"
+        aria-label="Modifier"
+        [disabled]="!canEdit(user)"
+        [title]="canEdit(user) ? 'Modifier' : 'Disponible apres activation du compte'"
+        (click)="openEdit($event, user.id)"
+      >
+        <lucide-icon [img]="editIcon" [size]="15" />
     </button>
+
 
     <button
       type="button"

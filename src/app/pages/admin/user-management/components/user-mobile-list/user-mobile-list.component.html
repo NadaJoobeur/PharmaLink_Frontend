@@ -19,9 +19,12 @@
                 {{ getRoleLabel(user.role) }}
               </span>
 
-              <span [class]="'user-mobile-list__status-badge ' + getStatusClass(user.statut)">
-                {{ getStatusLabel(user.statut) }}
-              </span>
+              <app-admin-status-badge
+                [label]="getStatusLabel(user)"
+                [bgClass]="getStatusBgClass(user)"
+                [textClass]="getStatusTextClass(user)"
+              />
+
             </div>
 
             @if (user.pharmacieName) {
@@ -33,14 +36,17 @@
 
       <div class="user-mobile-list__actions">
   <button
-    type="button"
-    class="user-mobile-list__icon-btn user-mobile-list__icon-btn--edit"
-    aria-label="Modifier"
-    (click)="openEdit($event, user.id)"
-  >
-    <lucide-icon [img]="editIcon" [size]="15" />
-    <span class="user-mobile-list__icon-label">Edit</span>
-  </button>
+  type="button"
+  class="user-mobile-list__icon-btn user-mobile-list__icon-btn--edit"
+  aria-label="Modifier"
+  [disabled]="!canEdit(user)"
+  [title]="canEdit(user) ? 'Modifier' : 'Disponible apres activation du compte'"
+  (click)="openEdit($event, user.id)"
+>
+  <lucide-icon [img]="editIcon" [size]="15" />
+  <span class="user-mobile-list__icon-label">Edit</span>
+</button>
+
 
   <button
     type="button"

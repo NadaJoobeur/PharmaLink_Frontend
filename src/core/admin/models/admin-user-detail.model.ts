@@ -1,6 +1,7 @@
 import {
   AdminAssistantPermission,
   AdminAssistantStatus,
+  AdminUserDisplayStatus,
   AdminUserRole,
   AdminUserStatus,
 } from './admin-user.types';
@@ -15,6 +16,7 @@ export interface AdminUserDetail {
   readonly photoPath: string | null;
   readonly role: AdminUserRole;
   readonly statut: AdminUserStatus;
+  readonly displayStatus: AdminUserDisplayStatus | null;
   readonly createdByAdmin: boolean;
   readonly dateInscription: string;
 

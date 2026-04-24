@@ -20,6 +20,7 @@
               type="text"
               class="ast-modal__input"
               [class.is-invalid]="isInvalid('nom')"
+              [readonly]="!isNew()"
               formControlName="nom"
               placeholder="Nom"
             />
@@ -31,6 +32,7 @@
               type="text"
               class="ast-modal__input"
               [class.is-invalid]="isInvalid('prenom')"
+              [readonly]="!isNew()"
               formControlName="prenom"
               placeholder="Prenom"
             />
@@ -44,6 +46,7 @@
             type="email"
             class="ast-modal__input"
             [class.is-invalid]="isInvalid('email')"
+            [readonly]="!isNew()"
             formControlName="email"
             placeholder="email@pharma.com"
           />
@@ -56,6 +59,7 @@
             type="tel"
             class="ast-modal__input"
             [class.is-invalid]="isInvalid('phone')"
+            [readonly]="!isNew()"
             formControlName="phone"
             placeholder="+216 XX XXX XXX"
           />
@@ -73,6 +77,7 @@
                   type="checkbox"
                   class="ast-modal__checkbox"
                   [checked]="hasPermission(perm.key)"
+                  [disabled]="!isNew()"
                   (change)="togglePermission(perm.key)"
                 />
                 <div class="ast-modal__perm-info">
@@ -113,7 +118,7 @@
                   (change)="form.controls.isActive.setValue(false)"
                   name="assistant-status"
                 />
-                <span class="ast-modal__status-text">Inactif</span>
+                <span class="ast-modal__status-text">Suspendu</span>
               </label>
             </div>
           </div>

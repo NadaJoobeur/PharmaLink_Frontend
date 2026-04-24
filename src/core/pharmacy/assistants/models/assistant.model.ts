@@ -1,20 +1,21 @@
-// Représente les permissions affichées dans l'interface pharmacien.
+// Represente les permissions affichees dans l'interface pharmacien.
 export type Permission =
   | 'reservations'
   | 'stock'
   | 'notifications'
   | 'reclamations';
-// Représente le statut visible dans le tableau assistant.
-export type AssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
 
-// Décrit une permission affichée dans le formulaire et le tableau.
+// Represente le statut visible dans le tableau assistant.
+export type AssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIF' | 'SUSPENDU';
+
+// Decrit une permission affichee dans le formulaire et le tableau.
 export interface PermissionOption {
   readonly key: Permission;
   readonly label: string;
   readonly desc: string;
 }
 
-// Centralise les permissions affichées dans l'interface assistant.
+// Centralise les permissions affichees dans l'interface assistant.
 export const ALL_PERMISSIONS: readonly PermissionOption[] = [
   {
     key: 'reservations',
@@ -38,7 +39,7 @@ export const ALL_PERMISSIONS: readonly PermissionOption[] = [
   },
 ] as const;
 
-// Décrit le modèle frontend utilisé dans la page des assistants.
+// Decrit le modele frontend utilise dans la page des assistants.
 export interface Assistant {
   readonly id: string;
   readonly nom: string;

@@ -1,5 +1,6 @@
 import {
   AdminAssistantStatus,
+  AdminUserDisplayStatus,
   AdminUserRole,
   AdminUserStatus,
 } from './admin-user.types';
@@ -13,6 +14,7 @@ export interface AdminUserSummary {
   readonly telephone: string | null;
   readonly role: AdminUserRole;
   readonly statut: AdminUserStatus;
+  readonly displayStatus: AdminUserDisplayStatus | null;
   readonly statutAssistant: AdminAssistantStatus | null;
   readonly dateInscription: string;
   readonly createdByAdmin: boolean;
@@ -20,4 +22,3 @@ export interface AdminUserSummary {
   readonly pharmacieId: number | null;
   readonly pharmacieName: string | null;
 }
-

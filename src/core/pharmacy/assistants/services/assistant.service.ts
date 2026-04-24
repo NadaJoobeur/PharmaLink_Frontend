@@ -10,7 +10,7 @@ import { AssistantFormValue } from '../models/assistant-form.model';
 import { Assistant, Permission } from '../models/assistant.model';
 import { AssistantResponse } from '../models/assistant-response.model';
 
-// Service assistant qui prépare les payloads et adapte les réponses backend vers le modèle UI.
+// Service assistant qui prepare les payloads et adapte les reponses backend vers le modele UI.
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly http = inject(HttpClient);
@@ -31,7 +31,17 @@ export class AssistantService {
     );
   }
 
-  // Transforme les données du formulaire en payload backend.
+  // Met a jour le statut d'un assistant deja active.
+  updateStatus(assistantId: string, isActive: boolean): Observable<Assistant> {
+    return this.http.patch<AssistantResponse>(
+      `${this.baseUrl}/${assistantId}/status`,
+      { statut: isActive ? 'ACTIF' : 'SUSPENDED' }
+    ).pipe(
+      map((item) => this.toAssistant(item))
+    );
+  }
+
+  // Transforme les donnees du formulaire en payload backend.
   private toCreateRequest(payload: AssistantFormValue): AssistantCreateRequest {
     return {
       nom: payload.nom.trim(),
@@ -44,7 +54,7 @@ export class AssistantService {
     };
   }
 
-  // Transforme la réponse backend en modèle frontend utilisé dans la page.
+  // Transforme la reponse backend en modele frontend utilise dans la page.
   private toAssistant(response: AssistantResponse): Assistant {
     return {
       id: String(response.id),
@@ -56,7 +66,7 @@ export class AssistantService {
       permissions: response.permissions.map((permission) =>
         this.toFrontendPermission(permission as AssistantBackendPermission)
       ),
-      status: response.statutAssistant,
+      status: response.displayStatus,
       createdAt: response.dateInscription,
       lastInvitationSentAt: response.dateDernierEnvoiInvitation,
       activatedAt: response.dateActivation,
@@ -65,19 +75,19 @@ export class AssistantService {
 
   // Convertit une permission UI vers la valeur attendue par le backend.
   private toBackendPermission(permission: Permission): AssistantBackendPermission {
-  switch (permission) {
-    case 'reservations':
-      return 'RESERVATIONS';
-    case 'stock':
-      return 'STOCK';
-    case 'notifications':
-      return 'NOTIFICATIONS';
-    case 'reclamations':
-      return 'RECLAMATIONS';
+    switch (permission) {
+      case 'reservations':
+        return 'RESERVATIONS';
+      case 'stock':
+        return 'STOCK';
+      case 'notifications':
+        return 'NOTIFICATIONS';
+      case 'reclamations':
+        return 'RECLAMATIONS';
+    }
   }
-}
 
-  // Convertit une permission backend vers la valeur utilisée dans le frontend.
+  // Convertit une permission backend vers la valeur utilisee dans le frontend.
   private toFrontendPermission(permission: AssistantBackendPermission): Permission {
     switch (permission) {
       case 'RESERVATIONS':

@@ -22,7 +22,7 @@
   @if (facade.user(); as user) {
     <app-admin-user-detail-header
       [user]="user"
-      [editEnabled]="true"
+      [editEnabled]="canEdit(user)"
       [deleteEnabled]="true"
       (back)="facade.navigateBack()"
       (edit)="facade.navigateToEdit(user.id)"

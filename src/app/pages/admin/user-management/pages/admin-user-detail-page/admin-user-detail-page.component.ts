@@ -1,6 +1,8 @@
 ﻿import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
+import { resolveAdminUserDisplayStatus } from '../../../../../../core/admin/constants/admin-user.constants';
+import { AdminUserDetail } from '../../../../../../core/admin/models/admin-user-detail.model';
 import { AdminConfirmModalComponent } from '../../../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
 import { AdminSuccessToastComponent } from '../../../../../shared/components/admin/admin-success-toast/admin-success-toast.component';
 import { AdminUserDetailFacade } from './admin-user-detail.facade';
@@ -37,5 +39,9 @@ export class AdminUserDetailPageComponent implements OnInit {
     if (updated === '1') {
       this.facade.showUpdatedSuccess();
     }
+  }
+
+  canEdit(user: AdminUserDetail): boolean {
+    return resolveAdminUserDisplayStatus(user.displayStatus, user.statut) !== 'EN_ATTENTE_ACTIVATION';
   }
 }

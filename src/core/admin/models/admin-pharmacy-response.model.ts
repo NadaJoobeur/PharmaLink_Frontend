@@ -1,6 +1,6 @@
-// Ce fichier décrit la réponse brute renvoyée par le backend admin pour une pharmacie.
-// Il reste strictement aligné avec les champs exposés par l'API.
+import { AdminUserDisplayStatus } from './admin-user.types';
 
+// Ce fichier decrit la reponse brute renvoyee par le backend admin pour une pharmacie.
 export type AdminPharmacyApiStatus =
   | 'EN_ATTENTE'
   | 'APPROUVEE'
@@ -30,6 +30,7 @@ export interface AdminPharmacyResponse {
   ownerTelephone: string;
 
   statut: AdminPharmacyApiStatus;
+  ownerActivationStatus?: AdminUserDisplayStatus | null;
   dateEnvoiLienActivation: string | null;
   invitationExpiree: boolean;
   dateCreation: string;

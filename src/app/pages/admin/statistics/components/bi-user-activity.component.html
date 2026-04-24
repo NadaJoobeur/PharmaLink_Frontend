@@ -2,39 +2,39 @@
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Activité utilisateurs</h3>
-      <p class="bi-card__sub">
-        {{ activity().grandActive }} comptes actifs sur {{ activity().grandTotal }}
-        · taux global {{ activity().globalActiveRate }}%
-      </p>
+      <p class="bi-card__sub">{{ activity().grandActive }} actifs sur {{ activity().grandTotal }} · {{ activity().globalActiveRate }}% global</p>
     </div>
   </header>
 
   <div class="bi-card__body">
+    <div class="bi-users__legend">
+      <span class="bi-users__legend-role">Profil</span>
+      <span class="bi-users__legend-total">Total</span>
+      <span class="bi-users__legend-bar">Actifs</span>
+      <span class="bi-users__legend-rate">Taux</span>
+    </div>
+
     <ul class="bi-users__list">
       @for (row of activity().rows; track row.role) {
         <li class="bi-users__row">
-          <div class="bi-users__head">
-            <span class="bi-users__role">{{ row.label }}</span>
-            <span class="bi-users__total">{{ row.total }}</span>
+          <span class="bi-users__role">{{ row.label }}</span>
+          <span class="bi-users__total">{{ row.total }}</span>
+          <div class="bi-users__bar-area">
+            <div class="bi-users__track">
+              <div class="bi-users__fill" [style.width]="activeWidth(row.active, row.total)"></div>
+            </div>
+            <span class="bi-users__active-n">{{ row.active }}</span>
           </div>
-
-          <div class="bi-users__bar-track">
-            <div class="bi-users__bar-active" [style.width]="activeWidth(row.active, row.total)"></div>
-          </div>
-
-          <div class="bi-users__legend">
-            <span class="bi-users__legend-item bi-users__legend-item--active">
-              <span class="bi-users__dot bi-users__dot--active"></span>
-              {{ row.active }} actifs
-            </span>
-            <span class="bi-users__legend-item bi-users__legend-item--inactive">
-              <span class="bi-users__dot bi-users__dot--inactive"></span>
-              {{ row.inactive }} inactifs
-            </span>
-            <span class="bi-users__legend-rate">{{ row.activeRate }}%</span>
-          </div>
+          <span class="bi-users__rate">{{ row.activeRate }}%</span>
         </li>
       }
     </ul>
+
+    <div class="bi-users__summary">
+      <span class="bi-users__summary-label">Total réseau</span>
+      <span class="bi-users__summary-val">{{ activity().grandTotal }}</span>
+      <span class="bi-users__summary-label">Actifs</span>
+      <span class="bi-users__summary-val bi-users__summary-val--accent">{{ activity().grandActive }}</span>
+    </div>
   </div>
 </section>

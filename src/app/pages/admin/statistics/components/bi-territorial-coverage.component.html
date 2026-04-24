@@ -5,7 +5,7 @@
       <p class="bi-card__sub">
         {{ coverage().cityCount }} villes couvertes
         @if (coverage().underTension > 0) {
-          · <span class="bi-geo__sub-alert">{{ coverage().underTension }} sous tension (récupération &lt; 50%)</span>
+          · <span class="bi-geo__tension">{{ coverage().underTension }} sous tension</span>
         }
       </p>
     </div>
@@ -15,48 +15,35 @@
     @if (coverage().cities.length === 0) {
       <p class="bi-geo__empty">Aucune donnée territoriale disponible.</p>
     } @else {
-      <table class="bi-geo__table">
-        <thead>
-          <tr>
-            <th class="bi-geo__th-city">Ville</th>
-            <th class="bi-geo__th-num">Pharmacies</th>
-            <th class="bi-geo__th-num">Actives</th>
-            <th class="bi-geo__th-bar">Réservations</th>
-            <th class="bi-geo__th-rate">Taux récup.</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (city of coverage().cities; track city.city) {
-            <tr>
-              <td class="bi-geo__city">{{ city.city }}</td>
-              <td class="bi-geo__num">{{ city.pharmacyTotal }}</td>
-              <td class="bi-geo__num bi-geo__num--muted">{{ city.pharmacyActive }}</td>
-              <td class="bi-geo__bar-cell">
-                <div class="bi-geo__bar-row">
-                  <div class="bi-geo__bar-track">
-                    <div
-                      class="bi-geo__bar-fill"
-                      [style.width]="barWidth(city.reservationCount, coverage().maxReservations)"
-                    ></div>
-                  </div>
-                  <span class="bi-geo__bar-count">{{ city.reservationCount }}</span>
-                </div>
-              </td>
-              <td>
-                <span
-                  class="bi-geo__rate bi-geo__rate--{{ completionTone(city.completionRate, city.reservationCount) }}"
-                >
-                  @if (city.reservationCount === 0) {
-                    —
-                  } @else {
-                    {{ city.completionRate }}%
-                  }
-                </span>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <div class="bi-geo__legend">
+        <span class="bi-geo__legend-city">Ville</span>
+        <span class="bi-geo__legend-bar">Volume réservations</span>
+        <span class="bi-geo__legend-rate">Récup.</span>
+      </div>
+
+      <div class="bi-geo__chart">
+        @for (city of topCities(); track city.city) {
+          <div class="bi-geo__row">
+            <span class="bi-geo__city-name">
+              {{ city.city }}
+              <span class="bi-geo__city-meta">{{ city.pharmacyActive }}/{{ city.pharmacyTotal }}</span>
+            </span>
+            <div class="bi-geo__bar-area">
+              <div class="bi-geo__bar-track">
+                <div
+                  class="bi-geo__bar-fill"
+                  [class.bi-geo__bar-fill--tension]="city.reservationCount > 0 && city.completionRate < 50"
+                  [style.width]="barWidth(city.reservationCount, coverage().maxReservations)"
+                ></div>
+              </div>
+              <span class="bi-geo__bar-n">{{ city.reservationCount }}</span>
+            </div>
+            <span class="bi-geo__rate bi-geo__rate--{{ completionTone(city.completionRate, city.reservationCount) }}">
+              @if (city.reservationCount > 0) { {{ city.completionRate }}% } @else { — }
+            </span>
+          </div>
+        }
+      </div>
     }
   </div>
 </section>

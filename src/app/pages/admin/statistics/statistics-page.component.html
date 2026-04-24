@@ -1,21 +1,25 @@
 <div class="bi-page">
   <app-admin-page-header
-    title="Cockpit decisionnel"
-    subtitle="Lecture analytique du reseau, du service et de la qualite support"
+    title="Cockpit décisionnel"
+    subtitle="Lecture analytique du réseau, du service et de la qualité support"
   />
 
   @if (facade.loading()) {
     <section class="bi-page__status" aria-live="polite">
-      <h3>Calcul des indicateurs en cours...</h3>
-      <p>Aggregation des donnees reelles du systeme.</p>
+      <span class="bi-page__spinner"></span>
+      <div>
+        <p class="bi-page__status-title">Calcul des indicateurs…</p>
+        <p class="bi-page__status-sub">Agrégation des données du système.</p>
+      </div>
     </section>
   } @else {
     @if (facade.error(); as message) {
       <section class="bi-page__status bi-page__status--error" role="alert">
-        <h3>Une erreur est survenue</h3>
-        <p>{{ message }}</p>
+        <p class="bi-page__status-title">Une erreur est survenue</p>
+        <p class="bi-page__status-sub">{{ message }}</p>
       </section>
     } @else if (facade.statisticsData()) {
+
       @if (generatedLabel()) {
         <p class="bi-page__stamp">
           <span class="bi-page__stamp-dot"></span>
@@ -27,31 +31,31 @@
         <app-bi-kpi-band [kpis]="kpis" />
       }
 
-      <div class="bi-page__main-grid">
+      <div class="bi-page__row">
         @if (facade.pharmacyFunnel(); as funnel) {
           <app-bi-pharmacy-funnel [funnel]="funnel" />
         }
-
         @if (facade.reservationFlow(); as flow) {
           <app-bi-reservation-flow [flow]="flow" />
         }
       </div>
 
-      @if (facade.reclamationOverview(); as overview) {
-        <app-bi-reclamation-matrix [overview]="overview" />
-      }
+      <div class="bi-page__row">
+        @if (facade.territorialCoverage(); as coverage) {
+          <app-bi-territorial-coverage [coverage]="coverage" />
+        }
+        @if (facade.reclamationOverview(); as overview) {
+          <app-bi-reclamation-matrix [overview]="overview" />
+        }
+      </div>
 
-      @if (facade.territorialCoverage(); as coverage) {
-        <app-bi-territorial-coverage [coverage]="coverage" />
-      }
-
-      <div class="bi-page__split">
+      <div class="bi-page__row bi-page__row--bottom">
         <app-bi-top-medications [medications]="facade.topMedications()" />
-
         @if (facade.userActivity(); as activity) {
           <app-bi-user-activity [activity]="activity" />
         }
       </div>
+
     }
   }
 </div>

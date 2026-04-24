@@ -2,65 +2,53 @@
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Réclamations</h3>
-      <p class="bi-card__sub">{{ overview().total }} signalements · qualité du support et profil des sources</p>
+      <p class="bi-card__sub">{{ overview().total }} signalements · suivi de la qualité support</p>
     </div>
   </header>
 
-  <div class="bi-rec__body">
-    <!-- KPIs colonne gauche -->
-    <div class="bi-rec__kpis">
-      <div class="bi-rec__kpi bi-rec__kpi--primary">
-        <p class="bi-rec__kpi-value">{{ overview().active }}</p>
-        <p class="bi-rec__kpi-label">en cours de traitement</p>
+  <div class="bi-card__body">
+
+    <!-- Compteurs par statut -->
+    <div class="bi-rec__statuses">
+      @for (st of overview().statusTotals; track st.status) {
+        <div class="bi-rec__status-item bi-rec__status-item--{{ st.status }}">
+          <strong>{{ st.count }}</strong>
+          <span>{{ st.label }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- Jauge de résolution -->
+    <div class="bi-rec__gauge">
+      <div class="bi-rec__gauge-head">
+        <span class="bi-rec__gauge-label">Taux de résolution</span>
+        <span class="bi-rec__gauge-pct">{{ overview().resolutionRate }}%</span>
       </div>
-      <div class="bi-rec__kpi">
-        <p class="bi-rec__kpi-value">{{ overview().resolutionRate }}<span class="bi-rec__kpi-unit">%</span></p>
-        <p class="bi-rec__kpi-label">taux de résolution</p>
-      </div>
-      <div class="bi-rec__kpi">
-        <p class="bi-rec__kpi-value">{{ overview().avgResponseHours }}<span class="bi-rec__kpi-unit">h</span></p>
-        <p class="bi-rec__kpi-label">délai moyen de réponse</p>
+      <div class="bi-rec__gauge-track">
+        <div class="bi-rec__gauge-fill" [style.width]="overview().resolutionRate + '%'"></div>
       </div>
     </div>
 
-    <!-- Matrice statut × source -->
-    <div class="bi-rec__matrix-wrap">
-      <p class="bi-rec__matrix-title">Répartition par statut et profil de l'émetteur</p>
-      <table class="bi-rec__matrix">
-        <thead>
-          <tr>
-            <th></th>
-            @for (s of sources; track s.key) {
-              <th>{{ s.label }}</th>
-            }
-            <th class="bi-rec__matrix-total-col">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.status) {
-            <tr>
-              <th class="bi-rec__matrix-row-head">{{ row.label }}</th>
-              @for (cell of row.cells; track cell.source) {
-                <td class="bi-rec__matrix-cell bi-rec__matrix-cell--{{ cellHeat(cell.count, maxCellValue) }}">
-                  {{ cell.count }}
-                </td>
-              }
-              <td class="bi-rec__matrix-total">{{ row.total }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <!-- Délai de réponse -->
+    <div class="bi-rec__metric">
+      <span class="bi-rec__metric-label">Délai moyen de réponse</span>
+      <strong class="bi-rec__metric-value">{{ overview().avgResponseHours }}<span class="bi-rec__metric-unit">h</span></strong>
     </div>
 
-    <!-- Top types -->
+    <!-- Top motifs -->
     @if (overview().topTypes.length > 0) {
       <div class="bi-rec__types">
-        <p class="bi-rec__types-title">Motifs les plus fréquents</p>
+        <p class="bi-rec__types-heading">Motifs les plus fréquents</p>
         <ul class="bi-rec__types-list">
           @for (t of overview().topTypes; track t.claimType) {
             <li class="bi-rec__type-row">
               <span class="bi-rec__type-name">{{ t.claimType }}</span>
-              <span class="bi-rec__type-count">{{ t.count }}</span>
+              <div class="bi-rec__type-bar-wrap">
+                <div class="bi-rec__type-track">
+                  <div class="bi-rec__type-fill" [style.width]="typeBarWidth(t.count)"></div>
+                </div>
+                <span class="bi-rec__type-n">{{ t.count }}</span>
+              </div>
             </li>
           }
         </ul>

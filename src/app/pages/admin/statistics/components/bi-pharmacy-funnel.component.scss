@@ -1,123 +1,117 @@
-// ─── Carte BI partagée — surface, header, body ────────────────────────────────
+// ─── Base carte ───────────────────────────────────────────────────────────────
+:host { display: block; height: 100%; }
+
 .bi-card {
-  background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  box-shadow:
-    0 2px 12px rgba(30, 41, 59, 0.05),
-    0 1px 3px  rgba(30, 41, 59, 0.03);
-  overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.09);
+  box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 16px 22px 14px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
+  flex-shrink: 0;
 }
 
-.bi-card__title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0f172a;
-  letter-spacing: 0.005em;
-  margin: 0;
-}
-
-.bi-card__sub {
-  font-size: 11px;
-  color: #94a3b8;
-  margin: 3px 0 0;
-}
+.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
 
 .bi-card__body {
-  padding: 18px 22px 20px;
+  flex: 1;
+  padding: 16px 20px 18px;
   display: grid;
-  grid-template-columns: 1fr 240px;
-  gap: 28px;
+  grid-template-columns: 1fr 200px;
+  gap: 20px;
+  align-content: start;
 
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
+  @media (max-width: 860px) { grid-template-columns: 1fr; }
 }
 
 // ─── Funnel steps ─────────────────────────────────────────────────────────────
-.bi-funnel__steps {
+.bi-funnel__left {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-.bi-funnel__step-head {
+.bi-funnel__step-header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 5px;
 }
 
-.bi-funnel__step-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
+.bi-funnel__step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.bi-funnel__step-meta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
+.bi-funnel__step--EN_ATTENTE .bi-funnel__step-dot { background: #d97706; }
+.bi-funnel__step--APPROUVEE  .bi-funnel__step-dot { background: #64748b; }
+.bi-funnel__step--ACTIVE     .bi-funnel__step-dot { background: #0d9488; }
+.bi-funnel__step--REFUSEE    .bi-funnel__step-dot { background: #dc2626; }
+.bi-funnel__step--SUSPENDUE  .bi-funnel__step-dot { background: #94a3b8; }
 
-  strong {
-    font-size: 13px;
-    font-weight: 700;
-    color: #0f172a;
-    font-variant-numeric: tabular-nums;
-  }
+.bi-funnel__step-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  flex: 1;
+}
+
+.bi-funnel__step-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
 }
 
 .bi-funnel__step-share {
   font-size: 10.5px;
   color: #94a3b8;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  text-align: right;
 }
 
-.bi-funnel__bar-track {
-  height: 8px;
-  background: rgba(30, 41, 59, 0.05);
-  border-radius: 4px;
+.bi-funnel__track {
+  height: 6px;
+  background: rgba(30, 41, 59, 0.06);
+  border-radius: 3px;
   overflow: hidden;
 }
 
-.bi-funnel__bar-fill {
+.bi-funnel__fill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 3px;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-// Couleurs par statut — teintes solides, palette sobre pharmaceutique
-.bi-funnel__step--EN_ATTENTE .bi-funnel__bar-fill { background: #f59e0b; }
-.bi-funnel__step--APPROUVEE  .bi-funnel__bar-fill { background: #3b82f6; }
-.bi-funnel__step--ACTIVE     .bi-funnel__bar-fill { background: #0d9488; }
-.bi-funnel__step--REFUSEE    .bi-funnel__bar-fill { background: #e11d48; }
-.bi-funnel__step--SUSPENDUE  .bi-funnel__bar-fill { background: #94a3b8; }
+.bi-funnel__step--EN_ATTENTE .bi-funnel__fill { background: #d97706; }
+.bi-funnel__step--APPROUVEE  .bi-funnel__fill { background: #64748b; }
+.bi-funnel__step--ACTIVE     .bi-funnel__fill { background: #0d9488; }
+.bi-funnel__step--REFUSEE    .bi-funnel__fill { background: #dc2626; }
+.bi-funnel__step--SUSPENDUE  .bi-funnel__fill { background: #94a3b8; }
 
-// ─── Aside signals ────────────────────────────────────────────────────────────
+// ─── Signals ──────────────────────────────────────────────────────────────────
 .bi-funnel__signals {
-  background: #f8fafc;
-  border-radius: 10px;
-  border: 1px solid rgba(30, 41, 59, 0.06);
-  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
-.bi-funnel__signals-title {
+.bi-funnel__signals-label {
   font-size: 9.5px;
   font-weight: 700;
-  color: #64748b;
+  color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   margin: 0 0 4px;
@@ -126,37 +120,38 @@
 .bi-funnel__signal {
   display: flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 8px;
   padding: 8px 10px;
-  background: #ffffff;
   border-radius: 7px;
-  border: 1px solid rgba(30, 41, 59, 0.05);
-  border-left: 2px solid #cbd5e1;
+  background: #f8fafc;
+  border: 1px solid rgba(30, 41, 59, 0.06);
+  border-left: 2px solid #e2e8f0;
 
-  &--warn  { border-left-color: #f59e0b; }
-  &--alert { border-left-color: #ef4444; }
+  &--warn  { border-left-color: #d97706; background: #fffdf5; }
+  &--alert { border-left-color: #dc2626; background: #fff8f8; }
 }
 
-.bi-funnel__signal-value {
-  font-size: 16px;
+.bi-funnel__signal-n {
+  font-size: 15px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  line-height: 1;
 
   .bi-funnel__signal--alert & { color: #b91c1c; }
-  .bi-funnel__signal--warn  & { color: #b45309; }
+  .bi-funnel__signal--warn  & { color: #92400e; }
 }
 
 .bi-funnel__signal-unit {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
   color: #94a3b8;
-  margin-left: 1px;
+  font-weight: 500;
 }
 
-.bi-funnel__signal-label {
+.bi-funnel__signal-text {
   font-size: 10.5px;
   color: #64748b;
   flex: 1;
+  line-height: 1.35;
 }

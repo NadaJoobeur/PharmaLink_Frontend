@@ -14,7 +14,7 @@ export const PHARMACY_STATUS_LABELS: Record<PharmacyStatus, string> = {
 
 export const PHARMACY_STATUS_STYLES: Record<PharmacyStatus, BadgeStyle> = {
   EN_ATTENTE: { bgClass: 'status-warning-bg', textClass: 'status-warning-text' },
-  APPROUVEE: { bgClass: 'status-teal-bg', textClass: 'status-teal-text' },
+  APPROUVEE: { bgClass: 'status-blue-bg', textClass: 'status-blue-text' },
   ACTIVE: { bgClass: 'status-success-bg', textClass: 'status-success-text' },
   REFUSEE: { bgClass: 'status-danger-bg', textClass: 'status-danger-text' },
   SUSPENDUE: { bgClass: 'status-neutral-bg', textClass: 'status-neutral-text' }

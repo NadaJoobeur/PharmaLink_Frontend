@@ -1,105 +1,153 @@
+// ─── Base carte ───────────────────────────────────────────────────────────────
+:host { display: block; height: 100%; }
+
 .bi-card {
-  background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  box-shadow:
-    0 2px 12px rgba(30, 41, 59, 0.05),
-    0 1px 3px  rgba(30, 41, 59, 0.03);
-  overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.09);
+  box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 16px 22px 14px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
+  flex-shrink: 0;
 }
 
 .bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8;  margin: 3px 0 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
 
-.bi-card__body { padding: 16px 22px 18px; }
+.bi-card__body {
+  flex: 1;
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 
+// ─── Légende colonnes ─────────────────────────────────────────────────────────
+.bi-users__legend {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr 40px;
+  gap: 8px;
+  padding: 0 0 7px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+  margin-bottom: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bi-users__legend-total,
+.bi-users__legend-rate { text-align: right; }
+
+// ─── Liste des rôles ──────────────────────────────────────────────────────────
 .bi-users__list {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.bi-users__row + .bi-users__row {
-  padding-top: 14px;
-  border-top: 1px solid rgba(30, 41, 59, 0.05);
-}
-
-.bi-users__head {
-  display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 6px;
+}
+
+.bi-users__row {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.04);
+
+  &:last-child { border-bottom: none; }
 }
 
 .bi-users__role {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
 }
 
 .bi-users__total {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
-// ─── Barre proportionnelle actifs/inactifs ────────────────────────────────────
-.bi-users__bar-track {
-  height: 8px;
-  background: rgba(30, 41, 59, 0.07);
-  border-radius: 4px;
-  overflow: hidden;
-  position: relative;
-}
-
-.bi-users__bar-active {
-  height: 100%;
-  background: #0d9488;
-  border-radius: 4px;
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-// ─── Légende ──────────────────────────────────────────────────────────────────
-.bi-users__legend {
+// ─── Barre actifs ─────────────────────────────────────────────────────────────
+.bi-users__bar-area {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 6px;
-  font-size: 10.5px;
-  color: #64748b;
+  gap: 7px;
 }
 
-.bi-users__legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.bi-users__dot {
-  width: 6px;
+.bi-users__track {
+  flex: 1;
   height: 6px;
-  border-radius: 50%;
-
-  &--active   { background: #0d9488; }
-  &--inactive { background: #cbd5e1; }
+  background: rgba(30, 41, 59, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
 }
 
-.bi-users__legend-rate {
-  margin-left: auto;
+.bi-users__fill {
+  height: 100%;
+  background: #0d9488;
+  border-radius: 3px;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bi-users__active-n {
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+  min-width: 20px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bi-users__rate {
   font-size: 11px;
   font-weight: 700;
   color: #0d6f6a;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// ─── Ligne de synthèse ────────────────────────────────────────────────────────
+.bi-users__summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  background: #f8fafc;
+  border-radius: 7px;
+  border: 1px solid rgba(30, 41, 59, 0.06);
+}
+
+.bi-users__summary-label {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.bi-users__summary-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+
+  &--accent { color: #0d6f6a; margin-right: 0; }
 }

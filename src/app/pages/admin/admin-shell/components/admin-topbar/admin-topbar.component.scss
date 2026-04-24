@@ -247,6 +247,13 @@
   background: transparent;
   cursor: default;
 }
+.admin-topbar__greeting-emoji {
+  display: inline-block;
+  margin-left: 0.2rem;
+  font-size: 1.3rem;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
 
 .topbar-dropdown {
   position: absolute;

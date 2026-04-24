@@ -171,6 +171,7 @@
         <div class="pharmacy-detail-modal__actions">
           <button
             type="button"
+            class="pharmacy-detail-modal__actions-reject"
             [disabled]="!bothDocsRead()"
             [title]="!bothDocsRead() ? 'Lisez d abord les deux documents' : ''"
             (click)="reject.emit()"

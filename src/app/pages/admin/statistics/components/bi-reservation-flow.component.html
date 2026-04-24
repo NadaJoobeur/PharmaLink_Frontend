@@ -2,14 +2,28 @@
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Flux des réservations</h3>
-      <p class="bi-card__sub">{{ flow().total }} réservations analysées · répartition par statut et indicateurs de qualité</p>
+      <p class="bi-card__sub">{{ flow().total }} réservations · répartition et indicateurs de qualité</p>
     </div>
   </header>
 
-  <div class="bi-flow__body">
+  @if (flow().total > 0) {
+    <div class="bi-flow__stack">
+      @for (bar of flow().bars; track bar.status) {
+        @if (bar.share > 0) {
+          <div
+            class="bi-flow__stack-seg bi-flow__stack-seg--{{ bar.tone }}"
+            [style.flex]="bar.share"
+            [title]="bar.label + ' · ' + bar.share + '%'"
+          ></div>
+        }
+      }
+    </div>
+  }
+
+  <div class="bi-card__body">
     <div class="bi-flow__bars">
       @for (bar of flow().bars; track bar.status) {
-        <div class="bi-flow__bar">
+        <div class="bi-flow__bar bi-flow__bar--{{ bar.tone }}">
           <div class="bi-flow__bar-head">
             <span class="bi-flow__bar-label">{{ bar.label }}</span>
             <span class="bi-flow__bar-meta">
@@ -18,20 +32,17 @@
             </span>
           </div>
           <div class="bi-flow__bar-track">
-            <div
-              class="bi-flow__bar-fill bi-flow__bar-fill--{{ bar.tone }}"
-              [style.width]="barWidth(bar.share)"
-            ></div>
+            <div class="bi-flow__bar-fill bi-flow__bar-fill--{{ bar.tone }}" [style.width]="barWidth(bar.share)"></div>
           </div>
         </div>
       }
     </div>
 
-    <div class="bi-flow__kpis">
+    <div class="bi-flow__rates">
       @for (k of kpis(); track k.label) {
-        <div class="bi-flow__kpi bi-flow__kpi--{{ k.tone }}">
-          <p class="bi-flow__kpi-value">{{ k.value }}</p>
-          <p class="bi-flow__kpi-label">{{ k.label }}</p>
+        <div class="bi-flow__rate bi-flow__rate--{{ k.tone }}">
+          <p class="bi-flow__rate-value">{{ k.value }}</p>
+          <p class="bi-flow__rate-label">{{ k.label }}</p>
         </div>
       }
     </div>

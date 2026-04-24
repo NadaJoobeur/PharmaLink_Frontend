@@ -73,16 +73,19 @@
   min-width: 0;
 }
 
-.admin-topbar__title {
-  margin: 0;
-  font-size: clamp(0.98rem, 1.2vw, 1.14rem);
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.03em;
+.admin-topbar__greeting {
+  font-size: clamp(0.88rem, 1.1vw, 1rem);
+  font-weight: 500;
+  color: #64748b;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  strong {
+    font-weight: 700;
+    color: #0f172a;
+  }
 }
 
 .admin-topbar__date {
@@ -108,9 +111,9 @@
   display: flex;
   justify-content: flex-end;
   --profile-trigger-height: 2.72rem;
-  --profile-trigger-min-width: 12.9rem;
-  --profile-trigger-max-width: 14.4rem;
-  --profile-panel-width: 15.75rem;
+  --profile-trigger-min-width: 14.5rem;
+  --profile-trigger-max-width: 17rem;
+  --profile-panel-width: 16.5rem;
   --profile-radius: 0.95rem;
 }
 

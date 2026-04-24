@@ -36,8 +36,14 @@ export class AdminTopbarComponent {
   readonly logoutIcon   = LogOut;
   readonly shieldIcon   = ShieldCheck;
 
-  // Date formatée une seule fois à l'initialisation du composant
   readonly currentDate: string = this.formatDate();
+
+  readonly greeting: string = (() => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Bonjour';
+    if (h < 18) return 'Bon après-midi';
+    return 'Bonsoir';
+  })();
 
   readonly photoUrl = computed(() => {
     const path = this.profile().photoPath;
@@ -53,6 +59,11 @@ export class AdminTopbarComponent {
       .map((w) => w[0]?.toUpperCase() ?? '')
       .join('')
   );
+
+  readonly firstName = computed(() => {
+    const parts = this.profile().name.trim().split(/\s+/);
+    return parts[0] ?? this.profile().name;
+  });
 
   private formatDate(): string {
     const now  = new Date();

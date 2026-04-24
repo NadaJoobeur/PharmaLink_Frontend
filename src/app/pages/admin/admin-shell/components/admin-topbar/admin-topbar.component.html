@@ -23,7 +23,9 @@
     </button>
 
     <div class="admin-topbar__title-block">
-      <h1 class="admin-topbar__title">{{ title() }}</h1>
+      <span class="admin-topbar__greeting">
+        {{ greeting }},&nbsp;<strong>{{ firstName() }}</strong>
+      </span>
       <span class="admin-topbar__date">{{ currentDate }}</span>
     </div>
   </div>

@@ -1,46 +1,47 @@
 @import '../../assets/styles/mixins';
 @import '../../assets/styles/variables';
 
-// Le host prend toute la largeur disponible, avec une limite confortable
 :host {
   width: 100%;
   max-width: 40rem;
   display: block;
 }
 
-// Carte principale du formulaire
-// On encadre visuellement le composant sans toucher au HTML ni à la logique
 .form-panel {
   width: 100%;
   position: relative;
-  background: $surface;
-  border: 1px solid rgba($teal-100, 0.95);
-  border-radius: 1.5rem;
-  padding: clamp(1.75rem, 4vw, 3rem);
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba($gray-200, 0.95);
+  border-radius: 1.75rem;
+  padding: clamp(1.9rem, 4vw, 3.2rem);
   box-shadow:
     0 24px 60px rgba($gray-900, 0.08),
-    0 10px 24px rgba($teal-900, 0.06);
+    0 8px 18px rgba($gray-900, 0.04);
   overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: calc(1.75rem - 1px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 
-// Bandeau discret en haut pour rappeler la palette du projet
-.form-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 6px;
-  background: linear-gradient(90deg, $teal-600, $teal-700);
-}
-
-// ================================
-// LOGO MOBILE
-// ================================
 .mobile-logo {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.85rem;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.4rem;
 
   @include respond-to(lg) {
     display: none;
@@ -50,70 +51,70 @@
 .mobile-logo-icon {
   width: 52px;
   height: 52px;
-  background: $teal-600;
-  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba($teal-50, 0.95) 0%, white 100%);
+  border: 1px solid rgba($teal-100, 0.9);
+  border-radius: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: 0 10px 20px rgba($teal-700, 0.18);
+  color: $teal-700;
+  box-shadow: 0 14px 24px rgba($teal-900, 0.08);
 }
 
 .mobile-logo-text {
-  font-size: 1.7rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: $gray-900;
+  letter-spacing: -0.02em;
 }
 
-// ================================
-// HEADER
-// ================================
 .form-header {
-  margin-bottom: 2rem;
+  margin-bottom: 2.2rem;
   text-align: center;
 
   h2 {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 2.4rem);
+    font-size: clamp(2rem, 4vw, 2.55rem);
     font-weight: 700;
     color: $gray-900;
-    line-height: 1.15;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
   }
 
   p {
-    margin-top: 0.65rem;
+    max-width: 28rem;
+    margin: 0.8rem auto 0;
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.7;
     color: $gray-500;
   }
 }
 
-// ================================
-// FORMULAIRE
-// ================================
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: 1.35rem;
 }
 
 .form-field {
   label {
     display: block;
-    margin-bottom: 0.55rem;
-    font-size: 0.95rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: $gray-700;
+    letter-spacing: 0.01em;
   }
 
   input:not([type='checkbox']) {
     @include input-base;
     min-height: 3.6rem;
-    padding: 1rem 1.1rem;
-    border-radius: 1.1rem;
-    border-color: $gray-300;
-    background: $gray-50;
+    padding: 1rem 1.15rem;
+    border-radius: 1rem;
+    border-color: rgba($gray-200, 0.95);
+    background: rgba(255, 255, 255, 0.92);
     font-size: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
     &::placeholder {
       color: $gray-400;
@@ -122,28 +123,32 @@
     &:focus {
       background: $surface;
       border-color: $teal-500;
-      box-shadow: 0 0 0 4px rgba($teal-500, 0.16);
+      box-shadow:
+        0 0 0 4px rgba($teal-500, 0.12),
+        0 10px 20px rgba($teal-900, 0.06);
     }
   }
 }
 
-// Champ mot de passe avec bouton oeil plus visible
 .password-wrapper {
   position: relative;
 
   input {
     @include input-base;
     min-height: 3.6rem;
-    padding: 1rem 4rem 1rem 1.1rem;
-    border-radius: 1.1rem;
-    border-color: $gray-300;
-    background: $gray-50;
+    padding: 1rem 4rem 1rem 1.15rem;
+    border-radius: 1rem;
+    border-color: rgba($gray-200, 0.95);
+    background: rgba(255, 255, 255, 0.92);
     font-size: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
     &:focus {
       background: $surface;
       border-color: $teal-500;
-      box-shadow: 0 0 0 4px rgba($teal-500, 0.16);
+      box-shadow:
+        0 0 0 4px rgba($teal-500, 0.12),
+        0 10px 20px rgba($teal-900, 0.06);
     }
   }
 }
@@ -156,30 +161,28 @@
   width: 2.8rem;
   height: 2.8rem;
   border: none;
-  border-radius: 0.9rem;
-  background: transparent;
+  border-radius: 0.95rem;
+  background: rgba($gray-50, 0.92);
   color: $gray-500;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 
   &:hover {
     background: rgba($teal-50, 0.95);
     color: $teal-600;
+    transform: translateY(-50%) scale(1.01);
   }
 }
 
-// ================================
-// OPTIONS
-// ================================
 .form-options {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.9rem;
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
   font-size: 0.95rem;
 
   @include respond-to(md) {
@@ -214,50 +217,50 @@
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 600;
-  transition: color 0.2s ease;
+  text-underline-offset: 0.18rem;
+  transition: color 0.2s ease, opacity 0.2s ease;
 
   &:hover {
     color: $teal-700;
+    opacity: 0.9;
   }
 }
 
-// ================================
-// ERREUR
-// ================================
 .error-message {
   padding: 1rem 1.1rem;
   border-radius: 1rem;
-  background: $red-50;
-  border: 1px solid rgba($red-300, 0.4);
+  background: linear-gradient(180deg, rgba($red-50, 0.72) 0%, rgba(255, 255, 255, 0.92) 100%);
+  border: 1px solid rgba($red-300, 0.45);
   color: $red-600;
   font-size: 0.95rem;
   font-weight: 500;
 }
 
-// ================================
-// BOUTON
-// ================================
 .btn-submit {
   @include btn-primary;
   min-height: 3.7rem;
   padding: 1rem 1.25rem;
-  border-radius: 1.1rem;
+  border-radius: 1rem;
   font-size: 1.05rem;
   font-weight: 700;
-  box-shadow: 0 14px 28px rgba($teal-700, 0.18);
+  letter-spacing: 0.01em;
+  background: $teal-600;
+  box-shadow:
+    0 14px 28px rgba($gray-900, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 18px 32px rgba($teal-700, 0.22);
+    background: $teal-700;
+    box-shadow: 0 18px 32px rgba($gray-900, 0.14);
   }
 }
 
-// ================================
-// FOOTER
-// ================================
 .form-footer {
-  margin-top: 1.6rem;
+  margin-top: 1.9rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba($gray-200, 0.9);
   text-align: center;
 
   p {
@@ -272,9 +275,11 @@
   color: $teal-600;
   text-decoration: none;
   font-weight: 700;
-  transition: color 0.2s ease;
+  text-underline-offset: 0.18rem;
+  transition: color 0.2s ease, opacity 0.2s ease;
 
   &:hover {
     color: $teal-700;
+    opacity: 0.9;
   }
 }

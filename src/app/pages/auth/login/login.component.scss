@@ -5,7 +5,19 @@
 .login-container {
   min-height: 100vh;
   display: flex;
-  background: $gray-50;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top left, rgba($teal-50, 0.55), transparent 22%),
+    linear-gradient(180deg, #fcfefd 0%, #f7faf9 100%);
+}
+
+.login-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 22%, rgba(255, 255, 255, 0.72), transparent 24%);
+  pointer-events: none;
 }
 
 // Colonne de droite qui contient le login-form
@@ -15,11 +27,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 4.5rem);
   position: relative;
   background:
-    radial-gradient(circle at top right, rgba($teal-100, 0.75), transparent 30%),
-    linear-gradient(180deg, $gray-50 0%, rgba($teal-50, 0.9) 100%);
+    radial-gradient(circle at top right, rgba($teal-50, 0.38), transparent 28%),
+    linear-gradient(180deg, rgba($gray-50, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
 }
 
 // Message d'erreur global éventuel de la page

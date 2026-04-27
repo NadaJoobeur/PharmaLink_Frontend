@@ -309,6 +309,18 @@ export class PatientRepository {
       .pipe(map((item) => this.toNotification(item)));
   }
 
+  markAllNotificationsRead(): Observable<ReadonlyArray<PatientNotification>> {
+    return this.http
+      .patch<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/read-all`, {})
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+  }
+
+  deleteNotification(notificationId: string): Observable<ReadonlyArray<PatientNotification>> {
+    return this.http
+      .delete<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/${notificationId}`)
+      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+  }
+
   extractOrdonnanceFromFile(file: File): Observable<ScanOrdonnanceResult> {
     const formData = new FormData();
     formData.append('imageFile', file);

@@ -126,10 +126,13 @@
     transition: background 0.2s;
 
     &--delete {
-      background: $surface;
+      background: #fef2f2;
       color: $warn;
       border: 1px solid $red-300;
-      &:hover { background: $danger-bg; }
+      &:hover {
+        background: $red-100;
+        border-color: #fca5a5;
+      }
     }
 
     &--close {
@@ -137,5 +140,10 @@
       color: #fff;
       &:hover { background: $teal-700; }
     }
+  }
+
+  &__btn--delete svg {
+    display: block;
+    margin: 0 auto;
   }
 }

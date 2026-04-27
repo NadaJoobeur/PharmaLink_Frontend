@@ -229,6 +229,44 @@ export class PatientAppFacade {
       });
   }
 
+  markAllNotificationsRead(): void {
+    const previous = this.notificationsState();
+    this.notificationsState.update((current) =>
+      current.map((notification) => ({ ...notification, read: true }))
+    );
+
+    this.repository
+      .markAllNotificationsRead()
+      .pipe(catchError(() => of(null)))
+      .subscribe((notifications) => {
+        if (!notifications) {
+          this.notificationsState.set(previous);
+          return;
+        }
+
+        this.notificationsState.set(notifications);
+      });
+  }
+
+  deleteNotification(notificationId: string): void {
+    const previous = this.notificationsState();
+    this.notificationsState.update((current) =>
+      current.filter((notification) => notification.id !== notificationId)
+    );
+
+    this.repository
+      .deleteNotification(notificationId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((notifications) => {
+        if (!notifications) {
+          this.notificationsState.set(previous);
+          return;
+        }
+
+        this.notificationsState.set(notifications);
+      });
+  }
+
   saveProfile(payload: UpdatePatientProfilePayload) {
     return this.repository.updateProfile(payload).pipe(
       tap((profile) => this.profileState.set(profile)),

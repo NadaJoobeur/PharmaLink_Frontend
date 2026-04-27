@@ -31,7 +31,7 @@ export class PatientShellFacade {
     {
       key: 'notifications',
       path: '/patient/notifications',
-      label: 'Alertes',
+      label: 'Notifications',
       showInBottomNav: true
     },
     { key: 'profile', path: '/patient/profile', label: 'Profil', showInBottomNav: true },

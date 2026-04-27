@@ -9,63 +9,72 @@
 
     <button type="button" class="pharmacy-claim-page__history-toggle" (click)="toggleHistoryPanel()">
       <lucide-icon [img]="historyIcon" [size]="16" />
-      {{ historyOpen() ? 'Masquer' : 'Mes réclamations' }}
+      Mes réclamations
     </button>
   </div>
 
   @if (historyOpen()) {
-    <section class="pharmacy-claim-page__history" aria-label="Historique des réclamations">
-      <div class="pharmacy-claim-page__history-toolbar">
-        <p>Suivez vos réclamations passées, leur statut et la réponse admin.</p>
-        <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
-          <lucide-icon [img]="refreshIcon" [size]="14" />
-          Actualiser
-        </button>
-      </div>
+    <section class="pharmacy-claim-page__history-overlay" (click)="toggleHistoryPanel()" aria-label="Historique des réclamations">
+      <div class="pharmacy-claim-page__history pharmacy-claim-page__history-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="pharmacy-claim-page__history-toolbar">
+          <p>Suivez vos réclamations passées, leur statut et la réponse admin.</p>
+          <div class="pharmacy-claim-page__history-actions">
+            <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
+              <lucide-icon [img]="refreshIcon" [size]="14" />
+              Actualiser
+            </button>
+            <button type="button" class="pharmacy-claim-page__history-close" (click)="toggleHistoryPanel()">Fermer</button>
+          </div>
+        </div>
 
-      @if (historyLoading()) {
-        <p class="pharmacy-claim-page__history-state">Chargement des réclamations...</p>
-      } @else if (historyError()) {
-        <p class="pharmacy-claim-page__history-state pharmacy-claim-page__history-state--error">{{ historyError() }}</p>
-      } @else if (historyItems().length === 0) {
-        <p class="pharmacy-claim-page__history-state">Aucune réclamation passée pour le moment.</p>
-      } @else {
-        <ul class="pharmacy-claim-page__history-list">
-          @for (item of historyItems(); track item.id) {
-            <li>
-              <button
-                type="button"
-                class="pharmacy-claim-page__history-item"
-                [class.pharmacy-claim-page__history-item--expandable]="canExpandHistoryItem(item)"
-                [class.pharmacy-claim-page__history-item--open]="expandedHistoryId() === item.id"
-                (click)="toggleHistoryItem(item)"
-              >
-                <div class="pharmacy-claim-page__history-main">
-                  <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
-                  <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
-                </div>
+        @if (historyLoading()) {
+          <p class="pharmacy-claim-page__history-state">Chargement des réclamations...</p>
+        } @else if (historyError()) {
+          <p class="pharmacy-claim-page__history-state pharmacy-claim-page__history-state--error">{{ historyError() }}</p>
+        } @else if (historyItems().length === 0) {
+          <p class="pharmacy-claim-page__history-state">Aucune réclamation passée pour le moment.</p>
+        } @else {
+          <ul class="pharmacy-claim-page__history-list">
+            @for (item of historyItems(); track item.id) {
+              <li>
+                <button
+                  type="button"
+                  class="pharmacy-claim-page__history-item"
+                  [class.pharmacy-claim-page__history-item--expandable]="canExpandHistoryItem(item)"
+                  [class.pharmacy-claim-page__history-item--open]="expandedHistoryId() === item.id"
+                  (click)="toggleHistoryItem(item)"
+                >
+                  <div class="pharmacy-claim-page__history-main">
+                    <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
+                    <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
+                  </div>
 
-                <div class="pharmacy-claim-page__history-side">
-                  <span [class]="historyStatusClass(item.status)">{{ statusLabel(item.status) }}</span>
-                  @if (canExpandHistoryItem(item)) {
-                    <lucide-icon
-                      [img]="chevronDownIcon"
-                      [size]="15"
-                      [class.pharmacy-claim-page__history-chevron--open]="expandedHistoryId() === item.id"
+                  <div class="pharmacy-claim-page__history-side">
+                    <app-admin-status-badge
+                      [label]="statusLabel(item.status)"
+                      [bgClass]="historyStatusStyle(item.status).bgClass"
+                      [textClass]="historyStatusStyle(item.status).textClass"
                     />
-                  }
-                </div>
-              </button>
+                    @if (canExpandHistoryItem(item)) {
+                      <lucide-icon
+                        [img]="chevronDownIcon"
+                        [size]="15"
+                        [class.pharmacy-claim-page__history-chevron--open]="expandedHistoryId() === item.id"
+                      />
+                    }
+                  </div>
+                </button>
 
-              @if (expandedHistoryId() === item.id && item.response) {
-                <div class="pharmacy-claim-page__history-response">
-                  <p>{{ item.response }}</p>
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
+                @if (expandedHistoryId() === item.id && item.response) {
+                  <div class="pharmacy-claim-page__history-response">
+                    <p>{{ item.response }}</p>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
     </section>
   }
 

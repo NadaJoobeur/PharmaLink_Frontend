@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AlertTriangle,
+  Check,
   BellOff,
   CheckCircle2,
   Info,
   LucideAngularModule,
+  Trash2,
+  X,
   XCircle
 } from 'lucide-angular';
 
@@ -36,17 +39,69 @@ const NOTIFICATION_CONFIG: Readonly<Record<NotificationType, NotificationUiConfi
 export class PatientNotificationsPageComponent {
   readonly facade = inject(PatientAppFacade);
   private readonly router = inject(Router);
+  private readonly selectedNotificationState = signal<PatientNotification | null>(null);
 
   protected readonly bellOffIcon = BellOff;
+  protected readonly trashIcon = Trash2;
+  protected readonly checkIcon = Check;
+  protected readonly closeIcon = X;
+  protected readonly hasUnread = computed(() => this.facade.unreadCount() > 0);
+  protected readonly selectedNotification = computed(() => this.selectedNotificationState());
+  protected readonly modalVisible = computed(() => this.selectedNotificationState() !== null);
 
   ui(type: NotificationType): NotificationUiConfig {
     return NOTIFICATION_CONFIG[type];
   }
 
+  typeLabel(type: NotificationType): string {
+    switch (type) {
+      case 'warning':
+        return 'Alerte';
+      case 'info':
+        return 'Reservation';
+      case 'error':
+        return 'Erreur';
+      case 'success':
+      default:
+        return 'Information';
+    }
+  }
+
   openNotification(notification: PatientNotification): void {
     this.facade.markNotificationRead(notification.id);
-    if (notification.reservationId) {
-      void this.router.navigate(['/patient/reservation', notification.reservationId]);
+    this.selectedNotificationState.set(notification);
+  }
+
+  closeNotificationDetails(): void {
+    this.selectedNotificationState.set(null);
+  }
+
+  markAllRead(): void {
+    this.facade.markAllNotificationsRead();
+  }
+
+  openReservationFromDetails(): void {
+    const selected = this.selectedNotificationState();
+    if (!selected?.reservationId) {
+      return;
     }
+
+    void this.router.navigate(['/patient/reservation', selected.reservationId]);
+    this.closeNotificationDetails();
+  }
+
+  deleteNotification(event: MouseEvent, notificationId: string): void {
+    event.stopPropagation();
+    this.facade.deleteNotification(notificationId);
+  }
+
+  deleteSelectedNotification(): void {
+    const selected = this.selectedNotificationState();
+    if (!selected) {
+      return;
+    }
+
+    this.facade.deleteNotification(selected.id);
+    this.closeNotificationDetails();
   }
 }

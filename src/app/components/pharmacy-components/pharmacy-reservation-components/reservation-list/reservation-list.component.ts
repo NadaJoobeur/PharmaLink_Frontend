@@ -1,16 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  getCouleurStatut,
   getInitiales,
   getLibelleStatut,
   Reservation,
+  StatutReservation,
   tempsEcoule,
 } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
+import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
+
+interface StyleBadge {
+  readonly bgClass:   string;
+  readonly textClass: string;
+}
 
 @Component({
   selector: 'app-reservation-list',
   standalone: true,
+  imports: [AdminStatusBadgeComponent],
   templateUrl: './reservation-list.component.html',
   styleUrl: './reservation-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,8 +39,15 @@ export class ReservationListComponent {
     return getLibelleStatut(statut);
   }
 
-  getCouleurStatut(reservation: Reservation) {
-    return getCouleurStatut(reservation.statut);
+  getStatusStyle(statut: StatutReservation): StyleBadge {
+    switch (statut) {
+      case StatutReservation.Confirmee: return { bgClass: 'status-success-bg', textClass: 'status-success-text' };
+      case StatutReservation.EnAttente: return { bgClass: 'status-warning-bg', textClass: 'status-warning-text' };
+      case StatutReservation.Refusee:
+      case StatutReservation.Expiree:   return { bgClass: 'status-danger-bg',  textClass: 'status-danger-text'  };
+      case StatutReservation.Recuperee: return { bgClass: 'status-teal-bg',    textClass: 'status-teal-text'    };
+      default:                          return { bgClass: 'status-neutral-bg', textClass: 'status-neutral-text' };
+    }
   }
 
   // Retourne les médicaments avec leur dosage séparés par un point médian.

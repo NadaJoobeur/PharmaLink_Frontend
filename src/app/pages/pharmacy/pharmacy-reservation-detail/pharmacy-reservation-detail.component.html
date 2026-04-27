@@ -34,14 +34,11 @@
       </div>
 
       @if (facade.statut(); as statut) {
-        <span
-          class="detail-header__badge"
-          [style.background]="getCouleurStatut(statut).bg"
-          [style.color]="getCouleurStatut(statut).text"
-        >
-          <span class="detail-header__badge-dot" [style.background]="getCouleurStatut(statut).dot"></span>
-          {{ getLibelleStatut(statut) }}
-        </span>
+        <app-admin-status-badge
+          [label]="getLibelleStatut(statut)"
+          [bgClass]="getStatusStyle(statut).bgClass"
+          [textClass]="getStatusStyle(statut).textClass"
+        />
       }
     </div>
 

@@ -63,14 +63,12 @@
                 </span>
               </td>
 
-              <td class="reservation-table__status-cell">
-                <span
-                  class="reservation-status"
-                  [style.background-color]="getCouleurStatut(reservation).bg"
-                  [style.color]="getCouleurStatut(reservation).text"
-                >
-                  {{ getLibelleStatut(reservation.statut) }}
-                </span>
+             <td class="reservation-table__status-cell">
+                <app-admin-status-badge
+                  [label]="getLibelleStatut(reservation.statut)"
+                  [bgClass]="getStatusStyle(reservation.statut).bgClass"
+                  [textClass]="getStatusStyle(reservation.statut).textClass"
+                />
               </td>
 
               <td class="reservation-table__time-cell">

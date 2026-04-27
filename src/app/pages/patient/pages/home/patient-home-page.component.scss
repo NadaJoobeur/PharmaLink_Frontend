@@ -42,15 +42,13 @@
       .patient-home__tip {
         width: 100%;
         margin-bottom: 32px;
-        border: none;
+        border: 1px solid #e6efee;
         border-radius: 16px;
         padding: 20px;
-        background: linear-gradient(145deg, #0ea5a4, #0b8c8b);
-        color: #ffffff;
+        background: linear-gradient(180deg, #fbfdfd 0%, #f4f9f8 100%);
+        color: #0f172a;
         text-align: left;
-        box-shadow:
-          0 10px 15px -3px rgba(0, 0, 0, 0.1),
-          0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
         transition: all 0.2s ease;
       }
 
@@ -65,7 +63,8 @@
         width: 40px;
         height: 40px;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.2);
+        background: #e8f5f3;
+        color: #0f9f9d;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -76,11 +75,12 @@
         margin: 0 0 2px;
         font-size: 18px;
         font-weight: 600;
+        color: #0f172a;
       }
 
       .patient-home__tip p {
         margin: 0;
-        color: rgba(255, 255, 255, 0.85);
+        color: #475569;
         font-size: 14px;
         line-height: 1.625;
       }
@@ -88,13 +88,14 @@
       .patient-home__tip-cta {
         margin-left: auto;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid #c8e4df;
+        background: #ffffff;
+        color: #0f9f9d;
         padding: 8px 12px;
         display: inline-flex;
         align-items: center;
         gap: 6px;
         font-size: 14px;
-        backdrop-filter: blur(4px);
         transition: background-color 0.2s ease;
       }
 
@@ -195,13 +196,12 @@
         }
 
         .patient-home__tip:hover {
-          box-shadow:
-            0 20px 25px -5px rgba(0, 0, 0, 0.1),
-            0 8px 10px -6px rgba(0, 0, 0, 0.1);
+          border-color: #cbe6e2;
+          box-shadow: 0 18px 28px -22px rgba(15, 23, 42, 0.55);
         }
 
         .patient-home__tip-cta:hover {
-          background: rgba(255, 255, 255, 0.3);
+          background: #f1f7f6;
         }
       }
 
@@ -215,7 +215,7 @@
       }
 
       .patient-home__tip:active {
-        transform: scale(0.98);
+        transform: translateY(1px);
       }
 
       button:focus-visible {

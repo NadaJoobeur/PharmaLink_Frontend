@@ -10,8 +10,10 @@
       .patient-mobile-header {
         min-height: 56px;
         padding: 8px 16px;
-        background: #ffffff;
-        border-bottom: 1px solid #e5e7eb;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
         color: #374151;
         display: flex;
         align-items: center;
@@ -23,8 +25,15 @@
         left: 50%;
         transform: translateX(-50%);
         display: inline-flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 8px;
+      }
+
+      .patient-mobile-header__brand-text {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
       }
 
       .patient-mobile-header__logo {
@@ -71,8 +80,20 @@
       .patient-mobile-header__title {
         margin: 0;
         color: #0ea5a4;
-        font-size: 16px;
-        font-weight: 600;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .patient-mobile-header__context {
+        margin: 2px 0 0;
+        max-width: 140px;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .patient-mobile-header__badge {
@@ -90,6 +111,7 @@
         font-weight: 700;
         color: #ffffff;
         background: #dc2626;
+        box-shadow: 0 0 0 2px #ffffff;
       }
 
       @media (hover: hover) {

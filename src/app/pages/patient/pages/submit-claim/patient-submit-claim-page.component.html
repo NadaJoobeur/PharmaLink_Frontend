@@ -4,7 +4,7 @@
         <header class="patient-submit-claim__header">
           <div class="patient-submit-claim__header-row">
             <div class="patient-submit-claim__header-main">
-              <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <button type="button" class="patient-submit-claim__back" (click)="backToHomePage()" aria-label="Retour au centre d'aide">
                 <lucide-icon [img]="chevronLeftIcon" [size]="20" />
               </button>
               <h2>Faire une r&eacute;clamation</h2>
@@ -26,15 +26,13 @@
             Votre r&eacute;clamation a bien &eacute;t&eacute; enregistr&eacute;e. Notre &eacute;quipe vous r&eacute;pondra dans les
             <span>48 heures ouvr&eacute;es</span>.
           </p>
-          <div class="patient-submit-claim__success-note">
-            <p>Un email de confirmation vous a &eacute;t&eacute; envoy&eacute; &agrave; votre adresse enregistr&eacute;e.</p>
-          </div>
+          
           <button
             type="button"
             class="patient-submit-claim__submit patient-submit-claim__submit--success"
-            (click)="backToHelpCenter()"
+            (click)="backToHomePage()"
           >
-            Retour au centre d'aide
+            Retour à la page d'acceuil
           </button>
         </section>
       </div>
@@ -43,7 +41,7 @@
         <header class="patient-submit-claim__header">
           <div class="patient-submit-claim__header-row">
             <div class="patient-submit-claim__header-main">
-              <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <button type="button" class="patient-submit-claim__back" (click)="backToHomePage()" aria-label="Retour au centre d'aide">
                 <lucide-icon [img]="chevronLeftIcon" [size]="20" />
               </button>
               <h2>Faire une r&eacute;clamation</h2>

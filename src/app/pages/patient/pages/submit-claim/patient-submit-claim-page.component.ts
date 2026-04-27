@@ -107,9 +107,9 @@ export class PatientSubmitClaimPageComponent {
   protected readonly refreshIcon = RefreshCw;
   protected readonly sendIcon = Send;
 
-  backToHelpCenter(): void {
+  backToHomePage(): void {
     this.submissionFacade.resetSubmissionState();
-    void this.router.navigateByUrl('/patient/profile');
+    void this.router.navigateByUrl('/patient/home');
   }
 
   toggleHistoryPanel(): void {

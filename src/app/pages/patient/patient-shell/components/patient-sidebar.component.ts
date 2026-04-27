@@ -6,10 +6,10 @@ import {
   Home,
   LogOut,
   LucideAngularModule,
+  Menu,
   MessageSquareWarning,
   Search,
-  User,
-  X
+  User
 } from 'lucide-angular';
 
 import { PatientNavItem } from '../../../../../core/patient/models/patient-shell.model';
@@ -33,7 +33,7 @@ export class PatientSidebarComponent {
   readonly closeClicked = output<void>();
 
   protected readonly logoutIcon = LogOut;
-  protected readonly closeIcon = X;
+  protected readonly closeIcon = Menu;
 
   isActive(path: string): boolean {
     const currentPath = this.currentPath();

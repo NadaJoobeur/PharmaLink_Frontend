@@ -98,16 +98,63 @@
             description="Votre domicile principal"
           />
           <div class="edit-personal-info__card">
-            <app-edit-personal-info-field label="Rue">
-              <app-edit-personal-info-input-wrapper [icon]="mapPinIcon">
-                <input
-                  type="text"
-                  formControlName="address"
-                  class="edit-personal-info__input"
-                  placeholder="Rue"
-                />
-              </app-edit-personal-info-input-wrapper>
-            </app-edit-personal-info-field>
+            <div class="edit-personal-info__geolocation" aria-label="Detection de localisation">
+              <div class="edit-personal-info__geolocation-head">
+                <p class="edit-personal-info__geolocation-title">Localisation exacte</p>
+                <p class="edit-personal-info__geolocation-subtitle">
+                  Utilisez votre GPS pour pre-remplir automatiquement votre adresse.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="edit-personal-info__geolocation-btn"
+                [disabled]="isGeolocationLoading()"
+                (click)="detectCurrentLocation()"
+              >
+                <lucide-icon [img]="navigationIcon" [size]="16" />
+                @if (isGeolocationLoading()) {
+                  Detection en cours...
+                } @else {
+                  Detecter ma localisation
+                }
+              </button>
+
+              @if (geolocationMessage()) {
+                <p
+                  class="edit-personal-info__geolocation-feedback"
+                  [class.edit-personal-info__geolocation-feedback--success]="geolocationStatus() === 'success'"
+                  [class.edit-personal-info__geolocation-feedback--error]="geolocationStatus() === 'error'"
+                >
+                  {{ geolocationMessage() }}
+                </p>
+              }
+            </div>
+
+            <div class="edit-personal-info__street-row">
+              <app-edit-personal-info-field label="Numero">
+                <div class="edit-personal-info__plain-input">
+                  <input
+                    type="text"
+                    formControlName="streetNumber"
+                    class="edit-personal-info__input"
+                    inputmode="numeric"
+                    placeholder="45"
+                  />
+                </div>
+              </app-edit-personal-info-field>
+
+              <app-edit-personal-info-field label="Rue">
+                <app-edit-personal-info-input-wrapper [icon]="mapPinIcon">
+                  <input
+                    type="text"
+                    formControlName="address"
+                    class="edit-personal-info__input"
+                    placeholder="Avenue Habib Bourguiba"
+                  />
+                </app-edit-personal-info-input-wrapper>
+              </app-edit-personal-info-field>
+            </div>
 
             <div class="edit-personal-info__two-columns">
               <app-edit-personal-info-field label="Code postal">
@@ -149,6 +196,7 @@
                       <lucide-icon
                         [img]="chevronUpIcon"
                         [size]="18"
+                        [class.edit-personal-info__city-toggle-icon--open]="isCitySuggestionsOpen()"
                       />
                     </button>
                   </div>
@@ -186,6 +234,7 @@
             @if (isSaving) {
               Enregistrement&hellip;
             } @else {
+              <lucide-icon [img]="saveIcon" [size]="16" />
               Enregistrer les modifications
             }
           </button>
@@ -195,6 +244,7 @@
             class="edit-personal-info__cancel-btn"
             (click)="resetClicked.emit()"
           >
+            <lucide-icon [img]="resetIcon" [size]="16" />
             Réinitialiser formulaire
           </button>
         </div>

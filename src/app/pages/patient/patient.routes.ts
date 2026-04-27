@@ -91,20 +91,6 @@ export const patientRoutes: Routes = [
           )
       },
       {
-        path: 'location-permission',
-        loadComponent: () =>
-          import('./pages/default-address/patient-default-address-page.component').then(
-            (m) => m.PatientDefaultAddressPageComponent
-          )
-      },
-      {
-        path: 'notification-permission',
-        loadComponent: () =>
-          import('./pages/notification-preferences/patient-notification-preferences-page.component').then(
-            (m) => m.PatientNotificationPreferencesPageComponent
-          )
-      },
-      {
         path: 'submit-claim',
         loadComponent: () =>
           import('./pages/submit-claim/patient-submit-claim-page.component').then(

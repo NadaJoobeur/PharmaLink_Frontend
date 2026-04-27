@@ -40,6 +40,8 @@ export class PatientPersonalInfoComponent implements OnInit {
 
   personalForm!: FormGroup<PatientIdentityFormModel>;
   showPasswordPopup = false;
+  showPassword = false;
+  showConfirmPassword = false;
 
   ngOnInit(): void {
     this.personalForm = this.fb.nonNullable.group(
@@ -47,7 +49,7 @@ export class PatientPersonalInfoComponent implements OnInit {
         firstName: ['', [Validators.required]],
         lastName: ['', [Validators.required]],
         email: ['', [Validators.required, Validators.email]],
-        phone: ['', [Validators.required]],
+        phone: ['', [Validators.required, Validators.pattern(/^[24579][0-9]{7}$/)]],
         password: ['', [Validators.required, passwordStrengthValidator]],
         confirmPassword: ['', [Validators.required]],
       },
@@ -107,10 +109,32 @@ export class PatientPersonalInfoComponent implements OnInit {
       return 'Email invalide';
     }
 
+    if (field === 'phone' && control.errors['pattern']) {
+      return 'Numéro invalide (8 chiffres, commence par 2, 4, 5, 7 ou 9)';
+    }
+
     if (field === 'password' && hasPasswordStrengthErrors(control.errors)) {
       return 'Le mot de passe ne respecte pas toutes les règles';
     }
 
     return 'Champ invalide';
+  }
+
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 8);
+
+    if (digitsOnly !== input.value) {
+      this.personalForm.controls.phone.setValue(digitsOnly, { emitEvent: false });
+    }
+  }
+
+  togglePasswordVisibility(field: 'password' | 'confirmPassword'): void {
+    if (field === 'password') {
+      this.showPassword = !this.showPassword;
+      return;
+    }
+
+    this.showConfirmPassword = !this.showConfirmPassword;
   }
 }

@@ -1,38 +1,38 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { Router } from '@angular/router';
-import { ReservationMedication } from '../../../../../models/reservation.model';
-import { StockAlertItem, StockLevel } from '../../../../../models/stock-alerts.model';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+// Import du modele core (champs francais : medicamentId, nom, quantite).
+import { MedicamentReservation } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
+import { StockAlertItem } from '../../../../../core/pharmacy/stock/models/stock.model';
+import { StockStatusBadgeComponent } from '../../pharmacy-stock-components/stock-status-badge/stock-status-badge.component';
 
 @Component({
   selector: 'app-medications-list-card',
   standalone: true,
+  imports: [StockStatusBadgeComponent],
   templateUrl: './medications-list-card.component.html',
   styleUrl: './medications-list-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MedicationsListCardComponent {
 
-  private readonly router = inject(Router);
+  readonly medications     = input.required<MedicamentReservation[]>();
+  readonly stockItems      = input<StockAlertItem[]>([]);
+  // Emet le nom du medicament clique, ou null pour naviguer vers tout le stock.
+  readonly navigateToStock = output<string | null>();
 
-  readonly medications   = input.required<ReservationMedication[]>();
-  readonly stockItems    = input<StockAlertItem[]>([]);
-  readonly navigateToStock = output<void>();
-
-  getStockForMed(medicationId: string): StockAlertItem | undefined {
-    return this.stockItems().find(s => s.id === medicationId);
+  // Cherche le stock par medicamentId (les deux sont des strings issus du meme backend).
+  getStockForMed(medicamentId: string): StockAlertItem | undefined {
+    return this.stockItems().find(s => s.medicamentId === medicamentId);
   }
 
-  getStockClasses(level: StockLevel): { bg: string; text: string } {
-    const map: Record<StockLevel, { bg: string; text: string }> = {
-      disponible: { bg: 'stock-badge--disponible', text: 'Disponible' },
-      faible:     { bg: 'stock-badge--faible',     text: 'Stock faible' },
-      rupture:    { bg: 'stock-badge--rupture',     text: 'Rupture' },
-    };
-    return map[level];
-  }
-
-  onNavigateToStock(event: MouseEvent): void {
+  // Emet le nom pour que le parent navigue vers /stock?search=nom.
+  naviguerVersMedicament(event: MouseEvent, nom: string): void {
     event.stopPropagation();
-    this.navigateToStock.emit();
+    this.navigateToStock.emit(nom);
+  }
+
+  // Emet null pour naviguer vers tout le stock sans filtre.
+  naviguerVersStockComplet(event: MouseEvent): void {
+    event.stopPropagation();
+    this.navigateToStock.emit(null);
   }
 }

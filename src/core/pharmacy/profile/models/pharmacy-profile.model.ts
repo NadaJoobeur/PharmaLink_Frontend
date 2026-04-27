@@ -39,7 +39,6 @@ export interface PharmacyProfileResponseDto {
   readonly nom: string;
   readonly telephone: string | null;
   readonly horaires: string | null;
-  readonly estOuvert: boolean;
   readonly numeroBatiment: string | null;
   readonly rue: string | null;
   readonly ville: string | null;

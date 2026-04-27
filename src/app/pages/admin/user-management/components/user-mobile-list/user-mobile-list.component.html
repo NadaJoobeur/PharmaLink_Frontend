@@ -3,7 +3,7 @@
     <article class="user-mobile-list__item" (click)="open.emit(user.id)">
       <div class="user-mobile-list__row">
         <div class="user-mobile-list__identity">
-          @if (getPhotoUrl(user.photoPath); as photoUrl) {
+          @if (getPhotoUrl(user.id); as photoUrl) {
             <div class="user-mobile-list__avatar">
               <img [src]="photoUrl" [alt]="'Photo de ' + user.prenom + ' ' + user.nom" />
             </div>

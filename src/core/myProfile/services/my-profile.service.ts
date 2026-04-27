@@ -36,6 +36,25 @@ export class MyProfileService {
     );
   }
 
+  // Charge la photo de profil de l'utilisateur connecte sous forme de Blob.
+getProfilePhoto(): Observable<string> {
+  return this.http
+    .get(`${this.baseUrl}/photo`, { responseType: 'blob' })
+    .pipe(
+      map((blob) => URL.createObjectURL(blob)),
+      catchError((error: HttpErrorResponse) =>
+        throwError(() =>
+          new Error(
+            this.toErrorMessage(
+              error,
+              'Impossible de charger la photo de profil.'
+            )
+          )
+        )
+      )
+    );
+}
+
   // Envoie les modifications des informations personnelles au backend.
   updateProfile(command: UpdateMyProfileCommand): Observable<MyProfile> {
     return this.http

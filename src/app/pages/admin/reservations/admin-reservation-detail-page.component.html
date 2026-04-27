@@ -52,11 +52,11 @@
 
     <div class="detail-grid">
       <div class="detail-grid__main">
-        <app-patient-info-card [patient]="reservation" />
+        <app-patient-info-card [patient]="$any(reservation)" />
 
         <app-medications-list-card
-          [medications]="reservation.medications"
-          [stockItems]="facade.stockItems()"
+          [medications]="$any(reservation.medications)"
+          [stockItems]="$any(facade.stockItems())"
           (navigateToStock)="facade.navigateToMedications()"
         />
 
@@ -68,10 +68,10 @@
       <div class="detail-grid__sidebar">
         @if (facade.status(); as status) {
           <app-reservation-actions-panel
-            [status]="status"
-            (openConfirm)="facade.openConfirmModal()"
-            (openRefuse)="facade.openRefuseModal()"
-            (pickup)="facade.markPickedUp()"
+            [statut]="$any(status)"
+            (ouvrirConfirmation)="facade.openConfirmModal()"
+            (ouvrirRefus)="facade.openRefuseModal()"
+            (marquerRecuperee)="facade.markPickedUp()"
           />
         }
 

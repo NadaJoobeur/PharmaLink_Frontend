@@ -1,6 +1,5 @@
 import { AdminUserDisplayStatus } from './admin-user.types';
 
-// Ce fichier decrit la reponse brute renvoyee par le backend admin pour une pharmacie.
 export type AdminPharmacyApiStatus =
   | 'EN_ATTENTE'
   | 'APPROUVEE'
@@ -13,7 +12,6 @@ export interface AdminPharmacyResponse {
   nom: string;
   telephone: string;
   horaires: string;
-  estOuvert: boolean;
 
   numeroBatiment: string;
   rue: string;

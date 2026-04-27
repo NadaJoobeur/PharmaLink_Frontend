@@ -8,7 +8,6 @@ import {
 } from '../../../../../../core/admin/constants/admin-user.constants';
 import { AdminUserSummary } from '../../../../../../core/admin/models/admin-user-summary.model';
 import { FormatDatePipe } from '../../../../../shared/pipes/format-date.pipe';
-import { environment } from '../../../../../../environments/environment';
 import { AdminStatusBadgeComponent } from '../../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 import {
   ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES
@@ -34,6 +33,7 @@ export class UserTableComponent {
   readonly deleteIcon = Trash2;
 
   readonly users = input.required<ReadonlyArray<AdminUserSummary>>();
+  readonly photoUrls = input<Readonly<Record<number, string | null>>>({});
   readonly open = output<number>();
   readonly edit = output<number>();
   readonly delete = output<AdminUserSummary>();
@@ -80,17 +80,9 @@ export class UserTableComponent {
     this.delete.emit(user);
   }
 
-  // Retourne l url complete de la photo si elle existe.
-  getPhotoUrl(photoPath: string | null): string | null {
-    if (!photoPath || photoPath.trim().length === 0) {
-      return null;
-    }
-
-    if (photoPath.startsWith('http://') || photoPath.startsWith('https://')) {
-      return photoPath;
-    }
-
-    return `${environment.apiBaseUrl}/uploads/${photoPath}`;
+  // Retourne l URL Blob authentifiee de la photo si elle est deja chargee.
+  getPhotoUrl(userId: number): string | null {
+    return this.photoUrls()[userId] ?? null;
   }
 
   // Retourne les initiales a afficher si la photo est absente.

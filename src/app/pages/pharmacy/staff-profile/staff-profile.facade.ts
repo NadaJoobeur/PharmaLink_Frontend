@@ -18,6 +18,7 @@ export class StaffProfileFacade {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly profile = signal<MyProfile | null>(null);
+  readonly profilePhotoUrl = signal<string | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly isSavingProfile = signal<boolean>(false);
   readonly isChangingPassword = signal<boolean>(false);
@@ -57,6 +58,7 @@ export class StaffProfileFacade {
         }
 
         this.profile.set(profile);
+        this.loadProfilePhoto();
       });
   }
 
@@ -140,6 +142,7 @@ export class StaffProfileFacade {
         }
 
         this.profile.set(profile);
+        this.loadProfilePhoto();
         this.authService.refreshCurrentUser();
         this.photoUploadSuccess.set(true);
       });
@@ -158,6 +161,22 @@ export class StaffProfileFacade {
   // Ferme le message de succes lie a la mise a jour de la photo.
   dismissPhotoSuccess(): void {
     this.photoUploadSuccess.set(false);
+  }
+
+  private loadProfilePhoto(): void {
+    this.myProfileService
+      .getProfilePhoto()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of(null as string | null))
+      )
+      .subscribe((photoUrl: string | null) => {
+        const previous = this.profilePhotoUrl();
+        if (previous) {
+          URL.revokeObjectURL(previous);
+        }
+        this.profilePhotoUrl.set(photoUrl);
+      });
   }
 
   // Convertit une erreur inconnue en message affichable dans l interface.

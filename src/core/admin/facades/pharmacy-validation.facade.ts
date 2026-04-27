@@ -151,18 +151,16 @@ export class PharmacyValidationFacade {
 
   // Cette methode selectionne une pharmacie pour ouvrir son detail.
   selectPharmacy(pharmacy: Pharmacy | null): void {
-    this.selectedPharmacyState.set(pharmacy);
-    this.editModeState.set(false);
-
     if (pharmacy && this.isEditableStatus(pharmacy.status)) {
       this.editableStatusState.set(pharmacy.status);
     }
+
+    this.editModeState.set(false);
+    this.selectedPharmacyState.set(pharmacy);
   }
 
   // Cette methode ouvre le detail directement en mode edition.
   startEditingPharmacy(pharmacy: Pharmacy): void {
-    this.selectedPharmacyState.set(pharmacy);
-
     if (!this.isEditableStatus(pharmacy.status)) {
       this.editModeState.set(false);
       this.errorState.set('Seules les pharmacies actives ou suspendues peuvent etre modifiees.');
@@ -170,6 +168,7 @@ export class PharmacyValidationFacade {
     }
 
     this.editableStatusState.set(pharmacy.status);
+    this.selectedPharmacyState.set(pharmacy);
     this.editModeState.set(true);
     this.errorState.set(null);
   }

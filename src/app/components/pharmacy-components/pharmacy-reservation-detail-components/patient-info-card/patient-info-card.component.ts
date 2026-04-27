@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Reservation } from '../../../../../models/reservation.model';
+import { Reservation } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
+
+// Type minimal requis par ce composant — compatible pharmacie et admin via $any().
+export type InfosPatient = Pick<Reservation, 'nomPatient' | 'telephonePatient' | 'emailPatient'>;
 
 @Component({
   selector: 'app-patient-info-card',
@@ -9,6 +12,5 @@ import { Reservation } from '../../../../../models/reservation.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientInfoCardComponent {
-  readonly patient = input.required<Pick<Reservation, 'patientName' | 'patientPhone' | 'patientEmail'>>();
+  readonly patient = input.required<InfosPatient>();
 }
-

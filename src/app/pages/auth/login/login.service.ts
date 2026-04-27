@@ -6,9 +6,7 @@ import {
   LOGIN_UNAVAILABLE_ERROR,
 } from './login.constants';
 import {
-  AdminLoginRequestDto,
   ApiErrorResponseDto,
-  AuthLoginRequestDto,
   DirectLoginResponseDto,
   LoginApiResponseDto,
   LoginCredentials,
@@ -21,27 +19,10 @@ export class LoginService {
   private readonly repository = inject(LoginRepository);
 
   login(credentials: LoginCredentials): Observable<LoginResult> {
-    const authRequest = this.toAuthRequest(credentials);
-    const adminRequest = this.toAdminRequest(credentials);
-
-    return this.repository.login(authRequest).pipe(
+    return this.repository.login(this.toAuthRequest(credentials)).pipe(
       map((response) => this.mapLoginResponse(response)),
-      catchError((error: unknown) => this.tryAdminFallback(error, adminRequest))
-    );
-  }
-
-  private tryAdminFallback(
-    error: unknown,
-    adminRequest: AdminLoginRequestDto
-  ): Observable<LoginResult> {
-    if (!this.shouldFallbackToAdminLogin(error)) {
-      return throwError(() => new Error(this.resolveErrorMessage(error)));
-    }
-
-    return this.repository.loginAsAdmin(adminRequest).pipe(
-      map((response) => ({ type: 'admin-totp', response } as const)),
-      catchError((adminError: unknown) =>
-        throwError(() => new Error(this.resolveErrorMessage(adminError)))
+      catchError((error: unknown) =>
+        throwError(() => new Error(this.resolveErrorMessage(error)))
       )
     );
   }
@@ -76,27 +57,12 @@ export class LoginService {
     );
   }
 
-  private toAuthRequest(credentials: LoginCredentials): AuthLoginRequestDto {
+  private toAuthRequest(credentials: LoginCredentials) {
     return {
       email: credentials.email.trim(),
       password: credentials.password,
       rememberMe: credentials.rememberMe,
     };
-  }
-
-  private toAdminRequest(credentials: LoginCredentials): AdminLoginRequestDto {
-    return {
-      email: credentials.email.trim(),
-      password: credentials.password,
-    };
-  }
-
-  private shouldFallbackToAdminLogin(error: unknown): boolean {
-    if (!(error instanceof HttpErrorResponse)) {
-      return false;
-    }
-
-    return error.status === 401 || error.status === 403;
   }
 
   private resolveErrorMessage(error: unknown): string {

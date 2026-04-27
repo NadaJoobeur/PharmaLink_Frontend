@@ -91,34 +91,24 @@
     font-weight: 600;
     color: $text-primary;
   }
-}
 
-.stock-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 500;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.2s;
+  // Bouton transparent enveloppant le badge de stock cliquable.
+  &__stock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: opacity 0.2s;
 
-  &:hover { opacity: 0.8; }
-
-  &--disponible {
-    background: $emerald-50;
-    color: $emerald-700;
+    &:hover { opacity: 0.75; }
   }
 
-  &--faible {
-    background: $amber-50;
-    color: $amber-700;
-  }
-
-  &--rupture {
-    background: $red-50;
-    color: $red-600;
+  // Quantite en stock affichee a cote du badge.
+  &__qty-stock {
+    font-size: 10px;
+    color: $text-secondary;
   }
 }

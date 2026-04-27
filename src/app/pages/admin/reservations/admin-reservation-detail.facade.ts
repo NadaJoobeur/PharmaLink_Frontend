@@ -44,42 +44,70 @@ export class AdminReservationDetailFacade {
     }
 
     const timeline: TimelineEvent[] = [
-      {
-        label: 'Réservation créée',
-        time: this.formatDate(reservation.createdAt),
-        status: 'done'
-      }
+      { label: 'Réservation créée', time: this.formatDate(reservation.createdAt), status: 'done', type: 'cree' }
     ];
 
     if (reservation.confirmedAt) {
       timeline.push({
-        label: 'Réservation confirmée',
-        time: this.formatDate(reservation.confirmedAt),
-        status: 'done'
+        label:  'Réservation confirmée',
+        time:   this.formatDate(reservation.confirmedAt),
+        status: 'done',
+        type:   'confirme',
+      });
+    }
+
+    // Confirmee mais pas encore recuperee : patient attendu, pulse bleu.
+    if (reservation.status === ReservationStatus.Confirmee) {
+      timeline.push({
+        label:  'En attente de récupération',
+        time:   'En cours',
+        status: 'current',
+        type:   'confirme_actif',
       });
     }
 
     if (reservation.status === ReservationStatus.Recuperee) {
       timeline.push({
-        label: 'Récupérée par le patient',
-        time: this.formatDate(reservation.updatedAt),
-        status: 'done'
+        label:  'Récupérée par le patient',
+        time:   this.formatDate(reservation.updatedAt),
+        status: 'done',
+        type:   'recupere',
       });
     }
 
     if (reservation.status === ReservationStatus.Refusee) {
       timeline.push({
-        label: 'Réservation refusée',
-        time: this.formatDate(reservation.updatedAt),
-        status: 'done'
+        label:  'Réservation refusée',
+        time:   this.formatDate(reservation.updatedAt),
+        status: 'done',
+        type:   'refuse',
+      });
+    }
+
+    if (reservation.status === ReservationStatus.Annulee) {
+      timeline.push({
+        label:  'Réservation annulée',
+        time:   this.formatDate(reservation.updatedAt),
+        status: 'done',
+        type:   'annule',
+      });
+    }
+
+    if (reservation.status === ReservationStatus.Expiree) {
+      timeline.push({
+        label:  'Réservation expirée',
+        time:   this.formatDate(reservation.updatedAt),
+        status: 'done',
+        type:   'expire',
       });
     }
 
     if (reservation.status === ReservationStatus.EnAttente) {
       timeline.push({
-        label: 'En attente de traitement',
-        time: 'En cours',
-        status: 'current'
+        label:  'En attente de traitement',
+        time:   'En cours',
+        status: 'current',
+        type:   'en_attente',
       });
     }
 

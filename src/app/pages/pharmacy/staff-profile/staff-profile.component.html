@@ -24,7 +24,7 @@
       [prenom]="profile.prenom"
       [email]="profile.email"
       [role]="profile.role"
-      [photoPath]="profile.photoPath"
+      [photoUrl]="facade.profilePhotoUrl()"
       [isUploading]="facade.isUploadingPhoto()"
       [uploadError]="facade.photoError()"
       [uploadSuccess]="facade.photoUploadSuccess()"

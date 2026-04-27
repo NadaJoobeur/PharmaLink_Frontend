@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ReservationStatus } from '../../../../../models/reservation.model';
+import { StatutReservation } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 
 @Component({
   selector: 'app-reservation-actions-panel',
@@ -9,11 +9,13 @@ import { ReservationStatus } from '../../../../../models/reservation.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationActionsPanelComponent {
-  readonly status = input.required<ReservationStatus>();
 
-  readonly openConfirm = output<void>();
-  readonly openRefuse  = output<void>();
-  readonly pickup      = output<void>();
+  readonly statut = input.required<StatutReservation>();
 
-  readonly ReservationStatus = ReservationStatus;
+  readonly ouvrirConfirmation = output<void>();
+  readonly ouvrirRefus        = output<void>();
+  readonly marquerRecuperee   = output<void>();
+
+  // Exposé pour utilisation dans le template avec @if.
+  readonly StatutReservation = StatutReservation;
 }

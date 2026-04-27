@@ -1,27 +1,23 @@
 <div class="detail-page">
 
-  <!-- État chargement -->
-  @if (facade.isLoading()) {
+  @if (facade.chargement()) {
     <div class="detail-page__loading">
       <div class="detail-page__spinner"></div>
     </div>
   }
 
-  <!-- État erreur -->
-  @if (facade.error() && !facade.isLoading()) {
+  @if (facade.erreur() && !facade.chargement()) {
     <div class="detail-page__error">
-      <p class="detail-page__error-text">{{ facade.error() }}</p>
-      <button class="detail-page__error-btn" (click)="facade.navigateBack()">
+      <p class="detail-page__error-text">{{ facade.erreur() }}</p>
+      <button class="detail-page__error-btn" (click)="facade.retourListe()">
         Retour aux réservations
       </button>
     </div>
   }
 
-  <!-- Contenu principal -->
   @if (facade.reservation(); as reservation) {
-    <!-- Header inline -->
     <div class="detail-header">
-      <button class="detail-header__back" type="button" (click)="facade.navigateBack()">
+      <button class="detail-header__back" type="button" (click)="facade.retourListe()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -37,37 +33,31 @@
         </div>
       </div>
 
-      @if (facade.status(); as status) {
+      @if (facade.statut(); as statut) {
         <span
           class="detail-header__badge"
-          [style.background]="getStatusColor(status).bg"
-          [style.color]="getStatusColor(status).text"
+          [style.background]="getCouleurStatut(statut).bg"
+          [style.color]="getCouleurStatut(statut).text"
         >
-          <span
-            class="detail-header__badge-dot"
-            [style.background]="getStatusColor(status).dot"
-          ></span>
-          {{ getStatusLabel(status) }}
+          <span class="detail-header__badge-dot" [style.background]="getCouleurStatut(statut).dot"></span>
+          {{ getLibelleStatut(statut) }}
         </span>
       }
     </div>
 
-    <!-- Banner succès -->
-    @if (facade.actionDone()) {
+    @if (facade.actionFaite()) {
       <app-action-success-banner />
     }
 
-    <!-- Grille principale -->
     <div class="detail-grid">
-
-      <!-- Colonne principale -->
       <div class="detail-grid__main">
-        <app-patient-info-card [patient]="reservation" />
+        <app-patient-info-card [patient]="$any(reservation)" />
 
+        <!-- stockItems transmis depuis la façade, navigateToStock émet le nom du médicament -->
         <app-medications-list-card
-          [medications]="reservation.medications"
+          [medications]="$any(reservation.medicaments)"
           [stockItems]="facade.stockItems()"
-          (navigateToStock)="facade.navigateToStock()"
+          (navigateToStock)="naviguerVersStock($any($event))"
         />
 
         @if (reservation.hasOrdonnance) {
@@ -75,14 +65,13 @@
         }
       </div>
 
-      <!-- Sidebar -->
       <div class="detail-grid__sidebar">
-        @if (facade.status(); as status) {
+        @if (facade.statut(); as statut) {
           <app-reservation-actions-panel
-            [status]="status"
-            (openConfirm)="facade.openConfirmModal()"
-            (openRefuse)="facade.openRefuseModal()"
-            (pickup)="facade.markPickedUp()"
+            [statut]="statut"
+            (ouvrirConfirmation)="facade.ouvrirModalConfirmation()"
+            (ouvrirRefus)="facade.ouvrirModalRefus()"
+            (marquerRecuperee)="facade.marquerRecuperee()"
           />
         }
 
@@ -95,17 +84,16 @@
     </div>
   }
 
-  <!-- Modals -->
   <app-confirm-reservation-modal
-    [visible]="facade.showConfirm()"
-    (confirmed)="facade.accept()"
-    (cancelled)="facade.closeConfirmModal()"
+    [visible]="facade.voirConfirm()"
+    (confirmed)="facade.confirmer()"
+    (cancelled)="facade.fermerModalConfirmation()"
   />
 
   <app-refuse-reservation-modal
-    [visible]="facade.showRefuse()"
+    [visible]="facade.voirRefus()"
     (refused)="onRefuse($event)"
-    (cancelled)="facade.closeRefuseModal()"
+    (cancelled)="facade.fermerModalRefus()"
   />
 
 </div>

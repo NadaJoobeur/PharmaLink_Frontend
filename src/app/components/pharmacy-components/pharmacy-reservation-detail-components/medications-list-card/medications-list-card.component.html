@@ -10,9 +10,10 @@
   </h3>
 
   <div class="med-card__list">
-    @for (med of medications(); track med.medicationId) {
-      @let stock = getStockForMed(med.medicationId);
+    @for (med of medications(); track med.medicamentId) {
+      @let stock = getStockForMed(med.medicamentId);
       <div class="med-item">
+
         <div class="med-item__left">
           <div class="med-item__avatar">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -24,46 +25,34 @@
             </svg>
           </div>
           <div class="med-item__info">
-            <p class="med-item__name">{{ med.name }}</p>
-            <p class="med-item__dosage">Dosage : {{ med.dosage }}</p>
+            <!-- Champs du modele core : nom et dosage (pas name/dosage du legacy) -->
+            <p class="med-item__name">{{ med.nom }}</p>
+            <p class="med-item__dosage">Dosage : {{ med.dosage ?? '—' }}</p>
           </div>
         </div>
 
         <div class="med-item__right">
           @if (stock) {
+            <!-- Badge cliquable : ouvre /stock?search=nom pour filtrer directement -->
             <button
               type="button"
-              class="stock-badge"
-              [class]="'stock-badge ' + getStockClasses(stock.stockLevel).bg"
-              (click)="onNavigateToStock($event)"
+              class="med-item__stock-btn"
+              (click)="naviguerVersMedicament($event, med.nom)"
               title="Voir dans le stock"
             >
-              {{ getStockClasses(stock.stockLevel).text }}
-              ({{ stock.quantity }})
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8
-                         a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
+              <app-stock-status-badge [level]="stock.stockLevel" />
+              <span class="med-item__qty-stock">({{ stock.quantity }})</span>
             </button>
           }
-          <span class="med-item__qty">x{{ med.quantity }}</span>
+          <!-- quantite avec le champ core (pas quantity du legacy) -->
+          <span class="med-item__qty">x{{ med.quantite }}</span>
         </div>
+
       </div>
     }
   </div>
 
-  <button type="button" class="med-card__stock-link" (click)="onNavigateToStock($event)">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round">
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-      <polyline points="15 3 21 3 21 9"/>
-      <line x1="10" y1="14" x2="21" y2="3"/>
-    </svg>
+  <button type="button" class="med-card__stock-link" (click)="naviguerVersStockComplet($event)">
     Voir le stock complet
   </button>
 </div>

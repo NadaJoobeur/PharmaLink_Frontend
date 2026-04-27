@@ -18,14 +18,18 @@ export class AdminSettingsFacade {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly profile = signal<MyProfile | null>(null);
+  readonly profilePhotoUrl = signal<string | null>(null);
+
   readonly isLoading = signal<boolean>(false);
   readonly isSavingProfile = signal<boolean>(false);
   readonly isChangingPassword = signal<boolean>(false);
   readonly isUploadingPhoto = signal<boolean>(false);
+
   readonly loadError = signal<string | null>(null);
   readonly profileError = signal<string | null>(null);
   readonly passwordError = signal<string | null>(null);
   readonly photoError = signal<string | null>(null);
+
   readonly profileSaveSuccess = signal<boolean>(false);
   readonly passwordSaveSuccess = signal<boolean>(false);
   readonly photoUploadSuccess = signal<boolean>(false);
@@ -34,7 +38,6 @@ export class AdminSettingsFacade {
     () => 'Consultez et mettez a jour vos informations personnelles.'
   );
 
-  // Charge le profil personnel de l administrateur connecte.
   load(): void {
     this.isLoading.set(true);
     this.loadError.set(null);
@@ -57,10 +60,10 @@ export class AdminSettingsFacade {
         }
 
         this.profile.set(profile);
+        this.loadProfilePhoto();
       });
   }
 
-  // Enregistre les nouvelles informations personnelles de l administrateur.
   saveProfile(command: UpdateMyProfileCommand): void {
     this.isSavingProfile.set(true);
     this.profileError.set(null);
@@ -89,7 +92,6 @@ export class AdminSettingsFacade {
       });
   }
 
-  // Envoie la demande de changement de mot de passe de l administrateur.
   changePassword(command: ChangeMyPasswordCommand): void {
     this.isChangingPassword.set(true);
     this.passwordError.set(null);
@@ -116,7 +118,6 @@ export class AdminSettingsFacade {
       });
   }
 
-  // Envoie une nouvelle photo de profil puis rafraichit le contexte utilisateur.
   uploadPhoto(file: File): void {
     this.isUploadingPhoto.set(true);
     this.photoError.set(null);
@@ -140,27 +141,40 @@ export class AdminSettingsFacade {
         }
 
         this.profile.set(profile);
+        this.loadProfilePhoto();
         this.authService.refreshCurrentUser();
         this.photoUploadSuccess.set(true);
       });
   }
 
-  // Ferme le message de succes lie a la mise a jour du profil.
   dismissProfileSuccess(): void {
     this.profileSaveSuccess.set(false);
   }
 
-  // Ferme le message de succes lie au changement de mot de passe.
   dismissPasswordSuccess(): void {
     this.passwordSaveSuccess.set(false);
   }
 
-  // Ferme le message de succes lie a la mise a jour de la photo.
   dismissPhotoSuccess(): void {
     this.photoUploadSuccess.set(false);
   }
 
-  // Convertit une erreur inconnue en message affichable dans l interface.
+  private loadProfilePhoto(): void {
+    this.myProfileService
+      .getProfilePhoto()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => of(null as string | null))
+      )
+      .subscribe((photoUrl: string | null) => {
+        const previous = this.profilePhotoUrl();
+        if (previous) {
+          URL.revokeObjectURL(previous);
+        }
+        this.profilePhotoUrl.set(photoUrl);
+      });
+  }
+
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
       return error.message;

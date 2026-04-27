@@ -1,55 +1,53 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  inject
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { Reservation } from '../../../../../models/reservation.model';
 import {
-  getInitials,
-  getStatusColor,
-  getStatusLabel,
-  timeAgo
-} from '../../../../utils/reservation.utils';
+  getCouleurStatut,
+  getInitiales,
+  getLibelleStatut,
+  Reservation,
+  tempsEcoule,
+} from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 
 @Component({
   selector: 'app-reservation-list',
   standalone: true,
   templateUrl: './reservation-list.component.html',
   styleUrl: './reservation-list.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationListComponent {
-  private readonly router = inject(Router);
 
+  private readonly router = inject(Router);
   readonly reservations = input<readonly Reservation[]>([]);
 
-  navigateToDetail(reservationId: string): void {
+  naviguerVersDetail(reservationId: string): void {
     this.router.navigate(['/pharmacy/reservations', reservationId]);
   }
 
-  getInitials(fullName: string): string {
-    return getInitials(fullName);
+  getInitiales(nomComplet: string): string {
+    return getInitiales(nomComplet);
   }
 
-  getStatusLabel(status: Reservation['status']): string {
-    return getStatusLabel(status);
+  getLibelleStatut(statut: Reservation['statut']): string {
+    return getLibelleStatut(statut);
   }
 
-  getStatusColors(reservation: Reservation) {
-    return getStatusColor(reservation.status);
+  getCouleurStatut(reservation: Reservation) {
+    return getCouleurStatut(reservation.statut);
   }
 
-  getMedNames(reservation: Reservation): string {
-    return reservation.medications.map(medication => medication.name).join(' · ');
+  // Retourne les médicaments avec leur dosage séparés par un point médian.
+  getNomsMediacaments(reservation: Reservation): string {
+    return reservation.medicaments
+      .map(m => m.dosage ? `${m.nom} ${m.dosage}` : m.nom)
+      .join(' · ');
   }
 
-  getOrdonnanceLabel(hasOrdonnance: boolean): string {
+  getLibelleOrdonnance(hasOrdonnance: boolean): string {
     return hasOrdonnance ? 'Avec ordonnance' : 'Sans ordonnance';
   }
 
-  timeAgo(isoDate: string): string {
-    return timeAgo(isoDate);
+  tempsEcoule(dateIso: string): string {
+    return tempsEcoule(dateIso);
   }
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { StockFacade } from './stock.facade';
 import { StockAlertBannerComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-alert-banner/stock-alert-banner.component';
 import { StockSearchFilterBarComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-search-filter-bar/stock-search-filter-bar.component';
@@ -29,9 +30,14 @@ import { PageTitleService } from '../../../../services/page-title.service';
 export class PharmacyStockComponent implements OnInit {
   readonly facade = inject(StockFacade);
   private readonly titleService = inject(PageTitleService);
+  // Route injectee pour lire le parametre ?search= transmis depuis la reservation.
+  private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {
     this.facade.loadAll();
     this.titleService.set('Stock médicaments');
+    // Pre-remplit la recherche si on arrive depuis un clic sur un medicament.
+    const recherche = this.route.snapshot.queryParamMap.get('search');
+    if (recherche) this.facade.setSearchTerm(recherche);
   }
 }

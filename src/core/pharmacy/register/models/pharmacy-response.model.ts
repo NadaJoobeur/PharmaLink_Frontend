@@ -14,7 +14,6 @@ export interface PharmacyResponse {
   nom: string;
   telephone: string;
   horaires: string;
-  estOuvert: boolean;
 
   numeroBatiment: string;
   rue: string;

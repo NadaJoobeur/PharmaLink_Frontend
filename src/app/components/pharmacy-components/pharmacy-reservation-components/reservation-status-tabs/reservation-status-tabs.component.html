@@ -1,21 +1,21 @@
 <div class="status-tabs" role="tablist" aria-label="Filtrer les réservations par statut">
-  @for (tab of tabs(); track tab.value) {
+  @for (onglet of onglets(); track onglet.valeur) {
     <button
       type="button"
       class="status-tabs__item"
-      [class.status-tabs__item--active]="activeStatus() === tab.value"
-      (click)="onSelect(tab.value)"
+      [class.status-tabs__item--active]="filtreActif() === onglet.valeur"
+      (click)="selectionner(onglet.valeur)"
     >
-      <span class="status-tabs__label">{{ tab.label }}</span>
+      <span class="status-tabs__label">{{ onglet.libelle }}</span>
 
       <span
         class="status-tabs__count"
         [ngClass]="[
-          'status-tabs__count--' + tab.value,
-          activeStatus() === tab.value ? 'status-tabs__count--active' : ''
+          'status-tabs__count--' + onglet.valeur,
+          filtreActif() === onglet.valeur ? 'status-tabs__count--active' : ''
         ]"
       >
-        {{ tab.count }}
+        {{ onglet.compteur }}
       </span>
     </button>
   }

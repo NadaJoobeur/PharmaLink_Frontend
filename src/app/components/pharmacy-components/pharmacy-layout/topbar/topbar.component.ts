@@ -3,16 +3,18 @@ import {
   Component,
   HostListener,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { environment } from '../../../../../environments/environment';
+import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/services/auth.service';
 import { AuthStorageService } from '../../../../../core/auth/services/auth-storage.service';
 import { UserRole } from '../../../../../core/auth/models/current-user.model';
+import { MyProfileService } from '../../../../../core/myProfile/services/my-profile.service';
 
 // Affiche la barre superieure du shell pharmacie avec acces rapide au profil et aux actions globales.
 @Component({
@@ -27,6 +29,9 @@ export class TopbarComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authStorage = inject(AuthStorageService);
+  private readonly myProfileService = inject(MyProfileService);
+
+  private readonly profilePhotoUrlState = signal<string | null>(null);
 
   readonly title = input<string>('Tableau de bord');
   readonly subtitle = input<string>('');
@@ -60,10 +65,7 @@ export class TopbarComponent {
     return name && name.trim().length > 0 ? name.trim() : '';
   });
 
-  readonly profilePhotoUrl = computed(() => {
-    const photoPath = this.currentUser()?.photoPath;
-    return photoPath ? `${environment.apiBaseUrl}/uploads/${photoPath}` : null;
-  });
+  readonly profilePhotoUrl = computed(() => this.profilePhotoUrlState());
 
   readonly initials = computed(() => {
     const parts = this.pharmacistName().trim().split(' ').filter(Boolean);
@@ -75,6 +77,27 @@ export class TopbarComponent {
 
   constructor() {
     this.authService.refreshCurrentUser();
+
+    // Recharge le blob de photo via JWT chaque fois que le photoPath du currentUser change.
+    effect(() => {
+      const photoPath = this.currentUser()?.photoPath ?? null;
+
+      if (!photoPath) {
+        const prev = this.profilePhotoUrlState();
+        if (prev) URL.revokeObjectURL(prev);
+        this.profilePhotoUrlState.set(null);
+        return;
+      }
+
+      this.myProfileService
+        .getProfilePhoto()
+        .pipe(catchError(() => of(null)))
+        .subscribe((url) => {
+          const prev = this.profilePhotoUrlState();
+          if (prev) URL.revokeObjectURL(prev);
+          this.profilePhotoUrlState.set(url);
+        });
+    });
   }
 
   // Formate la date affichee dans l en tete.

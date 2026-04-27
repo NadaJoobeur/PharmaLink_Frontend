@@ -66,6 +66,12 @@ export class UserManagementService {
     );
   }
 
+  getUserPhotoUrl(userId: number): Observable<string> {
+    return this.repository.getUserPhoto(userId).pipe(
+      map((blob) => URL.createObjectURL(blob))
+    );
+  }
+
   updateUser(
     userId: number,
     payload: AdminUserUpdatePayload

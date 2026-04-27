@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule, SquarePen } from 'lucide-angular';
 
@@ -42,7 +42,7 @@ type EditableAdminUserStatus = 'ACTIF' | 'SUSPENDED';
   styleUrl: './admin-user-edit-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdminUserEditFormComponent implements OnInit {
+export class AdminUserEditFormComponent {
   private readonly fb = inject(FormBuilder);
 
   readonly editIcon = SquarePen;
@@ -75,32 +75,36 @@ export class AdminUserEditFormComponent implements OnInit {
 
   readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
 
+  constructor() {
+    effect(() => {
+      const currentUser = this.user();
+
+      this.form.patchValue({
+        prenom: currentUser.prenom,
+        nom: currentUser.nom,
+        email: currentUser.email,
+        telephone: currentUser.telephone,
+        statut: this.getEditableStatus(currentUser),
+        latitude: currentUser.latitude,
+        longitude: currentUser.longitude,
+        permissionReservations: currentUser.permissions?.includes('RESERVATIONS') ?? false,
+        permissionStock: currentUser.permissions?.includes('STOCK') ?? false,
+        permissionNotifications: currentUser.permissions?.includes('NOTIFICATIONS') ?? false,
+        permissionReclamations: currentUser.permissions?.includes('RECLAMATIONS') ?? false
+      }, { emitEvent: false });
+    });
+  }
+
   getStatusLabel(user: AdminUserDetail): string {
-    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
-    return ADMIN_USER_DISPLAY_STATUS_LABELS[status];
+    return ADMIN_USER_DISPLAY_STATUS_LABELS[this.getResolvedStatus(user)];
   }
 
   getStatusStyle(user: AdminUserDetail): AdminUserBadgeStyle {
-    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
-    return ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES[status];
+    return ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES[this.getResolvedStatus(user)];
   }
 
-  ngOnInit(): void {
-    const currentUser = this.user();
-
-    this.form.patchValue({
-      prenom: currentUser.prenom,
-      nom: currentUser.nom,
-      email: currentUser.email,
-      telephone: currentUser.telephone,
-      statut: currentUser.statut === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIF',
-      latitude: currentUser.latitude,
-      longitude: currentUser.longitude,
-      permissionReservations: currentUser.permissions?.includes('RESERVATIONS') ?? false,
-      permissionStock: currentUser.permissions?.includes('STOCK') ?? false,
-      permissionNotifications: currentUser.permissions?.includes('NOTIFICATIONS') ?? false,
-      permissionReclamations: currentUser.permissions?.includes('RECLAMATIONS') ?? false
-    });
+  isInheritedSuspension(user: AdminUserDetail): boolean {
+    return user.displayStatus === 'SUSPENDU' && user.statut !== 'SUSPENDED';
   }
 
   getRoleLabel(role: AdminUserDetail['role']): string {
@@ -147,5 +151,15 @@ export class AdminUserEditFormComponent implements OnInit {
     }
 
     return permissions;
+  }
+
+  // Retourne le statut affiche calcule pour ce compte.
+  private getResolvedStatus(user: AdminUserDetail) {
+    return resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+  }
+
+  // Aligne le select d edition sur le statut reel visible dans l interface.
+  private getEditableStatus(user: AdminUserDetail): EditableAdminUserStatus {
+    return this.getResolvedStatus(user) === 'SUSPENDU' ? 'SUSPENDED' : 'ACTIF';
   }
 }

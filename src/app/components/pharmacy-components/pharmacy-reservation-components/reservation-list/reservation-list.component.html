@@ -16,26 +16,24 @@
           @for (reservation of reservations(); track reservation.id) {
             <tr
               class="reservation-table__row"
-              (click)="navigateToDetail(reservation.id)"
+              (click)="naviguerVersDetail(reservation.id)"
               tabindex="0"
               role="button"
-              (keydown.enter)="navigateToDetail(reservation.id)"
-              (keydown.space)="navigateToDetail(reservation.id); $event.preventDefault()"
-              [attr.aria-label]="'Ouvrir la reservation de ' + reservation.patientName"
+              (keydown.enter)="naviguerVersDetail(reservation.id)"
+              (keydown.space)="naviguerVersDetail(reservation.id); $event.preventDefault()"
+              [attr.aria-label]="'Ouvrir la reservation de ' + reservation.nomPatient"
             >
               <td class="reservation-table__patient-cell">
                 <div class="reservation-patient">
-                  
-
                   <div class="reservation-patient__content">
-                    <span class="reservation-patient__name">{{ reservation.patientName }}</span>
+                    <span class="reservation-patient__name">{{ reservation.nomPatient }}</span>
                   </div>
                 </div>
               </td>
 
               <td class="reservation-table__medications-cell">
                 <span class="reservation-table__medications">
-                  {{ getMedNames(reservation) }}
+                  {{ getNomsMediacaments(reservation) }}
                 </span>
               </td>
 
@@ -61,22 +59,22 @@
                       <polyline points="14 2 14 8 20 8" />
                     </svg>
                   }
-                  {{ getOrdonnanceLabel(reservation.hasOrdonnance) }}
+                  {{ getLibelleOrdonnance(reservation.hasOrdonnance) }}
                 </span>
               </td>
 
               <td class="reservation-table__status-cell">
                 <span
                   class="reservation-status"
-                  [style.background-color]="getStatusColors(reservation).bg"
-                  [style.color]="getStatusColors(reservation).text"
+                  [style.background-color]="getCouleurStatut(reservation).bg"
+                  [style.color]="getCouleurStatut(reservation).text"
                 >
-                  {{ getStatusLabel(reservation.status) }}
+                  {{ getLibelleStatut(reservation.statut) }}
                 </span>
               </td>
 
               <td class="reservation-table__time-cell">
-                <span class="reservation-table__time">{{ timeAgo(reservation.createdAt) }}</span>
+                <span class="reservation-table__time">{{ tempsEcoule(reservation.createdAt) }}</span>
               </td>
             </tr>
           }
@@ -105,3 +103,9 @@
     </div>
   }
 </div>
+
+
+
+
+
+

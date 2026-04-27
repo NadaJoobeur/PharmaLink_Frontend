@@ -13,7 +13,7 @@
     <div class="patient-card__field">
       <span class="patient-card__label">Nom</span>
       <span class="patient-card__value patient-card__value--name">
-        {{ patient().patientName }}
+        {{ patient().nomPatient }}
       </span>
     </div>
 
@@ -29,7 +29,7 @@
                    a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.96-.96
                    a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
         </svg>
-        <span class="patient-card__value">{{ patient().patientPhone }}</span>
+        <span class="patient-card__value">{{ patient().telephonePatient }}</span>
       </div>
     </div>
 
@@ -43,7 +43,7 @@
                    c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
           <polyline points="22,6 12,13 2,6"/>
         </svg>
-        <span class="patient-card__value">{{ patient().patientEmail }}</span>
+        <span class="patient-card__value">{{ patient().emailPatient }}</span>
       </div>
     </div>
   </div>

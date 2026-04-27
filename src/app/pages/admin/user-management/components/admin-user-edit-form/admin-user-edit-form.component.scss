@@ -127,6 +127,13 @@
   text-transform: uppercase;
 }
 
+.admin-user-edit-form__hint {
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .admin-user-edit-form__grid input,
 .admin-user-edit-form__grid select {
   border: 1px solid #d6d9de;

@@ -22,4 +22,5 @@ export interface AdminShellProfile {
   readonly role: string;
   readonly email: string;
   readonly photoPath: string | null;
+  readonly photoUrl: string | null;
 }

@@ -49,6 +49,7 @@
       <div class="users-page__desktop-table">
         <app-user-table
           [users]="users()"
+          [photoUrls]="photoUrls()"
           (open)="openUserDetail($event)"
           (edit)="openUserEdit($event)"
           (delete)="openDelete($event)"
@@ -58,6 +59,7 @@
       <div class="users-page__mobile-list">
         <app-user-mobile-list
           [users]="users()"
+          [photoUrls]="photoUrls()"
           (open)="openUserDetail($event)"
           (edit)="openUserEdit($event)"
           (delete)="openDelete($event)"

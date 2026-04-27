@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
 import { AdminUserRoleFilter } from '../models/admin-user-filter.model';
 import { AdminUserSummary } from '../models/admin-user-summary.model';
@@ -34,6 +35,7 @@ export class UserManagementFacade {
   private readonly successState = signal<string | null>(null);
   private readonly deleteConfirmVisibleState = signal<boolean>(false);
   private readonly pendingDeletionState = signal<AdminUserSummary | null>(null);
+  private readonly photoUrlsState = signal<Readonly<Record<number, string | null>>>({});
 
   readonly users = computed(() => this.usersState());
   readonly stats = computed(() => this.statsState());
@@ -45,6 +47,13 @@ export class UserManagementFacade {
   readonly success = computed(() => this.successState());
   readonly deleteConfirmVisible = computed(() => this.deleteConfirmVisibleState());
   readonly pendingDeletion = computed(() => this.pendingDeletionState());
+  readonly photoUrls = computed(() => this.photoUrlsState());
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.revokePhotoUrls(this.photoUrlsState());
+    });
+  }
 
   // Charge la liste initiale des utilisateurs.
   loadUsers(): void {
@@ -143,6 +152,47 @@ export class UserManagementFacade {
         this.usersState.set(response.users);
         this.statsState.set(response.stats);
         this.loadingState.set(false);
+        this.loadUserPhotos(response.users);
       });
+  }
+
+  // Charge les photos visibles sous forme de Blob URL pour la liste admin.
+  private loadUserPhotos(users: ReadonlyArray<AdminUserSummary>): void {
+    const photoRequests = users
+      .filter((user) => !!user.photoPath)
+      .map((user) =>
+        this.service.getUserPhotoUrl(user.id).pipe(
+          map((photoUrl) => [user.id, photoUrl] as const),
+          catchError(() => of([user.id, null] as const))
+        )
+      );
+
+    if (!photoRequests.length) {
+      this.revokeAndReplacePhotoUrls({});
+      return;
+    }
+
+    forkJoin(photoRequests)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((entries) => {
+        this.revokeAndReplacePhotoUrls(Object.fromEntries(entries));
+      });
+  }
+
+  // Revoque les anciennes Blob URLs avant d enregistrer le nouvel etat.
+  private revokeAndReplacePhotoUrls(
+    nextPhotoUrls: Readonly<Record<number, string | null>>
+  ): void {
+    this.revokePhotoUrls(this.photoUrlsState());
+    this.photoUrlsState.set(nextPhotoUrls);
+  }
+
+  // Revoque chaque Blob URL encore presente en memoire.
+  private revokePhotoUrls(photoUrls: Readonly<Record<number, string | null>>): void {
+    Object.values(photoUrls).forEach((photoUrl) => {
+      if (photoUrl) {
+        URL.revokeObjectURL(photoUrl);
+      }
+    });
   }
 }

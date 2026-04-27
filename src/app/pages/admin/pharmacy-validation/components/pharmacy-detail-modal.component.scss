@@ -163,6 +163,23 @@
   color: #115e59;
 }
 
+.pharmacy-detail-modal__editor--suspended {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.pharmacy-detail-modal__editor--suspended .pharmacy-detail-modal__editor-select {
+  border-color: #fca5a5;
+}
+
+.pharmacy-detail-modal__editor--suspended .pharmacy-detail-modal__editor-hint {
+  color: #b91c1c;
+}
+
+.pharmacy-detail-modal__editor--suspended .pharmacy-detail-modal__editor-label {
+  color: #991b1b;
+}
+
 .pharmacy-detail-modal__section-title {
   display: flex;
   align-items: center;

@@ -39,6 +39,7 @@ export class UserManagementPageComponent implements OnInit {
   private readonly facade = inject(UserManagementFacade);
 
   readonly users = this.facade.users;
+  readonly photoUrls = this.facade.photoUrls;
   readonly stats = this.facade.stats;
   readonly search = this.facade.search;
   readonly roleFilter = this.facade.roleFilter;

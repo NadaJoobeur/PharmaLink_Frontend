@@ -3,13 +3,13 @@ import {
   Component,
   computed,
   input,
-  output
+  output,
 } from '@angular/core';
-import {
-  ReservationStatus,
-  ReservationStatusTab
-} from '../../../../../models/reservation-status-tabs.model';
 import { CommonModule } from '@angular/common';
+import {
+  FiltreStatutReservation,
+  OngletStatutReservation,
+} from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 
 @Component({
   selector: 'app-reservation-status-tabs',
@@ -17,62 +17,37 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   templateUrl: './reservation-status-tabs.component.html',
   styleUrl: './reservation-status-tabs.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationStatusTabsComponent {
-  readonly activeStatus = input<ReservationStatus>('all');
 
-  readonly counts = input<Record<ReservationStatus, number>>({
-    all: 0,
-    en_attente: 0,
-    confirmee: 0,
-    recuperee: 0,
-    refusee: 0,
-    expiree: 0,
-    annulee: 0
+  readonly filtreActif = input<FiltreStatutReservation>('all');
+
+  // Compteurs par statut — clés = valeurs API backend.
+  readonly compteurs = input<Record<FiltreStatutReservation, number>>({
+    all:       0,
+    pending:   0,
+    confirmed: 0,
+    refused:   0,
+    retrieved: 0,
+    expired:   0,
+    cancelled: 0,
   });
 
-  readonly statusChange = output<ReservationStatus>();
+  readonly changementFiltre = output<FiltreStatutReservation>();
 
-  readonly tabs = computed<readonly ReservationStatusTab[]>(() => [
-    {
-      value: 'all',
-      label: 'Toutes',
-      count: this.counts().all
-    },
-    {
-      value: 'en_attente',
-      label: 'En attente',
-      count: this.counts().en_attente
-    },
-    {
-      value: 'confirmee',
-      label: 'Confirmées',
-      count: this.counts().confirmee
-    },
-    {
-      value: 'recuperee',
-      label: 'Récupérées',
-      count: this.counts().recuperee
-    },
-    {
-      value: 'refusee',
-      label: 'Refusées',
-      count: this.counts().refusee
-    },
-    {
-      value: 'expiree',
-      label: 'Expirées',
-      count: this.counts().expiree
-    },
-    {
-      value: 'annulee',
-      label: 'Annulées',
-      count: this.counts().annulee
-    }
+  // Définition des onglets — libellés en français, valeurs = valeurs API.
+  readonly onglets = computed<readonly OngletStatutReservation[]>(() => [
+    { valeur: 'all',       libelle: 'Toutes',      compteur: this.compteurs().all       },
+    { valeur: 'pending',   libelle: 'En attente',   compteur: this.compteurs().pending   },
+    { valeur: 'confirmed', libelle: 'Confirmées',   compteur: this.compteurs().confirmed },
+    { valeur: 'refused',   libelle: 'Refusées',     compteur: this.compteurs().refused   },
+    { valeur: 'retrieved', libelle: 'Récupérées',   compteur: this.compteurs().retrieved },
+    { valeur: 'expired',   libelle: 'Expirées',     compteur: this.compteurs().expired   },
+    { valeur: 'cancelled', libelle: 'Annulées',     compteur: this.compteurs().cancelled },
   ]);
 
-  onSelect(status: ReservationStatus): void {
-    this.statusChange.emit(status);
+  selectionner(filtre: FiltreStatutReservation): void {
+    this.changementFiltre.emit(filtre);
   }
 }

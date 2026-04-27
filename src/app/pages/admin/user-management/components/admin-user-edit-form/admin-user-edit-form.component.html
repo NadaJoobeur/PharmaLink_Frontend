@@ -66,12 +66,17 @@
         </label>
 
         <label>
-          <span>Statut</span>
+          <span>Statut du compte</span>
           <select formControlName="statut">
             @for (status of statusOptions; track status.value) {
               <option [value]="status.value">{{ status.label }}</option>
             }
           </select>
+          @if (isInheritedSuspension(user())) {
+            <small class="admin-user-edit-form__hint">
+              Ce compte est suspendu parce que la pharmacie rattachee est suspendue.
+            </small>
+          }
         </label>
 
         <label>

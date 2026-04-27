@@ -101,14 +101,19 @@
 
   &__filters {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: $spacing-md;
 
-    @include respond-to(sm) {
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: $spacing-md;
+    // Meme largeur fixe que la barre de recherche de la page reservations.
+    app-stock-search-filter-bar {
+      flex: 0 0 300px;
+    }
+
+    // Les onglets prennent le reste de la ligne — scroll interne si debordement.
+    app-stock-filter-tabs {
+      flex: 1;
+      min-width: 0;
     }
   }
 

@@ -107,7 +107,7 @@ export class PharmacyDetailModalComponent {
     }
 
     if (pharmacy.status === 'SUSPENDUE') {
-      return { bg: '#f3f4f6', text: '#4b5563' };
+      return { bg: '#fef2f2', text: '#b91c1c' };
     }
 
     return { bg: '#fffbeb', text: '#92400e' };

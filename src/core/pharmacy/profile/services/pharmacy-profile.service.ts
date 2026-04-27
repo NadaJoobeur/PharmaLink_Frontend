@@ -158,13 +158,13 @@ export class PharmacyProfileService {
   }
 
   // Convertit la reponse backend en modele UI.
-  private toModel(response: PharmacyProfileResponseDto): PharmacyProfile {
+    private toModel(response: PharmacyProfileResponseDto): PharmacyProfile {
     return {
       id: String(response.id),
       name: response.nom,
       phone: response.telephone ?? '',
       openingHours: response.horaires ?? '',
-      isOpen: response.estOuvert,
+      isOpen: false,
       buildingNumber: response.numeroBatiment ?? '',
       street: response.rue ?? '',
       city: response.ville ?? '',
@@ -180,6 +180,7 @@ export class PharmacyProfileService {
       updatedAt: response.dateMiseAJour,
     };
   }
+
 
   // Convertit une erreur HTTP en message exploitable par la page.
   private toErrorMessage(

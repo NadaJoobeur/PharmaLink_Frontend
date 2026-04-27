@@ -1,12 +1,12 @@
 <div class="actions-panel">
   <h3 class="actions-panel__title">Actions</h3>
 
-  @if (status() === ReservationStatus.EnAttente) {
+  @if (statut() === StatutReservation.EnAttente) {
     <div class="actions-panel__group">
       <button
         type="button"
         class="actions-panel__btn actions-panel__btn--accept"
-        (click)="openConfirm.emit()"
+        (click)="ouvrirConfirmation.emit()"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2"
@@ -20,7 +20,7 @@
       <button
         type="button"
         class="actions-panel__btn actions-panel__btn--refuse"
-        (click)="openRefuse.emit()"
+        (click)="ouvrirRefus.emit()"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2"
@@ -34,11 +34,11 @@
     </div>
   }
 
-  @if (status() === ReservationStatus.Confirmee) {
+  @if (statut() === StatutReservation.Confirmee) {
     <button
       type="button"
       class="actions-panel__btn actions-panel__btn--accept"
-      (click)="pickup.emit()"
+      (click)="marquerRecuperee.emit()"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2"
@@ -51,10 +51,10 @@
   }
 
   @if (
-    status() === ReservationStatus.Refusee ||
-    status() === ReservationStatus.Recuperee ||
-    status() === ReservationStatus.Expiree ||
-    status() === ReservationStatus.Annulee
+    statut() === StatutReservation.Refusee   ||
+    statut() === StatutReservation.Recuperee ||
+    statut() === StatutReservation.Expiree   ||
+    statut() === StatutReservation.Annulee
   ) {
     <div class="actions-panel__closed">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"

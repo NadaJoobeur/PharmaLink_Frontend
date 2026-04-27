@@ -8,7 +8,6 @@ import {
 import { RouterLink } from '@angular/router';
 import { ChevronDown, LogOut, LucideAngularModule, Settings, ShieldCheck, User } from 'lucide-angular';
 
-import { environment } from '../../../../../../environments/environment';
 import { AdminShellProfile } from '../../../../../../core/admin/models/admin-shell.model';
 
 @Component({
@@ -45,10 +44,7 @@ export class AdminTopbarComponent {
     return 'Bonsoir';
   })();
 
-  readonly photoUrl = computed(() => {
-    const path = this.profile().photoPath;
-    return path ? `${environment.apiBaseUrl}/uploads/${path}` : null;
-  });
+  readonly photoUrl = computed(() => this.profile().photoUrl);
 
   readonly initials = computed(() =>
     this.profile().name

@@ -22,7 +22,7 @@ export class StaffProfileSummaryCardComponent {
   readonly prenom = input.required<string>();
   readonly email = input.required<string>();
   readonly role = input.required<UserRole>();
-  readonly photoPath = input<string | null>(null);
+  readonly photoUrl = input<string | null>(null);
   readonly isUploading = input<boolean>(false);
   readonly uploadError = input<string | null>(null);
   readonly uploadSuccess = input<boolean>(false);
@@ -57,10 +57,7 @@ export class StaffProfileSummaryCardComponent {
       .join('')
   );
 
-  readonly photoUrl = computed(() => {
-    const path = this.photoPath();
-    return path ? `${environment.apiBaseUrl}/uploads/${path}` : null;
-  });
+  
 
   // Emet le fichier image selectionne vers le parent pour lancer l upload.
   onFileSelected(event: Event): void {

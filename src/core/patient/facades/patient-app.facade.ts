@@ -274,14 +274,22 @@ export class PatientAppFacade {
   }
 
   searchMedications(query: string, selectedForm: string, dosageAmount: string, dosageUnit: string) {
-    return this.dataService.searchMedications(
-      this.medicationsState(),
-      query,
-      selectedForm,
-      dosageAmount,
-      dosageUnit
-    );
-  }
+  const nearbyAvailableMedicationIds = new Set(
+    this.pharmaciesState()
+      .flatMap((pharmacy) => pharmacy.medications)
+      .filter((stock) => stock.available)
+      .map((stock) => stock.medicationId)
+  );
+
+  return this.dataService.searchMedications(
+    this.medicationsState().filter((medication) => nearbyAvailableMedicationIds.has(medication.id)),
+    query,
+    selectedForm,
+    dosageAmount,
+    dosageUnit
+  );
+}
+
 
   searchSuggestions(query: string) {
     return this.dataService.searchSuggestions(this.medicationsState(), query);

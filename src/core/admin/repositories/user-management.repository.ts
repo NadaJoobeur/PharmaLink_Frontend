@@ -55,6 +55,12 @@ export class UserManagementRepository {
     return this.http.get<AdminUserDetail>(`${this.baseUrl}/${userId}`);
   }
 
+  getUserPhoto(userId: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${userId}/photo`, {
+      responseType: 'blob',
+    });
+  }
+
   updateUser(
     userId: number,
     payload: AdminUserUpdatePayload

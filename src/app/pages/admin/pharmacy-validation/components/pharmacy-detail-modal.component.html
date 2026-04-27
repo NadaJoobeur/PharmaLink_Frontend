@@ -40,7 +40,7 @@
         <article>
           <small>
             <lucide-icon [img]="userIcon" [size]="14" />
-            Statut activation pharmacien
+            Statut du pharmacien principal
           </small>
 
           @if (getOwnerActivationLabel(selected); as ownerActivationLabel) {
@@ -81,16 +81,18 @@
       </div>
 
       @if (editMode()) {
-        <div class="pharmacy-detail-modal__editor">
-          <small class="pharmacy-detail-modal__editor-label">Statut admin</small>
+        <div
+          class="pharmacy-detail-modal__editor"
+          [class.pharmacy-detail-modal__editor--suspended]="editableStatus() === 'SUSPENDUE'"
+        >
+          <small class="pharmacy-detail-modal__editor-label">Statut de la pharmacie</small>
 
           <select
             class="pharmacy-detail-modal__editor-select"
-            [value]="editableStatus()"
             (change)="onEditableStatusChange($event)"
           >
             @for (status of editableStatuses; track status) {
-              <option [value]="status">{{ getEditableStatusLabel(status) }}</option>
+              <option [value]="status" [selected]="status === editableStatus()">{{ getEditableStatusLabel(status) }}</option>
             }
           </select>
 

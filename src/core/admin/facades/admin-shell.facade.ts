@@ -1,10 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import { catchError, filter, map, of, startWith } from 'rxjs';
 
 import { AuthService } from '../../auth/services/auth.service';
 import { AuthStorageService } from '../../auth/services/auth-storage.service';
+import { MyProfileService } from '../../myProfile/services/my-profile.service';
 import { AdminShellNavItem, AdminShellProfile } from '../models/admin-shell.model';
 import { PharmacyValidationFacade } from './pharmacy-validation.facade';
 
@@ -14,7 +15,10 @@ export class AdminShellFacade {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly authStorage = inject(AuthStorageService);
+  private readonly myProfileService = inject(MyProfileService);
   private readonly pharmacyValidationFacade = inject(PharmacyValidationFacade);
+
+  private readonly profilePhotoUrlState = signal<string | null>(null);
 
   private readonly sidebarOpenState = signal<boolean>(false);
   private readonly profileOpenState = signal<boolean>(false);
@@ -49,7 +53,8 @@ export class AdminShellFacade {
         name: 'Administrateur',
         role: 'Administrateur',
         email: '',
-        photoPath: null
+        photoPath: null,
+        photoUrl: null
       };
     }
 
@@ -62,7 +67,8 @@ export class AdminShellFacade {
       name: fullName || 'Administrateur',
       role: this.toRoleLabel(currentUser.role),
       email: currentUser.email,
-      photoPath: currentUser.photoPath
+      photoPath: currentUser.photoPath,
+      photoUrl: this.profilePhotoUrlState()
     };
   });
 
@@ -93,8 +99,29 @@ export class AdminShellFacade {
   });
 
   constructor() {
-    this.pharmacyValidationFacade.loadPharmacies();
-  }
+  this.authService.refreshCurrentUser();
+  this.pharmacyValidationFacade.loadPharmacies();
+
+  effect(() => {
+    const photoPath = this.authStorage.currentUser()?.photoPath ?? null;
+
+    if (!photoPath) {
+      const prev = this.profilePhotoUrlState();
+      if (prev) URL.revokeObjectURL(prev);
+      this.profilePhotoUrlState.set(null);
+      return;
+    }
+
+    this.myProfileService
+      .getProfilePhoto()
+      .pipe(catchError(() => of(null)))
+      .subscribe((url) => {
+        const prev = this.profilePhotoUrlState();
+        if (prev) URL.revokeObjectURL(prev);
+        this.profilePhotoUrlState.set(url);
+      });
+  });
+}
 
   openSidebar(): void {
     this.sidebarOpenState.set(true);

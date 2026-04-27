@@ -1,9 +1,10 @@
 import {
   ChangeDetectionStrategy, Component, OnInit,
-  inject, input
+  inject
 } from '@angular/core';
-import{DatePipe} from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+
 import { ReservationDetailFacade } from './reservation-detail.facade';
 import { PatientInfoCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/patient-info-card/patient-info-card.component';
 import { MedicationsListCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/medications-list-card/medications-list-card.component';
@@ -13,15 +14,21 @@ import { ReservationActionsPanelComponent } from '../../../components/pharmacy-c
 import { ReservationTimelineComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/reservation-timeline/reservation-timeline.component';
 import { ExpirationInfoCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/expiration-info-card/expiration-info-card.component';
 import { ConfirmReservationModalComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/confirm-reservation-modal/confirm-reservation-modal.component';
-import { RefuseReservationModalComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
-import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
-import { getStatusColor, getStatusLabel } from '../../../utils/reservation.utils';
+import {
+  RefusalFormValue,
+  RefuseReservationModalComponent
+} from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
+import {
+  getCouleurStatut,
+  getLibelleStatut,
+} from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 
 @Component({
   selector: 'app-pharmacy-reservation-detail',
   standalone: true,
   providers: [ReservationDetailFacade],
   imports: [
+    DatePipe,
     PatientInfoCardComponent,
     MedicationsListCardComponent,
     OrdonnancePreviewCardComponent,
@@ -30,7 +37,7 @@ import { getStatusColor, getStatusLabel } from '../../../utils/reservation.utils
     ReservationTimelineComponent,
     ExpirationInfoCardComponent,
     ConfirmReservationModalComponent,
-    RefuseReservationModalComponent, DatePipe
+    RefuseReservationModalComponent,
   ],
   templateUrl: './pharmacy-reservation-detail.component.html',
   styleUrl: './pharmacy-reservation-detail.component.scss',
@@ -39,17 +46,23 @@ import { getStatusColor, getStatusLabel } from '../../../utils/reservation.utils
 export class PharmacyReservationDetailComponent implements OnInit {
 
   readonly facade = inject(ReservationDetailFacade);
-  private readonly route  = inject(ActivatedRoute);
+  private readonly route = inject(ActivatedRoute);
 
-  readonly getStatusLabel = getStatusLabel;
-  readonly getStatusColor = getStatusColor;
+  readonly getCouleurStatut = getCouleurStatut;
+  readonly getLibelleStatut = getLibelleStatut;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) this.facade.loadReservation(id);
+    if (id) this.facade.chargerReservation(id);
   }
 
   onRefuse(value: RefusalFormValue): void {
-    this.facade.refuse(value);
+    this.facade.refuser(value);
+  }
+
+  // Wrapper nécessaire car Angular ne type pas correctement $event pour output<string|null>()
+  // dans certaines versions — la méthode reçoit le type explicitement.
+  naviguerVersStock(nomMedicament: string | null): void {
+    this.facade.allerAuStock(nomMedicament);
   }
 }

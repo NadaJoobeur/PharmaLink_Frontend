@@ -48,6 +48,14 @@
   background: transparent;
   color: #9ca3af;
   padding: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pharmacy-detail-modal__header button:hover {
+  background: #f3f4f6;
+  color: #4b5563;
 }
 
 .pharmacy-detail-modal__intro {
@@ -231,6 +239,13 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pharmacy-detail-modal__doc-row button:hover {
+  border-color: #99f6e4;
+  background: #ccfbf1;
+  color: #0f766e;
 }
 
 .pharmacy-detail-modal__hint {
@@ -276,8 +291,11 @@
 }
 
 .pharmacy-detail-modal__actions button {
+  border-radius: 12px;
   padding: 10px 12px;
   font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .pharmacy-detail-modal__actions button:disabled {
@@ -293,8 +311,25 @@
   color: #4b5563;
 }
 
+.pharmacy-detail-modal__actions-secondary:hover:not(:disabled) {
+  border-color: #9ca3af;
+  background: #f9fafb;
+  color: #374151;
+}
+
 .pharmacy-detail-modal__actions-full {
   grid-column: 1 / -1;
+}
+
+.pharmacy-detail-modal__actions-reject {
+  border: 0;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pharmacy-detail-modal__actions-reject:hover:not(:disabled) {
+  background: #b91c1c;
 }
 
 .pharmacy-detail-modal__actions-approve {

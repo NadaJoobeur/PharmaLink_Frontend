@@ -91,8 +91,16 @@ export class PatientAppFacade {
   }
 
   initialize(forceReload = false): void {
+    const connectedEmail = this.authStorage.getCurrentUser()?.email?.trim().toLowerCase() ?? '';
+    const loadedProfileEmail = this.profileState()?.email?.trim().toLowerCase() ?? '';
+    const userChanged = Boolean(connectedEmail) && Boolean(loadedProfileEmail) && connectedEmail !== loadedProfileEmail;
+
     if (this.isInitializingState()) {
       return;
+    }
+
+    if (userChanged) {
+      this.resetState();
     }
 
     if (this.isInitializedState() && !forceReload) {
@@ -142,6 +150,23 @@ export class PatientAppFacade {
         this.isInitializedState.set(true);
         this.isInitializingState.set(false);
       });
+  }
+
+  resetState(): void {
+    this.profileState.set(null);
+    this.medicationsState.set([]);
+    this.pharmaciesState.set([]);
+    this.reservationsState.set([]);
+    this.notificationsState.set([]);
+    this.selectedMedicationsState.set([]);
+    this.searchQueryState.set('');
+    this.scannedOrdonnanceState.set({
+      hasScanned: false,
+      imageUrl: null
+    });
+    this.isInitializingState.set(false);
+    this.isInitializedState.set(false);
+    this.loadErrorState.set(null);
   }
 
   setSelectedMedications(medicationIds: ReadonlyArray<string>): void {

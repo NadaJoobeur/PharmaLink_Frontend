@@ -3,7 +3,8 @@ export type UserRole = 'ADMIN' | 'PATIENT' | 'PHARMACIEN' | 'ASSISTANT';
 export type AssistantPermissionCode =
   | 'RESERVATIONS'
   | 'STOCK'
-  | 'NOTIFICATIONS';
+  | 'NOTIFICATIONS'
+  | 'RECLAMATIONS';
 
 // Decrit l utilisateur connecte conserve dans le contexte auth du frontend.
 export interface CurrentUser {

@@ -2,6 +2,8 @@
     <app-edit-personal-info-form
       [form]="facade.form"
       [isSaving]="facade.isSaving()"
+      [showProfileSuccessToast]="facade.profileSuccessToastVisible()"
+      [tunisiaCityOptions]="facade.tunisiaCityOptions"
       (saveClicked)="facade.save()"
       (cancelClicked)="facade.cancel()"
       (resetClicked)="facade.resetForm()"

@@ -1,62 +1,71 @@
+// ─── Base carte ───────────────────────────────────────────────────────────────
+:host { display: block; height: 100%; }
+
 .bi-card {
-  background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  box-shadow:
-    0 2px 12px rgba(30, 41, 59, 0.05),
-    0 1px 3px  rgba(30, 41, 59, 0.03);
-  overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.09);
+  box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 16px 22px 14px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
+  flex-shrink: 0;
 }
 
-.bi-card__title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
+.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
 
-.bi-card__sub {
-  font-size: 11px;
-  color: #94a3b8;
-  margin: 3px 0 0;
-}
-
-// ─── Body en 2 colonnes ───────────────────────────────────────────────────────
-.bi-flow__body {
-  padding: 18px 22px 20px;
+.bi-card__body {
+  flex: 1;
+  padding: 16px 20px 18px;
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 26px;
+  grid-template-columns: 1fr 160px;
+  gap: 20px;
+  align-content: start;
 
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
+  @media (max-width: 860px) { grid-template-columns: 1fr; }
+}
+
+// ─── Barre empilée ─────────────────────────────────────────────────────────────
+.bi-flow__stack {
+  display: flex;
+  height: 4px;
+  flex-shrink: 0;
+  gap: 1px;
+  background: rgba(30, 41, 59, 0.04);
+}
+
+.bi-flow__stack-seg {
+  height: 100%;
+  &--positive { background: #0d9488; }
+  &--neutral  { background: #94a3b8; }
+  &--warning  { background: #d97706; }
+  &--negative { background: #dc2626; }
 }
 
 // ─── Barres de statut ─────────────────────────────────────────────────────────
 .bi-flow__bars {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .bi-flow__bar-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 5px;
 }
 
 .bi-flow__bar-label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
 }
@@ -64,10 +73,10 @@
 .bi-flow__bar-meta {
   display: inline-flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 6px;
 
   strong {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
@@ -75,66 +84,65 @@
 }
 
 .bi-flow__bar-share {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #94a3b8;
   font-variant-numeric: tabular-nums;
 }
 
 .bi-flow__bar-track {
-  height: 8px;
-  background: rgba(30, 41, 59, 0.05);
-  border-radius: 4px;
+  height: 6px;
+  background: rgba(30, 41, 59, 0.06);
+  border-radius: 3px;
   overflow: hidden;
 }
 
 .bi-flow__bar-fill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 3px;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 
   &--positive { background: #0d9488; }
   &--neutral  { background: #94a3b8; }
-  &--warning  { background: #f59e0b; }
-  &--negative { background: #e11d48; }
+  &--warning  { background: #d97706; }
+  &--negative { background: #dc2626; }
 }
 
-// ─── Mini-KPIs grille ─────────────────────────────────────────────────────────
-.bi-flow__kpis {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  align-content: start;
+// ─── Métriques secondaires ────────────────────────────────────────────────────
+.bi-flow__rates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.bi-flow__kpi {
+.bi-flow__rate {
+  padding: 9px 11px;
+  border-radius: 7px;
   background: #f8fafc;
   border: 1px solid rgba(30, 41, 59, 0.06);
-  border-radius: 9px;
-  padding: 11px 13px;
-  border-left: 2px solid #cbd5e1;
+  border-left: 2px solid #e2e8f0;
 
   &--positive { border-left-color: #0d9488; }
-  &--warning  { border-left-color: #f59e0b; }
-  &--negative { border-left-color: #ef4444; }
+  &--warning  { border-left-color: #d97706; }
+  &--negative { border-left-color: #dc2626; }
   &--neutral  { border-left-color: #94a3b8; }
 }
 
-.bi-flow__kpi-value {
-  font-size: 18px;
+.bi-flow__rate-value {
+  font-size: 16px;
   font-weight: 600;
   color: #0f172a;
-  margin: 0 0 3px;
-  letter-spacing: -0.025em;
+  margin: 0 0 2px;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 
-  .bi-flow__kpi--positive & { color: #0d6f6a; }
-  .bi-flow__kpi--warning  & { color: #b45309; }
-  .bi-flow__kpi--negative & { color: #b91c1c; }
+  .bi-flow__rate--positive & { color: #0d6f6a; }
+  .bi-flow__rate--warning  & { color: #92400e; }
+  .bi-flow__rate--negative & { color: #b91c1c; }
 }
 
-.bi-flow__kpi-label {
-  font-size: 10.5px;
+.bi-flow__rate-label {
+  font-size: 10px;
   color: #64748b;
   margin: 0;
-  letter-spacing: 0.005em;
 }

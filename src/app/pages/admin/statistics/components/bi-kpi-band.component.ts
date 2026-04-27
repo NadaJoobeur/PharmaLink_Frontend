@@ -7,6 +7,7 @@ interface KpiTile {
   readonly value: string;
   readonly hint: string;
   readonly isAnchor?: boolean;
+  readonly accentValue?: boolean;
 }
 
 @Component({
@@ -26,7 +27,7 @@ export class BiKpiBandComponent {
       {
         label: 'Pharmacies actives',
         value: String(k.networkSize),
-        hint: `sur ${k.networkTotal} enregistrées · ${k.activationRate}% activées`,
+        hint: `sur ${k.networkTotal} enregistrées — ${k.activationRate}% activées`,
         isAnchor: true
       },
       {
@@ -37,7 +38,8 @@ export class BiKpiBandComponent {
       {
         label: 'Demandes honorées',
         value: `${k.confirmationRate}%`,
-        hint: 'acceptées et traitées par les pharmacies'
+        hint: 'acceptées et traitées par les pharmacies',
+        accentValue: true
       },
       {
         label: 'Temps de réponse moyen',
@@ -50,8 +52,8 @@ export class BiKpiBandComponent {
   private formatMinutes(min: number): string {
     if (min === 0) return '—';
     if (min < 60) return `${min} min`;
-    const hours = Math.floor(min / 60);
-    const rest = min % 60;
-    return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+    const h = Math.floor(min / 60);
+    const r = min % 60;
+    return r === 0 ? `${h}h` : `${h}h ${r}m`;
   }
 }

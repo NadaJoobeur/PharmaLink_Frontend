@@ -66,6 +66,7 @@ export class PatientShellFacade {
 
   logout(): void {
     this.mobileMenuOpenState.set(false);
+    this.patientAppFacade.resetState();
     this.authStorage.clearAuth();
     this.router.navigate(['/auth/login']);
   }

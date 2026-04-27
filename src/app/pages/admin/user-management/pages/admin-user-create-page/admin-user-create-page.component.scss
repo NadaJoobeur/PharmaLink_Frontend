@@ -5,7 +5,7 @@
 .admin-user-create-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .admin-user-create-page__header {
@@ -17,6 +17,23 @@
 .admin-user-create-page__selector-shell,
 .admin-user-create-page__form-shell {
   width: 100%;
+}
+
+.admin-user-create-page__selector-label {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.admin-user-create-page__type-hint {
+  margin: 0.45rem 0.25rem 0;
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  animation: admin-user-create-slide-down 200ms ease;
 }
 
 .admin-user-create-page__validation-card,
@@ -48,12 +65,16 @@
 }
 
 .admin-user-create-page__form-card {
-  background: transparent;
-  animation: admin-user-create-slide-down 300ms ease;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  animation: admin-user-create-slide-down 250ms ease;
 }
 
 .admin-user-create-page__skeleton {
-  padding: 1.5rem;
+  padding: 1.25rem;
 }
 
 .admin-user-create-page__skeleton-grid {
@@ -86,7 +107,7 @@
 }
 
 .admin-user-create-page__skeleton-field {
-  height: 52px;
+  height: 36px;
 }
 
 @keyframes admin-user-create-shimmer {

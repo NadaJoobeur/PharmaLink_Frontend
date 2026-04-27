@@ -13,7 +13,6 @@ import { BiUserActivity } from '../../../../../core/admin/models/bi-statistics.m
 export class BiUserActivityComponent {
   readonly activity = input.required<BiUserActivity>();
 
-  // Largeur du segment "actif" dans la barre empilée
   activeWidth(active: number, total: number): string {
     if (total === 0) return '0%';
     return `${(active / total) * 100}%`;

@@ -57,7 +57,9 @@ export class AdminUserEditFormComponent implements OnInit {
     longitude: this.fb.control<number | null>(null),
     permissionReservations: this.fb.control(false, { nonNullable: true }),
     permissionStock: this.fb.control(false, { nonNullable: true }),
-    permissionNotifications: this.fb.control(false, { nonNullable: true })
+    permissionNotifications: this.fb.control(false, { nonNullable: true }),
+    permissionReclamations: this.fb.control(false, { nonNullable: true })
+
   });
     readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
   readonly statusBadgeStyles = ADMIN_USER_STATUS_BADGE_STYLES;
@@ -79,7 +81,9 @@ export class AdminUserEditFormComponent implements OnInit {
       longitude: currentUser.longitude,
       permissionReservations: currentUser.permissions?.includes('RESERVATIONS') ?? false,
       permissionStock: currentUser.permissions?.includes('STOCK') ?? false,
-      permissionNotifications: currentUser.permissions?.includes('NOTIFICATIONS') ?? false
+      permissionNotifications: currentUser.permissions?.includes('NOTIFICATIONS') ?? false,
+      permissionReclamations: currentUser.permissions?.includes('RECLAMATIONS') ?? false
+
     });
   }
 
@@ -108,20 +112,25 @@ export class AdminUserEditFormComponent implements OnInit {
   }
 
   private extractPermissions(raw: ReturnType<typeof this.form.getRawValue>): ReadonlyArray<AdminAssistantPermission> {
-    const permissions: AdminAssistantPermission[] = [];
+  const permissions: AdminAssistantPermission[] = [];
 
-    if (raw.permissionReservations) {
-      permissions.push('RESERVATIONS');
-    }
-
-    if (raw.permissionStock) {
-      permissions.push('STOCK');
-    }
-
-    if (raw.permissionNotifications) {
-      permissions.push('NOTIFICATIONS');
-    }
-
-    return permissions;
+  if (raw.permissionReservations) {
+    permissions.push('RESERVATIONS');
   }
+
+  if (raw.permissionStock) {
+    permissions.push('STOCK');
+  }
+
+  if (raw.permissionNotifications) {
+    permissions.push('NOTIFICATIONS');
+  }
+
+  if (raw.permissionReclamations) {
+    permissions.push('RECLAMATIONS');
+  }
+
+  return permissions;
+}
+
 }

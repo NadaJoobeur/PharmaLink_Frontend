@@ -2,7 +2,7 @@
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Médicaments les plus demandés</h3>
-      <p class="bi-card__sub">Top demandes réelles · agrégé depuis les réservations</p>
+      <p class="bi-card__sub">Agrégé depuis les réservations effectives</p>
     </div>
   </header>
 
@@ -10,29 +10,26 @@
     @if (medications().length === 0) {
       <p class="bi-meds__empty">Aucune réservation enregistrée à ce jour.</p>
     } @else {
+      <div class="bi-meds__legend">
+        <span></span>
+        <span class="bi-meds__legend-name">Médicament</span>
+        <span class="bi-meds__legend-bar">Demandes</span>
+        <span class="bi-meds__legend-rate">Récup.</span>
+      </div>
       <ul class="bi-meds__list">
-        @for (med of medications(); track med.name; let i = $index) {
+        @for (med of topMeds(); track med.name; let i = $index) {
           <li class="bi-meds__row">
             <span class="bi-meds__rank">{{ i + 1 }}</span>
-            <div class="bi-meds__main">
-              <div class="bi-meds__head">
-                <span class="bi-meds__name">{{ med.name }}</span>
-                <span class="bi-meds__count">
-                  <strong>{{ med.demandCount }}</strong>
-                  <span class="bi-meds__count-sub">demandes</span>
-                </span>
+            <span class="bi-meds__name">{{ med.name }}</span>
+            <div class="bi-meds__bar-area">
+              <div class="bi-meds__track">
+                <div class="bi-meds__fill" [style.width]="barWidth(med.demandCount)"></div>
               </div>
-              <div class="bi-meds__bar-track">
-                <div class="bi-meds__bar-fill" [style.width]="barWidth(med.demandCount)"></div>
-              </div>
-              <div class="bi-meds__meta">
-                <span>{{ med.totalQuantity }} unités</span>
-                <span class="bi-meds__sep">·</span>
-                <span class="bi-meds__fulfill" [class.bi-meds__fulfill--low]="med.fulfillmentRate < 50">
-                  {{ med.fulfillmentRate }}% récupérés
-                </span>
-              </div>
+              <span class="bi-meds__count">{{ med.demandCount }}</span>
             </div>
+            <span class="bi-meds__rate" [class.bi-meds__rate--low]="med.fulfillmentRate < 50" [class.bi-meds__rate--ok]="med.fulfillmentRate >= 70">
+              {{ med.fulfillmentRate }}%
+            </span>
           </li>
         }
       </ul>

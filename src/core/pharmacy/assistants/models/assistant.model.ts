@@ -1,6 +1,9 @@
 // Représente les permissions affichées dans l'interface pharmacien.
-export type Permission = 'reservations' | 'stock' | 'notifications';
-
+export type Permission =
+  | 'reservations'
+  | 'stock'
+  | 'notifications'
+  | 'reclamations';
 // Représente le statut visible dans le tableau assistant.
 export type AssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
 
@@ -27,6 +30,11 @@ export const ALL_PERMISSIONS: readonly PermissionOption[] = [
     key: 'notifications',
     label: 'Notifications',
     desc: 'Recevoir les alertes et informations importantes.',
+  },
+  {
+    key: 'reclamations',
+    label: 'Reclamations',
+    desc: 'Envoyer et suivre les reclamations adressees a l administration.',
   },
 ] as const;
 

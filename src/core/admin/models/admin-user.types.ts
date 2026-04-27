@@ -8,4 +8,6 @@ export type AdminAssistantStatus = 'EN_ATTENTE_ACTIVATION' | 'ACTIVE';
 export type AdminAssistantPermission =
   | 'RESERVATIONS'
   | 'STOCK'
-  | 'NOTIFICATIONS';
+  | 'NOTIFICATIONS'
+  | 'RECLAMATIONS';
+

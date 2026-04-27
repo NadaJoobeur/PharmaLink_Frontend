@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { AdminAlertBannerComponent } from '../../../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminPageHeaderComponent } from '../../../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { AdminBackButtonComponent } from '../../../../../shared/components/back-button/back-button.component';
@@ -11,10 +18,16 @@ import { AdminUserCreationType } from '../../../../../../core/admin/models/admin
 import {
   AdminCreateAdminPayload,
   AdminCreateAssistantPayload,
+  AdminManagedUserCreateBasePayload,
   AdminCreatePatientPayload,
   AdminCreatePharmacienForExistingPharmacyPayload,
   AdminCreatePharmacienWithNewPharmacyPayload,
 } from '../../../../../../core/admin/models/admin-user-create.model';
+
+interface AdminUserCreateToastContext {
+  readonly fullName: string;
+  readonly email: string;
+}
 
 @Component({
   selector: 'app-admin-user-create-page',
@@ -36,6 +49,21 @@ import {
 export class AdminUserCreatePageComponent implements OnDestroy {
   readonly facade = inject(AdminUserCreateFacade);
   readonly formSwitching = signal(false);
+  private readonly successToastContext =
+    signal<AdminUserCreateToastContext | null>(null);
+  readonly successToastMessage = computed(() => {
+    if (!this.facade.success()) {
+      return '';
+    }
+
+    const toastContext = this.successToastContext();
+
+    if (toastContext?.fullName) {
+      return `L utilisateur ${toastContext.fullName} a ete cree avec succes.`;
+    }
+
+    return 'Le compte a ete cree avec succes.';
+  });
   private switchTimer: number | null = null;
 
   protected submitBasicForm(
@@ -45,6 +73,8 @@ export class AdminUserCreatePageComponent implements OnDestroy {
       | AdminCreatePharmacienWithNewPharmacyPayload
       | AdminCreatePharmacienForExistingPharmacyPayload
   ): void {
+    this.storeSuccessToastContext(payload);
+
     switch (this.facade.selectedType()) {
       case 'ADMIN':
         this.facade.createAdmin(payload as AdminCreateAdminPayload);
@@ -68,33 +98,30 @@ export class AdminUserCreatePageComponent implements OnDestroy {
   }
 
   protected submitAssistantForm(payload: AdminCreateAssistantPayload): void {
+    this.storeSuccessToastContext(payload);
     this.facade.createAssistant(payload);
   }
 
   protected successToastDetails(): ReadonlyArray<string> {
     const success = this.facade.success();
+    const toastContext = this.successToastContext();
 
     if (!success) {
       return [];
     }
 
-    const details: string[] = [];
-
-    if (success.generatedPassword) {
-      details.push(`Mot de passe genere : ${success.generatedPassword}`);
+    if (success.emailSent) {
+      return toastContext?.email
+        ? [`Une invitation a ete envoyee sur ${toastContext.email}.`]
+        : ['Une invitation a ete envoyee par email.'];
     }
 
-    details.push(
-      success.emailSent
-        ? 'Les acces initiaux ont ete envoyes par email.'
-        : 'L email automatique n a pas pu etre envoye.'
-    );
+    return ['Le compte a ete cree, mais l invitation par email n a pas pu etre envoyee.'];
+  }
 
-    if (success.createdByAdmin) {
-      details.push('Le compte a ete cree par un administrateur.');
-    }
-
-    return details;
+  protected clearSuccessToast(): void {
+    this.successToastContext.set(null);
+    this.facade.clearSuccess();
   }
 
   protected onSelectType(type: AdminUserCreationType): void {
@@ -119,5 +146,18 @@ export class AdminUserCreatePageComponent implements OnDestroy {
     if (this.switchTimer !== null) {
       window.clearTimeout(this.switchTimer);
     }
+  }
+
+  private storeSuccessToastContext(
+    payload: AdminManagedUserCreateBasePayload
+  ): void {
+    this.successToastContext.set({
+      fullName: this.buildFullName(payload.prenom, payload.nom),
+      email: payload.email.trim(),
+    });
+  }
+
+  private buildFullName(prenom: string, nom: string): string {
+    return [prenom.trim(), nom.trim()].filter(Boolean).join(' ');
   }
 }

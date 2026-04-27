@@ -1,182 +1,207 @@
+// ─── Base carte ───────────────────────────────────────────────────────────────
+:host { display: block; height: 100%; }
+
 .bi-card {
-  background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  box-shadow:
-    0 2px 12px rgba(30, 41, 59, 0.05),
-    0 1px 3px  rgba(30, 41, 59, 0.03);
-  overflow: hidden;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.09);
+  box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
+  overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 16px 22px 14px;
+  padding: 14px 20px 12px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
+  flex-shrink: 0;
 }
 
 .bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8;  margin: 3px 0 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
 
-// ─── Body 3 colonnes ──────────────────────────────────────────────────────────
-.bi-rec__body {
-  padding: 18px 22px 20px;
-  display: grid;
-  grid-template-columns: 200px 1fr 200px;
-  gap: 24px;
-  align-items: start;
-
-  @media (max-width: 1100px) {
-    grid-template-columns: 1fr 1fr;
-  }
-  @media (max-width: 700px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-// ─── KPIs colonne ─────────────────────────────────────────────────────────────
-.bi-rec__kpis {
+.bi-card__body {
+  flex: 1;
+  padding: 16px 20px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 
-.bi-rec__kpi {
+// ─── Compteurs par statut ─────────────────────────────────────────────────────
+.bi-rec__statuses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bi-rec__status-item {
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 8px;
   background: #f8fafc;
-  border: 1px solid rgba(30, 41, 59, 0.06);
-  border-radius: 10px;
-  padding: 13px 14px;
-  border-left: 2px solid #cbd5e1;
+  border: 1px solid rgba(30, 41, 59, 0.07);
 
-  &--primary { border-left-color: #219ca3; background: #f3fafa; }
+  strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  span {
+    font-size: 10px;
+    font-weight: 500;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &--nouvelle strong { color: #dc2626; }
+  &--en_cours strong { color: #d97706; }
+  &--traitee  strong { color: #0d6f6a; }
 }
 
-.bi-rec__kpi-value {
-  font-size: 24px;
+// ─── Jauge résolution ─────────────────────────────────────────────────────────
+.bi-rec__gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.bi-rec__gauge-label {
+  font-size: 11.5px;
   font-weight: 600;
-  color: #0f172a;
-  margin: 0 0 3px;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-
-  .bi-rec__kpi--primary & { color: #0d6f6a; }
+  color: #334155;
 }
 
-.bi-rec__kpi-unit {
-  font-size: 14px;
+.bi-rec__gauge-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0d6f6a;
+  font-variant-numeric: tabular-nums;
+}
+
+.bi-rec__gauge-track {
+  height: 6px;
+  background: rgba(30, 41, 59, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bi-rec__gauge-fill {
+  height: 100%;
+  background: #0d9488;
+  border-radius: 3px;
+  max-width: 100%;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// ─── Délai moyen ──────────────────────────────────────────────────────────────
+.bi-rec__metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: 7px;
+  border: 1px solid rgba(30, 41, 59, 0.06);
+}
+
+.bi-rec__metric-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.bi-rec__metric-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.bi-rec__metric-unit {
+  font-size: 12px;
   font-weight: 500;
   color: #94a3b8;
-  margin-left: 2px;
+  margin-left: 1px;
 }
 
-.bi-rec__kpi-label {
-  font-size: 10.5px;
-  color: #64748b;
-  margin: 0;
-}
+// ─── Top motifs ───────────────────────────────────────────────────────────────
+.bi-rec__types { flex: 1; }
 
-// ─── Matrice ──────────────────────────────────────────────────────────────────
-.bi-rec__matrix-title,
-.bi-rec__types-title {
+.bi-rec__types-heading {
   font-size: 9.5px;
   font-weight: 700;
-  color: #64748b;
+  color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  margin: 0 0 9px;
+  margin: 0 0 8px;
 }
 
-.bi-rec__matrix {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 4px;
-
-  th, td {
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-
-  thead th {
-    font-size: 10px;
-    font-weight: 600;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 4px 0;
-  }
-}
-
-.bi-rec__matrix-row-head {
-  text-align: left !important;
-  font-size: 11px;
-  font-weight: 600;
-  color: #475569;
-  padding: 0 8px 0 0 !important;
-  width: 100px;
-}
-
-.bi-rec__matrix-cell {
-  padding: 10px 0;
-  border-radius: 6px;
-  background: #f1f5f9;
-  font-size: 13px;
-  font-weight: 600;
-  color: #94a3b8;
-
-  &--low  { background: #ecfaf9; color: #0d6f6a; }
-  &--med  { background: #cdf2f0; color: #0c5e5a; }
-  &--high { background: #99e3df; color: #054a47; }
-  &--0    { background: #f8fafc; color: #cbd5e1; }
-}
-
-.bi-rec__matrix-total-col {
-  font-weight: 700 !important;
-  color: #475569 !important;
-}
-
-.bi-rec__matrix-total {
-  padding: 10px 0;
-  background: #ffffff;
-  border: 1px solid rgba(30, 41, 59, 0.07);
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-// ─── Types les plus signalés ──────────────────────────────────────────────────
 .bi-rec__types-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .bi-rec__type-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 11px;
-  background: #f8fafc;
-  border-radius: 7px;
-  border: 1px solid rgba(30, 41, 59, 0.05);
+  gap: 10px;
   font-size: 11.5px;
 }
 
 .bi-rec__type-name {
-  color: #334155;
+  width: 140px;
+  flex-shrink: 0;
   font-weight: 500;
-  flex: 1;
+  color: #334155;
   text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.bi-rec__type-count {
+.bi-rec__type-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bi-rec__type-track {
+  flex: 1;
+  height: 5px;
+  background: rgba(30, 41, 59, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bi-rec__type-fill {
+  height: 100%;
+  background: #94a3b8;
+  border-radius: 3px;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bi-rec__type-n {
+  font-size: 11.5px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
-  margin-left: 8px;
+  min-width: 20px;
+  text-align: right;
 }

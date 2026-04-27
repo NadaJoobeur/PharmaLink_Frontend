@@ -11,15 +11,14 @@
         <th>ACTION</th>
       </tr>
     </thead>
-
     <tbody>
       @for (reservation of reservations(); track reservation.id) {
         <tr>
           <td class="reservation-management-table__id">{{ reservation.id }}</td>
           <td>
             <div class="reservation-management-table__patient">
-              <p>{{ reservation.patientName }}</p>
-              <small>{{ reservation.patientEmail }}</small>
+              <p>{{ reservation.nomPatient }}</p>
+              <small>{{ reservation.emailPatient }}</small>
             </div>
           </td>
           <td>
@@ -29,16 +28,19 @@
             </div>
           </td>
           <td>
-            <span class="reservation-management-table__medications" [title]="getMedicationSummary(reservation)">
+            <span class="reservation-management-table__medications"
+                  [title]="getMedicationSummary(reservation)">
               {{ getMedicationSummary(reservation) }}
             </span>
           </td>
-          <td class="reservation-management-table__date">{{ reservation.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td class="reservation-management-table__date">
+            {{ reservation.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
           <td>
             <app-admin-status-badge
-              [label]="getStatusLabel(reservation.status)"
-              [bgClass]="getStatusStyle(reservation.status).bgClass"
-              [textClass]="getStatusStyle(reservation.status).textClass"
+              [label]="getStatusLabel(reservation.statut)"
+              [bgClass]="getStatusStyle(reservation.statut).bgClass"
+              [textClass]="getStatusStyle(reservation.statut).textClass"
             />
           </td>
           <td>

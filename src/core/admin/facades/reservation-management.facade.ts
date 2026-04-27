@@ -1,75 +1,77 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ReservationStatus } from '../../../models/reservation.model';
 
+import { StatutReservation } from '../../pharmacy/reservations/models/pharmacy-reservation.model';
 import {
   ADMIN_RESERVATION_FILTER_OPTIONS,
+  AdminReservation,
   AdminReservationFilter,
-  AdminReservationRecord,
-  AdminReservationStatusCounts
-} from '../models/reservation-management.model';
+} from '../models/admin-reservation.model';
 import { ReservationManagementService } from '../services/reservation-management.service';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationManagementFacade {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly service = inject(ReservationManagementService);
+  private readonly service    = inject(ReservationManagementService);
 
-  private readonly reservationsState = signal<ReadonlyArray<AdminReservationRecord>>([]);
-  private readonly searchState = signal<string>('');
-  private readonly filterState = signal<AdminReservationFilter>('all');
-  private readonly loadingState = signal<boolean>(false);
-  private readonly errorState = signal<string | null>(null);
+  private readonly reservationsState = signal<ReadonlyArray<AdminReservation>>([]);
+  private readonly searchState       = signal<string>('');
+  private readonly filterState       = signal<AdminReservationFilter>('all');
+  private readonly loadingState      = signal<boolean>(false);
+  private readonly errorState        = signal<string | null>(null);
 
   readonly reservations = computed(() => this.reservationsState());
-  readonly search = computed(() => this.searchState());
-  readonly filter = computed(() => this.filterState());
-  readonly loading = computed(() => this.loadingState());
-  readonly error = computed(() => this.errorState());
+  readonly search       = computed(() => this.searchState());
+  readonly filter       = computed(() => this.filterState());
+  readonly loading      = computed(() => this.loadingState());
+  readonly error        = computed(() => this.errorState());
 
-  readonly counts = computed<AdminReservationStatusCounts>(() => {
-    const reservations = this.reservationsState();
-
+  // Compteurs par statut pour les badges de filtres.
+  readonly counts = computed(() => {
+    const items = this.reservationsState();
     return {
-      all: reservations.length,
-      en_attente: reservations.filter((item) => item.status === ReservationStatus.EnAttente).length,
-      confirmee: reservations.filter((item) => item.status === ReservationStatus.Confirmee).length,
-      recuperee: reservations.filter((item) => item.status === ReservationStatus.Recuperee).length,
-      refusee: reservations.filter((item) => item.status === ReservationStatus.Refusee).length,
-      expiree: reservations.filter((item) => item.status === ReservationStatus.Expiree).length,
-      annulee: reservations.filter((item) => item.status === ReservationStatus.Annulee).length
+      all:      items.length,
+      [StatutReservation.EnAttente]: items.filter(r => r.statut === StatutReservation.EnAttente).length,
+      [StatutReservation.Confirmee]: items.filter(r => r.statut === StatutReservation.Confirmee).length,
+      [StatutReservation.Recuperee]: items.filter(r => r.statut === StatutReservation.Recuperee).length,
+      [StatutReservation.Refusee]:   items.filter(r => r.statut === StatutReservation.Refusee).length,
+      [StatutReservation.Expiree]:   items.filter(r => r.statut === StatutReservation.Expiree).length,
+      [StatutReservation.Annulee]:   items.filter(r => r.statut === StatutReservation.Annulee).length,
     };
   });
 
+  // Options de filtre enrichies avec compteurs dynamiques.
   readonly filterOptions = computed(() =>
-    ADMIN_RESERVATION_FILTER_OPTIONS.map((option) => ({
+    ADMIN_RESERVATION_FILTER_OPTIONS.map(option => ({
       value: option.value,
       label: option.label,
-      count: this.getCountForFilter(option.value)
+      count: option.value === 'all'
+        ? this.counts().all
+        : (this.counts()[option.value as StatutReservation] ?? 0),
     }))
   );
 
+  // Reservations filtrées par recherche et statut, triées par date décroissante.
   readonly filteredReservations = computed(() => {
-    const term = this.searchState().trim().toLowerCase();
+    const term   = this.searchState().trim().toLowerCase();
     const filter = this.filterState();
 
-    const filtered = this.reservationsState().filter((reservation) => {
-      const matchesSearch =
-        !term ||
-        reservation.id.toLowerCase().includes(term) ||
-        reservation.patientEmail.toLowerCase().includes(term) ||
-        reservation.pharmacyName.toLowerCase().includes(term);
+    return [...this.reservationsState()]
+      .filter(r => {
+        const matchSearch =
+          !term ||
+          r.id.toLowerCase().includes(term) ||
+          r.emailPatient?.toLowerCase().includes(term) ||
+          r.pharmacyName.toLowerCase().includes(term) ||
+          r.nomPatient.toLowerCase().includes(term);
 
-      const matchesFilter = filter === 'all' || reservation.status === filter;
-
-      return matchesSearch && matchesFilter;
-    });
-
-    return [...filtered].sort((first, second) =>
-      new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()
-    );
+        const matchFilter = filter === 'all' || r.statut === filter;
+        return matchSearch && matchFilter;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   });
 
+  // Charge toutes les reservations depuis le backend.
   loadReservations(): void {
     this.loadingState.set(true);
     this.errorState.set(null);
@@ -77,35 +79,13 @@ export class ReservationManagementFacade {
     this.service
       .getReservations()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((reservations) => {
+      .subscribe(reservations => {
         this.reservationsState.set(reservations);
         this.loadingState.set(false);
-
-        if (reservations.length === 0) {
-          this.errorState.set('Aucune reservation disponible pour le moment.');
-        }
       });
   }
 
-  setSearch(value: string): void {
-    this.searchState.set(value);
-  }
-
-  setFilter(value: AdminReservationFilter): void {
-    this.filterState.set(value);
-  }
-
-  clearError(): void {
-    this.errorState.set(null);
-  }
-
-  private getCountForFilter(filter: AdminReservationFilter): number {
-    const counts = this.counts();
-
-    if (filter === 'all') {
-      return counts.all;
-    }
-
-    return counts[filter];
-  }
+  setSearch(value: string): void { this.searchState.set(value); }
+  setFilter(value: AdminReservationFilter): void { this.filterState.set(value); }
+  clearError(): void { this.errorState.set(null); }
 }

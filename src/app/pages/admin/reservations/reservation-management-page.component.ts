@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { ReservationStatus } from '../../../../models/reservation.model';
 import {
   AdminReservationFilter,
-  ADMIN_RESERVATION_FILTER_OPTIONS
-} from '../../../../core/admin/models/reservation-management.model';
+  ADMIN_RESERVATION_FILTER_OPTIONS,
+} from '../../../../core/admin/models/admin-reservation.model';
 import { ReservationManagementFacade } from '../../../../core/admin/facades/reservation-management.facade';
 import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
@@ -21,49 +20,34 @@ import { ReservationManagementTableComponent } from './components/reservation-ma
     AdminEmptyStateComponent,
     AdminPageHeaderComponent,
     AdminSearchFilterBarComponent,
-    ReservationManagementTableComponent
+    ReservationManagementTableComponent,
   ],
   templateUrl: './reservation-management-page.component.html',
   styleUrl: './reservation-management-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationManagementPageComponent implements OnInit {
   private readonly facade = inject(ReservationManagementFacade);
   private readonly router = inject(Router);
 
-  readonly search = this.facade.search;
-  readonly filter = this.facade.filter;
-  readonly loading = this.facade.loading;
-  readonly error = this.facade.error;
-  readonly filterOptions = this.facade.filterOptions;
+  readonly search               = this.facade.search;
+  readonly filter               = this.facade.filter;
+  readonly loading              = this.facade.loading;
+  readonly error                = this.facade.error;
+  readonly filterOptions        = this.facade.filterOptions;
   readonly filteredReservations = this.facade.filteredReservations;
 
-  ngOnInit(): void {
-    this.facade.loadReservations();
-  }
+  ngOnInit(): void { this.facade.loadReservations(); }
 
-  setSearch(value: string): void {
-    this.facade.setSearch(value);
-  }
+  setSearch(value: string): void { this.facade.setSearch(value); }
 
   setFilter(value: string): void {
-    if (isAdminReservationFilter(value)) {
-      this.facade.setFilter(value);
-    }
+    // Valide que la valeur recue correspond bien a un filtre connu.
+    const valide = value === 'all' || ADMIN_RESERVATION_FILTER_OPTIONS.some(o => o.value === value);
+    if (valide) this.facade.setFilter(value as AdminReservationFilter);
   }
 
-  openReservation(reservationId: string): void {
-    this.router.navigate(['/admin/reservations', reservationId]);
+  openReservation(id: string): void {
+    this.router.navigate(['/admin/reservations', id]);
   }
-}
-
-function isAdminReservationFilter(value: string): value is AdminReservationFilter {
-  if (value === 'all') {
-    return true;
-  }
-
-  return ADMIN_RESERVATION_FILTER_OPTIONS.some(
-    (option) => option.value !== 'all' && option.value === value
-  ) &&
-    Object.values(ReservationStatus).includes(value as ReservationStatus);
 }

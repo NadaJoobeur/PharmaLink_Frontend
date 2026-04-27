@@ -1,244 +1,155 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
-import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
-import { TimelineEvent } from '../../../../models/timeline-event.model';
-import { ReservationStatus } from '../../../../models/reservation.model';
-import { StockAlertItem } from '../../../../models/stock-alerts.model';
-import { MedicationManagementService } from '../../../../core/admin/services/medication-management.service';
+import { StatutReservation } from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
+import { AdminReservation } from '../../../../core/admin/models/admin-reservation.model';
 import { ReservationManagementService } from '../../../../core/admin/services/reservation-management.service';
-import { AdminReservationRecord } from '../../../../core/admin/models/reservation-management.model';
+import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
+import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
+import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
 
 @Injectable()
 export class AdminReservationDetailFacade {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
+
+  private readonly destroyRef        = inject(DestroyRef);
+  private readonly router            = inject(Router);
   private readonly reservationService = inject(ReservationManagementService);
-  private readonly medicationService = inject(MedicationManagementService);
+  private readonly stockService      = inject(PharmacyStockService);
 
-  private readonly reservationState = signal<AdminReservationRecord | null>(null);
-  private readonly loadingState = signal<boolean>(false);
-  private readonly errorState = signal<string | null>(null);
-  private readonly actionDoneState = signal<boolean>(false);
-  private readonly showConfirmState = signal<boolean>(false);
-  private readonly showRefuseState = signal<boolean>(false);
-  private readonly stockItemsState = signal<StockAlertItem[]>([]);
+  private readonly _reservation  = signal<AdminReservation | null>(null);
+  private readonly _loading      = signal<boolean>(false);
+  private readonly _error        = signal<string | null>(null);
+  private readonly _actionDone   = signal<boolean>(false);
+  private readonly _showConfirm  = signal<boolean>(false);
+  private readonly _showRefuse   = signal<boolean>(false);
+  private readonly _stockItems   = signal<StockAlertItem[]>([]);
 
-  readonly reservation = computed(() => this.reservationState());
-  readonly isLoading = computed(() => this.loadingState());
-  readonly error = computed(() => this.errorState());
-  readonly actionDone = computed(() => this.actionDoneState());
-  readonly showConfirm = computed(() => this.showConfirmState());
-  readonly showRefuse = computed(() => this.showRefuseState());
-  readonly stockItems = computed(() => this.stockItemsState());
+  readonly reservation = this._reservation.asReadonly();
+  readonly isLoading   = this._loading.asReadonly();
+  readonly error       = this._error.asReadonly();
+  readonly actionDone  = this._actionDone.asReadonly();
+  readonly showConfirm = this._showConfirm.asReadonly();
+  readonly showRefuse  = this._showRefuse.asReadonly();
+  readonly stockItems  = this._stockItems.asReadonly();
 
-  readonly status = computed(() => this.reservationState()?.status ?? null);
+  // Statut courant extrait de la réservation chargée.
+  readonly status = computed(() => this._reservation()?.statut ?? null);
 
+  // Construit la timeline avec types de couleur selon le statut.
   readonly timeline = computed((): TimelineEvent[] => {
-    const reservation = this.reservationState();
+    const r = this._reservation();
+    if (!r) return [];
 
-    if (!reservation) {
-      return [];
-    }
-
-    const timeline: TimelineEvent[] = [
-      { label: 'Réservation créée', time: this.formatDate(reservation.createdAt), status: 'done', type: 'cree' }
+    const events: TimelineEvent[] = [
+      { label: 'Réservation créée', time: this.formatDate(r.createdAt), status: 'done', type: 'cree' },
     ];
 
-    if (reservation.confirmedAt) {
-      timeline.push({
-        label:  'Réservation confirmée',
-        time:   this.formatDate(reservation.confirmedAt),
-        status: 'done',
-        type:   'confirme',
-      });
+    if (r.confirmedAt) {
+      events.push({ label: 'Réservation confirmée', time: this.formatDate(r.confirmedAt), status: 'done', type: 'confirme' });
     }
-
-    // Confirmee mais pas encore recuperee : patient attendu, pulse bleu.
-    if (reservation.status === ReservationStatus.Confirmee) {
-      timeline.push({
-        label:  'En attente de récupération',
-        time:   'En cours',
-        status: 'current',
-        type:   'confirme_actif',
-      });
+    if (r.statut === StatutReservation.Confirmee) {
+      events.push({ label: 'En attente de récupération', time: 'En cours', status: 'current', type: 'confirme_actif' });
     }
-
-    if (reservation.status === ReservationStatus.Recuperee) {
-      timeline.push({
-        label:  'Récupérée par le patient',
-        time:   this.formatDate(reservation.updatedAt),
-        status: 'done',
-        type:   'recupere',
-      });
+    if (r.statut === StatutReservation.Recuperee) {
+      events.push({ label: 'Récupérée par le patient', time: this.formatDate(r.updatedAt), status: 'done', type: 'recupere' });
     }
-
-    if (reservation.status === ReservationStatus.Refusee) {
-      timeline.push({
-        label:  'Réservation refusée',
-        time:   this.formatDate(reservation.updatedAt),
-        status: 'done',
-        type:   'refuse',
-      });
+    if (r.statut === StatutReservation.Refusee) {
+      events.push({ label: r.motifRefus ? `Refusée : ${r.motifRefus}` : 'Réservation refusée', time: this.formatDate(r.updatedAt), status: 'done', type: 'refuse' });
     }
-
-    if (reservation.status === ReservationStatus.Annulee) {
-      timeline.push({
-        label:  'Réservation annulée',
-        time:   this.formatDate(reservation.updatedAt),
-        status: 'done',
-        type:   'annule',
-      });
+    if (r.statut === StatutReservation.Annulee) {
+      events.push({ label: 'Réservation annulée', time: this.formatDate(r.updatedAt), status: 'done', type: 'annule' });
     }
-
-    if (reservation.status === ReservationStatus.Expiree) {
-      timeline.push({
-        label:  'Réservation expirée',
-        time:   this.formatDate(reservation.updatedAt),
-        status: 'done',
-        type:   'expire',
-      });
+    if (r.statut === StatutReservation.Expiree) {
+      events.push({ label: 'Réservation expirée', time: this.formatDate(r.updatedAt), status: 'done', type: 'expire' });
     }
-
-    if (reservation.status === ReservationStatus.EnAttente) {
-      timeline.push({
-        label:  'En attente de traitement',
-        time:   'En cours',
-        status: 'current',
-        type:   'en_attente',
-      });
+    if (r.statut === StatutReservation.EnAttente) {
+      events.push({ label: 'En attente de traitement', time: 'En cours', status: 'current', type: 'en_attente' });
     }
-
-    return timeline;
+    return events;
   });
 
-  readonly expiresAt = computed(() => {
-    const reservation = this.reservationState();
-
-    if (!reservation) {
-      return null;
-    }
-
-    if (
-      reservation.status !== ReservationStatus.Confirmee &&
-      reservation.status !== ReservationStatus.Recuperee
-    ) {
-      return null;
-    }
-
-    return reservation.expiresAt;
+  // Date d'expiration affichée uniquement si la réservation est confirmée ou récupérée.
+  readonly expiresAt = computed((): string | null => {
+    const r = this._reservation();
+    if (!r) return null;
+    if (r.statut !== StatutReservation.Confirmee && r.statut !== StatutReservation.Recuperee) return null;
+    return r.expiresAt;
   });
 
+  // Charge la réservation et le stock en parallèle.
   loadReservation(id: string): void {
-    this.loadingState.set(true);
-    this.errorState.set(null);
+    this._loading.set(true);
+    this._error.set(null);
 
     forkJoin({
       reservation: this.reservationService.getReservationById(id),
-      medications: this.medicationService.getMedications()
+      stock:       this.stockService.getAll().pipe(catchError(() => of([]))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ reservation, medications }) => {
-        this.loadingState.set(false);
-
+      .subscribe(({ reservation, stock }) => {
+        this._loading.set(false);
         if (!reservation) {
-          this.errorState.set('Cette reservation est introuvable.');
-          this.reservationState.set(null);
+          this._error.set('Cette réservation est introuvable.');
           return;
         }
-
-        this.reservationState.set(reservation);
-        this.stockItemsState.set(
-          medications.map((medication) => ({
-            id: medication.id,
-            name: medication.name,
-            dosage: medication.dosage,
-            dci: medication.dci,
-            forme: medication.forme,
-            laboratoire: medication.laboratoire,
-            quantity: medication.quantity,
-            threshold: medication.threshold,
-            price: medication.price,
-            stockLevel: medication.stockLevel
-          }))
-        );
+        this._reservation.set(reservation);
+        this._stockItems.set(stock);
       });
   }
 
-  openConfirmModal(): void {
-    this.showConfirmState.set(true);
-  }
+  openConfirmModal():  void { this._showConfirm.set(true);  }
+  closeConfirmModal(): void { this._showConfirm.set(false); }
+  openRefuseModal():   void { this._showRefuse.set(true);   }
+  closeRefuseModal():  void { this._showRefuse.set(false);  }
 
-  closeConfirmModal(): void {
-    this.showConfirmState.set(false);
-  }
-
-  openRefuseModal(): void {
-    this.showRefuseState.set(true);
-  }
-
-  closeRefuseModal(): void {
-    this.showRefuseState.set(false);
-  }
-
+  // Confirme la réservation — PATCH status: 'confirmed'.
   accept(): void {
-    this.updateStatus(ReservationStatus.Confirmee);
-    this.showConfirmState.set(false);
+    this.updateStatus(StatutReservation.Confirmee);
+    this._showConfirm.set(false);
   }
 
+  // Refuse la réservation avec motif — PATCH status: 'refused'.
   refuse(value: RefusalFormValue): void {
-    const reason = value.selectedReason || value.customMessage;
-    this.updateStatus(ReservationStatus.Refusee, reason);
-    this.showRefuseState.set(false);
+    const motif = value.selectedReason || value.customMessage;
+    this.updateStatus(StatutReservation.Refusee, motif);
+    this._showRefuse.set(false);
   }
 
-  markPickedUp(): void {
-    this.updateStatus(ReservationStatus.Recuperee);
-  }
+  // Marque la réservation comme récupérée — PATCH status: 'retrieved'.
+  markPickedUp(): void { this.updateStatus(StatutReservation.Recuperee); }
 
-  navigateBack(): void {
-    this.router.navigate(['/admin/reservations']);
-  }
+  navigateBack(): void { this.router.navigate(['/admin/reservations']); }
 
-  navigateToMedications(): void {
-    this.router.navigate(['/admin/medications']);
-  }
+  // Appelle le service pour mettre à jour le statut et rafraîchit la réservation locale.
+  private updateStatus(statut: StatutReservation, motifRefus?: string): void {
+    const r = this._reservation();
+    if (!r) return;
 
-  private updateStatus(status: ReservationStatus, refusalReason?: string): void {
-    const reservation = this.reservationState();
-
-    if (!reservation) {
-      return;
-    }
-
-    this.loadingState.set(true);
-    this.errorState.set(null);
+    this._loading.set(true);
+    this._error.set(null);
 
     this.reservationService
-      .updateReservationStatus(reservation.id, status, refusalReason)
+      .updateReservationStatus(r.id, statut, motifRefus)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((updatedReservation) => {
-        this.loadingState.set(false);
-
-        if (!updatedReservation) {
-          this.errorState.set('Impossible de mettre a jour le statut de la reservation.');
+      .subscribe(updated => {
+        this._loading.set(false);
+        if (!updated) {
+          this._error.set('Impossible de mettre à jour le statut.');
           return;
         }
-
-        this.reservationState.set(updatedReservation);
-        this.actionDoneState.set(true);
+        this._reservation.set(updated);
+        this._actionDone.set(true);
       });
   }
 
-  private formatDate(isoDate: string): string {
+  private formatDate(iso: string): string {
     return new Intl.DateTimeFormat('fr-TN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(new Date(isoDate));
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).format(new Date(iso));
   }
 }

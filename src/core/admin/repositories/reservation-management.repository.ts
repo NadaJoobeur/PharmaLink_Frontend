@@ -1,58 +1,93 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, of, throwError } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, throwError } from 'rxjs';
 
-import { ReservationStatus } from '../../../models/reservation.model';
-import { ADMIN_RESERVATION_DATA } from '../data/admin-operations-mock.data';
-import { AdminReservationRecord } from '../models/reservation-management.model';
+import { environment } from '../../../environments/environment';
+import { StatutReservation } from '../../pharmacy/reservations/models/pharmacy-reservation.model';
+import {
+  AdminReservation,
+  AdminReservationApiReponse,
+  AdminLigneMedicamentApiReponse,
+} from '../models/admin-reservation.model';
 
 @Injectable({ providedIn: 'root' })
+// Acces HTTP aux reservations pour la vue admin — branche sur /api/reservations.
 export class ReservationManagementRepository {
-  private reservations: ReadonlyArray<AdminReservationRecord> = structuredClone(ADMIN_RESERVATION_DATA);
 
-  getAll(): Observable<ReadonlyArray<AdminReservationRecord>> {
-    return of(structuredClone(this.reservations)).pipe(delay(220));
+  private readonly http    = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/reservations`;
+
+  // Charge toutes les reservations du systeme (scope admin cote backend).
+  getAll(): Observable<ReadonlyArray<AdminReservation>> {
+    return this.http
+      .get<AdminReservationApiReponse[]>(this.baseUrl)
+      .pipe(
+        map(reponses => reponses.map(r => this.versAdminReservation(r))),
+        catchError((e: HttpErrorResponse) => throwError(() => new Error(this.versErreur(e))))
+      );
   }
 
-  getById(id: string): Observable<AdminReservationRecord> {
-    const reservation = this.reservations.find((item) => item.id === id);
-
-    if (!reservation) {
-      return throwError(() => new Error(`Reservation introuvable: ${id}`));
-    }
-
-    return of(structuredClone(reservation)).pipe(delay(180));
+  // Charge une reservation par son identifiant.
+  getById(id: string): Observable<AdminReservation> {
+    return this.http
+      .get<AdminReservationApiReponse>(`${this.baseUrl}/${id}`)
+      .pipe(
+        map(r => this.versAdminReservation(r)),
+        catchError((e: HttpErrorResponse) => throwError(() => new Error(this.versErreur(e))))
+      );
   }
 
-  updateStatus(id: string, status: ReservationStatus, refusalReason?: string): Observable<AdminReservationRecord> {
-    const reservation = this.reservations.find((item) => item.id === id);
+  // Met a jour le statut d'une reservation — meme endpoint que le pharmacien.
+  updateStatus(id: string, statut: StatutReservation, motifRefus?: string): Observable<AdminReservation> {
+    return this.http
+      .patch<AdminReservationApiReponse>(`${this.baseUrl}/${id}/status`, {
+        status: statut,
+        ...(motifRefus ? { refusalReason: motifRefus } : {}),
+      })
+      .pipe(
+        map(r => this.versAdminReservation(r)),
+        catchError((e: HttpErrorResponse) => throwError(() => new Error(this.versErreur(e))))
+      );
+  }
 
-    if (!reservation) {
-      return throwError(() => new Error(`Reservation introuvable: ${id}`));
-    }
-
-    const nowIso = new Date().toISOString();
-
-    const updatedReservation: AdminReservationRecord = {
-      ...reservation,
-      status,
-      updatedAt: nowIso,
-      refusalReason: status === ReservationStatus.Refusee ? refusalReason ?? 'Aucune precision fournie.' : null,
-      confirmedAt:
-        status === ReservationStatus.Confirmee
-          ? nowIso
-          : status === ReservationStatus.Recuperee
-            ? reservation.confirmedAt ?? nowIso
-            : null,
-      expiresAt:
-        status === ReservationStatus.Confirmee
-          ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString()
-          : status === ReservationStatus.Recuperee
-            ? reservation.expiresAt
-            : null
+  // Convertit la reponse API brute en modele UI AdminReservation.
+  private versAdminReservation(api: AdminReservationApiReponse): AdminReservation {
+    return {
+      id:               String(api.reservationId),
+      pharmacyId:       String(api.pharmacyId),
+      pharmacyName:     api.pharmacyName,
+      pharmacyCity:     api.pharmacyCity     ?? null,
+      nomPatient:       api.patientName,
+      telephonePatient: api.patientPhone     ?? null,
+      emailPatient:     api.patientEmail     ?? null,
+      medicaments:      api.medications.map(m => this.versMedicament(m)),
+      statut:           api.status as StatutReservation,
+      hasOrdonnance:    api.hasOrdonnance,
+      ordonnanceUrl:    api.ordonnanceImageUrl ?? null,
+      createdAt:        api.createdAt,
+      updatedAt:        api.updatedAt,
+      confirmedAt:      api.confirmedAt      ?? null,
+      expiresAt:        api.expiresAt        ?? null,
+      motifRefus:       api.refusalReason    ?? null,
     };
+  }
 
-    this.reservations = this.reservations.map((item) => (item.id === id ? updatedReservation : item));
+  // Convertit une ligne medicament backend en modele UI.
+  private versMedicament(api: AdminLigneMedicamentApiReponse) {
+    return {
+      medicamentId: String(api.medicationId),
+      nom:          api.medicationName,
+      dosage:       api.dosage ?? null,
+      quantite:     api.quantity,
+    };
+  }
 
-    return of(structuredClone(updatedReservation)).pipe(delay(240));
+  // Convertit une erreur HTTP en message lisible.
+  private versErreur(e: HttpErrorResponse): string {
+    if (e.status === 0) return 'Impossible de joindre le serveur.';
+    const corps = e.error as { message?: string } | string | null;
+    if (typeof corps === 'string' && corps.trim()) return corps.trim();
+    if (corps && typeof corps === 'object' && corps.message?.trim()) return corps.message.trim();
+    return 'Une erreur est survenue.';
   }
 }

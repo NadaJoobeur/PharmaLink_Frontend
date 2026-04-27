@@ -37,11 +37,11 @@
       @if (facade.status(); as status) {
         <span
           class="detail-header__badge"
-          [style.background]="getStatusColor(status).bg"
-          [style.color]="getStatusColor(status).text"
+          [style.background]="getCouleurStatut(status).bg"
+          [style.color]="getCouleurStatut(status).text"
         >
-          <span class="detail-header__badge-dot" [style.background]="getStatusColor(status).dot"></span>
-          {{ getStatusLabel(status) }}
+          <span class="detail-header__badge-dot" [style.background]="getCouleurStatut(status).dot"></span>
+          {{ getLibelleStatut(status) }}
         </span>
       }
     </div>
@@ -55,9 +55,9 @@
         <app-patient-info-card [patient]="$any(reservation)" />
 
         <app-medications-list-card
-          [medications]="$any(reservation.medications)"
+          [medications]="$any(reservation.medicaments)"
           [stockItems]="$any(facade.stockItems())"
-          (navigateToStock)="facade.navigateToMedications()"
+          (navigateToStock)="facade.navigateBack()"
         />
 
         @if (reservation.hasOrdonnance) {

@@ -21,14 +21,20 @@ import {
   ReclamationStatus,
   ReclamationTypeOption
 } from '../../../../../core/admin/models/reclamation-management.model';
+import { AdminStatusBadgeComponent } from '../../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { PatientReclamationSubmissionFacade } from '../../../../../core/patient/facades/patient-reclamation-submission.facade';
 import { PatientReclamationService } from '../../../../../core/patient/services/patient-reclamation.service';
 
+interface BadgeStyle {
+  readonly bgClass: string;
+  readonly textClass: string;
+}
+
 @Component({
   selector: 'app-patient-submit-claim-page',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideAngularModule],
+  imports: [ReactiveFormsModule, LucideAngularModule, AdminStatusBadgeComponent],
   providers: [PatientReclamationSubmissionFacade],
   templateUrl: './patient-submit-claim-page.component.html',
   styleUrl: './patient-submit-claim-page.component.scss',
@@ -101,9 +107,9 @@ export class PatientSubmitClaimPageComponent {
   protected readonly refreshIcon = RefreshCw;
   protected readonly sendIcon = Send;
 
-  backToHelpCenter(): void {
+  backToHomePage(): void {
     this.submissionFacade.resetSubmissionState();
-    void this.router.navigateByUrl('/patient/profile');
+    void this.router.navigateByUrl('/patient/home');
   }
 
   toggleHistoryPanel(): void {
@@ -131,15 +137,23 @@ export class PatientSubmitClaimPageComponent {
   }
 
   canExpandHistoryItem(item: AdminReclamation): boolean {
-    return item.status === 'traitee' && !!item.response;
+    return !!item.response;
   }
 
   statusLabel(status: ReclamationStatus): string {
     return ADMIN_RECLAMATION_STATUS_LABELS[status];
   }
 
-  historyStatusClass(status: ReclamationStatus): string {
-    return `patient-submit-claim__history-status patient-submit-claim__history-status--${status}`;
+  historyStatusStyle(status: ReclamationStatus): BadgeStyle {
+    if (status === 'traitee') {
+      return { bgClass: 'status-success-bg', textClass: 'status-success-text' };
+    }
+
+    if (status === 'en_cours') {
+      return { bgClass: 'status-warning-bg', textClass: 'status-warning-text' };
+    }
+
+    return { bgClass: 'status-blue-bg', textClass: 'status-blue-text' };
   }
 
   formatHistoryReference(id: string): string {

@@ -243,6 +243,7 @@ export class EditPersonalInfoFacade {
     birthDate: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
+    streetNumber: this.formBuilder.control(''),
     address: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
@@ -332,6 +333,7 @@ export class EditPersonalInfoFacade {
     this.saveState.set('saving');
 
     const formValue = this.form.getRawValue();
+    const composedAddress = this.composeAddress(formValue.streetNumber, formValue.address);
 
     this.patientFacade
       .saveProfile({
@@ -340,7 +342,7 @@ export class EditPersonalInfoFacade {
         email: formValue.email.trim().toLowerCase(),
         phone: formValue.phone.trim(),
         birthDate: formValue.birthDate,
-        address: formValue.address.trim(),
+        address: composedAddress,
         city: formValue.city.trim(),
         postalCode: formValue.postalCode.trim()
       })
@@ -419,13 +421,15 @@ export class EditPersonalInfoFacade {
     const profile = this.patientFacade.profile();
 
     if (profile) {
+      const parsedAddress = this.splitAddress(profile.address);
       this.form.reset({
         firstName: profile.firstName,
         lastName: profile.lastName,
         email: profile.email,
         phone: profile.phone,
         birthDate: profile.birthDate,
-        address: profile.address,
+        streetNumber: parsedAddress.streetNumber,
+        address: parsedAddress.street,
         city: profile.city,
         postalCode: profile.postalCode,
         currentPassword: '',
@@ -482,6 +486,8 @@ export class EditPersonalInfoFacade {
           postalCode: profile.postalCode
         };
 
+        const parsedAddress = this.splitAddress(profile.address);
+
         this.form.patchValue(
           {
             firstName: profile.firstName,
@@ -489,7 +495,8 @@ export class EditPersonalInfoFacade {
             email: profile.email,
             phone: profile.phone,
             birthDate: profile.birthDate,
-            address: profile.address,
+            streetNumber: parsedAddress.streetNumber,
+            address: parsedAddress.street,
             city: profile.city,
             postalCode: profile.postalCode
           },
@@ -622,13 +629,41 @@ export class EditPersonalInfoFacade {
         email: profile.email,
         phone: profile.phone,
         birthDate: profile.birthDate,
-        address: profile.address,
+        ...this.splitAddress(profile.address),
         city: profile.city,
         postalCode: profile.postalCode
       };
     }
 
     return { ...EDIT_PERSONAL_INFO_DEFAULTS };
+  }
+
+  private splitAddress(address: string): { streetNumber: string; street: string } {
+    const trimmed = (address ?? '').trim();
+    if (!trimmed.length) {
+      return { streetNumber: '', street: '' };
+    }
+
+    const match = trimmed.match(/^(\d+[A-Za-z-]*)\s+(.+)$/);
+    if (!match) {
+      return { streetNumber: '', street: trimmed };
+    }
+
+    return {
+      streetNumber: match[1],
+      street: match[2]
+    };
+  }
+
+  private composeAddress(streetNumber: string, street: string): string {
+    const number = streetNumber.trim();
+    const streetValue = street.trim();
+
+    if (!number.length) {
+      return streetValue;
+    }
+
+    return `${number} ${streetValue}`.trim();
   }
 
 }

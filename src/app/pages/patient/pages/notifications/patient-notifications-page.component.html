@@ -1,7 +1,16 @@
 
     <div class="patient-notifications">
       <header>
-        <h2>Notifications</h2>
+        <div class="patient-notifications__header-row">
+          <h2>Notifications</h2>
+
+          @if (hasUnread()) {
+            <button type="button" class="patient-notifications__mark-all-btn" (click)="markAllRead()">
+              <lucide-icon [img]="checkIcon" [size]="14" />
+              Tout marquer comme lu
+            </button>
+          }
+        </div>
       </header>
 
       <section class="patient-notifications__body">
@@ -14,24 +23,111 @@
         } @else {
           <div class="patient-notifications__grid">
             @for (notification of facade.notifications(); track notification.id) {
-              <button type="button" class="patient-notifications__card" [class.patient-notifications__card--new]="!notification.read" (click)="openNotification(notification)">
+              <div
+                class="patient-notifications__card"
+                [class.patient-notifications__card--new]="!notification.read"
+                (click)="openNotification(notification)"
+                role="button"
+                tabindex="0"
+                (keydown.enter)="openNotification(notification)"
+                (keydown.space)="$event.preventDefault(); openNotification(notification)"
+              >
                 <span class="patient-notifications__icon" [style.backgroundColor]="ui(notification.type).background">
                   <lucide-icon [img]="ui(notification.type).icon" [size]="18" [style.color]="ui(notification.type).color" />
                 </span>
                 <span class="patient-notifications__content">
                   <span class="patient-notifications__title-row">
-                    <span>{{ notification.title }}</span>
-                    @if (!notification.read) {
-                      <i></i>
-                    }
+                    <span
+                      class="patient-notifications__title"
+                      [class.patient-notifications__title--unread]="!notification.read"
+                    >
+                      {{ notification.title }}
+                    </span>
                   </span>
                   <span class="patient-notifications__message">{{ notification.message }}</span>
                   <span class="patient-notifications__time">{{ notification.time }}</span>
                 </span>
-              </button>
+                <span class="patient-notifications__actions">
+                  <button
+                    type="button"
+                    class="patient-notifications__delete"
+                    title="Supprimer la notification"
+                    aria-label="Supprimer la notification"
+                    (click)="deleteNotification($event, notification.id)"
+                  >
+                    <lucide-icon [img]="trashIcon" [size]="14" />
+                  </button>
+                </span>
+              </div>
             }
           </div>
         }
       </section>
+
+      @if (modalVisible() && selectedNotification(); as notif) {
+        <div class="patient-notif-modal" (click)="closeNotificationDetails()">
+          <div class="patient-notif-modal__dialog" (click)="$event.stopPropagation()">
+            <div class="patient-notif-modal__header">
+              <h3 class="patient-notif-modal__title">Detail de la notification</h3>
+              <button
+                type="button"
+                class="patient-notif-modal__close"
+                aria-label="Fermer"
+                (click)="closeNotificationDetails()"
+              >
+                <lucide-icon [img]="closeIcon" [size]="16" />
+              </button>
+            </div>
+
+            <div class="patient-notif-modal__body">
+              <div class="patient-notif-modal__meta">
+                <span class="patient-notif-modal__avatar" [style.backgroundColor]="ui(notif.type).background">
+                  <lucide-icon [img]="ui(notif.type).icon" [size]="18" [style.color]="ui(notif.type).color" />
+                </span>
+                <div>
+                  <p class="patient-notif-modal__notif-title">{{ notif.title }}</p>
+                  <span class="patient-notif-modal__type-badge" [style.backgroundColor]="ui(notif.type).background" [style.color]="ui(notif.type).color">
+                    {{ typeLabel(notif.type) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="patient-notif-modal__content">
+                <p class="patient-notif-modal__message">{{ notif.message }}</p>
+              </div>
+
+              <p class="patient-notif-modal__date">{{ notif.time }}</p>
+            </div>
+
+            <div class="patient-notif-modal__actions">
+              <button
+                type="button"
+                class="patient-notif-modal__btn patient-notif-modal__btn--delete"
+                (click)="deleteSelectedNotification()"
+              >
+                Supprimer
+              </button>
+
+              @if (notif.reservationId) {
+                <button
+                  type="button"
+                  class="patient-notif-modal__btn patient-notif-modal__btn--link"
+                  (click)="openReservationFromDetails()"
+                >
+                  Ouvrir la reservation
+                </button>
+              }
+
+              <button
+                type="button"
+                class="patient-notif-modal__btn patient-notif-modal__btn--close"
+                (click)="closeNotificationDetails()"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     </div>
   

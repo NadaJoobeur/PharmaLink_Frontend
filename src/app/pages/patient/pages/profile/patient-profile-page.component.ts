@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  Bell,
   ChevronRight,
   LucideAngularModule,
-  MapPin,
   ShieldCheck,
   User
 } from 'lucide-angular';
@@ -53,18 +51,6 @@ export class PatientProfilePageComponent {
           label: 'Sécurité du compte',
           color: '#0B8C8B',
           path: '/patient/account-security'
-        },
-        {
-          icon: MapPin,
-          label: 'Permission de Localisation',
-          color: '#2563EB',
-          path: '/patient/location-permission'
-        },
-        {
-          icon: Bell,
-          label: 'Permission de Notifications',
-          color: '#D97706',
-          path: '/patient/notification-permission'
         }
       ]
     },

@@ -97,6 +97,12 @@
         gap: 12px;
       }
 
+      .edit-personal-info__street-row {
+        display: grid;
+        grid-template-columns: minmax(92px, 0.35fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+
       .edit-personal-info__input {
         flex: 1;
         min-width: 0;
@@ -146,6 +152,10 @@
         justify-content: center;
       }
 
+      .edit-personal-info__city-toggle-icon--open {
+        transform: rotate(180deg);
+      }
+
       .edit-personal-info__city-suggestions {
         position: absolute;
         bottom: calc(100% + 6px);
@@ -176,6 +186,70 @@
         color: #dc2626;
         font-size: 12px;
         line-height: 1.4;
+      }
+
+      .edit-personal-info__geolocation {
+        border: 1px solid #d9eeeb;
+        border-radius: 12px;
+        background: #f6fbfb;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .edit-personal-info__geolocation-head {
+        display: grid;
+        gap: 4px;
+      }
+
+      .edit-personal-info__geolocation-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .edit-personal-info__geolocation-subtitle {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .edit-personal-info__geolocation-btn {
+        width: fit-content;
+        margin: 0 auto;
+        border: 1px solid #bfe2dc;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #0d9488;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .edit-personal-info__geolocation-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .edit-personal-info__geolocation-feedback {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      .edit-personal-info__geolocation-feedback--success {
+        color: #0f766e;
+      }
+
+      .edit-personal-info__geolocation-feedback--error {
+        color: #b91c1c;
       }
 
       .edit-personal-info__password-toggle {
@@ -264,6 +338,10 @@
         border-radius: 12px;
         padding: 14px;
         font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         transition: all 0.2s ease;
       }
 
@@ -328,6 +406,11 @@
 
         .edit-personal-info__city-option:hover {
           background: #f3f4f6;
+        }
+
+        .edit-personal-info__geolocation-btn:not(:disabled):hover {
+          background: #f0fdfa;
+          border-color: #99d8ce;
         }
       }
 

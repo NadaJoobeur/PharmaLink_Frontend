@@ -19,9 +19,16 @@ import {
   STAFF_RECLAMATION_TYPE_OPTIONS,
   ReclamationTypeOption
 } from '../../../../core/admin/models/reclamation-management.model';
-import { ReclamationManagementService } from '../../../../core/admin/services/reclamation-management.service';
-import { ReclamationSubmissionFacade } from '../../../../core/reclamation/facades/reclamation-submission.facade';
+import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
+import { PatientReclamationSubmissionFacade } from '../../../../core/patient/facades/patient-reclamation-submission.facade';
+import { PatientReclamationService } from '../../../../core/patient/services/patient-reclamation.service';
+import { AdminStatusBadgeComponent } from '../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 import { PageTitleService } from '../../../../services/page-title.service';
+
+interface BadgeStyle {
+  readonly bgClass: string;
+  readonly textClass: string;
+}
 
 type StaffReclamationRole = 'pharmacien' | 'assistant';
 
@@ -43,13 +50,11 @@ const STAFF_LABEL_BY_ROLE: Readonly<Record<StaffReclamationRole, string>> = {
   assistant: 'Assistant en pharmacie'
 };
 
-const DEFAULT_PHARMACY_NAME = 'Pharmacie Al Amal';
-
 @Component({
   selector: 'app-pharmacy-submit-claim',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideAngularModule],
-  providers: [ReclamationSubmissionFacade],
+  imports: [ReactiveFormsModule, LucideAngularModule, AdminStatusBadgeComponent],
+  providers: [PatientReclamationSubmissionFacade],
   templateUrl: './pharmacy-submit-claim.component.html',
   styleUrl: './pharmacy-submit-claim.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -57,9 +62,10 @@ const DEFAULT_PHARMACY_NAME = 'Pharmacie Al Amal';
 export class PharmacySubmitClaimComponent implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly reclamationService = inject(ReclamationManagementService);
+  private readonly authStorage = inject(AuthStorageService);
+  private readonly reclamationService = inject(PatientReclamationService);
   private readonly titleService = inject(PageTitleService);
-  private readonly submissionFacade = inject(ReclamationSubmissionFacade);
+  private readonly submissionFacade = inject(PatientReclamationSubmissionFacade);
   private readonly connectedUser = this.resolveConnectedUser();
 
   readonly status = this.submissionFacade.status;
@@ -152,15 +158,23 @@ export class PharmacySubmitClaimComponent implements OnInit {
   }
 
   canExpandHistoryItem(item: AdminReclamation): boolean {
-    return item.status === 'traitee' && !!item.response;
+    return !!item.response;
   }
 
   statusLabel(status: ReclamationStatus): string {
     return ADMIN_RECLAMATION_STATUS_LABELS[status];
   }
 
-  historyStatusClass(status: ReclamationStatus): string {
-    return `pharmacy-claim-page__history-status pharmacy-claim-page__history-status--${status}`;
+  historyStatusStyle(status: ReclamationStatus): BadgeStyle {
+    if (status === 'traitee') {
+      return { bgClass: 'status-success-bg', textClass: 'status-success-text' };
+    }
+
+    if (status === 'en_cours') {
+      return { bgClass: 'status-warning-bg', textClass: 'status-warning-text' };
+    }
+
+    return { bgClass: 'status-blue-bg', textClass: 'status-blue-text' };
   }
 
   formatHistoryReference(id: string): string {
@@ -209,7 +223,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
         sourceRole: role,
         senderName: profile.name,
         senderEmail: profile.email,
-        pharmacyName: DEFAULT_PHARMACY_NAME
+        pharmacyName: this.resolvePharmacyName()
       },
       this.claimTypes
     );
@@ -272,6 +286,10 @@ export class PharmacySubmitClaimComponent implements OnInit {
   private resolveConnectedRole(): StaffReclamationRole {
     const roleValue = this.connectedUser.role.toLowerCase();
     return roleValue.includes('assist') ? 'assistant' : 'pharmacien';
+  }
+
+  private resolvePharmacyName(): string | null {
+    return this.authStorage.getCurrentUser()?.pharmacyName?.trim() || null;
   }
 
   private resolveConnectedUser(): ConnectedStaffUser {

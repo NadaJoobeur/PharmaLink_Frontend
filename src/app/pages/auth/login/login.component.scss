@@ -48,3 +48,159 @@
   font-weight: 500;
   box-shadow: none;
 }
+
+@media (max-width: 1023.98px) {
+  .login-container {
+    min-height: 100vh;
+    padding: 1.15rem;
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background:
+      radial-gradient(circle at 12% 14%, rgba($teal-500, 0.4), transparent 34%),
+      radial-gradient(circle at 85% 80%, rgba($teal-800, 0.45), transparent 34%),
+      linear-gradient(165deg, $teal-600 0%, $teal-700 100%);
+    background-size: 170% 170%, 170% 170%, 170% 170%;
+    animation: login-mobile-gradient-shift 16s ease-in-out infinite alternate;
+  }
+
+  .login-container::before,
+  .login-container::after {
+    content: '';
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(10px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .login-container::before {
+    width: 16rem;
+    height: 16rem;
+    top: -5.5rem;
+    right: -5rem;
+    background: rgba($teal-100, 0.28);
+    animation: login-mobile-blob-float 10s ease-in-out infinite;
+  }
+
+  .login-container::after {
+    width: 13rem;
+    height: 13rem;
+    bottom: -4.75rem;
+    left: -4rem;
+    background: rgba($teal-900, 0.22);
+    animation: login-mobile-blob-float 12s ease-in-out infinite reverse;
+  }
+
+  .form-panel {
+    width: 100%;
+    max-width: 22rem;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    position: relative;
+    z-index: 2;
+  }
+
+  app-branding-panel.login-branding {
+    display: block !important;
+    width: 100%;
+    max-width: 23rem;
+    height: auto;
+    min-height: 0;
+    position: absolute !important;
+    top: clamp(1.2rem, 5vh, 2.2rem);
+    left: 50%;
+    transform: translateX(-50%);
+    align-self: auto;
+    overflow: visible;
+    background: transparent;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .branding-bg,
+  :host ::ng-deep app-branding-panel.login-branding .features-list {
+    display: none;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .branding-content {
+    align-items: center;
+    text-align: center;
+    color: #ffffff;
+    padding: 0;
+    padding-top: 0;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .logo {
+    margin-bottom: 0.7rem;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .logo-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 0.8rem;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .logo-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .branding-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: #ffffff;
+    text-shadow: 0 6px 18px rgba($teal-900, 0.26);
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .branding-subtitle {
+    margin: 0.45rem 0 0;
+    max-width: 18rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 4px 12px rgba($teal-900, 0.2);
+  }
+
+  :host ::ng-deep app-branding-panel.login-branding .branding-title,
+  :host ::ng-deep app-branding-panel.login-branding .branding-subtitle {
+    display: none;
+  }
+
+  :host ::ng-deep app-login-form .mobile-logo {
+    display: none;
+  }
+}
+
+@keyframes login-mobile-gradient-shift {
+  0% {
+    background-position: 0% 0%, 100% 100%, 50% 30%;
+  }
+
+  50% {
+    background-position: 25% 15%, 80% 70%, 45% 60%;
+  }
+
+  100% {
+    background-position: 50% 35%, 55% 35%, 60% 80%;
+  }
+}
+
+@keyframes login-mobile-blob-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-10px) scale(1.04);
+  }
+}

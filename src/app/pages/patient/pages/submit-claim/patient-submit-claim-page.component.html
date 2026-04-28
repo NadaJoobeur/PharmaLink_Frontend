@@ -4,7 +4,7 @@
         <header class="patient-submit-claim__header">
           <div class="patient-submit-claim__header-row">
             <div class="patient-submit-claim__header-main">
-              <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <button type="button" class="patient-submit-claim__back" (click)="backToHomePage()" aria-label="Retour au centre d'aide">
                 <lucide-icon [img]="chevronLeftIcon" [size]="20" />
               </button>
               <h2>Faire une r&eacute;clamation</h2>
@@ -12,72 +12,10 @@
 
             <button type="button" class="patient-submit-claim__history-toggle" (click)="toggleHistoryPanel()">
               <lucide-icon [img]="historyIcon" [size]="16" />
-              {{ historyOpen() ? 'Masquer' : 'Mes réclamations' }}
+              Mes réclamations
             </button>
           </div>
         </header>
-
-        @if (historyOpen()) {
-          <section class="patient-submit-claim__history" aria-label="Historique des réclamations">
-            <div class="patient-submit-claim__history-toolbar">
-              <p>Consultez vos réclamations déjà envoyées, leur état et la réponse admin.</p>
-              <button
-                type="button"
-                class="patient-submit-claim__history-refresh"
-                (click)="refreshHistory()"
-                [disabled]="historyLoading()"
-              >
-                <lucide-icon [img]="refreshIcon" [size]="14" />
-                Actualiser
-              </button>
-            </div>
-
-            @if (historyLoading()) {
-              <p class="patient-submit-claim__history-state">Chargement des réclamations...</p>
-            } @else if (historyError()) {
-              <p class="patient-submit-claim__history-state patient-submit-claim__history-state--error">{{ historyError() }}</p>
-            } @else if (historyItems().length === 0) {
-              <p class="patient-submit-claim__history-state">Aucune réclamation passée pour le moment.</p>
-            } @else {
-              <ul class="patient-submit-claim__history-list">
-                @for (item of historyItems(); track item.id) {
-                  <li>
-                    <button
-                      type="button"
-                      class="patient-submit-claim__history-item"
-                      [class.patient-submit-claim__history-item--expandable]="canExpandHistoryItem(item)"
-                      [class.patient-submit-claim__history-item--open]="expandedHistoryId() === item.id"
-                      (click)="toggleHistoryItem(item)"
-                    >
-                      <div class="patient-submit-claim__history-main">
-                        <p class="patient-submit-claim__history-ref">
-                          {{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}
-                        </p>
-                        <p class="patient-submit-claim__history-type">{{ item.claimType }}</p>
-                      </div>
-                      <div class="patient-submit-claim__history-side">
-                        <span [class]="historyStatusClass(item.status)">{{ statusLabel(item.status) }}</span>
-                        @if (canExpandHistoryItem(item)) {
-                          <lucide-icon
-                            [img]="chevronDownIcon"
-                            [size]="15"
-                            [class.patient-submit-claim__history-chevron--open]="expandedHistoryId() === item.id"
-                          />
-                        }
-                      </div>
-                    </button>
-
-                    @if (expandedHistoryId() === item.id && item.response) {
-                      <div class="patient-submit-claim__history-response">
-                        <p>{{ item.response }}</p>
-                      </div>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        }
 
         <section class="patient-submit-claim__success-content">
           <div class="patient-submit-claim__success-icon-wrap">
@@ -88,15 +26,13 @@
             Votre r&eacute;clamation a bien &eacute;t&eacute; enregistr&eacute;e. Notre &eacute;quipe vous r&eacute;pondra dans les
             <span>48 heures ouvr&eacute;es</span>.
           </p>
-          <div class="patient-submit-claim__success-note">
-            <p>Un email de confirmation vous a &eacute;t&eacute; envoy&eacute; &agrave; votre adresse enregistr&eacute;e.</p>
-          </div>
+          
           <button
             type="button"
             class="patient-submit-claim__submit patient-submit-claim__submit--success"
-            (click)="backToHelpCenter()"
+            (click)="backToHomePage()"
           >
-            Retour au centre d'aide
+            Retour à la page d'acceuil
           </button>
         </section>
       </div>
@@ -105,7 +41,7 @@
         <header class="patient-submit-claim__header">
           <div class="patient-submit-claim__header-row">
             <div class="patient-submit-claim__header-main">
-              <button type="button" class="patient-submit-claim__back" (click)="backToHelpCenter()" aria-label="Retour au centre d'aide">
+              <button type="button" class="patient-submit-claim__back" (click)="backToHomePage()" aria-label="Retour au centre d'aide">
                 <lucide-icon [img]="chevronLeftIcon" [size]="20" />
               </button>
               <h2>Faire une r&eacute;clamation</h2>
@@ -113,72 +49,10 @@
 
             <button type="button" class="patient-submit-claim__history-toggle" (click)="toggleHistoryPanel()">
               <lucide-icon [img]="historyIcon" [size]="16" />
-              {{ historyOpen() ? 'Masquer' : 'Mes réclamations' }}
+              Mes réclamations
             </button>
           </div>
         </header>
-
-        @if (historyOpen()) {
-          <section class="patient-submit-claim__history" aria-label="Historique des réclamations">
-            <div class="patient-submit-claim__history-toolbar">
-              <p>Consultez vos réclamations déjà envoyées, leur état et la réponse admin.</p>
-              <button
-                type="button"
-                class="patient-submit-claim__history-refresh"
-                (click)="refreshHistory()"
-                [disabled]="historyLoading()"
-              >
-                <lucide-icon [img]="refreshIcon" [size]="14" />
-                Actualiser
-              </button>
-            </div>
-
-            @if (historyLoading()) {
-              <p class="patient-submit-claim__history-state">Chargement des réclamations...</p>
-            } @else if (historyError()) {
-              <p class="patient-submit-claim__history-state patient-submit-claim__history-state--error">{{ historyError() }}</p>
-            } @else if (historyItems().length === 0) {
-              <p class="patient-submit-claim__history-state">Aucune réclamation passée pour le moment.</p>
-            } @else {
-              <ul class="patient-submit-claim__history-list">
-                @for (item of historyItems(); track item.id) {
-                  <li>
-                    <button
-                      type="button"
-                      class="patient-submit-claim__history-item"
-                      [class.patient-submit-claim__history-item--expandable]="canExpandHistoryItem(item)"
-                      [class.patient-submit-claim__history-item--open]="expandedHistoryId() === item.id"
-                      (click)="toggleHistoryItem(item)"
-                    >
-                      <div class="patient-submit-claim__history-main">
-                        <p class="patient-submit-claim__history-ref">
-                          {{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}
-                        </p>
-                        <p class="patient-submit-claim__history-type">{{ item.claimType }}</p>
-                      </div>
-                      <div class="patient-submit-claim__history-side">
-                        <span [class]="historyStatusClass(item.status)">{{ statusLabel(item.status) }}</span>
-                        @if (canExpandHistoryItem(item)) {
-                          <lucide-icon
-                            [img]="chevronDownIcon"
-                            [size]="15"
-                            [class.patient-submit-claim__history-chevron--open]="expandedHistoryId() === item.id"
-                          />
-                        }
-                      </div>
-                    </button>
-
-                    @if (expandedHistoryId() === item.id && item.response) {
-                      <div class="patient-submit-claim__history-response">
-                        <p>{{ item.response }}</p>
-                      </div>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        }
 
         <div class="patient-submit-claim__body">
           <div class="patient-submit-claim__banner">
@@ -351,5 +225,76 @@
           </form>
         </div>
       </div>
+    }
+
+    @if (historyOpen()) {
+      <section class="patient-submit-claim__history-overlay" (click)="toggleHistoryPanel()" aria-label="Historique des réclamations">
+        <div class="patient-submit-claim__history patient-submit-claim__history-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="patient-submit-claim__history-toolbar">
+            <p>Suivez vos réclamations passées, leur statut et la réponse admin.</p>
+            <div class="patient-submit-claim__history-actions">
+              <button
+                type="button"
+                class="patient-submit-claim__history-refresh"
+                (click)="refreshHistory()"
+                [disabled]="historyLoading()"
+              >
+                <lucide-icon [img]="refreshIcon" [size]="14" />
+                Actualiser
+              </button>
+              <button type="button" class="patient-submit-claim__history-close" (click)="toggleHistoryPanel()">Fermer</button>
+            </div>
+          </div>
+
+          @if (historyLoading()) {
+            <p class="patient-submit-claim__history-state">Chargement des réclamations...</p>
+          } @else if (historyError()) {
+            <p class="patient-submit-claim__history-state patient-submit-claim__history-state--error">{{ historyError() }}</p>
+          } @else if (historyItems().length === 0) {
+            <p class="patient-submit-claim__history-state">Aucune réclamation passée pour le moment.</p>
+          } @else {
+            <ul class="patient-submit-claim__history-list">
+              @for (item of historyItems(); track item.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="patient-submit-claim__history-item"
+                    [class.patient-submit-claim__history-item--expandable]="canExpandHistoryItem(item)"
+                    [class.patient-submit-claim__history-item--open]="expandedHistoryId() === item.id"
+                    (click)="toggleHistoryItem(item)"
+                  >
+                    <div class="patient-submit-claim__history-main">
+                      <p class="patient-submit-claim__history-ref">
+                        {{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}
+                      </p>
+                      <p class="patient-submit-claim__history-type">{{ item.claimType }}</p>
+                    </div>
+                    <div class="patient-submit-claim__history-side">
+                      <app-admin-status-badge
+                        [label]="statusLabel(item.status)"
+                        [bgClass]="historyStatusStyle(item.status).bgClass"
+                        [textClass]="historyStatusStyle(item.status).textClass"
+                      />
+                      @if (canExpandHistoryItem(item)) {
+                        <lucide-icon
+                          [img]="chevronDownIcon"
+                          [size]="15"
+                          [class.patient-submit-claim__history-chevron--open]="expandedHistoryId() === item.id"
+                        />
+                      }
+                    </div>
+                  </button>
+
+                  @if (expandedHistoryId() === item.id && item.response) {
+                    <div class="patient-submit-claim__history-response">
+                      <p>{{ item.response }}</p>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
     }
   

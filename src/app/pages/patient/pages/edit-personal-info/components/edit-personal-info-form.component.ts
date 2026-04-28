@@ -9,7 +9,10 @@ import {
   LucideAngularModule,
   Mail,
   MapPin,
+  Navigation,
   Phone,
+  RotateCcw,
+  Save,
   User
 } from 'lucide-angular';
 
@@ -46,6 +49,8 @@ export class EditPersonalInfoFormComponent {
 
   private readonly cityAutocompleteOpenState = signal(false);
   private readonly cityQueryState = signal('');
+  private readonly geolocationStatusState = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
+  private readonly geolocationMessageState = signal<string | null>(null);
 
   readonly filteredCityOptions = computed(() => {
     const normalizedQuery = this.normalizeCity(
@@ -65,6 +70,10 @@ export class EditPersonalInfoFormComponent {
   readonly showCitySuggestions = computed(
     () => this.cityAutocompleteOpenState() && this.filteredCityOptions().length > 0
   );
+  readonly isCitySuggestionsOpen = this.cityAutocompleteOpenState.asReadonly();
+  readonly geolocationStatus = this.geolocationStatusState.asReadonly();
+  readonly geolocationMessage = this.geolocationMessageState.asReadonly();
+  readonly isGeolocationLoading = computed(() => this.geolocationStatusState() === 'loading');
 
   readonly chevronLeftIcon = ChevronLeft;
   readonly chevronUpIcon = ChevronUp;
@@ -73,6 +82,9 @@ export class EditPersonalInfoFormComponent {
   readonly phoneIcon = Phone;
   readonly calendarIcon = Calendar;
   readonly mapPinIcon = MapPin;
+  readonly navigationIcon = Navigation;
+  readonly saveIcon = Save;
+  readonly resetIcon = RotateCcw;
   readonly contactIcon = Contact;
   readonly homeIcon = Home;
 
@@ -108,6 +120,142 @@ export class EditPersonalInfoFormComponent {
     this.form.controls.city.markAsTouched();
     this.cityQueryState.set(city);
     this.cityAutocompleteOpenState.set(false);
+  }
+
+  detectCurrentLocation(): void {
+    if (!navigator.geolocation) {
+      this.geolocationStatusState.set('error');
+      this.geolocationMessageState.set('La geolocalisation est indisponible sur ce navigateur.');
+      return;
+    }
+
+    this.geolocationStatusState.set('loading');
+    this.geolocationMessageState.set('Detection de votre position en cours...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+
+        const fallbackAddress = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        let resolvedAddress = fallbackAddress;
+        let resolvedStreetNumber = '';
+        let resolvedCity = '';
+        let resolvedPostalCode = '';
+
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`
+          );
+
+          if (response.ok) {
+            const data = (await response.json()) as {
+              display_name?: string;
+              address?: {
+                road?: string;
+                house_number?: string;
+                city?: string;
+                town?: string;
+                village?: string;
+                municipality?: string;
+                postcode?: string;
+              };
+            };
+
+            resolvedAddress = data.display_name ?? fallbackAddress;
+
+            const streetParts = [data.address?.house_number, data.address?.road].filter(Boolean);
+            const streetAddress = streetParts.join(' ').trim();
+            resolvedStreetNumber = (data.address?.house_number ?? '').trim();
+            if (streetAddress.length) {
+              resolvedAddress = (data.address?.road ?? '').trim() || streetAddress;
+            }
+
+            const detectedCity =
+              data.address?.city ??
+              data.address?.town ??
+              data.address?.village ??
+              data.address?.municipality ??
+              '';
+
+            resolvedCity = this.matchTunisiaCity(detectedCity);
+            resolvedPostalCode = (data.address?.postcode ?? '').replace(/\D/g, '').slice(0, 4);
+          }
+        } catch {
+          // Keep fallback coordinates when reverse geocoding fails.
+        }
+
+        this.form.controls.streetNumber.setValue(resolvedStreetNumber);
+        this.form.controls.streetNumber.markAsTouched();
+        this.form.controls.streetNumber.markAsDirty();
+
+        this.form.controls.address.setValue(resolvedAddress);
+        this.form.controls.address.markAsTouched();
+        this.form.controls.address.markAsDirty();
+
+        if (resolvedCity) {
+          this.form.controls.city.setValue(resolvedCity);
+          this.form.controls.city.markAsTouched();
+          this.form.controls.city.markAsDirty();
+          this.cityQueryState.set(resolvedCity);
+        }
+
+        if (resolvedPostalCode) {
+          this.form.controls.postalCode.setValue(resolvedPostalCode);
+          this.form.controls.postalCode.markAsTouched();
+          this.form.controls.postalCode.markAsDirty();
+        }
+
+        this.geolocationStatusState.set('success');
+        this.geolocationMessageState.set(
+          'Localisation detectée. Les champs adresse ont été mis a jour automatiquement.'
+        );
+      },
+      (error) => {
+        this.geolocationStatusState.set('error');
+
+        if (error.code === error.PERMISSION_DENIED) {
+          this.geolocationMessageState.set(
+            'Acces refuse. Autorisez la localisation dans votre navigateur puis reessayez.'
+          );
+          return;
+        }
+
+        if (error.code === error.TIMEOUT) {
+          this.geolocationMessageState.set(
+            'Delai depasse. Verifiez votre connexion GPS et reessayez.'
+          );
+          return;
+        }
+
+        this.geolocationMessageState.set('Impossible de detecter votre localisation pour le moment.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  private matchTunisiaCity(rawCity: string): string {
+    const normalizedRawCity = this.normalizeCity(rawCity);
+    if (!normalizedRawCity.length) {
+      return '';
+    }
+
+    const exactMatch = this.tunisiaCityOptions.find(
+      (city) => this.normalizeCity(city) === normalizedRawCity
+    );
+
+    if (exactMatch) {
+      return exactMatch;
+    }
+
+    const partialMatch = this.tunisiaCityOptions.find((city) => {
+      const normalizedCity = this.normalizeCity(city);
+      return (
+        normalizedCity.includes(normalizedRawCity) ||
+        normalizedRawCity.includes(normalizedCity)
+      );
+    });
+
+    return partialMatch ?? '';
   }
 
   private normalizeCity(value: string | null | undefined): string {

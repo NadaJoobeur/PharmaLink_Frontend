@@ -1,7 +1,24 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, of, tap } from 'rxjs';
 import { Notification } from '../models/notification.model';
+import { environment } from '../environments/environment';
+
+interface NotificationApi {
+  readonly id: number;
+  readonly type: string;
+  readonly title: string;
+  readonly message: string;
+  readonly read: boolean;
+  readonly createdAt: string;
+}
+
+interface ApiArrayWrapper<T> {
+  readonly content?: T[];
+  readonly data?: T[];
+  readonly items?: T[];
+  readonly results?: T[];
+}
 
 const MOCK_NOTIFICATIONS: Notification[] = [
   {
@@ -53,31 +70,98 @@ const MOCK_NOTIFICATIONS: Notification[] = [
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiBaseUrl;
 
-  // TODO: swap inject(HttpClient) lors de l'intégration back
   private readonly items: Notification[] = structuredClone(MOCK_NOTIFICATIONS);
 
   getAll(): Observable<Notification[]> {
-    return of(structuredClone(this.items)).pipe(delay(300));
-    // BACKEND: return this.http.get<Notification[]>('/api/notifications');
+    return this.http
+      .get<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications`)
+      .pipe(
+        map((payload) => this.unwrapArray(payload).map((item) => this.toNotification(item))),
+        tap((notifications) => {
+          this.items.splice(0, this.items.length, ...notifications);
+        })
+      );
   }
 
   markAsRead(id: string): Observable<Notification[]> {
-    this.items.forEach(n => { if (n.id === id) (n as any).isRead = true; });
-    return of(structuredClone(this.items)).pipe(delay(150));
-    // BACKEND: return this.http.patch<Notification[]>(`/api/notifications/${id}/read`, {});
+    return this.http.patch<NotificationApi>(`${this.baseUrl}/api/notifications/${id}/read`, {}).pipe(
+      map((updated) => {
+        const normalized = this.toNotification(updated);
+        const index = this.items.findIndex((item) => item.id === normalized.id);
+
+        if (index >= 0) {
+          this.items[index] = normalized;
+        }
+
+        return structuredClone(this.items);
+      })
+    );
   }
 
   markAllRead(): Observable<Notification[]> {
-    this.items.forEach(n => (n as any).isRead = true);
-    return of(structuredClone(this.items)).pipe(delay(200));
-    // BACKEND: return this.http.patch<Notification[]>('/api/notifications/read-all', {});
+    return this.http.patch<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/read-all`, {}).pipe(
+      map((payload) => this.unwrapArray(payload).map((item) => this.toNotification(item))),
+      tap((notifications) => {
+        this.items.splice(0, this.items.length, ...notifications);
+      })
+    );
   }
 
   delete(id: string): Observable<Notification[]> {
-    const index = this.items.findIndex(n => n.id === id);
-    if (index !== -1) this.items.splice(index, 1);
-    return of(structuredClone(this.items)).pipe(delay(200));
-    // BACKEND: return this.http.delete<Notification[]>(`/api/notifications/${id}`);
+    return this.http.delete<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/${id}`).pipe(
+      map((payload) => this.unwrapArray(payload).map((item) => this.toNotification(item))),
+      tap((notifications) => {
+        this.items.splice(0, this.items.length, ...notifications);
+      })
+    );
+  }
+
+  private toNotification(item: NotificationApi): Notification {
+    return {
+      id: String(item.id),
+      type: this.toNotificationType(item.type),
+      title: item.title,
+      message: item.message,
+      details: null,
+      isRead: Boolean(item.read),
+      createdAt: item.createdAt
+    };
+  }
+
+  private toNotificationType(type: string): Notification['type'] {
+    const normalized = (type ?? '').trim().toUpperCase();
+
+    if (normalized === 'RESERVATION') {
+      return 'reservation';
+    }
+
+    return 'stock';
+  }
+
+  private unwrapArray<T>(payload: T[] | ApiArrayWrapper<T>): T[] {
+    if (Array.isArray(payload)) {
+      return payload;
+    }
+
+    if (Array.isArray(payload.content)) {
+      return payload.content;
+    }
+
+    if (Array.isArray(payload.data)) {
+      return payload.data;
+    }
+
+    if (Array.isArray(payload.items)) {
+      return payload.items;
+    }
+
+    if (Array.isArray(payload.results)) {
+      return payload.results;
+    }
+
+    return [];
   }
 }

@@ -25,14 +25,17 @@
             <path d="m8.5 8.5 7 7" />
           </svg>
         </span>
-        <p class="patient-mobile-header__title">PharmaLink</p>
+        <div class="patient-mobile-header__brand-text">
+          <p class="patient-mobile-header__title">PharmaLink</p>
+          <p class="patient-mobile-header__context">{{ activeTitle() }}</p>
+        </div>
       </div>
 
-      @if (unreadCount() > 0) {
-        <a routerLink="/patient/notifications" class="patient-mobile-header__notif" aria-label="Open alerts">
-          <lucide-icon [img]="bellIcon" [size]="20" />
+      <a routerLink="/patient/notifications" class="patient-mobile-header__notif" aria-label="Open alerts">
+        <lucide-icon [img]="bellIcon" [size]="20" />
+        @if (unreadCount() > 0) {
           <span class="patient-mobile-header__badge">{{ unreadCount() }}</span>
-        </a>
-      }
+        }
+      </a>
     </header>
   

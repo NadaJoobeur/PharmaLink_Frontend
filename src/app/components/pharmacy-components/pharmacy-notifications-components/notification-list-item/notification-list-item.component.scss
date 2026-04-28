@@ -24,11 +24,11 @@
   }
 
   &--unread {
-    background: rgba(240, 253, 250, 0.55);
+    background: rgba(240, 253, 250, 0.7);
   }
 
   &--unread:hover {
-    background: rgba(236, 253, 250, 0.85);
+    background: rgba(236, 253, 250, 0.94);
   }
 
   &--reservation {
@@ -63,7 +63,7 @@
   &__topline {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.75rem;
     margin-bottom: 0.18rem;
   }
@@ -85,15 +85,16 @@
 
     &--unread {
       font-weight: 700;
+      color: $teal-700;
     }
   }
 
-  &__dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
-    background: $teal-600;
-    flex-shrink: 0;
+  &__meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.72rem;
+    min-width: 0;
   }
 
   &__type {
@@ -121,11 +122,10 @@
 
   &__actions {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 0.35rem;
-    min-width: 6.25rem;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    min-width: 11.5rem;
   }
 
   &__time {
@@ -138,21 +138,38 @@
   &__delete {
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
-    padding: 0.28rem 0.45rem;
-    border: none;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
     border-radius: 0.55rem;
     background: transparent;
     color: $gray-400;
     cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 600;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
       background: rgba(254, 242, 242, 0.92);
+      border-color: $red-100;
       color: $warn;
     }
+  }
+
+  .delete-confirm__btn--confirm {
+    background: #fef2f2;
+    color: $warn;
+    border: 1px solid $red-300;
+
+    &:hover {
+      background: $red-100;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+  }
+
+  .delete-confirm__btn--confirm svg {
+    display: block;
+    margin: 0 auto;
   }
 }
 
@@ -162,18 +179,16 @@
     align-items: flex-start;
 
     &__topline {
-      flex-direction: column;
-      align-items: flex-start;
       gap: 0.35rem;
     }
 
     &__actions {
       grid-column: 2;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
+      gap: 0.5rem;
+      justify-content: flex-end;
       min-width: 0;
       margin-top: 0.45rem;
+      flex-wrap: wrap;
     }
   }
 }

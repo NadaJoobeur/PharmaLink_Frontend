@@ -47,6 +47,8 @@ export interface AdminReservationApiReponse {
 export interface AdminLigneMedicamentApiReponse {
   readonly medicationId:   number;
   readonly medicationName: string;
+  readonly dci:            string | null;
+  readonly laboratoire:    string | null;
   readonly dosage:         string | null;
   readonly quantity:       number;
 }

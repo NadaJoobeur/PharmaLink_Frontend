@@ -86,7 +86,9 @@ export class PharmacyReservationService {
     return {
       medicamentId: String(api.medicationId),  // Long backend → string front
       nom:          api.medicationName,         // renommage medicationName → nom
-      dosage:       api.dosage ?? null,
+      dci:          api.dci         ?? null,
+      laboratoire:  api.laboratoire ?? null,
+      dosage:       api.dosage      ?? null,
       quantite:     api.quantity,
     };
   }

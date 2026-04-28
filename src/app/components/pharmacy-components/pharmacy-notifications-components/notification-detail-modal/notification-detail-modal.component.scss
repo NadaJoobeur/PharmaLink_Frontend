@@ -70,6 +70,7 @@
 
     &--reservation { background: $blue-50;   color: $blue-600; }
     &--stock       { background: $warning-bg; color: $warning;  }
+    &--reclamation { background: #FAEEDA;     color: #854F0B;   }
   }
 
   &__notif-title {
@@ -87,12 +88,17 @@
 
     &--reservation { background: $blue-50;   color: $blue-600; }
     &--stock       { background: $warning-bg; color: $warning;  }
+    &--reclamation { background: #FAEEDA;     color: #854F0B;   }
   }
 
-  &__content {
+  // Carte de détail structurée — utilisée pour les 3 types.
+  &__detail-card {
     background: $gray-50;
     border-radius: $radius-lg;
     padding: $spacing-md;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   &__message {
@@ -100,6 +106,166 @@
     color: $gray-700;
     line-height: 1.6;
     margin: 0;
+  }
+
+  // Séparateur léger entre les sections de la carte.
+  &__divider {
+    height: 1px;
+    background: $gray-200;
+    border-radius: 1px;
+  }
+
+  // Grille de lignes label / valeur.
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__row-label {
+    font-size: 12px;
+    color: $text-muted;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  &__row-value {
+    font-size: 13px;
+    color: $text-primary;
+    font-weight: 500;
+    text-align: right;
+
+    // Valeur mise en évidence — quantité en alerte.
+    &--emphasis {
+      color: $warning;
+      font-weight: 700;
+    }
+  }
+
+  // Badges de statut stock.
+  &__statut-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+
+    &.statut--faible  { background: $warning-bg; color: $warning; }
+    &.statut--rupture { background: $danger-bg;  color: $red-600; }
+  }
+
+  // Bouton de navigation vers la ressource liée.
+  &__link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: $radius-lg;
+    border: 1px solid $warning;
+    background: $warning-bg;
+    color: $warning;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    width: fit-content;
+
+    &:hover {
+      background: $amber-100;
+      border-color: $amber-600;
+    }
+
+    // Variante réservation — couleur bleue.
+    &--reservation {
+      border-color: $blue-600;
+      background: $blue-50;
+      color: $blue-600;
+      &:hover { background: $blue-100; }
+    }
+
+    // Variante réclamation — teinte orange douce.
+    &--reclamation {
+      border-color: #FDBA74;
+      background: #FAEEDA;
+      color: #854F0B;
+      &:hover { background: #FFEDD5; border-color: #FB923C; }
+    }
+  }
+
+  // État de chargement — affiché pendant la requête réservation.
+  &__loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: $spacing-md;
+    font-size: 13px;
+    color: $text-muted;
+  }
+
+  &__spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid $gray-200;
+    border-top-color: $blue-600;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  // Blocs de texte long pour description et réponse réclamation.
+  &__recl-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    // Variante réponse admin — légèrement différenciée.
+    &--response {
+      background: #FFFBF7;
+      border-left: 3px solid #FDBA74;
+      border-radius: 0 $radius-md $radius-md 0;
+      padding: 10px 12px;
+      margin: 0 -4px;
+    }
+  }
+
+  &__recl-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $text-muted;
+  }
+
+  &__recl-text {
+    font-size: 13px;
+    color: $gray-700;
+    line-height: 1.65;
+    margin: 0;
+    white-space: pre-line; // Préserve les retours à la ligne du texte saisi.
+  }
+
+  &__recl-date {
+    font-size: 11px;
+    color: $text-muted;
+    margin-top: 2px;
+  }
+
+  // Badge statut réservation — couleurs appliquées via [style] inline depuis le TS.
+  &__statut-badge--resa {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
   }
 
   &__date {
@@ -126,24 +292,25 @@
     transition: background 0.2s;
 
     &--delete {
-      background: #fef2f2;
-      color: $warn;
-      border: 1px solid $red-300;
+      background: $gray-100;
+      color: $gray-600;
+      border: 1px solid $gray-200;
       &:hover {
-        background: $red-100;
-        border-color: #fca5a5;
+        background: #fee2e2;
+        color: $red-600;
+        border-color: $red-300;
       }
     }
 
     &--close {
-      background: $teal-600;
-      color: #fff;
-      &:hover { background: $teal-700; }
+      background: $gray-100;
+      color: $gray-600;
+      border: 1px solid $gray-200;
+      &:hover {
+        background: $gray-200;
+        color: $text-primary;
+        border-color: $gray-300;
+      }
     }
-  }
-
-  &__btn--delete svg {
-    display: block;
-    margin: 0 auto;
   }
 }

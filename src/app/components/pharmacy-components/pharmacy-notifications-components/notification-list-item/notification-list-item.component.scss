@@ -2,6 +2,11 @@
 @import '../../../../assets/styles/mixins';
 @import '../../shared-styles/delete-confirm-modal';
 
+@keyframes dot-ripple {
+  0%   { transform: scale(1);   opacity: 0.5; }
+  100% { transform: scale(2.8); opacity: 0;   }
+}
+
 .notif-item {
   --notif-accent: #{$gray-500};
   --notif-accent-soft: #{$gray-100};
@@ -39,6 +44,11 @@
   &--stock {
     --notif-accent: #{$warning};
     --notif-accent-soft: #{$warning-bg};
+  }
+
+  &--reclamation {
+    --notif-accent: #A2763E;
+    --notif-accent-soft: #FAEEDA;
   }
 
   &--default {
@@ -86,6 +96,25 @@
     &--unread {
       font-weight: 700;
       color: $teal-700;
+    }
+  }
+
+  &__unread-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--notif-accent);
+    flex-shrink: 0;
+    display: inline-block;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--notif-accent);
+      animation: dot-ripple 1.6s ease-out infinite;
     }
   }
 

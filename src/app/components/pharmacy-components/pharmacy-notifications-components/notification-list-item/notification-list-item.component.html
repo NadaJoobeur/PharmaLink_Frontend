@@ -33,6 +33,9 @@
         <span class="notif-item__title" [class.notif-item__title--unread]="!notification().isRead">
           {{ notification().title }}
         </span>
+        @if (!notification().isRead) {
+          <span class="notif-item__unread-dot" aria-label="Non lue"></span>
+        }
       </div>
     </div>
 

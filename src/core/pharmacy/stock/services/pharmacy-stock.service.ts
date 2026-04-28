@@ -96,6 +96,21 @@ export class PharmacyStockService {
     });
   }
 
+  // Charge un stock précis de la pharmacie connectée — utilisé par le modal de notification.
+  getById(stockId: string): Observable<StockAlertItem> {
+    return defer(() => {
+      const pharmacieId = this.getRequiredPharmacyId();
+      return this.http
+        .get<StockResponseDto>(`${this.baseUrl}/${pharmacieId}/stocks/${stockId}`)
+        .pipe(
+          map(item => this.toStockAlertItem(item)),
+          catchError((error: HttpErrorResponse) =>
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger le médicament.')))
+          )
+        );
+    });
+  }
+
   // Supprime un stock existant de la pharmacie connectee.
   delete(stockId: string): Observable<void> {
     return defer(() => {

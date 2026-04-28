@@ -34,7 +34,9 @@ export interface OngletStatutReservation {
 // Ligne médicament telle qu'elle est consommée par les composants pharmacie.
 export interface MedicamentReservation {
   readonly medicamentId: string;
-  readonly nom:          string;       // mappé depuis medicationName (backend)
+  readonly nom:          string;        // mappé depuis medicationName (backend)
+  readonly dci:          string | null; // dénomination commune internationale
+  readonly laboratoire:  string | null; // laboratoire fabricant
   readonly dosage:       string | null;
   readonly quantite:     number;
 }
@@ -69,6 +71,8 @@ export interface MettreAJourStatutPayload {
 export interface ReservationMedicamentApiReponse {
   medicationId:   number;
   medicationName: string;
+  dci:            string | null;
+  laboratoire:    string | null;
   dosage:         string | null;
   quantity:       number;
 }

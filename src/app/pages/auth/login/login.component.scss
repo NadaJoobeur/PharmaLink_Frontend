@@ -5,19 +5,7 @@
 .login-container {
   min-height: 100vh;
   display: flex;
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at top left, rgba($teal-50, 0.55), transparent 22%),
-    linear-gradient(180deg, #fcfefd 0%, #f7faf9 100%);
-}
-
-.login-container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 72% 22%, rgba(255, 255, 255, 0.72), transparent 24%);
-  pointer-events: none;
+  background: $gray-50;
 }
 
 // Colonne de droite qui contient le login-form
@@ -27,11 +15,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1.5rem, 4vw, 4.5rem);
+  padding: clamp(1.5rem, 4vw, 4rem);
   position: relative;
   background:
-    radial-gradient(circle at top right, rgba($teal-50, 0.38), transparent 28%),
-    linear-gradient(180deg, rgba($gray-50, 0.94) 0%, rgba(255, 255, 255, 0.88) 100%);
+    radial-gradient(circle at top right, rgba($teal-100, 0.75), transparent 30%),
+    linear-gradient(180deg, $gray-50 0%, rgba($teal-50, 0.9) 100%);
 }
 
 // Message d'erreur global éventuel de la page
@@ -39,14 +27,13 @@
   width: 100%;
   max-width: 40rem;
   margin-top: 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 0.85rem;
-  background: rgba($red-50, 0.65);
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: $red-50;
   color: $red-600;
-  border: 1px solid rgba($red-300, 0.9);
-  font-size: 0.93rem;
+  border: 1px solid rgba($red-300, 0.45);
+  font-size: 0.95rem;
   font-weight: 500;
-  box-shadow: none;
 }
 
 @media (max-width: 1023.98px) {

@@ -2,6 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 
 const PUBLIC_ENDPOINTS = [
   'http://localhost:8080/api/pharmacie/register',
+  'http://localhost:8080/api/auth/patient/register',
   'http://localhost:8080/api/auth/activate',
   'http://localhost:8080/api/auth/assistants/activate',
   'http://localhost:8080/api/admin/verify-totp',

@@ -18,17 +18,18 @@
 }
 
 .dash-header__title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #102a33;
   margin: 0;
-  line-height: 1.2;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #334155;
 }
 
 .dash-header__name {
-  font-weight: 600;
-  color: #1d3f49;
+  font-weight: 500;
+  color: #0f172a;
 }
+
 
 // ── Badge système actif ────────────────────────────────────
 .dash-header__status {

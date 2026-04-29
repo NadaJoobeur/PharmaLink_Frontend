@@ -1,3 +1,4 @@
+<!-- Barre superieure du shell pharmacie : titre, date, notifications, menu profil -->
 <header class="topbar">
   <div class="topbar__left">
     <button
@@ -6,9 +7,16 @@
       aria-label="Ouvrir le menu"
       (click)="onMenuToggle()"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="3" y1="6" x2="21" y2="6"></line>
         <line x1="3" y1="12" x2="21" y2="12"></line>
         <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -17,17 +25,19 @@
 
     <div class="topbar__title-block">
       <h1 class="topbar__pharmacy-name">
-        <!--Pharmacie-->
         @if (pharmacyName()) {
           <span class="topbar__pharmacy-name-value">{{ pharmacyName() }}</span>
         }
       </h1>
 
+      <!-- La date commence au meme point a gauche que le titre -->
       <div class="topbar__date-row">
+        <span class="topbar__date">{{ currentDateLabel }}</span>
+
         <svg
           class="topbar__date-icon"
-          width="14"
-          height="14"
+          width="13"
+          height="13"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -41,8 +51,6 @@
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M3 10h18" />
         </svg>
-
-        <span class="topbar__date">{{ currentDateLabel }}</span>
       </div>
 
       @if (subtitle()) {
@@ -52,21 +60,33 @@
   </div>
 
   <div class="topbar__actions">
+    <!-- Notification simple : rollback du style accentue -->
     <button
       class="topbar__icon-btn"
       type="button"
       [routerLink]="'/pharmacy/notifications'"
-      aria-label="Ouvrir les notifications"
+      [attr.aria-label]="unreadCount() > 0
+        ? unreadCount() + ' notification' + (unreadCount() > 1 ? 's' : '') + ' non lue' + (unreadCount() > 1 ? 's' : '')
+        : 'Notifications'"
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
       </svg>
 
       @if (unreadCount() > 0) {
-        <span class="topbar__notif-dot" aria-hidden="true"></span>
+        <span class="topbar__notif-badge" aria-hidden="true">
+          {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+        </span>
       }
     </button>
 
@@ -96,17 +116,31 @@
           <span class="topbar__profile-role">{{ pharmacistRole() }}</span>
         </div>
 
-        <span class="topbar__profile-chevron" [class.topbar__profile-chevron--open]="profileOpen()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
+        <span
+          class="topbar__profile-chevron"
+          [class.topbar__profile-chevron--open]="profileOpen()"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </span>
       </button>
 
       @if (profileOpen()) {
-        <div class="topbar__profile-dropdown" role="menu" (click)="$event.stopPropagation()">
+        <div
+          class="topbar__profile-dropdown"
+          role="menu"
+          (click)="$event.stopPropagation()"
+        >
           <div class="topbar__profile-dropdown-header">
             <div class="topbar__dropdown-name">{{ pharmacistName() }}</div>
             <div class="topbar__dropdown-email">{{ pharmacistEmail() }}</div>

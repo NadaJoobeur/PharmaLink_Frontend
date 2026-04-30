@@ -63,6 +63,7 @@
           [pharmacies]="filteredPharmacies()"
           [medications]="medicationsView()"
           [selectedMedicationIds]="selectedMedicationIdsView()"
+          [currentLocation]="currentLocationView()"
           (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
         />
       </section>

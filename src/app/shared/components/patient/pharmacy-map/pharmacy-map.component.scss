@@ -8,47 +8,53 @@
 
 .patient-map__surface {
   position: relative;
-  height: clamp(200px, 42vh, 360px);
-  border-radius: 16px;
+  height: clamp(220px, 42vh, 380px);
   border: 1px solid #d1e7e5;
+  border-radius: 16px;
   background: #eef7f6;
   overflow: hidden;
 }
 
-.patient-map__svg {
+.patient-map__leaflet-container {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
-}
-
-.patient-map__pin-group {
-  cursor: pointer;
 }
 
 .patient-map__legend {
   position: absolute;
   left: 12px;
-  bottom: 8px;
+  bottom: 10px;
+  z-index: 500;
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 8px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
 }
 
 .patient-map__legend span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(4px);
-  border-radius: 6px;
-  padding: 4px 8px;
-  color: #6b7280;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid rgba(209, 231, 229, 0.9);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #4b5563;
   font-size: 10px;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+  backdrop-filter: blur(6px);
 }
 
 .patient-map__dot {
+  display: inline-flex;
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  display: inline-flex;
 }
 
 .patient-map__dot--you {
@@ -65,27 +71,43 @@
 
 .patient-map__detail {
   margin: 12px 16px 0;
-  background: #ffffff;
+  padding: 16px;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
-  padding: 16px;
+  background: #ffffff;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-.patient-map__detail-header {
+.patient-map__detail-header,
+.patient-map__detail-title-row,
+.patient-map__detail-meta,
+.patient-map__detail-foot,
+.patient-map__hours,
+.patient-map__cta,
+.patient-map__meds span,
+.patient-map__state,
+.patient-map__close {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+}
+
+.patient-map__detail-header,
+.patient-map__detail-foot {
   justify-content: space-between;
   gap: 10px;
 }
 
+.patient-map__detail-header {
+  align-items: flex-start;
+}
+
 .patient-map__detail-title-wrap {
   flex: 1;
+  min-width: 0;
 }
 
 .patient-map__detail-title-row {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 4px;
 }
@@ -97,14 +119,12 @@
 }
 
 .patient-map__state {
-  border-radius: 999px;
+  gap: 4px;
   padding: 2px 8px;
-  font-size: 10px;
+  border-radius: 999px;
   background: #dcfce7;
   color: #16a34a;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  font-size: 10px;
 }
 
 .patient-map__state--closed {
@@ -112,13 +132,16 @@
   color: #dc2626;
 }
 
-.patient-map__detail-meta {
-  margin: 0;
+.patient-map__detail-meta,
+.patient-map__hours {
+  gap: 6px;
   color: #6b7280;
   font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+}
+
+.patient-map__hours {
+  color: #9ca3af;
+  font-size: 11px;
 }
 
 .patient-map__sep {
@@ -126,67 +149,48 @@
 }
 
 .patient-map__close {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px 0 0;
   border: none;
+  border-radius: 8px;
   background: transparent;
   color: #9ca3af;
-  width: 24px;
-  height: 24px;
-  margin: -4px -4px 0 0;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .patient-map__address {
   margin: 8px 0;
-  color: #9ca3af;
-  font-size: 11px;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .patient-map__meds {
-  margin: 0 0 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin: 0 0 12px;
 }
 
 .patient-map__meds span {
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 8px;
   background: rgba(22, 163, 74, 0.07);
   color: #16a34a;
-  padding: 2px 8px;
   font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.patient-map__detail-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.patient-map__hours {
-  color: #9ca3af;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .patient-map__cta {
+  gap: 4px;
   border: none;
   border-radius: 12px;
   background: #0ea5a4;
   color: #ffffff;
-  padding: 6px 12px;
+  padding: 7px 12px;
   font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   transition: background-color 0.2s ease;
 }
 
@@ -201,6 +205,7 @@ button:focus-visible {
 
 @media (hover: hover) {
   .patient-map__close:hover {
+    background: #f3f4f6;
     color: #374151;
   }
 
@@ -211,4 +216,188 @@ button:focus-visible {
 
 .patient-map__cta:active {
   background: #0b8584;
+}
+
+:host ::ng-deep .patient-map__leaflet-container .leaflet-container {
+  font-family: Inter, system-ui, sans-serif;
+  background: #e5f4f2;
+}
+
+:host ::ng-deep .patient-map__leaflet-container .leaflet-control-zoom {
+  margin: 10px;
+  border: 1px solid #d1e7e5;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.12);
+}
+
+:host ::ng-deep .patient-map__leaflet-container .leaflet-control-zoom a {
+  width: 34px;
+  height: 34px;
+  border-color: #e5e7eb;
+  color: #374151;
+  line-height: 34px;
+}
+
+:host ::ng-deep .patient-map__leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.78);
+  color: #6b7280;
+  font-size: 9px;
+}
+
+:host ::ng-deep .patient-map-marker,
+:host ::ng-deep .patient-map-you {
+  border: 0;
+  background: transparent;
+}
+
+:host ::ng-deep .patient-map-marker__button {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  transform: scale(var(--marker-scale));
+  transform-origin: 50% 82%;
+  transition: transform 160ms ease;
+}
+
+:host ::ng-deep .patient-map-marker__button:hover {
+  transform: scale(calc(var(--marker-scale) + 0.08));
+}
+
+:host ::ng-deep .patient-map-marker__pulse {
+  position: absolute;
+  left: 50%;
+  top: 19px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid;
+  border-radius: 999px;
+  opacity: 0.16;
+  transform: translate(-50%, -50%);
+  animation: patient-marker-pulse 1.5s ease-out infinite;
+}
+
+:host ::ng-deep .patient-map-marker__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  z-index: 1;
+  width: 16px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.16);
+  filter: blur(1px);
+  transform: translateX(-50%);
+}
+
+:host ::ng-deep .patient-map-marker__pin {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 2;
+  width: 28px;
+  height: 34px;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.22);
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+:host ::ng-deep .patient-map-marker__count {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  z-index: 3;
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px rgba(239, 68, 68, 0.24);
+}
+
+:host ::ng-deep .patient-map-you {
+  pointer-events: none;
+}
+
+:host ::ng-deep .patient-map-you__halo,
+:host ::ng-deep .patient-map-you__pulse,
+:host ::ng-deep .patient-map-you__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+:host ::ng-deep .patient-map-you__halo {
+  width: 18px;
+  height: 18px;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+:host ::ng-deep .patient-map-you__dot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffffff;
+  background: #3b82f6;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.35);
+}
+
+:host ::ng-deep .patient-map-you__pulse {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #3b82f6;
+  opacity: 0.42;
+  animation: patient-location-pulse 2s ease-out infinite;
+}
+
+@keyframes patient-marker-pulse {
+  from {
+    opacity: 0.16;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+}
+
+@keyframes patient-location-pulse {
+  from {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+}
+
+@media (max-width: 520px) {
+  .patient-map__surface {
+    height: 300px;
+  }
+
+  .patient-map__detail {
+    margin-inline: 0;
+  }
+
+  .patient-map__detail-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

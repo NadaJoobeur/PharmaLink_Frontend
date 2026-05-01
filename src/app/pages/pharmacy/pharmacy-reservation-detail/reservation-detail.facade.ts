@@ -18,239 +18,268 @@ import { RefusalFormValue } from '../../../components/pharmacy-components/pharma
 export class ReservationDetailFacade {
 
   private readonly reservationService = inject(PharmacyReservationService);
-  private readonly stockService       = inject(PharmacyStockService);
-  private readonly router             = inject(Router);
+  private readonly stockService = inject(PharmacyStockService);
+  private readonly router = inject(Router);
 
-  // ── Signals privés ─────────────────────────────────────────────────────────
   private readonly _reservation = signal<Reservation | null>(null);
-  private readonly _stockItems  = signal<StockAlertItem[]>([]);
-  private readonly _chargement  = signal<boolean>(false);
-  private readonly _erreur      = signal<string | null>(null);
+  private readonly _stockItems = signal<StockAlertItem[]>([]);
+  private readonly _chargement = signal<boolean>(false);
+  private readonly _erreurChargement = signal<string | null>(null);
+  private readonly _erreurAction = signal<string | null>(null);
   private readonly _actionFaite = signal<boolean>(false);
   private readonly _voirConfirm = signal<boolean>(false);
-  private readonly _voirRefus   = signal<boolean>(false);
+  private readonly _voirRefus = signal<boolean>(false);
 
-  // ── Signals publics (lecture seule) ────────────────────────────────────────
   readonly reservation = this._reservation.asReadonly();
-  readonly stockItems  = this._stockItems.asReadonly();
-  readonly chargement  = this._chargement.asReadonly();
-  readonly erreur      = this._erreur.asReadonly();
+  readonly stockItems = this._stockItems.asReadonly();
+  readonly chargement = this._chargement.asReadonly();
+  readonly erreurChargement = this._erreurChargement.asReadonly();
+  readonly erreurAction = this._erreurAction.asReadonly();
   readonly actionFaite = this._actionFaite.asReadonly();
   readonly voirConfirm = this._voirConfirm.asReadonly();
-  readonly voirRefus   = this._voirRefus.asReadonly();
+  readonly voirRefus = this._voirRefus.asReadonly();
 
-  // ── Computed ───────────────────────────────────────────────────────────────
+  // Expose le statut courant de la reservation.
   readonly statut = computed(() => this._reservation()?.statut ?? null);
 
-  // Construit la timeline d'événements à partir des données de la réservation.
+  // Construit la timeline visible a partir de la reservation chargee.
   readonly timeline = computed((): TimelineEvent[] => {
     const res = this._reservation();
     if (!res) return [];
 
     const evenements: TimelineEvent[] = [
-      { label: 'Réservation créée', time: this.formaterDate(res.createdAt), status: 'done', type: 'cree' },
+      { label: 'Reservation creee', time: this.formaterDate(res.createdAt), status: 'done', type: 'cree' },
     ];
 
     if (res.confirmedAt) {
       evenements.push({
-        label:  'Réservation confirmée',
-        time:   this.formaterDate(res.confirmedAt),
+        label: 'Reservation confirmee',
+        time: this.formaterDate(res.confirmedAt),
         status: 'done',
-        type:   'confirme',
+        type: 'confirme',
       });
     }
 
-    // Confirmee mais pas encore recuperee : patient attendu, pulse bleu.
     if (res.statut === StatutReservation.Confirmee) {
       evenements.push({
-        label:  'En attente de récupération',
-        time:   'En cours',
+        label: 'En attente de recuperation',
+        time: 'En cours',
         status: 'current',
-        type:   'confirme_actif',
+        type: 'confirme_actif',
       });
     }
 
     if (res.statut === StatutReservation.Recuperee) {
       evenements.push({
-        label:  'Récupérée par le patient',
-        time:   this.formaterDate(res.updatedAt),
+        label: 'Recuperee par le patient',
+        time: this.formaterDate(res.updatedAt),
         status: 'done',
-        type:   'recupere',
+        type: 'recupere',
       });
     }
 
     if (res.statut === StatutReservation.Refusee) {
       evenements.push({
-        label:  res.motifRefus ? `Refusée : ${res.motifRefus}` : 'Réservation refusée par la pharmacie',
-        time:   this.formaterDate(res.updatedAt),
+        label: res.motifRefus ? `Refusee : ${res.motifRefus}` : 'Reservation refusee par la pharmacie',
+        time: this.formaterDate(res.updatedAt),
         status: 'done',
-        type:   'refuse',
+        type: 'refuse',
       });
     }
 
     if (res.statut === StatutReservation.Annulee) {
       evenements.push({
-        label:  'Réservation annulée',
-        time:   this.formaterDate(res.updatedAt),
+        label: 'Reservation annulee',
+        time: this.formaterDate(res.updatedAt),
         status: 'done',
-        type:   'annule',
+        type: 'annule',
       });
     }
 
     if (res.statut === StatutReservation.Expiree) {
       evenements.push({
-        label:  'Réservation expirée',
-        time:   this.formaterDate(res.updatedAt),
+        label: 'Reservation expiree',
+        time: this.formaterDate(res.updatedAt),
         status: 'done',
-        type:   'expire',
+        type: 'expire',
       });
     }
 
     if (res.statut === StatutReservation.EnAttente) {
       evenements.push({
-        label:  'En attente de traitement',
-        time:   'En cours',
+        label: 'En attente de traitement',
+        time: 'En cours',
         status: 'current',
-        type:   'en_attente',
+        type: 'en_attente',
       });
     }
 
     return evenements;
   });
 
-  // Retourne la date d'expiration uniquement pour les statuts où elle est pertinente.
+  // Retourne l expiration seulement quand elle reste utile a afficher.
   readonly expiresAt = computed((): string | null => {
     const res = this._reservation();
     if (!res) return null;
+
     if (
       res.statut !== StatutReservation.Confirmee &&
       res.statut !== StatutReservation.Recuperee
-    ) return null;
+    ) {
+      return null;
+    }
+
     return res.expiresAt;
   });
 
-  // ── Chargement ─────────────────────────────────────────────────────────────
-
-  // Charge la réservation et le stock de la pharmacie en parallèle.
+  // Charge la reservation detaillee et le stock visible par la pharmacie.
   chargerReservation(id: string): void {
     this._chargement.set(true);
-    this._erreur.set(null);
+    this._erreurChargement.set(null);
+    this._erreurAction.set(null);
 
     forkJoin({
       reservation: this.reservationService.getById(id),
-      // Si le stock est indisponible, on continue sans bloquer l'affichage.
       stock: this.stockService.getAll().pipe(catchError(() => of([]))),
     }).subscribe({
-      next:  ({ reservation, stock }) => {
+      next: ({ reservation, stock }) => {
         this._reservation.set(reservation);
         this._stockItems.set(stock);
         this._chargement.set(false);
       },
       error: (err: Error) => {
-        this._erreur.set(err.message);
+        this._erreurChargement.set(err.message);
         this._chargement.set(false);
       },
     });
   }
 
-  // ── Actions ────────────────────────────────────────────────────────────────
-  ouvrirModalConfirmation(): void  { this._voirConfirm.set(true);  }
-  fermerModalConfirmation(): void  { this._voirConfirm.set(false); }
-  ouvrirModalRefus(): void         { this._voirRefus.set(true);    }
-  fermerModalRefus(): void         { this._voirRefus.set(false);   }
+  // Ouvre la modale de confirmation.
+  ouvrirModalConfirmation(): void {
+    this._erreurAction.set(null);
+    this._voirConfirm.set(true);
+  }
 
-  // Confirme la réservation — PATCH status: "confirmed".
+  // Ferme la modale de confirmation.
+  fermerModalConfirmation(): void {
+    this._voirConfirm.set(false);
+  }
+
+  // Ouvre la modale de refus.
+  ouvrirModalRefus(): void {
+    this._erreurAction.set(null);
+    this._voirRefus.set(true);
+  }
+
+  // Ferme la modale de refus.
+  fermerModalRefus(): void {
+    this._voirRefus.set(false);
+  }
+
+  // Confirme la reservation puis resynchronise l ecran.
   confirmer(): void {
-    const res = this._reservation();
-    if (!res) return;
-
-    const payload: MettreAJourStatutPayload = { status: StatutReservation.Confirmee };
-    this._chargement.set(true);
-
-    this.reservationService.mettreAJourStatut(res.id, payload).subscribe({
-      next:  (miseAJour) => {
-        this._reservation.set(miseAJour);
-        this._actionFaite.set(true);
-        this._voirConfirm.set(false);
-        this._chargement.set(false);
-      },
-      error: (err: Error) => {
-        this._erreur.set(err.message);
-        this._chargement.set(false);
-      },
-    });
+    this.executerMiseAJourStatut(
+      { status: StatutReservation.Confirmee },
+      { fermerConfirmation: true }
+    );
   }
 
-  // Refuse la réservation — PATCH status: "refused" + motif obligatoire.
+  // Refuse la reservation puis resynchronise l ecran.
   refuser(valeur: RefusalFormValue): void {
-    const res = this._reservation();
-    if (!res) return;
-
-    const payload: MettreAJourStatutPayload = {
-      status:        StatutReservation.Refusee,
-      refusalReason: valeur.selectedReason || valeur.customMessage,
-    };
-    this._chargement.set(true);
-
-    this.reservationService.mettreAJourStatut(res.id, payload).subscribe({
-      next:  (miseAJour) => {
-        this._reservation.set(miseAJour);
-        this._actionFaite.set(true);
-        this._voirRefus.set(false);
-        this._chargement.set(false);
+    this.executerMiseAJourStatut(
+      {
+        status: StatutReservation.Refusee,
+        refusalReason: valeur.selectedReason || valeur.customMessage,
       },
-      error: (err: Error) => {
-        this._erreur.set(err.message);
-        this._chargement.set(false);
-      },
-    });
+      { fermerRefus: true }
+    );
   }
 
-  // Marque la réservation comme récupérée — PATCH status: "retrieved".
+  // Marque la reservation comme recuperee puis resynchronise l ecran.
   marquerRecuperee(): void {
-    const res = this._reservation();
-    if (!res) return;
-
-    const payload: MettreAJourStatutPayload = { status: StatutReservation.Recuperee };
-    this._chargement.set(true);
-
-    this.reservationService.mettreAJourStatut(res.id, payload).subscribe({
-      next:  (miseAJour) => {
-        this._reservation.set(miseAJour);
-        this._actionFaite.set(true);
-        this._chargement.set(false);
-      },
-      error: (err: Error) => {
-        this._erreur.set(err.message);
-        this._chargement.set(false);
-      },
-    });
+    this.executerMiseAJourStatut(
+      { status: StatutReservation.Recuperee },
+      {}
+    );
   }
 
+  // Revient a la liste des reservations.
   retourListe(): void {
     this.router.navigate(['/pharmacy/reservations']);
   }
 
-  // Navigue vers le stock, avec filtre de recherche si un nom de médicament est fourni.
+  // Navigue vers le stock avec un filtre eventuel.
   allerAuStock(nomMedicament?: string | null): void {
     if (nomMedicament) {
       this.router.navigate(['/pharmacy/stock'], { queryParams: { search: nomMedicament } });
-    } else {
-      this.router.navigate(['/pharmacy/stock']);
+      return;
     }
+
+    this.router.navigate(['/pharmacy/stock']);
   }
 
-  // ── Utilitaire ─────────────────────────────────────────────────────────────
+  // Efface le message de succes apres affichage.
+  reinitialiserActionFaite(): void {
+    this._actionFaite.set(false);
+  }
+
+  // Execute une mutation de statut puis recharge les donnees.
+  private executerMiseAJourStatut(
+            payload: MettreAJourStatutPayload,
+            options: { fermerConfirmation?: boolean; fermerRefus?: boolean }
+  ): void {
+    const res = this._reservation();
+    if (!res) return;
+
+    this._chargement.set(true);
+    this._erreurAction.set(null);
+
+    this.reservationService.mettreAJourStatut(res.id, payload).subscribe({
+      next: () => {
+        if (options.fermerConfirmation) {
+          this._voirConfirm.set(false);
+        }
+
+        if (options.fermerRefus) {
+          this._voirRefus.set(false);
+        }
+
+        this.rechargerApresAction(res.id);
+      },
+      error: (err: Error) => {
+        this._erreurAction.set(err.message);
+        this._chargement.set(false);
+      },
+    });
+  }
+
+  // Recharge reservation et stock apres une action reussie.
+  private rechargerApresAction(id: string): void {
+    forkJoin({
+      reservation: this.reservationService.getById(id),
+      stock: this.stockService.getAll().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ reservation, stock }) => {
+        this._reservation.set(reservation);
+        this._stockItems.set(stock);
+        this._actionFaite.set(true);
+        this._chargement.set(false);
+      },
+      error: (err: Error) => {
+        this._erreurAction.set(err.message || 'Action effectuee, mais impossible de rafraichir les donnees.');
+        this._chargement.set(false);
+      },
+    });
+  }
+
+  // Formate une date ISO pour l affichage detail.
   private formaterDate(iso: string): string {
     return new Intl.DateTimeFormat('fr-TN', {
-      day:    '2-digit',
-      month:  'short',
-      year:   'numeric',
-      hour:   '2-digit',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(iso));
   }
 }
-
-
-

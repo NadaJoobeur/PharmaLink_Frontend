@@ -92,7 +92,7 @@ export class SidebarComponent {
     { label: 'Notifications',   route: '/pharmacy/notifications', icon: 'notifications'},
     { label: 'Réclamations',    route: '/pharmacy/reclamations',  icon: 'reclamations' },
     { label: 'Ma pharmacie',    route: '/pharmacy/settings',      icon: 'pharmacy'     },
-    { label: 'Parametres',      route: '/pharmacy/staff-profile', icon: 'profile'      },
+    { label: 'Profil',      route: '/pharmacy/staff-profile', icon: 'profile'      },
     { label: 'Assistants',      route: '/pharmacy/assistants',    icon: 'assistants'   },
   ];
 

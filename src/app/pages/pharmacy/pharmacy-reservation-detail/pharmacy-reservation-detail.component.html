@@ -6,11 +6,11 @@
     </div>
   }
 
-  @if (facade.erreur() && !facade.chargement()) {
+  @if (facade.erreurChargement() && !facade.chargement()) {
     <div class="detail-page__error">
-      <p class="detail-page__error-text">{{ facade.erreur() }}</p>
+      <p class="detail-page__error-text">{{ facade.erreurChargement() }}</p>
       <button class="detail-page__error-btn" (click)="facade.retourListe()">
-        Retour aux réservations
+        Retour aux reservations
       </button>
     </div>
   }
@@ -46,11 +46,16 @@
       <app-action-success-banner />
     }
 
+    @if (facade.erreurAction()) {
+      <div class="detail-page__action-error">
+        <p class="detail-page__action-error-text">{{ facade.erreurAction() }}</p>
+      </div>
+    }
+
     <div class="detail-grid">
       <div class="detail-grid__main">
         <app-patient-info-card [patient]="$any(reservation)" />
 
-        <!-- stockItems transmis depuis la façade, navigateToStock émet le nom du médicament -->
         <app-medications-list-card
           [medications]="$any(reservation.medicaments)"
           [stockItems]="facade.stockItems()"

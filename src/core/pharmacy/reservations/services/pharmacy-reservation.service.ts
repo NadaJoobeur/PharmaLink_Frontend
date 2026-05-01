@@ -15,37 +15,37 @@ import {
 @Injectable({ providedIn: 'root' })
 export class PharmacyReservationService {
 
-  private readonly http    = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/api/reservations`;
 
-  // Charge toutes les réservations visibles pour la pharmacie connectée.
+  // Charge toutes les reservations visibles pour la pharmacie connectee.
   getAll(): Observable<Reservation[]> {
     return this.http
       .get<ReservationApiReponse[]>(this.baseUrl)
       .pipe(
-        map(reponses => reponses.map(r => this.versReservation(r))),
+        map((reponses) => reponses.map((reponse) => this.versReservation(reponse))),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Impossible de charger les réservations.')
+            this.versMessageErreur(erreur, 'Impossible de charger les reservations.')
           ))
         )
       );
   }
 
-  // Charge une réservation par son identifiant.
+  // Charge une reservation par son identifiant.
   getById(id: string): Observable<Reservation> {
     return this.http
       .get<ReservationApiReponse>(`${this.baseUrl}/${id}`)
       .pipe(
-        map(r => this.versReservation(r)),
+        map((reponse) => this.versReservation(reponse)),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Réservation introuvable.')
+            this.versMessageErreur(erreur, 'Reservation introuvable.')
           ))
         )
       );
   }
-  
+
   // Supprime une reservation accessible pour la pharmacie connectee.
   delete(id: string): Observable<void> {
     return this.http
@@ -59,62 +59,83 @@ export class PharmacyReservationService {
       );
   }
 
-  // Met à jour le statut d'une réservation — PATCH /api/reservations/{id}/status.
+  // Met a jour le statut d une reservation.
   mettreAJourStatut(id: string, payload: MettreAJourStatutPayload): Observable<Reservation> {
     return this.http
       .patch<ReservationApiReponse>(`${this.baseUrl}/${id}/status`, payload)
       .pipe(
-        map(r => this.versReservation(r)),
+        map((reponse) => this.versReservation(reponse)),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Impossible de mettre à jour le statut.')
+            this.versMessageErreur(erreur, 'Impossible de mettre a jour le statut.')
           ))
         )
       );
   }
 
-  // ── Mapping backend → modèle UI ──────────────────────────────────────────────
-
-  // Convertit la réponse brute du backend en objet Reservation consommable par les composants.
+  // Convertit la reponse backend en modele Reservation pour l interface.
   private versReservation(api: ReservationApiReponse): Reservation {
     return {
-      id:               String(api.reservationId),    // Long backend → string front
-      nomPatient:       api.patientName,
-      telephonePatient: api.patientPhone   ?? null,
-      emailPatient:     api.patientEmail   ?? null,
-      medicaments:      api.medications.map(m => this.versMedicament(m)),
-      statut:           api.status as StatutReservation, // valeurs alignées — cast sûr
-      hasOrdonnance:    api.hasOrdonnance,
-      ordonnanceUrl:    api.ordonnanceImageUrl ?? null,
-      createdAt:        api.createdAt,
-      updatedAt:        api.updatedAt,
-      confirmedAt:      api.confirmedAt    ?? null,
-      expiresAt:        api.expiresAt      ?? null,
-      motifRefus:       api.refusalReason  ?? null,
+      id: String(api.reservationId),
+      nomPatient: api.patientName,
+      telephonePatient: api.patientPhone ?? null,
+      emailPatient: api.patientEmail ?? null,
+      medicaments: api.medications.map((medicament) => this.versMedicament(medicament)),
+      statut: api.status as StatutReservation,
+      hasOrdonnance: api.hasOrdonnance,
+      ordonnanceUrl: api.ordonnanceImageUrl ?? null,
+      createdAt: api.createdAt,
+      updatedAt: api.updatedAt,
+      confirmedAt: api.confirmedAt ?? null,
+      expiresAt: api.expiresAt ?? null,
+      motifRefus: api.refusalReason ?? null,
     };
   }
 
-  // Convertit une ligne médicament backend en modèle UI.
+  // Convertit une ligne medicament backend en modele UI.
   private versMedicament(api: ReservationMedicamentApiReponse): MedicamentReservation {
     return {
-      medicamentId: String(api.medicationId),  // Long backend → string front
-      nom:          api.medicationName,         // renommage medicationName → nom
-      dci:          api.dci         ?? null,
-      laboratoire:  api.laboratoire ?? null,
-      dosage:       api.dosage      ?? null,
-      quantite:     api.quantity,
+      medicamentId: String(api.medicationId),
+      nom: api.medicationName,
+      dci: api.dci ?? null,
+      laboratoire: api.laboratoire ?? null,
+      dosage: api.dosage ?? null,
+      quantite: api.quantity,
     };
   }
 
-  // Convertit une erreur HTTP en message lisible pour l'interface.
+  // Extrait le message backend le plus utile pour le staff.
   private versMessageErreur(erreur: HttpErrorResponse, fallback: string): string {
-    if (erreur.status === 0) return 'Impossible de joindre le serveur.';
+    if (erreur.status === 0) {
+      return 'Impossible de joindre le serveur.';
+    }
 
-    const corps = erreur.error as { message?: string } | string | null;
+    const corps = erreur.error as
+      | { message?: string; error?: string; details?: string; errors?: Array<{ message?: string }> }
+      | string
+      | null;
 
-    if (typeof corps === 'string' && corps.trim().length > 0) return corps.trim();
-    if (corps && typeof corps === 'object' && corps.message?.trim().length) {
-      return corps.message.trim();
+    if (typeof corps === 'string' && corps.trim().length > 0) {
+      return corps.trim();
+    }
+
+    if (corps && typeof corps === 'object') {
+      if (corps.message?.trim().length) {
+        return corps.message.trim();
+      }
+
+      if (corps.error?.trim().length) {
+        return corps.error.trim();
+      }
+
+      if (corps.details?.trim().length) {
+        return corps.details.trim();
+      }
+
+      const premierErreur = corps.errors?.find((item) => item.message?.trim().length);
+      if (premierErreur?.message) {
+        return premierErreur.message.trim();
+      }
     }
 
     return fallback;

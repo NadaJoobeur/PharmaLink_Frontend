@@ -34,6 +34,8 @@ export class PharmacyReservationsComponent implements OnInit {
   readonly recherche = signal('');
   readonly filtreActif = signal<FiltreStatutReservation>('all');
   readonly reservations = signal<readonly Reservation[]>([]);
+  readonly chargement = signal(false);
+  readonly erreurChargement = signal<string | null>(null);
 
   readonly reservationASupprimer = signal<Reservation | null>(null);
   readonly voirModalSuppression = signal(false);
@@ -42,9 +44,7 @@ export class PharmacyReservationsComponent implements OnInit {
 
   ngOnInit(): void {
     this.titleService.set('Reservations');
-    this.reservationService.getAll().subscribe((donnees) => {
-      this.reservations.set(donnees);
-    });
+    this.chargerReservations();
   }
 
   readonly reservationsFiltrees = computed(() => {
@@ -55,7 +55,7 @@ export class PharmacyReservationsComponent implements OnInit {
       const correspondRecherche =
         !recherche ||
         reservation.nomPatient.toLowerCase().includes(recherche) ||
-        reservation.medicaments.some((m) => m.nom.toLowerCase().includes(recherche));
+        reservation.medicaments.some((medicament) => medicament.nom.toLowerCase().includes(recherche));
 
       const correspondFiltre = filtreActif === 'all' || reservation.statut === filtreActif;
       return correspondRecherche && correspondFiltre;
@@ -64,20 +64,22 @@ export class PharmacyReservationsComponent implements OnInit {
 
   readonly compteursStatuts = computed((): Record<FiltreStatutReservation, number> => ({
     all: this.reservations().length,
-    pending: this.reservations().filter((r) => r.statut === StatutReservation.EnAttente).length,
-    confirmed: this.reservations().filter((r) => r.statut === StatutReservation.Confirmee).length,
-    refused: this.reservations().filter((r) => r.statut === StatutReservation.Refusee).length,
-    retrieved: this.reservations().filter((r) => r.statut === StatutReservation.Recuperee).length,
-    expired: this.reservations().filter((r) => r.statut === StatutReservation.Expiree).length,
-    cancelled: this.reservations().filter((r) => r.statut === StatutReservation.Annulee).length,
+    pending: this.reservations().filter((reservation) => reservation.statut === StatutReservation.EnAttente).length,
+    confirmed: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Confirmee).length,
+    refused: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Refusee).length,
+    retrieved: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Recuperee).length,
+    expired: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Expiree).length,
+    cancelled: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Annulee).length,
   }));
 
+  // Ouvre la modale de suppression pour la reservation cible.
   ouvrirModalSuppression(reservation: Reservation): void {
     this.erreurSuppression.set(null);
     this.reservationASupprimer.set(reservation);
     this.voirModalSuppression.set(true);
   }
 
+  // Ferme la modale si aucune suppression n est en cours.
   fermerModalSuppression(): void {
     if (this.suppressionEnCours()) {
       return;
@@ -87,6 +89,7 @@ export class PharmacyReservationsComponent implements OnInit {
     this.reservationASupprimer.set(null);
   }
 
+  // Supprime la reservation puis recharge la liste depuis le backend.
   confirmerSuppression(): void {
     const reservation = this.reservationASupprimer();
 
@@ -99,17 +102,32 @@ export class PharmacyReservationsComponent implements OnInit {
 
     this.reservationService.delete(reservation.id).subscribe({
       next: () => {
-        this.reservations.update((items) =>
-          items.filter((item) => item.id !== reservation.id)
-        );
         this.suppressionEnCours.set(false);
         this.voirModalSuppression.set(false);
         this.reservationASupprimer.set(null);
+        this.chargerReservations();
       },
       error: (error: Error) => {
         this.erreurSuppression.set(error.message?.trim() || 'Impossible de supprimer la reservation.');
         this.suppressionEnCours.set(false);
       }
+    });
+  }
+
+  // Recharge la liste visible des reservations pharmacie.
+  private chargerReservations(): void {
+    this.chargement.set(true);
+    this.erreurChargement.set(null);
+
+    this.reservationService.getAll().subscribe({
+      next: (donnees) => {
+        this.reservations.set(donnees);
+        this.chargement.set(false);
+      },
+      error: (error: Error) => {
+        this.erreurChargement.set(error.message?.trim() || 'Impossible de charger les reservations.');
+        this.chargement.set(false);
+      },
     });
   }
 }

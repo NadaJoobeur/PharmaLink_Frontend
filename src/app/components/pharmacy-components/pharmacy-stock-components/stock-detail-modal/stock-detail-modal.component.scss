@@ -65,9 +65,9 @@
     font-size: 12px;
     font-weight: 600;
 
-    &--disponible { background: $success-bg; color: $success;  }
-    &--faible     { background: $warning-bg; color: $warning;  }
-    &--rupture    { background: $danger-bg;  color: $warn;     }
+    &--disponible { background: #f0fdfa; color: #0f766e; }
+    &--faible     { background: #fffbeb; color: #92400e; }
+    &--rupture    { background: #fef2f2; color: #b91c1c; }
 
     strong { font-weight: 700; }
   }

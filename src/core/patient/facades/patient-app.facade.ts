@@ -27,6 +27,7 @@ export class PatientAppFacade {
   private readonly profileState = signal<PatientProfile | null>(null);
   private readonly medicationsState = signal<ReadonlyArray<Medication>>([]);
   private readonly pharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
+  private readonly searchResultPharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
   private readonly reservationsState = signal<ReadonlyArray<Reservation>>([]);
   private readonly notificationsState = signal<ReadonlyArray<PatientNotification>>([]);
 
@@ -88,6 +89,10 @@ export class PatientAppFacade {
 
   get pharmacies(): ReadonlyArray<Pharmacy> {
     return this.pharmaciesState();
+  }
+
+  get searchResultPharmacies(): ReadonlyArray<Pharmacy> {
+    return this.searchResultPharmaciesState();
   }
 
   initialize(forceReload = false): void {
@@ -156,6 +161,7 @@ export class PatientAppFacade {
     this.profileState.set(null);
     this.medicationsState.set([]);
     this.pharmaciesState.set([]);
+    this.searchResultPharmaciesState.set([]);
     this.reservationsState.set([]);
     this.notificationsState.set([]);
     this.selectedMedicationsState.set([]);
@@ -171,7 +177,6 @@ export class PatientAppFacade {
 
   setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
     this.selectedMedicationsState.set([...medicationIds]);
-    this.refreshPharmaciesForSelection();
   }
 
   setSearchQuery(query: string): void {
@@ -312,22 +317,33 @@ export class PatientAppFacade {
   }
 
   searchMedications(query: string, selectedForm: string, dosageAmount: string, dosageUnit: string) {
-  const nearbyAvailableMedicationIds = new Set(
-    this.pharmaciesState()
-      .flatMap((pharmacy) => pharmacy.medications)
-      .filter((stock) => stock.available)
-      .map((stock) => stock.medicationId)
-  );
+    return this.repository
+      .searchMedications({
+        text: query,
+        form: selectedForm || undefined,
+        dosageAmount,
+        dosageUnit: dosageAmount.trim() ? dosageUnit : undefined
+      })
+      .pipe(
+        tap((medications) => this.mergeMedications(medications)),
+        catchError(() => of([]))
+      );
+  }
 
-  return this.dataService.searchMedications(
-    this.medicationsState().filter((medication) => nearbyAvailableMedicationIds.has(medication.id)),
-    query,
-    selectedForm,
-    dosageAmount,
-    dosageUnit
-  );
-}
+  loadSearchResultPharmacies(radiusKm: number, onlyOpen: boolean): void {
+    const { latitude, longitude } = this.resolveCoordinates();
 
+    this.repository
+      .searchPharmacies({
+        radiusKm,
+        onlyOpen,
+        medicationIds: this.selectedMedicationsState(),
+        patientLatitude: latitude,
+        patientLongitude: longitude
+      })
+      .pipe(catchError(() => of([])))
+      .subscribe((pharmacies) => this.searchResultPharmaciesState.set(pharmacies));
+  }
 
   searchSuggestions(query: string) {
     return this.dataService.searchSuggestions(this.medicationsState(), query);
@@ -353,6 +369,22 @@ export class PatientAppFacade {
     return this.medicationsState().find((medication) => medication.id === medicationId)?.name ?? '';
   }
 
+  private mergeMedications(medications: ReadonlyArray<Medication>): void {
+    if (medications.length === 0) {
+      return;
+    }
+
+    const medicationsById = new Map(
+      this.medicationsState().map((medication) => [medication.id, medication])
+    );
+
+    for (const medication of medications) {
+      medicationsById.set(medication.id, medication);
+    }
+
+    this.medicationsState.set([...medicationsById.values()]);
+  }
+
   private refreshNotifications(): void {
     this.repository
       .getNotifications()
@@ -365,21 +397,6 @@ export class PatientAppFacade {
       .searchPharmacies({
         radiusKm: 10,
         onlyOpen: false,
-        patientLatitude: latitude,
-        patientLongitude: longitude
-      })
-      .pipe(catchError(() => of([])))
-      .subscribe((pharmacies) => this.pharmaciesState.set(pharmacies));
-  }
-
-  private refreshPharmaciesForSelection(): void {
-    const { latitude, longitude } = this.resolveCoordinates();
-
-    this.repository
-      .searchPharmacies({
-        radiusKm: 10,
-        onlyOpen: false,
-        medicationIds: this.selectedMedicationsState(),
         patientLatitude: latitude,
         patientLongitude: longitude
       })
@@ -401,6 +418,6 @@ export class PatientAppFacade {
       return error.message;
     }
 
-    return 'Impossible de charger les données du patient.';
+    return 'Impossible de charger les donnÃ©es du patient.';
   }
 }

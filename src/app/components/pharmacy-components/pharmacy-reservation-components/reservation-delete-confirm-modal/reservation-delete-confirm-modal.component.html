@@ -1,0 +1,61 @@
+@if (visible() && reservation(); as res) {
+  <div class="delete-confirm" (click)="cancelled.emit()">
+    <div class="delete-confirm__dialog" (click)="$event.stopPropagation()">
+      <div class="delete-confirm__icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" />
+          <path d="M8 6V4h8v2" />
+          <path d="M19 6l-1 14H6L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+        </svg>
+      </div>
+
+      <h3 class="delete-confirm__title">Supprimer la reservation de {{ res.nomPatient }} ?</h3>
+
+      <p class="delete-confirm__desc">
+        Cette action est irreversible. La reservation et ses notifications liees seront supprimees.
+      </p>
+
+      <div class="reservation-delete-summary">
+        <p class="reservation-delete-summary__row">
+          <span class="reservation-delete-summary__label">Patient</span>
+          <span class="reservation-delete-summary__value">{{ res.nomPatient }}</span>
+        </p>
+
+        <p class="reservation-delete-summary__row">
+          <span class="reservation-delete-summary__label">Medicaments</span>
+          <span class="reservation-delete-summary__value">{{ getMedicamentsLabel(res) }}</span>
+        </p>
+
+        <p class="reservation-delete-summary__row">
+          <span class="reservation-delete-summary__label">Ordonnance</span>
+          <span class="reservation-delete-summary__value">{{ getOrdonnanceLabel(res.hasOrdonnance) }}</span>
+        </p>
+
+        <p class="reservation-delete-summary__row">
+          <span class="reservation-delete-summary__label">Reservation</span>
+          <span class="reservation-delete-summary__value">#{{ res.id }}</span>
+        </p>
+      </div>
+
+      <div class="delete-confirm__actions">
+        <button
+          type="button"
+          class="delete-confirm__btn delete-confirm__btn--cancel"
+          (click)="cancelled.emit()"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="button"
+          class="delete-confirm__btn delete-confirm__btn--confirm"
+          (click)="confirmed.emit()"
+        >
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

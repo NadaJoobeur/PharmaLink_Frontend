@@ -3,10 +3,12 @@
 
 :host {
   display: block;
+  height: 100%;
 }
 
 .staff-profile-card {
   @include card-style;
+  height: 100%;
   border: 1px solid rgba(223, 232, 230, 0.95);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 252, 251, 0.96));
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
@@ -22,8 +24,22 @@
 .staff-profile-card__header {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.25rem;
+}
+
+.staff-profile-card__header-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.staff-profile-card__header-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
 }
 
 .staff-profile-card__icon {
@@ -54,5 +70,18 @@
 }
 
 .staff-profile-card__content {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .staff-profile-card__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .staff-profile-card__header-actions {
+    width: 100%;
+  }
 }

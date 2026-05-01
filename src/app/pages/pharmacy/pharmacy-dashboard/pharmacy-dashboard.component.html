@@ -2,18 +2,27 @@
   <app-dashboard-header />
 
   <div class="dashboard__top-grid">
-    <app-weekly-activity-chart [stats]="weekStats" />
+    <app-weekly-activity-chart [stats]="weekStats()" />
+
     <app-reservation-lifecycle-card
-      [slices]="lifecycleSlices()"
-      [pendingCount]="pendingCount()"
-      [total]="totalCount()"
+      [slices]="dailyLifecycleSlices()"
+      [total]="dailyLifecycleTotal()"
+      [title]="'Activite de la journee'"
+      [subtitle]="'Repartition des statuts sur la date selectionnee'"
+      [periodLabel]="dailyLifecycleLabel()"
+      [dateInputValue]="dailyLifecycleDateValue()"
+      [centerLabel]="'mouvements'"
+      (dateSelected)="setLifecycleDate($event)"
     />
   </div>
 
   <div class="dashboard__grid">
     <app-dashboard-reservation-list />
-    <app-notif-panel />
+    <app-alert-reclamations />
   </div>
 
-  <app-stock-alerts [items]="stockAlerts()" />
+  <div class="dashboard__bottom-grid">
+    <app-stock-alerts [items]="stockAlerts()" />
+    <app-notif-panel />
+  </div>
 </div>

@@ -6,11 +6,12 @@
 }
 
 .staff-profile {
-  max-width: 52rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .staff-profile__header {
@@ -33,6 +34,7 @@
   font-size: 13px;
   line-height: 1.5;
   color: $text-secondary;
+  max-width: 48rem;
 }
 
 .staff-profile__error {

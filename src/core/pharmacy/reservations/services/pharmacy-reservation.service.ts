@@ -45,6 +45,19 @@ export class PharmacyReservationService {
         )
       );
   }
+  
+  // Supprime une reservation accessible pour la pharmacie connectee.
+  delete(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.baseUrl}/${id}`)
+      .pipe(
+        catchError((erreur: HttpErrorResponse) =>
+          throwError(() => new Error(
+            this.versMessageErreur(erreur, 'Impossible de supprimer la reservation.')
+          ))
+        )
+      );
+  }
 
   // Met à jour le statut d'une réservation — PATCH /api/reservations/{id}/status.
   mettreAJourStatut(id: string, payload: MettreAJourStatutPayload): Observable<Reservation> {

@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, Observable, of, throwError } from 'rxjs';
 
 import { AdminPharmacyRejectRequest } from '../models/admin-pharmacy-reject-request.model';
@@ -19,7 +20,11 @@ export class PharmacyValidationService {
   // Cette methode valide une pharmacie via le backend et renvoie la pharmacie mise a jour.
   approvePharmacy(id: string): Observable<Pharmacy> {
     return this.repository.approvePharmacy(id).pipe(
-      catchError(() => throwError(() => new Error('APPROVE_PHARMACY_FAILED')))
+      catchError((error) =>
+        throwError(() =>
+          this.toReadableError(error, 'Erreur lors de la validation de la pharmacie.')
+        )
+      )
     );
   }
 
@@ -40,5 +45,25 @@ export class PharmacyValidationService {
   // Cette methode recupere un document justificatif protege depuis le backend.
   getDocumentBlob(id: string, docType: PharmacyDocumentType): Observable<Blob> {
     return this.repository.getDocumentBlob(id, docType);
+  }
+
+  // Cette methode transforme l erreur HTTP en message lisible pour l interface admin.
+  private toReadableError(error: unknown, fallback: string): Error {
+    if (error instanceof HttpErrorResponse) {
+      const apiMessage =
+        typeof error.error?.message === 'string' && error.error.message.trim().length > 0
+          ? error.error.message.trim()
+          : typeof error.error === 'string' && error.error.trim().length > 0
+            ? error.error.trim()
+            : '';
+
+      return new Error(apiMessage || fallback);
+    }
+
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return error;
+    }
+
+    return new Error(fallback);
   }
 }

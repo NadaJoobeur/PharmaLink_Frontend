@@ -1,29 +1,31 @@
-@import '../../../../assets/styles/variables' ;
+@import '../../../../assets/styles/variables';
 @import '../../../../assets/styles/mixins';
 
 .stock-alert-banner {
+  border: 1px solid #fde68a;
+  border-radius: 16px;
+  background: #fff7ed;
+  color: #92400e;
+  padding: 14px;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: $spacing-md;
-  background-color: $warning-bg;   // #FEF3C7 ✓
-  border: 1px solid $orange-200;   // #FED7AA ✓
-  border-radius: $radius-lg;
+  gap: 10px;
+  align-items: flex-start;
 
   &__icon {
     flex-shrink: 0;
-    color: $warning;               // #D97706
+    margin-top: 2px;
+    color: #92400e;
   }
 
   &__message {
     margin: 0;
     font-size: 13px;
-    color: $amber-700;             // #B45309
-    line-height: 1.5;
+    line-height: 1.6;
+    color: #92400e;
 
     strong {
       font-weight: 700;
-      color: $amber-700;
+      color: #92400e;
     }
   }
 }

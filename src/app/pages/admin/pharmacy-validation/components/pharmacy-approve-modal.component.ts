@@ -15,11 +15,17 @@ export class PharmacyApproveModalComponent {
   readonly approveIcon = CheckCircle2;
 
   readonly pharmacy = input.required<Pharmacy>();
+  readonly errorMessage = input<string | null>(null);
+  readonly submitting = input<boolean>(false);
 
   readonly cancel = output<void>();
   readonly confirm = output<string>();
 
   onConfirm(): void {
+    if (this.submitting()) {
+      return;
+    }
+
     this.confirm.emit(this.pharmacy().id);
   }
 }

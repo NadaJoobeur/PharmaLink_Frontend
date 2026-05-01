@@ -20,19 +20,52 @@
   line-height: 1.4;
   color: #6b7280;
 }
-
 .pharmacy-page__alert {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
   border: 1px solid;
 }
 
+.pharmacy-page__alert-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
 .pharmacy-page__alert p {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pharmacy-page__alert-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.pharmacy-page__alert-close:hover {
+  background: rgb(255 255 255 / 30%);
+  opacity: 1;
+}
+
+.pharmacy-page__alert-close:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
 }
 
 .pharmacy-page__alert--success {

@@ -17,176 +17,194 @@
   }
 
   <form class="pharmacy-settings__form" [formGroup]="form" (ngSubmit)="onSubmit()">
-    <app-settings-section-card title="Informations generales" icon="building">
-      <div class="form-grid form-grid--one">
-        <div class="form-field">
-          <label class="form-label" for="name">Nom de la pharmacie</label>
-          <input
-            id="name"
-            class="form-input"
-            type="text"
-            formControlName="name"
-            placeholder="Ex : Pharmacie Al Amal"
-          />
-          <p class="form-hint">Indiquez le nom officiel de votre pharmacie.</p>
-          @if (hasError('name')) {
-            <p class="form-error">Le nom est obligatoire.</p>
-          }
-        </div>
-      </div>
-    </app-settings-section-card>
-
-    <app-settings-section-card title="Contact" icon="phone">
-      <div class="form-grid form-grid--two">
-        <div class="form-field">
-          <label class="form-label" for="phone">Telephone</label>
-          <input
-            id="phone"
-            class="form-input"
-            type="tel"
-            formControlName="phone"
-            placeholder="Ex : +216 71 234 567"
-          />
-          <p class="form-hint">Saisissez le numero de telephone principal de la pharmacie.</p>
-          @if (hasError('phone')) {
-            <p class="form-error">Le telephone est obligatoire.</p>
-          }
-        </div>
-      </div>
-    </app-settings-section-card>
-
-    <app-settings-section-card title="Localisation" icon="map-pin">
-      <div class="form-grid form-grid--one">
-        <div class="form-grid form-grid--address-top">
+    <div class="pharmacy-settings__layout">
+      <app-settings-section-card
+        class="pharmacy-settings__section pharmacy-settings__section--general"
+        title="Informations generales"
+        icon="building"
+      >
+        <div class="form-grid form-grid--one">
           <div class="form-field">
-            <label class="form-label" for="buildingNumber">Numero du batiment</label>
+            <label class="form-label" for="name">Nom de la pharmacie</label>
             <input
-              id="buildingNumber"
+              id="name"
               class="form-input"
               type="text"
-              formControlName="buildingNumber"
-              placeholder="Ex : 12"
+              formControlName="name"
+              placeholder="Ex : Pharmacie Al Amal"
             />
-            <p class="form-hint">Indiquez le numero du local ou de l immeuble.</p>
-            @if (hasError('buildingNumber')) {
-              <p class="form-error">Le numero de batiment est obligatoire.</p>
-            }
-          </div>
-
-          <div class="form-field form-field--span-2">
-            <label class="form-label" for="street">Rue / Avenue</label>
-            <input
-              id="street"
-              class="form-input"
-              type="text"
-              formControlName="street"
-              placeholder="Ex : Av. Habib Bourguiba"
-            />
-            <p class="form-hint">Saisissez le nom de la rue ou de l avenue.</p>
-            @if (hasError('street')) {
-              <p class="form-error">La rue est obligatoire.</p>
+            <p class="form-hint">Indiquez le nom officiel de votre pharmacie.</p>
+            @if (hasError('name')) {
+              <p class="form-error">Le nom est obligatoire.</p>
             }
           </div>
         </div>
+      </app-settings-section-card>
 
-        <div class="form-grid form-grid--two">
+      <app-settings-section-card
+        class="pharmacy-settings__section pharmacy-settings__section--contact"
+        title="Contact"
+        icon="phone"
+      >
+        <div class="form-grid form-grid--one">
           <div class="form-field">
-            <label class="form-label" for="city">Ville</label>
+            <label class="form-label" for="phone">Telephone</label>
             <input
-              id="city"
+              id="phone"
               class="form-input"
-              type="text"
-              formControlName="city"
-              placeholder="Ex : Tunis"
+              type="tel"
+              formControlName="phone"
+              placeholder="Ex : +216 71 234 567"
             />
-            <p class="form-hint">Indiquez la ville ou se situe la pharmacie.</p>
-            @if (hasError('city')) {
-              <p class="form-error">La ville est obligatoire.</p>
+            <p class="form-hint">Saisissez le numero de telephone principal de la pharmacie.</p>
+            @if (hasError('phone')) {
+              <p class="form-error">Le telephone est obligatoire.</p>
             }
           </div>
+        </div>
+      </app-settings-section-card>
 
+      <app-settings-section-card
+        class="pharmacy-settings__section pharmacy-settings__section--hours"
+        title="Horaires d ouverture"
+        icon="clock"
+      >
+        <div class="form-grid form-grid--one">
           <div class="form-field">
-            <label class="form-label" for="postalCode">Code postal</label>
-            <input
-              id="postalCode"
-              class="form-input"
-              type="text"
-              formControlName="postalCode"
-              placeholder="Ex : 1001"
-            />
-            <p class="form-hint">Saisissez le code postal de la zone.</p>
-            @if (form.controls.postalCode.hasError('required') && hasError('postalCode')) {
-              <p class="form-error">Le code postal est obligatoire.</p>
-            }
-            @if (form.controls.postalCode.hasError('pattern') && hasError('postalCode')) {
-              <p class="form-error">Le code postal doit contenir uniquement des chiffres.</p>
-            }
-          </div>
-        </div>
+            <label class="form-label">Horaires d ouverture</label>
 
-        <div class="form-field">
-          <label class="form-label" for="pays">Pays</label>
-          <input
-            id="pays"
-            class="form-input"
-            type="text"
-            formControlName="pays"
-            placeholder="Ex : Tunisie"
-          />
-          <p class="form-hint">Indiquez le pays ou la pharmacie est enregistree.</p>
-          @if (hasError('pays')) {
-            <p class="form-error">Le pays est obligatoire.</p>
-          }
-        </div>
+            <div class="time-range-row">
+              <div class="time-field-wrap">
+                <span class="sub-label">Ouverture</span>
+                <input
+                  class="form-input"
+                  type="time"
+                  formControlName="openingTime"
+                  [class.form-input--invalid]="isTimeRangeInvalid()"
+                />
+              </div>
 
-        <div class="address-preview">
-          <p class="address-preview__label">Adresse complete</p>
-          <p class="address-preview__value">
-            {{ fullAddressPreview() || 'Apercu genere automatiquement a partir des champs de localisation.' }}
-          </p>
-        </div>
-      </div>
-    </app-settings-section-card>
+              <span class="time-separator">-&gt;</span>
 
-    <app-settings-section-card title="Horaires d ouverture" icon="clock">
-      <div class="form-grid form-grid--one">
-        <div class="form-field">
-          <label class="form-label">Horaires d ouverture</label>
-
-          <div class="time-range-row">
-            <div class="time-field-wrap">
-              <span class="sub-label">Ouverture</span>
-              <input
-                class="form-input"
-                type="time"
-                formControlName="openingTime"
-                [class.form-input--invalid]="isTimeRangeInvalid()"
-              />
+              <div class="time-field-wrap">
+                <span class="sub-label">Fermeture</span>
+                <input
+                  class="form-input"
+                  type="time"
+                  formControlName="closingTime"
+                  [class.form-input--invalid]="isTimeRangeInvalid()"
+                />
+              </div>
             </div>
 
-            <span class="time-separator">-&gt;</span>
+            <p class="form-hint">
+              Selectionnez une heure d ouverture et une heure de fermeture.
+            </p>
 
-            <div class="time-field-wrap">
-              <span class="sub-label">Fermeture</span>
+            @if (isTimeRangeInvalid()) {
+              <p class="form-error">L heure de fermeture doit etre apres l heure d ouverture.</p>
+            }
+          </div>
+        </div>
+      </app-settings-section-card>
+
+      <app-settings-section-card
+        class="pharmacy-settings__section pharmacy-settings__section--location"
+        title="Localisation"
+        icon="map-pin"
+      >
+        <div class="form-grid form-grid--one">
+          <div class="form-grid form-grid--address-top">
+            <div class="form-field">
+              <label class="form-label" for="buildingNumber">Numero du batiment</label>
               <input
+                id="buildingNumber"
                 class="form-input"
-                type="time"
-                formControlName="closingTime"
-                [class.form-input--invalid]="isTimeRangeInvalid()"
+                type="text"
+                formControlName="buildingNumber"
+                placeholder="Ex : 12"
               />
+              <p class="form-hint">Indiquez le numero du local ou de l immeuble.</p>
+              @if (hasError('buildingNumber')) {
+                <p class="form-error">Le numero de batiment est obligatoire.</p>
+              }
+            </div>
+
+              <div class="form-field">
+              <label class="form-label" for="street">Rue / Avenue</label>
+              <input
+                id="street"
+                class="form-input"
+                type="text"
+                formControlName="street"
+                placeholder="Ex : Av. Habib Bourguiba"
+              />
+              <p class="form-hint">Saisissez le nom de la rue ou de l avenue.</p>
+              @if (hasError('street')) {
+                <p class="form-error">La rue est obligatoire.</p>
+              }
             </div>
           </div>
 
-          <p class="form-hint">
-            Selectionnez une heure d ouverture et une heure de fermeture.
-          </p>
+          <div class="form-grid form-grid--two">
+            <div class="form-field">
+              <label class="form-label" for="city">Ville</label>
+              <input
+                id="city"
+                class="form-input"
+                type="text"
+                formControlName="city"
+                placeholder="Ex : Tunis"
+              />
+              <p class="form-hint">Indiquez la ville ou se situe la pharmacie.</p>
+              @if (hasError('city')) {
+                <p class="form-error">La ville est obligatoire.</p>
+              }
+            </div>
 
-          @if (isTimeRangeInvalid()) {
-            <p class="form-error">L heure de fermeture doit etre apres l heure d ouverture.</p>
-          }
+            <div class="form-field">
+              <label class="form-label" for="postalCode">Code postal</label>
+              <input
+                id="postalCode"
+                class="form-input"
+                type="text"
+                formControlName="postalCode"
+                placeholder="Ex : 1001"
+              />
+              <p class="form-hint">Saisissez le code postal de la zone.</p>
+              @if (form.controls.postalCode.hasError('required') && hasError('postalCode')) {
+                <p class="form-error">Le code postal est obligatoire.</p>
+              }
+              @if (form.controls.postalCode.hasError('pattern') && hasError('postalCode')) {
+                <p class="form-error">Le code postal doit contenir uniquement des chiffres.</p>
+              }
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="pays">Pays</label>
+            <input
+              id="pays"
+              class="form-input"
+              type="text"
+              formControlName="pays"
+              placeholder="Ex : Tunisie"
+            />
+            <p class="form-hint">Indiquez le pays ou la pharmacie est enregistree.</p>
+            @if (hasError('pays')) {
+              <p class="form-error">Le pays est obligatoire.</p>
+            }
+          </div>
+
+          <div class="address-preview">
+            <p class="address-preview__label">Adresse complete</p>
+            <p class="address-preview__value">
+              {{ fullAddressPreview() || 'Apercu genere automatiquement a partir des champs de localisation.' }}
+            </p>
+          </div>
         </div>
-      </div>
-    </app-settings-section-card>
+      </app-settings-section-card>
+    </div>
 
     @if (!facade.isReadOnly()) {
       <div class="pharmacy-settings__actions">

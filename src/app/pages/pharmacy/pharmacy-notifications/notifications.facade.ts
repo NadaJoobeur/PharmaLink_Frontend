@@ -4,57 +4,55 @@ import { PharmacyNotificationService } from '../../../../core/pharmacy/notificat
 
 @Injectable()
 export class NotificationsFacade {
-
   private readonly notificationService = inject(PharmacyNotificationService);
+  private readonly importantStorageKey = 'pharmacy-notifications-important';
 
-  // Etat interne de la liste complète chargée depuis le backend.
-  private readonly _notifications  = signal<Notification[]>([]);
-  // Filtre actif sélectionné par l'utilisateur.
-  private readonly _activeFilter   = signal<NotificationFilter>('all');
-  // Notification ouverte dans la modal de détail.
-  private readonly _selectedNotif  = signal<Notification | null>(null);
-  // Contrôle la visibilité de la modal de détail.
-  private readonly _showModal      = signal<boolean>(false);
-  // Indicateur de chargement initial.
-  private readonly _isLoading      = signal<boolean>(false);
-  // Message d'erreur en cas d'échec du chargement.
-  private readonly _error          = signal<string | null>(null);
+  private readonly _notifications = signal<Notification[]>([]);
+  private readonly _activeFilter = signal<NotificationFilter>('all');
+  private readonly _selectedNotif = signal<Notification | null>(null);
+  private readonly _showModal = signal<boolean>(false);
+  private readonly _isLoading = signal<boolean>(false);
+  private readonly _error = signal<string | null>(null);
+  private readonly _importantIds = signal<ReadonlySet<string>>(this.loadImportantIds());
 
-  // Signals publics en lecture seule exposés aux composants.
-  readonly activeFilter  = this._activeFilter.asReadonly();
+  readonly activeFilter = this._activeFilter.asReadonly();
   readonly selectedNotif = this._selectedNotif.asReadonly();
-  readonly showModal     = this._showModal.asReadonly();
-  readonly isLoading     = this._isLoading.asReadonly();
-  readonly error         = this._error.asReadonly();
+  readonly showModal = this._showModal.asReadonly();
+  readonly isLoading = this._isLoading.asReadonly();
+  readonly error = this._error.asReadonly();
 
-  // Nombre de notifications non lues.
   readonly unreadCount = computed(() =>
-    this._notifications().filter(n => !n.isRead).length
+    this._notifications().filter((n) => !n.isRead).length
   );
 
-  // Liste filtrée selon le filtre actif.
   readonly filtered = computed(() => {
     const filter = this._activeFilter();
-    const all    = this._notifications();
+    const all = this._notifications();
+
     switch (filter) {
-      case 'unread':      return all.filter(n => !n.isRead);
-      case 'reservation': return all.filter(n => n.type === 'reservation');
-      case 'stock':       return all.filter(n => n.type === 'stock');
-      case 'reclamation': return all.filter(n => n.type === 'reclamation');
-      default:            return all;
+      case 'unread':
+        return all.filter((n) => !n.isRead);
+      case 'reservation':
+        return all.filter((n) => n.type === 'reservation');
+      case 'stock':
+        return all.filter((n) => n.type === 'stock');
+      case 'reclamation':
+        return all.filter((n) => n.type === 'reclamation');
+      default:
+        return all;
     }
   });
 
-  // Vrai si au moins une notification non lue existe.
   readonly hasUnread = computed(() => this.unreadCount() > 0);
 
-  // Charge toutes les notifications depuis le backend.
   loadAll(): void {
     this._isLoading.set(true);
     this._error.set(null);
+
     this.notificationService.getAll().subscribe({
       next: (data) => {
         this._notifications.set(data);
+        this.cleanImportantIds(data);
         this._isLoading.set(false);
       },
       error: (err: Error) => {
@@ -64,52 +62,149 @@ export class NotificationsFacade {
     });
   }
 
-  // Change le filtre actif.
   setFilter(filter: NotificationFilter): void {
     this._activeFilter.set(filter);
   }
 
-  // Ouvre la modal de détail et marque la notification comme lue si nécessaire.
   openDetail(notif: Notification): void {
     this._selectedNotif.set(notif);
     this._showModal.set(true);
+
     if (!notif.isRead) {
       this.markAsRead(notif.id);
     }
   }
 
-  // Ferme la modal et efface la sélection.
   closeDetail(): void {
     this._showModal.set(false);
     this._selectedNotif.set(null);
   }
 
-  // Marque une notification comme lue : mise à jour locale puis sync serveur.
   markAsRead(id: string): void {
-    this._notifications.update(list =>
-      list.map(n => n.id === id ? { ...n, isRead: true } : n)
+    this._notifications.update((list) =>
+      list.map((n) => (n.id === id ? { ...n, isRead: true } : n))
     );
+
     this.notificationService.markAsRead(id).subscribe({
       next: (updated) => {
-        this._notifications.update(list =>
-          list.map(n => n.id === id ? updated : n)
+        this._notifications.update((list) =>
+          list.map((n) => (n.id === id ? updated : n))
         );
       },
     });
   }
 
-  // Marque toutes les notifications comme lues : optimiste local puis appel HTTP.
+  markAsUnread(id: string): void {
+    this._notifications.update((list) =>
+      list.map((n) => (n.id === id ? { ...n, isRead: false } : n))
+    );
+
+    this.notificationService.markAsUnread(id).subscribe({
+      next: (updated) => {
+        this._notifications.update((list) =>
+          list.map((n) => (n.id === id ? updated : n))
+        );
+      },
+    });
+  }
+
+  toggleReadState(id: string): void {
+    const target = this._notifications().find((n) => n.id === id);
+
+    if (!target) {
+      return;
+    }
+
+    if (target.isRead) {
+      this.markAsUnread(id);
+      return;
+    }
+
+    this.markAsRead(id);
+  }
+
   markAllRead(): void {
-    this._notifications.update(list => list.map(n => ({ ...n, isRead: true })));
+    this._notifications.update((list) => list.map((n) => ({ ...n, isRead: true })));
     this.notificationService.markAllRead().subscribe();
   }
 
-  // Supprime une notification : retrait local immédiat puis appel HTTP.
   delete(id: string): void {
     if (this._selectedNotif()?.id === id) {
       this.closeDetail();
     }
-    this._notifications.update(list => list.filter(n => n.id !== id));
+
+    this._notifications.update((list) => list.filter((n) => n.id !== id));
+    this.removeImportant(id);
     this.notificationService.delete(id).subscribe();
+  }
+
+  isImportant(id: string): boolean {
+    return this._importantIds().has(id);
+  }
+
+  toggleImportant(id: string): void {
+    const next = new Set(this._importantIds());
+
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+
+    this._importantIds.set(next);
+    this.persistImportantIds(next);
+  }
+
+  private removeImportant(id: string): void {
+    if (!this._importantIds().has(id)) {
+      return;
+    }
+
+    const next = new Set(this._importantIds());
+    next.delete(id);
+    this._importantIds.set(next);
+    this.persistImportantIds(next);
+  }
+
+  private cleanImportantIds(notifications: readonly Notification[]): void {
+    const validIds = new Set(notifications.map((notification) => notification.id));
+    const cleaned = new Set(
+      [...this._importantIds()].filter((id) => validIds.has(id))
+    );
+
+    this._importantIds.set(cleaned);
+    this.persistImportantIds(cleaned);
+  }
+
+  private loadImportantIds(): ReadonlySet<string> {
+    if (typeof localStorage === 'undefined') {
+      return new Set<string>();
+    }
+
+    try {
+      const raw = localStorage.getItem(this.importantStorageKey);
+
+      if (!raw) {
+        return new Set<string>();
+      }
+
+      const parsed = JSON.parse(raw);
+
+      if (!Array.isArray(parsed)) {
+        return new Set<string>();
+      }
+
+      return new Set(parsed.filter((value): value is string => typeof value === 'string'));
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  private persistImportantIds(ids: ReadonlySet<string>): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.setItem(this.importantStorageKey, JSON.stringify([...ids]));
   }
 }

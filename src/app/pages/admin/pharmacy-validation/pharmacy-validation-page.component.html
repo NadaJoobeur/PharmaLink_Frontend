@@ -6,15 +6,37 @@
 
   @if (actionMessage()) {
     <div class="pharmacy-page__alert pharmacy-page__alert--success" role="status" aria-live="polite">
-      <lucide-icon [img]="checkCircleIcon" [size]="20" />
-      <p>{{ actionMessage() }}</p>
+      <div class="pharmacy-page__alert-content">
+        <lucide-icon [img]="checkCircleIcon" [size]="20" />
+        <p>{{ actionMessage() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="pharmacy-page__alert-close"
+        aria-label="Fermer le message de succes"
+        (click)="dismissActionMessage()"
+      >
+        <lucide-icon [img]="closeIcon" [size]="16" />
+      </button>
     </div>
   }
 
-  @if (error()) {
+  @if (error() && !showApproveConfirm()) {
     <div class="pharmacy-page__alert pharmacy-page__alert--error" role="status" aria-live="polite">
-      <lucide-icon [img]="filterIcon" [size]="18" />
-      <p>{{ error() }}</p>
+      <div class="pharmacy-page__alert-content">
+        <lucide-icon [img]="filterIcon" [size]="18" />
+        <p>{{ error() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="pharmacy-page__alert-close"
+        aria-label="Fermer le message d erreur"
+        (click)="dismissError()"
+      >
+        <lucide-icon [img]="closeIcon" [size]="16" />
+      </button>
     </div>
   }
 
@@ -76,6 +98,8 @@
     @if (showApproveConfirm()) {
       <app-pharmacy-approve-modal
         [pharmacy]="selected"
+        [errorMessage]="showApproveConfirm() ? error() : null"
+        [submitting]="loading()"
         (cancel)="closeApproveConfirm()"
         (confirm)="approve($event)"
       />

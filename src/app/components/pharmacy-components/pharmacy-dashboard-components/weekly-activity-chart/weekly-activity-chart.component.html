@@ -1,39 +1,53 @@
 <div class="weekly-chart">
-
-  <!-- Header -->
   <div class="weekly-chart__header">
     <div class="weekly-chart__header-left">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-           stroke="#0d9488" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-        <polyline points="17 6 23 6 23 12"/>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#0d9488"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+        <polyline points="17 6 23 6 23 12" />
       </svg>
-      <h3 class="weekly-chart__title">Activité de la semaine</h3>
+      <div class="weekly-chart__heading">
+        <h3 class="weekly-chart__title">Activite de la semaine</h3>
+        <p class="weekly-chart__subtitle">Recuperees vs expirees et annulees</p>
+      </div>
     </div>
 
     <div class="weekly-chart__legend">
       <div class="weekly-chart__legend-item">
-        <span class="weekly-chart__legend-dot weekly-chart__legend-dot--success"></span>
-        <span class="weekly-chart__legend-label">Confirmées</span>
+        <span class="weekly-chart__legend-dot weekly-chart__legend-dot--retrieved"></span>
+        <span class="weekly-chart__legend-label">Recuperees</span>
       </div>
       <div class="weekly-chart__legend-item">
-        <span class="weekly-chart__legend-dot weekly-chart__legend-dot--danger"></span>
-        <span class="weekly-chart__legend-label">Refusées</span>
+        <span class="weekly-chart__legend-dot weekly-chart__legend-dot--lost"></span>
+        <span class="weekly-chart__legend-label">Expirees + annulees</span>
       </div>
     </div>
   </div>
 
-  <!-- Stats strip -->
   <div class="weekly-chart__stats">
-    <span class="weekly-chart__total">{{ weekTotal() }}</span>
-    <span class="weekly-chart__total-label">réservations</span>
-    <span class="weekly-chart__rate">{{ weekRate() }}% taux confirmation</span>
+    <div class="weekly-chart__stat-group">
+      <span class="weekly-chart__total">{{ weekTotal() }}</span>
+      <span class="weekly-chart__total-label">reservations suivies</span>
+    </div>
+
+    <div class="weekly-chart__stat-inline">
+      <span class="weekly-chart__pill weekly-chart__pill--retrieved">{{ weekRetrieved() }} recuperees</span>
+      <span class="weekly-chart__pill weekly-chart__pill--lost">{{ weekLost() }} perdues</span>
+    </div>
+
+    <span class="weekly-chart__rate">{{ weekRate() }}% taux de retrait</span>
   </div>
 
-  <!-- Canvas -->
   <div class="weekly-chart__canvas-wrap">
     <canvas #barCanvas></canvas>
   </div>
-
 </div>

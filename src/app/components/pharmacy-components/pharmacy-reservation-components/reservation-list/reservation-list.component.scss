@@ -20,7 +20,7 @@
 
 .reservation-table {
   width: 100%;
-  min-width: 860px;
+  min-width: 980px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -65,23 +65,27 @@
 }
 
 .reservation-table__patient-cell {
-  width: 24%;
+  width: 22%;
 }
 
 .reservation-table__medications-cell {
-  width: 30%;
+  width: 27%;
 }
 
 .reservation-table__ordonnance-cell {
-  width: 18%;
+  width: 17%;
 }
 
 .reservation-table__status-cell {
-  width: 16%;
+  width: 14%;
 }
 
 .reservation-table__time-cell {
-  width: 12%;
+  width: 10%;
+}
+
+.reservation-table__actions-cell {
+  width: 10%;
 }
 
 .reservation-patient {
@@ -89,30 +93,6 @@
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
-}
-
-.reservation-patient__avatar {
-  width: 2rem;
-  height: 2rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.7rem;
-  background: linear-gradient(
-    180deg,
-    rgba(241, 245, 249, 0.96) 0%,
-    rgba(226, 232, 240, 0.92) 100%
-  );
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  color: $teal-700;
-  box-shadow: 0 1px 2px rgba(20, 184, 166, 0.08), 0 6px 14px rgba(20, 184, 166, 0.08);
-}
-
-.reservation-patient__avatar-text {
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .reservation-patient__content {
@@ -162,23 +142,72 @@
   border: 1px solid $gray-200;
 }
 
-.reservation-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-
 .reservation-table__time {
   font-size: 12px;
   font-weight: 500;
   color: #80919a;
   white-space: nowrap;
+}
+
+.reservation-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.reservation-table__action-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #667982;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &:focus-visible {
+    outline: 2px solid rgba($teal-500, 0.28);
+    outline-offset: 1px;
+  }
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(2px);
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  &--process:hover {
+    background: $teal-50;
+    color: $teal-600;
+  }
+
+  &--delete:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
 }
 
 .reservation-list__empty {

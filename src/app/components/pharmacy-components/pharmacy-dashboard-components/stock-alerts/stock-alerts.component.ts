@@ -41,7 +41,11 @@ export class StockAlertsComponent {
       })
   );
 
-  readonly hasAlerts = computed(() => this.totalAlertsCount() > 0);
+  readonly visibleAlerts = computed(() =>
+    this.stockAlerts().slice(0, 4)
+  );
+
+  readonly hasAlerts = computed(() => this.stockAlerts().length > 0);
 
   // Redirige vers la page complete de gestion du stock.
   onViewAll(): void {

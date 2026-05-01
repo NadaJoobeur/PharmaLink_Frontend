@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
-import { LucideAngularModule, CheckCircle2, Filter } from 'lucide-angular';
+import { LucideAngularModule, CheckCircle2, Filter, X } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../../core/admin/facades/pharmacy-validation.facade';
 import { EditablePharmacyStatus, PharmacyDocumentType, PharmacyFilter } from '../../../../core/admin/models/pharmacy-validation.model';
@@ -31,6 +31,7 @@ import { PharmacyValidationListComponent } from './components/pharmacy-validatio
 export class PharmacyValidationPageComponent implements OnInit {
   readonly checkCircleIcon = CheckCircle2;
   readonly filterIcon = Filter;
+  readonly closeIcon = X;
 
   private readonly facade = inject(PharmacyValidationFacade);
 
@@ -83,6 +84,16 @@ export class PharmacyValidationPageComponent implements OnInit {
     this.facade.setStatusFilter(value as PharmacyFilter);
   }
 
+  // Cette methode ferme manuellement le message de succes.
+  dismissActionMessage(): void {
+    this.facade.clearActionMessage();
+  }
+
+  // Cette methode ferme manuellement le message d erreur.
+  dismissError(): void {
+    this.facade.clearError();
+  }
+
   // Cette methode ouvre le detail d'une pharmacie en mode lecture.
   openDetail(pharmacy: Pharmacy): void {
     this.facade.selectPharmacy(pharmacy);
@@ -102,7 +113,6 @@ export class PharmacyValidationPageComponent implements OnInit {
   saveEditedStatus(): void {
     this.facade.saveEditedStatus();
   }
-
 
   // Cette methode annule l'edition sans fermer le modal.
   cancelEdit(): void {

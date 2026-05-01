@@ -202,6 +202,9 @@ export class PatientRepository {
       map((profile) => this.toProfile(profile))
     );
   }
+  deleteReclamation(reclamationId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/api/reclamations/${reclamationId}`);
+  }
 
   updateProfile(payload: UpdatePatientProfilePayload): Observable<PatientProfile> {
     return this.http.put<ProfileApi>(`${this.baseUrl}/api/patient/profile`, payload).pipe(
@@ -236,16 +239,17 @@ export class PatientRepository {
 
     if (query?.dosageAmount?.trim()) {
       params = params.set('dosageAmount', query.dosageAmount.trim());
-    }
 
-    if (query?.dosageUnit?.trim()) {
-      params = params.set('dosageUnit', this.normalizeDosageUnitForApi(query.dosageUnit));
+      if (query?.dosageUnit?.trim()) {
+        params = params.set('dosageUnit', this.normalizeDosageUnitForApi(query.dosageUnit));
+      }
     }
 
     return this.http
       .get<MedicationApi[] | ApiArrayWrapper<MedicationApi>>(`${this.baseUrl}/api/medications/search`, { params })
       .pipe(map((payload) => this.toMedications(payload)));
   }
+
 
   searchPharmacies(payload: SearchPharmaciesPayload): Observable<ReadonlyArray<Pharmacy>> {
     let params = new HttpParams()

@@ -14,7 +14,21 @@
     />
   </div>
 
+  @if (erreurSuppression()) {
+    <div class="pharmacy-reservations__error">
+      {{ erreurSuppression() }}
+    </div>
+  }
+
   <app-reservation-list
     [reservations]="reservationsFiltrees()"
+    (supprimer)="ouvrirModalSuppression($event)"
+  />
+
+  <app-reservation-delete-confirm-modal
+    [visible]="voirModalSuppression()"
+    [reservation]="reservationASupprimer()"
+    (cancelled)="fermerModalSuppression()"
+    (confirmed)="confirmerSuppression()"
   />
 </div>

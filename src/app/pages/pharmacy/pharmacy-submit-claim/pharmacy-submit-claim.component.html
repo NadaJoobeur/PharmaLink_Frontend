@@ -1,23 +1,23 @@
 <div class="pharmacy-claim-page">
   <div class="pharmacy-claim-page__header">
     <div>
-      <h1 class="pharmacy-claim-page__title">Faire une réclamation</h1>
+      <h1 class="pharmacy-claim-page__title">Faire une reclamation</h1>
       <p class="pharmacy-claim-page__subtitle">
-        Signalez un problème lié aux opérations pharmacie pour suivi par l'administration.
+        Signalez un probleme lie aux operations pharmacie pour suivi par l'administration.
       </p>
     </div>
 
     <button type="button" class="pharmacy-claim-page__history-toggle" (click)="toggleHistoryPanel()">
       <lucide-icon [img]="historyIcon" [size]="16" />
-      Mes réclamations
+      Mes reclamations
     </button>
   </div>
 
   @if (historyOpen()) {
-    <section class="pharmacy-claim-page__history-overlay" (click)="toggleHistoryPanel()" aria-label="Historique des réclamations">
+    <section class="pharmacy-claim-page__history-overlay" (click)="toggleHistoryPanel()" aria-label="Historique des reclamations">
       <div class="pharmacy-claim-page__history pharmacy-claim-page__history-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="pharmacy-claim-page__history-toolbar">
-          <p>Suivez vos réclamations passées, leur statut et la réponse admin.</p>
+          <p>Suivez vos reclamations passees, leur statut et la reponse admin.</p>
           <div class="pharmacy-claim-page__history-actions">
             <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
               <lucide-icon [img]="refreshIcon" [size]="14" />
@@ -27,23 +27,111 @@
           </div>
         </div>
 
+        @if (historySuccessMessage()) {
+          <div class="pharmacy-claim-page__history-feedback" role="status" aria-live="polite">
+            <p>{{ historySuccessMessage() }}</p>
+          </div>
+        }
+
+        @if (pendingDeleteHistoryItem(); as pendingItem) {
+          <div
+            class="pharmacy-claim-page__history-delete-popup"
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="Confirmer la suppression de la reclamation"
+          >
+            <div class="pharmacy-claim-page__history-delete-popup-icon" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+            </div>
+
+            <div class="pharmacy-claim-page__history-delete-popup-content">
+              <p class="pharmacy-claim-page__history-delete-popup-title">Supprimer cette reclamation ?</p>
+              <p class="pharmacy-claim-page__history-delete-popup-text">
+                La reclamation {{ formatHistoryReference(pendingItem.id) }} sera supprimee definitivement.
+              </p>
+            </div>
+
+            <div class="pharmacy-claim-page__history-delete-popup-actions">
+              <button
+                type="button"
+                class="pharmacy-claim-page__history-delete-cancel"
+                (click)="cancelDeleteHistoryItem()"
+              >
+                Annuler
+              </button>
+
+              <button
+                type="button"
+                class="pharmacy-claim-page__history-delete-confirm"
+                [disabled]="deletingHistoryId() === pendingItem.id"
+                (click)="confirmDeleteHistoryItem()"
+              >
+                {{ deletingHistoryId() === pendingItem.id ? 'Suppression...' : 'Supprimer' }}
+              </button>
+            </div>
+          </div>
+        }
+
         @if (historyLoading()) {
-          <p class="pharmacy-claim-page__history-state">Chargement des réclamations...</p>
+          <p class="pharmacy-claim-page__history-state">Chargement des reclamations...</p>
         } @else if (historyError()) {
           <p class="pharmacy-claim-page__history-state pharmacy-claim-page__history-state--error">{{ historyError() }}</p>
         } @else if (historyItems().length === 0) {
-          <p class="pharmacy-claim-page__history-state">Aucune réclamation passée pour le moment.</p>
+          <p class="pharmacy-claim-page__history-state">Aucune reclamation passee pour le moment.</p>
         } @else {
           <ul class="pharmacy-claim-page__history-list">
             @for (item of historyItems(); track item.id) {
               <li>
-                <button
+                                <button
                   type="button"
                   class="pharmacy-claim-page__history-item"
+                  [attr.id]="'claim-history-item-' + item.id"
                   [class.pharmacy-claim-page__history-item--expandable]="canExpandHistoryItem(item)"
                   [class.pharmacy-claim-page__history-item--open]="expandedHistoryId() === item.id"
+                  [class.pharmacy-claim-page__history-item--highlighted]="highlightedHistoryId() === item.id"
                   (click)="toggleHistoryItem(item)"
                 >
+                  <button
+                    type="button"
+                    class="pharmacy-claim-page__history-delete-trigger"
+                    aria-label="Supprimer la reclamation"
+                    [disabled]="deletingHistoryId() === item.id"
+                    (click)="requestDeleteHistoryItem(item, $event)"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                    </svg>
+                  </button>
+
                   <div class="pharmacy-claim-page__history-main">
                     <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
                     <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
@@ -55,6 +143,7 @@
                       [bgClass]="historyStatusStyle(item.status).bgClass"
                       [textClass]="historyStatusStyle(item.status).textClass"
                     />
+
                     @if (canExpandHistoryItem(item)) {
                       <lucide-icon
                         [img]="chevronDownIcon"
@@ -64,6 +153,7 @@
                     }
                   </div>
                 </button>
+
 
                 @if (expandedHistoryId() === item.id && item.response) {
                   <div class="pharmacy-claim-page__history-response">
@@ -83,13 +173,13 @@
       <div class="pharmacy-claim-page__success-icon-wrap">
         <lucide-icon [img]="checkCircleIcon" [size]="44" />
       </div>
-      <h3>Réclamation envoyée</h3>
+      <h3>Reclamation envoyee</h3>
       <p>
-        Votre réclamation a bien été enregistrée et transmise à l'administration.
-        Une réponse vous sera retournée dans les plus brefs délais.
+        Votre reclamation a bien ete enregistree et transmise a l'administration.
+        Une reponse vous sera retournee dans les plus brefs delais.
       </p>
       <button type="button" class="pharmacy-claim-page__submit pharmacy-claim-page__submit--success" (click)="resetForm()">
-        Envoyer une autre réclamation
+        Envoyer une autre reclamation
       </button>
     </section>
   } @else {
@@ -98,12 +188,12 @@
         <div class="pharmacy-claim-page__banner">
           <lucide-icon class="pharmacy-claim-page__banner-icon" [img]="alertTriangleIcon" [size]="18" />
           <p>
-            Décrivez le problème avec précision pour faciliter le traitement par l'administration.
+            Decrivez le probleme avec precision pour faciliter le traitement par l'administration.
           </p>
         </div>
 
         <div>
-          <label class="pharmacy-claim-page__label">Type de réclamation <span>*</span></label>
+          <label class="pharmacy-claim-page__label">Type de reclamation <span>*</span></label>
 
           <div class="pharmacy-claim-page__select-wrap">
             <button
@@ -116,7 +206,7 @@
               @if (selectedLabel()) {
                 <span>{{ selectedLabel() }}</span>
               } @else {
-                <span class="pharmacy-claim-page__placeholder">Sélectionnez un type...</span>
+                <span class="pharmacy-claim-page__placeholder">Selectionnez un type...</span>
               }
               <lucide-icon [img]="chevronDownIcon" [size]="16" [class.pharmacy-claim-page__chevron--open]="selectOpen()" />
             </button>
@@ -146,7 +236,7 @@
 
           @if (isCustomClaimType()) {
             <div class="pharmacy-claim-page__custom-type">
-              <label class="pharmacy-claim-page__label">Précisez le type de réclamation <span>*</span></label>
+              <label class="pharmacy-claim-page__label">Precisez le type de reclamation <span>*</span></label>
               <input
                 type="text"
                 formControlName="customClaimType"
@@ -164,11 +254,11 @@
         </div>
 
         <div>
-          <label class="pharmacy-claim-page__label">Description de la réclamation <span>*</span></label>
+          <label class="pharmacy-claim-page__label">Description de la reclamation <span>*</span></label>
           <textarea
             rows="6"
             formControlName="claimText"
-            placeholder="Détaillez le contexte, les étapes de reproduction et l'impact opérationnel..."
+            placeholder="Detaillez le contexte, les etapes de reproduction et l'impact operationnel..."
             [class.pharmacy-claim-page__textarea--error]="!!errors().text"
             (input)="clearTextError()"
           ></textarea>
@@ -185,7 +275,7 @@
         <div class="pharmacy-claim-page__privacy-note">
           <lucide-icon class="pharmacy-claim-page__privacy-icon" [img]="messageSquareWarningIcon" [size]="16" />
           <p>
-            Cette réclamation sera visible par l'administration. Évitez de saisir des informations sensibles non nécessaires.
+            Cette reclamation sera visible par l'administration. Evitez de saisir des informations sensibles non necessaires.
           </p>
         </div>
 
@@ -199,7 +289,7 @@
             Envoi en cours...
           } @else {
             <lucide-icon [img]="sendIcon" [size]="16" />
-            Envoyer la réclamation
+            Envoyer la reclamation
           }
         </button>
       </section>

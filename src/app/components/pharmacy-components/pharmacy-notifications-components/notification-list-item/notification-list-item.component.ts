@@ -10,56 +10,73 @@ import { timeAgo } from '../../../../utils/reservation.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationListItemComponent {
-  // Notification à afficher dans la ligne.
   readonly notification = input.required<Notification>();
-  // Événement émis quand l'utilisateur clique sur la ligne pour ouvrir le détail.
-  readonly open = output<Notification>();
-  // Événement émis quand la suppression est confirmée, transmet l'id.
-  readonly delete = output<string>();
+  readonly important = input<boolean>(false);
 
-  // Contrôle la visibilité du dialogue de confirmation de suppression.
+  readonly open = output<Notification>();
+  readonly delete = output<string>();
+  readonly toggleRead = output<string>();
+  readonly toggleImportant = output<string>();
+
   readonly showDeleteConfirm = signal(false);
-  // Utilitaire de formatage de la date relative.
   readonly timeAgo = timeAgo;
 
-  // Retourne la classe CSS de couleur selon le type de notification.
-  getTypeClass(type: NotificationType): string {
+  getSenderLabel(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
-      reservation: 'notif-item--reservation',
-      stock:       'notif-item--stock',
-      reclamation: 'notif-item--reclamation',
+      reservation: 'Reservations',
+      stock: 'Stock',
+      reclamation: 'Reclamations',
     };
-    return map[type] ?? 'notif-item--default';
+
+    return map[type] ?? 'Notifications';
   }
 
-  // Retourne le libellé du badge type affiché dans la ligne.
-  getTypeLabel(type: NotificationType): string {
-    const map: Record<NotificationType, string> = {
-      reservation: 'Réservation',
-      stock:       'Stock',
-      reclamation: 'Réclamation',
-    };
-    return map[type] ?? type;
+  getPreview(notification: Notification): string {
+    const title = notification.title.trim();
+    const message = notification.message.trim();
+
+    if (!message) {
+      return title;
+    }
+
+    return `${title} — ${message}`;
   }
 
-  // Ouvre le détail sauf si le dialogue de suppression est actif.
+  getToggleTooltip(notification: Notification): string {
+    return notification.isRead ? 'Marquer comme non lu' : 'Marquer comme lu';
+  }
+
+  getImportantTooltip(): string {
+    return this.important() ? 'Retirer des importantes' : 'Marquer comme importante';
+  }
+
   onOpen(): void {
-    if (this.showDeleteConfirm()) return;
+    if (this.showDeleteConfirm()) {
+      return;
+    }
+
     this.open.emit(this.notification());
   }
 
-  // Affiche le dialogue de confirmation sans propager le clic vers la ligne.
   onDeleteClick(event: MouseEvent): void {
     event.stopPropagation();
     this.showDeleteConfirm.set(true);
   }
 
-  // Annule la suppression et ferme le dialogue.
+  onToggleReadClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.toggleRead.emit(this.notification().id);
+  }
+
+  onToggleImportantClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.toggleImportant.emit(this.notification().id);
+  }
+
   cancelDelete(): void {
     this.showDeleteConfirm.set(false);
   }
 
-  // Confirme la suppression et émet l'id vers la page parente.
   confirmDelete(): void {
     this.showDeleteConfirm.set(false);
     this.delete.emit(this.notification().id);

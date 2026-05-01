@@ -6,27 +6,25 @@ import { PharmacyNotificationApiResponse } from '../models/pharmacy-notification
 
 @Injectable({ providedIn: 'root' })
 export class PharmacyNotificationRepository {
-
   private readonly http = inject(HttpClient);
-  // Base URL absolue vers le backend — évite l'interception par Angular Dev Server.
   private readonly base = `${environment.apiBaseUrl}/api/notifications`;
 
-  // Charge toutes les notifications — le backend scope automatiquement par rôle.
   getAll(): Observable<PharmacyNotificationApiResponse[]> {
     return this.http.get<PharmacyNotificationApiResponse[]>(this.base);
   }
 
-  // Marque une notification comme lue et retourne la version mise à jour.
   markAsRead(id: string): Observable<PharmacyNotificationApiResponse> {
     return this.http.patch<PharmacyNotificationApiResponse>(`${this.base}/${id}/read`, {});
   }
 
-  // Marque toutes les notifications comme lues.
+  markAsUnread(id: string): Observable<PharmacyNotificationApiResponse> {
+    return this.http.patch<PharmacyNotificationApiResponse>(`${this.base}/${id}/unread`, {});
+  }
+
   markAllRead(): Observable<void> {
     return this.http.patch<void>(`${this.base}/read-all`, {});
   }
 
-  // Supprime une notification.
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

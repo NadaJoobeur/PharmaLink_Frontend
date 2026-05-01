@@ -84,7 +84,15 @@ export class PharmacyValidationFacade {
       return matchSearch && matchStatus;
     });
   });
+    // Cette methode efface manuellement le message de succes affiche dans la page.
+  clearActionMessage(): void {
+    this.actionMessageState.set('');
+  }
 
+  // Cette methode efface manuellement le message d erreur affiche dans la page.
+  clearError(): void {
+    this.errorState.set(null);
+  }
   // Cette propriete calcule les compteurs utilises par les filtres de statut.
   readonly statusCounts = computed<PharmacyStatusCount>(() => {
     const pharmacies = this.pharmaciesState();
@@ -351,7 +359,7 @@ export class PharmacyValidationFacade {
     );
   }
 
-  // Cette methode approuve une pharmacie via le backend puis met a jour la liste locale.
+    // Cette methode approuve une pharmacie via le backend puis met a jour la liste locale.
   approvePharmacy(id: string): void {
     this.loadingState.set(true);
     this.errorState.set(null);
@@ -370,12 +378,19 @@ export class PharmacyValidationFacade {
         this.loadingState.set(false);
         this.setActionMessage(`${selectedName} a ete approuvee avec succes`);
       },
-      error: () => {
+      error: (error: Error) => {
         this.loadingState.set(false);
-        this.errorState.set("Erreur lors de la validation de la pharmacie.");
+
+        const readableMessage =
+          error.message?.trim().length
+            ? `Impossible d'approuver ${selectedName} : ${error.message}`
+            : 'Erreur lors de la validation de la pharmacie.';
+
+        this.errorState.set(readableMessage);
       }
     });
   }
+
 
   // Cette methode rejette une pharmacie via le backend puis met a jour la liste locale.
   rejectPharmacy(id: string): void {

@@ -2,185 +2,243 @@
 @import '../../../../assets/styles/mixins';
 @import '../../shared-styles/delete-confirm-modal';
 
-@keyframes dot-ripple {
-  0%   { transform: scale(1);   opacity: 0.5; }
-  100% { transform: scale(2.8); opacity: 0;   }
-}
-
 .notif-item {
-  --notif-accent: #{$gray-500};
-  --notif-accent-soft: #{$gray-100};
-
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 30px 140px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.9rem;
-  padding: 0.9rem 1rem;
+  padding: 0.82rem 1rem;
   border-bottom: 1px solid rgba(241, 245, 244, 0.95);
+  background: $surface;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  position: relative;
+  z-index: 0;
 
   &:last-child {
     border-bottom: none;
   }
 
   &:hover {
-    background: rgba(244, 249, 248, 0.88);
+    background: rgba(247, 250, 249, 0.95);
+    z-index: 2;
   }
 
-  &--unread {
-    background: rgba(240, 253, 250, 0.7);
+  &:focus-visible {
+    outline: 2px solid rgba($teal-500, 0.28);
+    outline-offset: -2px;
+    z-index: 2;
+  }
+
+    &--unread {
+    background: #f3f6fa;
   }
 
   &--unread:hover {
-    background: rgba(236, 253, 250, 0.94);
+    background: #edf2f7;
   }
 
-  &--reservation {
-    --notif-accent: #{$blue-600};
-    --notif-accent-soft: #{$blue-50};
+
+  &--important {
+    .notif-item__sender {
+      color: $text-primary;
+    }
   }
 
-  &--stock {
-    --notif-accent: #{$warning};
-    --notif-accent-soft: #{$warning-bg};
+  &__flag-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  &--reclamation {
-    --notif-accent: #A2763E;
-    --notif-accent-soft: #FAEEDA;
+  &__star-btn {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    &:hover {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba($teal-500, 0.22);
+      outline-offset: 1px;
+    }
+
+    &--active {
+      color: #eab308;
+
+      &:hover {
+        background: #fef9c3;
+        color: #ca8a04;
+      }
+    }
+
+    &::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      transform: translateY(-2px);
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      z-index: 5;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  &--default {
-    --notif-accent: #{$gray-500};
-    --notif-accent-soft: #{$gray-100};
+  &__sender-wrap {
+    min-width: 0;
   }
 
-  &__avatar {
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: 0.85rem;
-    @include flex-center;
-    flex-shrink: 0;
-    background: var(--notif-accent-soft);
-    color: var(--notif-accent);
+  &__sender {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #18313a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__content {
     min-width: 0;
   }
 
-  &__topline {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 0.18rem;
-  }
-
-  &__title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-width: 0;
-  }
-
-  &__title {
-    font-size: 0.84rem;
-    font-weight: 500;
-    color: $text-primary;
+  &__summary {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #667982;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 
     &--unread {
-      font-weight: 700;
-      color: $teal-700;
-    }
-  }
-
-  &__unread-dot {
-    position: relative;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--notif-accent);
-    flex-shrink: 0;
-    display: inline-block;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--notif-accent);
-      animation: dot-ripple 1.6s ease-out infinite;
+      color: $text-primary;
+      font-weight: 600;
     }
   }
 
   &__meta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.72rem;
-    min-width: 0;
-  }
-
-  &__type {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.18rem 0.45rem;
-    border-radius: 999px;
-    background: var(--notif-accent-soft);
-    color: var(--notif-accent);
-    font-size: 0.66rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  &__message {
-    margin: 0;
-    font-size: 0.77rem;
-    line-height: 1.45;
-    color: $text-secondary;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  &__actions {
+    position: relative;
+    min-width: 128px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.7rem;
-    min-width: 11.5rem;
+    flex-shrink: 0;
+    padding-right: 8px;
   }
 
   &__time {
-    margin: 0;
-    font-size: 0.72rem;
-    color: $text-muted;
+    font-size: 10.5px;
+    color: #80919a;
     white-space: nowrap;
+    transition: opacity 0.14s ease;
   }
 
-  &__delete {
+  &__actions {
+    position: absolute;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-6px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  &:hover &__actions,
+  &:focus-within &__actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  &:hover &__time,
+  &:focus-within &__time {
+    opacity: 0;
+  }
+
+  &__action-btn {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #667982;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid transparent;
-    border-radius: 0.55rem;
-    background: transparent;
-    color: $gray-400;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    position: relative;
+    transition: background-color 0.14s ease, color 0.14s ease;
 
-    &:hover {
-      background: rgba(254, 242, 242, 0.92);
-      border-color: $red-100;
-      color: $warn;
+    &:focus-visible {
+      outline: 2px solid rgba($teal-500, 0.28);
+      outline-offset: 1px;
+    }
+
+    &::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      left: auto;
+      transform: translateY(-2px);
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      z-index: 5;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    &--delete:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    &--read:hover {
+      background: $teal-50;
+      color: $teal-600;
     }
   }
 
@@ -204,20 +262,41 @@
 
 @media (max-width: 767px) {
   .notif-item {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 24px 1fr;
     align-items: flex-start;
+    gap: 0.55rem;
 
-    &__topline {
-      gap: 0.35rem;
+    &__sender-wrap,
+    &__content,
+    &__meta {
+      grid-column: 2;
+    }
+
+    &__meta {
+      width: 100%;
+      min-width: 0;
+      justify-content: space-between;
+      position: static;
+      padding-right: 0;
     }
 
     &__actions {
-      grid-column: 2;
-      gap: 0.5rem;
-      justify-content: flex-end;
-      min-width: 0;
-      margin-top: 0.45rem;
-      flex-wrap: wrap;
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    &__time {
+      opacity: 1;
+    }
+
+    &__action-btn::after,
+    &__star-btn::after {
+      top: auto;
+      bottom: calc(100% + 7px);
+      right: 0;
+      left: auto;
     }
   }
 }

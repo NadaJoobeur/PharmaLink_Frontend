@@ -89,3 +89,28 @@
 .pharmacy-approve-modal__actions button:last-child:hover {
   background: #0b8c8b;
 }
+.pharmacy-approve-modal__error {
+  margin-bottom: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  padding: 12px;
+}
+
+.pharmacy-approve-modal__error p {
+  margin: 0;
+  text-align: left;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pharmacy-approve-modal__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.pharmacy-approve-modal__actions button:last-child:disabled {
+  background: #99d8d8;
+}

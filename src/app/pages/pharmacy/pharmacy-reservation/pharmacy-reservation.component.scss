@@ -16,15 +16,21 @@
   align-items: center;
   gap: 1rem;
 
-  // Largeur fixe identique a la barre de recherche de la page stock.
   app-reservation-search-bar {
     flex: 0 0 300px;
   }
 
-  // Les onglets prennent le reste de la ligne — scroll interne si debordement.
   app-reservation-status-tabs {
     flex: 1;
     min-width: 0;
   }
 }
 
+.pharmacy-reservations__error {
+  padding: 12px 14px;
+  border-radius: $radius-lg;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+}

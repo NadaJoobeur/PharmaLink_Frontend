@@ -1,51 +1,85 @@
 <div class="lifecycle-card">
-
-  <!-- Header -->
   <div class="lifecycle-card__header">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-         stroke="#0d9488" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-    </svg>
-    <h3 class="lifecycle-card__title">Répartition des statuts</h3>
+    <div class="lifecycle-card__header-left">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#0d9488"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+
+      <div class="lifecycle-card__heading">
+        <h3 class="lifecycle-card__title">{{ title() }}</h3>
+        <p class="lifecycle-card__subtitle">{{ subtitle() }}</p>
+      </div>
+    </div>
+
+        <div class="lifecycle-card__toolbar">
+      <input
+        #dateInput
+        class="lifecycle-card__date-input"
+        type="date"
+        [value]="dateInputValue()"
+        (change)="onDateChange(dateInput.value)"
+      />
+
+      <button
+        type="button"
+        class="lifecycle-card__calendar-btn"
+        aria-label="Choisir une date"
+        (click)="openDatePicker()"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 2v4" />
+          <path d="M16 2v4" />
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M3 10h18" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="lifecycle-card__period"
+        (click)="openDatePicker()"
+      >
+        {{ periodLabel() }}
+      </button>
+    </div>
+
   </div>
 
-  <!-- Body -->
   <div class="lifecycle-card__body">
-
-    <!-- Donut canvas -->
     <div class="lifecycle-card__donut-wrap">
       <div class="lifecycle-card__canvas-container">
         <canvas #donutCanvas></canvas>
       </div>
-      <div class="lifecycle-card__donut-center">
+
+      <div
+        class="lifecycle-card__donut-center"
+        [class.lifecycle-card__donut-center--hidden]="tooltipActive()"
+      >
         <span class="lifecycle-card__total-value">{{ total() }}</span>
-        <span class="lifecycle-card__total-label">total</span>
+        <span class="lifecycle-card__total-label">{{ centerLabel() }}</span>
       </div>
+
     </div>
 
-    <!-- Legend -->
     <div class="lifecycle-card__legend">
       @for (slice of slices(); track slice.name) {
         <div class="lifecycle-card__legend-row">
-          <span class="lifecycle-card__legend-dot"
-                [style.background]="slice.color"></span>
+          <span class="lifecycle-card__legend-dot" [style.background]="slice.color"></span>
           <span class="lifecycle-card__legend-name">{{ slice.name }}</span>
           <span class="lifecycle-card__legend-count">{{ slice.value }}</span>
           <span class="lifecycle-card__legend-pct">{{ pct(slice.value) }}%</span>
         </div>
       }
-
-      <div class="lifecycle-card__legend-row lifecycle-card__legend-row--pending">
-        <span class="lifecycle-card__legend-dot"
-              style="background: #F59E0B"></span>
-        <span class="lifecycle-card__legend-name">En attente</span>
-        <span class="lifecycle-card__legend-count lifecycle-card__legend-count--warning">
-          {{ pendingCount() }}
-        </span>
-        <span class="lifecycle-card__legend-pct">{{ pct(pendingCount()) }}%</span>
-      </div>
     </div>
-
   </div>
 </div>

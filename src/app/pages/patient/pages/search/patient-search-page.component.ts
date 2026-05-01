@@ -16,6 +16,9 @@ import {
 } from 'lucide-angular';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { Medication } from '../../../../../core/patient/models/medication.model';
 
 @Component({
   selector: 'app-patient-search-page',
@@ -40,18 +43,50 @@ export class PatientSearchPageComponent {
     () => (this.selectedForm() ? 1 : 0) + (this.dosageAmount().trim() ? 1 : 0)
   );
 
-  readonly results = computed(() => {
-    if (!this.query().trim() && !this.selectedForm() && !this.dosageAmount().trim()) {
-      return [];
-    }
+  readonly isSearching = signal(false);
 
-    return this.facade.searchMedications(
-      this.query(),
-      this.selectedForm(),
-      this.dosageAmount(),
-      this.dosageUnit()
-    );
-  });
+private readonly searchResultsState = toSignal(
+  combineLatest([
+    toObservable(this.query),
+    toObservable(this.selectedForm),
+    toObservable(this.dosageAmount),
+    toObservable(this.dosageUnit)
+  ]).pipe(
+    debounceTime(250),
+    map(([query, selectedForm, dosageAmount, dosageUnit]) => ({
+      query: query.trim(),
+      selectedForm,
+      dosageAmount: dosageAmount.trim(),
+      dosageUnit
+    })),
+    distinctUntilChanged(
+      (previous, current) =>
+        previous.query === current.query &&
+        previous.selectedForm === current.selectedForm &&
+        previous.dosageAmount === current.dosageAmount &&
+        previous.dosageUnit === current.dosageUnit
+    ),
+    switchMap(({ query, selectedForm, dosageAmount, dosageUnit }) => {
+      if (!query && !selectedForm && !dosageAmount) {
+        this.isSearching.set(false);
+        return of([] as ReadonlyArray<Medication>);
+      }
+
+      this.isSearching.set(true);
+
+      return this.facade.searchMedications(query, selectedForm, dosageAmount, dosageUnit).pipe(
+        map((results) => {
+          this.isSearching.set(false);
+          return results;
+        })
+      );
+    })
+  ),
+  { initialValue: [] as ReadonlyArray<Medication> }
+);
+
+readonly results = computed(() => this.searchResultsState());
+
 
   readonly suggestions = computed(() => this.facade.searchSuggestions(this.query()));
   readonly hasResults = computed(() => this.query().trim() !== '' || this.hasActiveFilters());

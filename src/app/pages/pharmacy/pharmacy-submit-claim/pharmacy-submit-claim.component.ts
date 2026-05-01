@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -66,6 +67,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
   private readonly reclamationService = inject(PatientReclamationService);
   private readonly titleService = inject(PageTitleService);
   private readonly submissionFacade = inject(PatientReclamationSubmissionFacade);
+  private readonly route = inject(ActivatedRoute);
   private readonly connectedUser = this.resolveConnectedUser();
 
   readonly status = this.submissionFacade.status;
@@ -76,15 +78,66 @@ export class PharmacySubmitClaimComponent implements OnInit {
   readonly historyError = signal<string | null>(null);
   readonly historyItems = signal<ReadonlyArray<AdminReclamation>>([]);
   readonly expandedHistoryId = signal<string | null>(null);
+  readonly highlightedHistoryId = signal<string | null>(null);
   readonly detectedRole = signal<StaffReclamationRole>('pharmacien');
   readonly claimTypes: ReadonlyArray<ReclamationTypeOption> = STAFF_RECLAMATION_TYPE_OPTIONS;
+  readonly historySuccessMessage = signal<string | null>(null);
+  readonly deletingHistoryId = signal<string | null>(null);
+  readonly pendingDeleteHistoryItem = signal<AdminReclamation | null>(null);
 
   readonly form = this.formBuilder.group({
     sourceRole: this.formBuilder.control<StaffReclamationRole>('pharmacien'),
     claimType: this.formBuilder.control(''),
-    customClaimType: this.formBuilder.control('', [Validators.maxLength(120)]),
-    claimText: this.formBuilder.control('', [Validators.maxLength(1000)])
+    customClaimType: this.formBuilder.control(''),
+    claimText: this.formBuilder.control('')
   });
+  requestDeleteHistoryItem(item: AdminReclamation, event: MouseEvent): void {
+    event.stopPropagation();
+    this.historyError.set(null);
+    this.historySuccessMessage.set(null);
+    this.pendingDeleteHistoryItem.set(item);
+  }
+
+  cancelDeleteHistoryItem(): void {
+    this.pendingDeleteHistoryItem.set(null);
+  }
+
+  confirmDeleteHistoryItem(): void {
+    const item = this.pendingDeleteHistoryItem();
+
+    if (!item) {
+      return;
+    }
+
+    this.deletingHistoryId.set(item.id);
+
+    this.reclamationService
+      .deleteReclamation(item.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((success) => {
+        this.deletingHistoryId.set(null);
+
+        if (!success) {
+          this.historyError.set('Impossible de supprimer cette reclamation.');
+          return;
+        }
+
+        this.historyItems.update((items) => items.filter((entry) => entry.id !== item.id));
+
+        if (this.expandedHistoryId() === item.id) {
+          this.expandedHistoryId.set(null);
+        }
+
+        if (this.highlightedHistoryId() === item.id) {
+          this.highlightedHistoryId.set(null);
+        }
+
+        this.pendingDeleteHistoryItem.set(null);
+        this.historySuccessMessage.set(
+          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
+        );
+      });
+  }
 
   readonly claimTypeValue = toSignal(this.form.controls.claimType.valueChanges, {
     initialValue: this.form.controls.claimType.value
@@ -130,20 +183,35 @@ export class PharmacySubmitClaimComponent implements OnInit {
     const connectedRole = this.resolveConnectedRole();
     this.detectedRole.set(connectedRole);
     this.form.controls.sourceRole.setValue(connectedRole);
-    this.titleService.set('Réclamations');
+    this.titleService.set('Reclamations');
+
+    const queryParams = this.route.snapshot.queryParamMap;
+    const highlightId = queryParams.get('highlight');
+    const shouldOpenHistory = queryParams.get('history') === 'open' || !!highlightId;
+
+    if (highlightId) {
+      this.highlightedHistoryId.set(highlightId);
+    }
+
+    if (shouldOpenHistory) {
+      this.historyOpen.set(true);
+      this.loadHistory();
+    }
+
   }
 
-  toggleHistoryPanel(): void {
+    toggleHistoryPanel(): void {
     const nextOpen = !this.historyOpen();
     this.historyOpen.set(nextOpen);
-    this.expandedHistoryId.set(null);
 
     if (!nextOpen) {
+      this.pendingDeleteHistoryItem.set(null);
       return;
     }
 
     this.loadHistory();
   }
+
 
   refreshHistory(): void {
     this.loadHistory();
@@ -155,6 +223,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
     }
 
     this.expandedHistoryId.update((current) => (current === item.id ? null : item.id));
+    this.highlightedHistoryId.set(item.id);
   }
 
   canExpandHistoryItem(item: AdminReclamation): boolean {
@@ -258,6 +327,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
   }
 
   private loadHistory(): void {
+    this.historySuccessMessage.set(null);
     this.historyLoading.set(true);
     this.historyError.set(null);
 
@@ -279,8 +349,38 @@ export class PharmacySubmitClaimComponent implements OnInit {
 
         if (claimsToDisplay.length === 0) {
           this.expandedHistoryId.set(null);
+          return;
         }
+
+        this.applyHighlightIfPresent(claimsToDisplay);
       });
+  }
+
+  private applyHighlightIfPresent(items: ReadonlyArray<AdminReclamation>): void {
+    const highlightId = this.highlightedHistoryId();
+
+    if (!highlightId) {
+      return;
+    }
+
+    const target = items.find((item) => item.id === highlightId);
+
+    if (!target) {
+      return;
+    }
+
+    if (target.response) {
+      this.expandedHistoryId.set(target.id);
+    }
+
+    queueMicrotask(() => {
+      if (typeof document === 'undefined') {
+        return;
+      }
+
+      const element = document.getElementById(`claim-history-item-${target.id}`);
+      element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   }
 
   private resolveConnectedRole(): StaffReclamationRole {
@@ -334,4 +434,36 @@ export class PharmacySubmitClaimComponent implements OnInit {
       return fallback;
     }
   }
+    deleteHistoryItem(item: AdminReclamation, event: MouseEvent): void {
+    event.stopPropagation();
+
+    this.deletingHistoryId.set(item.id);
+
+    this.reclamationService
+      .deleteReclamation(item.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((success) => {
+        this.deletingHistoryId.set(null);
+
+        if (!success) {
+          this.historyError.set('Impossible de supprimer cette reclamation.');
+          return;
+        }
+
+        this.historyItems.update((items) => items.filter((entry) => entry.id !== item.id));
+
+        if (this.expandedHistoryId() === item.id) {
+          this.expandedHistoryId.set(null);
+        }
+
+        if (this.highlightedHistoryId() === item.id) {
+          this.highlightedHistoryId.set(null);
+        }
+
+        this.historySuccessMessage.set(
+          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
+        );
+      });
+  }
+
 }

@@ -1,41 +1,43 @@
-@if (hasAlerts()) {
-  <section class="stock-alerts">
-    <div class="stock-alerts__header">
-      <div class="stock-alerts__header-left">
-        <h3 class="stock-alerts__title">Alertes stock</h3>
+<section class="stock-alerts">
+  <div class="stock-alerts__header">
+    <div class="stock-alerts__header-left">
+      <h3 class="stock-alerts__title">Alertes stock</h3>
+      @if (totalAlertsCount() > 0) {
         <span class="stock-alerts__badge">{{ totalAlertsCount() }}</span>
-      </div>
-
-      <button
-        type="button"
-        class="stock-alerts__view-all"
-        (click)="onViewAll()"
-      >
-        Gérer le stock
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-      </button>
+      }
     </div>
 
-    <div class="stock-alerts__body">
+    <button
+      type="button"
+      class="stock-alerts__view-all"
+      (click)="onViewAll()"
+    >
+      Gerer le stock
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="stock-alerts__body">
+    @if (hasAlerts()) {
       <div class="stock-alerts__table-wrapper">
         <table class="stock-alerts__table">
           <thead class="stock-alerts__thead">
             <tr>
-              <th>Désignation</th>
-              <th>DCI / Molécule</th>
+              <th>Designation</th>
+              <th>DCI / Molecule</th>
               <th>Forme</th>
               <th>Seuil</th>
               <th>Qte actuelle</th>
@@ -44,7 +46,7 @@
           </thead>
 
           <tbody class="stock-alerts__tbody">
-            @for (med of stockAlerts(); track med.id) {
+            @for (med of visibleAlerts(); track med.id) {
               <tr
                 class="stock-alerts__row"
                 [attr.data-level]="med.stockLevel"
@@ -95,6 +97,27 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </section>
-}
+    } @else {
+      <div class="stock-alerts__empty">
+        <div class="stock-alerts__empty-icon" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.3 7 12 12l8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+        <p class="stock-alerts__empty-title">Aucune alerte stock</p>
+        <p class="stock-alerts__empty-sub">Les alertes de stock faible ou en rupture apparaitront ici.</p>
+      </div>
+    }
+  </div>
+</section>

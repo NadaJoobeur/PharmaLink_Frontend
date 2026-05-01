@@ -4,77 +4,131 @@
   (ngSubmit)="onSubmit()"
 >
   <app-staff-profile-section-card
-    title="Informations personnelles"
+    title="Profil du compte"
     icon="user"
   >
-    <div class="form-grid form-grid--two">
-      <div class="form-field">
-        <label class="form-label" for="nom">Nom</label>
-        <input
-          id="nom"
-          class="form-input"
-          type="text"
-          formControlName="nom"
-          placeholder="Ex : Ben Salah"
-        />
-        <p class="form-hint">Indiquez votre nom de famille.</p>
-        @if (hasError('nom')) {
-          <p class="form-error">Le nom est obligatoire.</p>
-        }
-      </div>
+    <div card-actions class="staff-personal-info-form__card-actions">
+      <button
+        type="button"
+        class="staff-personal-info-form__icon-btn staff-personal-info-form__icon-btn--reset"
+        data-tooltip="Reinitialiser"
+        aria-label="Reinitialiser le formulaire"
+        (click)="onReset()"
+        [disabled]="isSaving()"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7" />
+          <path d="M3 3v6h6" />
+        </svg>
+      </button>
 
-      <div class="form-field">
-        <label class="form-label" for="prenom">Prenom</label>
-        <input
-          id="prenom"
-          class="form-input"
-          type="text"
-          formControlName="prenom"
-          placeholder="Ex : Amine"
-        />
-        <p class="form-hint">Indiquez votre prenom.</p>
-        @if (hasError('prenom')) {
-          <p class="form-error">Le prenom est obligatoire.</p>
-        }
-      </div>
-    </div>
-  </app-staff-profile-section-card>
-
-  <app-staff-profile-section-card title="Coordonnees" icon="phone">
-    <div class="form-grid form-grid--two">
-      <div class="form-field">
-        <label class="form-label" for="email">Email</label>
-        <input
-          id="email"
-          class="form-input"
-          type="email"
-          formControlName="email"
-          readonly
-        />
-        <p class="form-hint">Votre email de connexion n est pas modifiable ici.</p>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label" for="telephone">Telephone</label>
-        <input
-          id="telephone"
-          class="form-input"
-          type="tel"
-          formControlName="telephone"
-          placeholder="Ex : +216 20 123 456"
-        />
-        <p class="form-hint">Saisissez votre numero de telephone professionnel.</p>
-        @if (hasError('telephone')) {
-          <p class="form-error">Le telephone est obligatoire.</p>
-        }
-      </div>
+      <button
+        type="submit"
+        class="staff-personal-info-form__icon-btn staff-personal-info-form__icon-btn--save"
+        [attr.data-tooltip]="isSaving() ? 'Enregistrement...' : 'Enregistrer'"
+        [attr.aria-label]="isSaving() ? 'Enregistrement en cours' : 'Enregistrer les modifications'"
+        [disabled]="isSaving()"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3H15L19 7V19C19 20.1 18.1 21 17 21Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M9 3V8H15V3M9 17H15"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
     </div>
 
-    <div class="identity-preview">
-      <p class="identity-preview__label">Role du compte</p>
-      <p class="identity-preview__value">
-        {{ roleLabel() || 'Role indisponible' }}
-      </p>
+    <div class="staff-personal-info-form__split">
+      <section class="staff-personal-info-form__panel">
+        <div class="staff-personal-info-form__panel-header">
+          <h3 class="staff-personal-info-form__panel-title">Informations personnelles</h3>
+          <p class="staff-personal-info-form__panel-subtitle">Les donnees principales de votre identite professionnelle.</p>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="form-field">
+            <label class="form-label" for="nom">Nom</label>
+            <input
+              id="nom"
+              class="form-input"
+              type="text"
+              formControlName="nom"
+              placeholder="Ex : Ben Salah"
+            />
+            <p class="form-hint">Indiquez votre nom de famille.</p>
+            @if (hasError('nom')) {
+              <p class="form-error">Le nom est obligatoire.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="prenom">Prenom</label>
+            <input
+              id="prenom"
+              class="form-input"
+              type="text"
+              formControlName="prenom"
+              placeholder="Ex : Amine"
+            />
+            <p class="form-hint">Indiquez votre prenom.</p>
+            @if (hasError('prenom')) {
+              <p class="form-error">Le prenom est obligatoire.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="staff-personal-info-form__panel">
+        <div class="staff-personal-info-form__panel-header">
+          <h3 class="staff-personal-info-form__panel-title">Coordonnees</h3>
+          <p class="staff-personal-info-form__panel-subtitle">Vos moyens de contact et le role rattache a votre compte.</p>
+        </div>
+
+        <div class="form-grid form-grid--two">
+          <div class="form-field">
+            <label class="form-label" for="email">Email</label>
+            <input
+              id="email"
+              class="form-input"
+              type="email"
+              formControlName="email"
+              readonly
+            />
+            <p class="form-hint">Votre email de connexion n est pas modifiable ici.</p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="telephone">Telephone</label>
+            <input
+              id="telephone"
+              class="form-input"
+              type="tel"
+              formControlName="telephone"
+              placeholder="Ex : +216 20 123 456"
+            />
+            <p class="form-hint">Saisissez votre numero de telephone professionnel.</p>
+            @if (hasError('telephone')) {
+              <p class="form-error">Le telephone est obligatoire.</p>
+            }
+          </div>
+        </div>
+
+        <div class="identity-preview">
+          <p class="identity-preview__label">Role du compte</p>
+          <p class="identity-preview__value">
+            {{ roleLabel() || 'Role indisponible' }}
+          </p>
+        </div>
+      </section>
     </div>
   </app-staff-profile-section-card>
 
@@ -90,38 +144,4 @@
       {{ errorMessage }}
     </div>
   }
-
-  <div class="staff-personal-info-form__actions">
-    <button
-      class="reset-button"
-      type="button"
-      (click)="onReset()"
-      [disabled]="isSaving()"
-    >
-      Reinitialiser
-    </button>
-
-    <button
-      class="save-button"
-      type="submit"
-      [disabled]="isSaving()"
-    >
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3H15L19 7V19C19 20.1 18.1 21 17 21Z"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M9 3V8H15V3M9 17H15"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      {{ isSaving() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
-    </button>
-  </div>
 </form>

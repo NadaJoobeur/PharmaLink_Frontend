@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 
 import {
   AdminReclamation,
@@ -17,5 +17,12 @@ export class PatientReclamationService {
 
   submitReclamation(payload: AdminReclamationSubmissionPayload): Observable<AdminReclamation | null> {
     return this.repository.submitReclamation(payload).pipe(catchError(() => of(null)));
+  }
+
+  deleteReclamation(reclamationId: string): Observable<boolean> {
+    return this.repository.deleteReclamation(reclamationId).pipe(
+      map(() => true),
+      catchError(() => of(false))
+    );
   }
 }

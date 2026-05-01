@@ -1,9 +1,9 @@
 <div class="res-list">
   <div class="res-list__header">
     <div class="res-list__header-left">
-      <h3 class="res-list__title">Réservations en attente</h3>
-      @if (pendingCount > 0) {
-        <span class="res-list__badge">{{ pendingCount }}</span>
+      <h3 class="res-list__title">Reservations en attente</h3>
+      @if (pendingCount() > 0) {
+        <span class="res-list__badge">{{ pendingCount() }}</span>
       }
     </div>
 
@@ -27,12 +27,21 @@
   </div>
 
   <div class="res-list__body">
-    @if (reservations.length === 0) {
+    @if (loading()) {
+      <div class="res-list__state">
+        <p class="res-list__state-title">Chargement des reservations...</p>
+      </div>
+    } @else if (error()) {
+      <div class="res-list__state res-list__state--error">
+        <p class="res-list__state-title">Impossible d'afficher les reservations</p>
+        <p class="res-list__state-sub">{{ error() }}</p>
+      </div>
+    } @else if (pendingReservations().length === 0) {
       <div class="res-list__empty">
         <div class="res-list__empty-icon">
           <svg
-            width="28"
-            height="28"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -45,31 +54,32 @@
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
-        <p class="res-list__empty-title">Aucune réservation en attente</p>
-        <p class="res-list__empty-sub">Toutes les réservations ont été traitées</p>
+        <p class="res-list__empty-title">Aucune reservation en attente</p>
+        <p class="res-list__empty-sub">Toutes les reservations ont deja ete traitees.</p>
       </div>
     } @else {
       <div class="res-table-wrapper">
         <table class="res-table">
           <thead class="res-table__head">
-            <tr>
+                        <tr>
               <th>Patient</th>
-              <th>Médicaments</th>
+              <th>Medicaments</th>
               <th>Ordonnance</th>
-              <th>Reçue depuis</th>
+              <th>Recue depuis</th>
+              <th>Statut</th>
             </tr>
           </thead>
 
           <tbody class="res-table__body">
-            @for (res of reservations; track res.id) {
+            @for (res of visibleReservations(); track res.id) {
               <tr
                 class="res-table__row"
                 (click)="navigateToDetail(res.id)"
                 tabindex="0"
-                role="button"
+                role="link"
                 (keydown.enter)="navigateToDetail(res.id)"
                 (keydown.space)="navigateToDetail(res.id); $event.preventDefault()"
-                [attr.aria-label]="'Ouvrir la réservation de ' + res.patientName"
+                [attr.aria-label]="'Ouvrir la reservation ' + res.id + ' de ' + res.nomPatient"
               >
                 <td class="res-table__patient-cell">
                   <div class="res-patient">
@@ -79,7 +89,7 @@
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        stroke-width="1.9"
+                        stroke-width="1.8"
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
@@ -89,7 +99,7 @@
                     </div>
 
                     <div class="res-patient__content">
-                      <span class="res-patient__name">{{ res.patientName }}</span>
+                      <span class="res-patient__name">{{ res.nomPatient }}</span>
                     </div>
                   </div>
                 </td>
@@ -108,8 +118,8 @@
                   >
                     @if (res.hasOrdonnance) {
                       <svg
-                        width="12"
-                        height="12"
+                        width="11"
+                        height="11"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -128,6 +138,14 @@
 
                 <td class="res-table__time-cell">
                   <span class="res-table__time">{{ timeAgo(res.createdAt) }}</span>
+                </td>
+
+                <td class="res-table__status-cell">
+                  <app-admin-status-badge
+                    [label]="getLibelleStatut(res.statut)"
+                    [bgClass]="getStatusStyle(res.statut).bgClass"
+                    [textClass]="getStatusStyle(res.statut).textClass"
+                  />
                 </td>
               </tr>
             }

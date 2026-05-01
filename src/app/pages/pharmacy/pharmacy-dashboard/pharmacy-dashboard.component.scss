@@ -5,25 +5,27 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+  --dashboard-panel-min-height: 21rem;
+  --dashboard-left-column: minmax(0, 1.7fr);
+  --dashboard-right-column: minmax(18rem, 0.95fr);
 }
 
-.dashboard__top-grid {
+.dashboard__top-grid,
+.dashboard__grid,
+.dashboard__bottom-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.1rem;
-  align-items: start;
+  align-items: stretch;
 
   @include respond-to(lg) {
-    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 0.95fr);
+    grid-template-columns: var(--dashboard-left-column) var(--dashboard-right-column);
   }
 }
 
-.dashboard__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.1rem;
-
-  @include respond-to(lg) {
-    grid-template-columns: minmax(0, 1.75fr) minmax(19rem, 0.95fr);
-  }
+.dashboard__grid > *,
+.dashboard__bottom-grid > *,
+.dashboard__top-grid > * {
+  min-width: 0;
+  height: 100%;
 }

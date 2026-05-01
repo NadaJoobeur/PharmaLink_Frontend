@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -33,6 +33,23 @@ export class PatientSearchResultsPageComponent {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
 
+  constructor() {
+    effect(() => {
+      const radiusKm = this.radiusKm();
+      const onlyOpen = this.onlyOpen();
+      this.facade.selectedMedications();
+
+      const isInitialized = this.facade.isInitialized();
+      const isInitializing = this.facade.isInitializing();
+
+      if (isInitializing || !isInitialized) {
+        return;
+      }
+
+      this.facade.loadSearchResultPharmacies(radiusKm, onlyOpen);
+    });
+  }
+
   readonly rangeTrack = computed(() => {
     const progress = ((this.radiusKm() - 1) / 9) * 100;
     return `linear-gradient(to right, #0EA5A4 0%, #0EA5A4 ${progress}%, #E5E7EB ${progress}%, #E5E7EB 100%)`;
@@ -45,26 +62,9 @@ export class PatientSearchResultsPageComponent {
   readonly medicationsView = computed(() => this.facade.medications);
   readonly selectedMedicationIdsView = computed(() => this.facade.selectedMedications());
 
-  readonly filteredPharmacies = computed(() => {
-    let pharmacies = this.facade.pharmacies.filter((pharmacy) => pharmacy.distanceKm <= this.radiusKm());
-
-    if (this.onlyOpen()) {
-      pharmacies = pharmacies.filter((pharmacy) => pharmacy.openNow);
-    }
-
-    const selectedMedicationIds = this.facade.selectedMedications();
-    if (selectedMedicationIds.length > 0) {
-      pharmacies = pharmacies.filter((pharmacy) =>
-        selectedMedicationIds.some((medicationId) =>
-          pharmacy.medications.some(
-            (pharmacyMedication) => pharmacyMedication.medicationId === medicationId && pharmacyMedication.available
-          )
-        )
-      );
-    }
-
-    return [...pharmacies].sort((left, right) => left.distanceKm - right.distanceKm);
-  });
+  readonly filteredPharmacies = computed(() =>
+    [...this.facade.searchResultPharmacies].sort((left, right) => left.distanceKm - right.distanceKm)
+  );
 
   protected readonly arrowLeftIcon = ArrowLeft;
   protected readonly filtersIcon = SlidersHorizontal;
@@ -93,6 +93,7 @@ export class PatientSearchResultsPageComponent {
 
   availableMedIds(pharmacy: Pharmacy): ReadonlyArray<string> {
     const selectedMedicationIds = this.facade.selectedMedications();
+
     if (selectedMedicationIds.length === 0) {
       return pharmacy.medications
         .filter((stock) => stock.available)

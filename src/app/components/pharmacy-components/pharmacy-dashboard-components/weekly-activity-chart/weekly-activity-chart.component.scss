@@ -5,18 +5,27 @@
   border: 1px solid rgba($border-color, 0.8);
   border-radius: $radius-lg;
   padding: $spacing-md;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
 
   &__header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 4px;
+    gap: 0.8rem;
+    margin-bottom: 0.35rem;
   }
 
   &__header-left {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
+    min-width: 0;
+  }
+
+  &__heading {
+    min-width: 0;
   }
 
   &__title {
@@ -28,10 +37,19 @@
     margin: 0;
   }
 
+  &__subtitle {
+    margin: 2px 0 0;
+    font-size: 9px;
+    color: $text-muted;
+    line-height: 1.35;
+  }
+
   &__legend {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   &__legend-item {
@@ -46,31 +64,39 @@
     border-radius: 2px;
     flex-shrink: 0;
 
-    &--success {
-      background: $emerald-500;
-      border: 1px solid rgba($emerald-700, 0.45);
+    &--retrieved {
+      background: #10B981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    &--danger {
-      background: $red-400;
-      border: 1px solid rgba($red-600, 0.45);
+    &--lost {
+      background: #F87171;
+      border: 1px solid rgba(248, 113, 113, 0.35);
     }
   }
 
   &__legend-label {
     font-size: 10px;
     color: $text-muted;
+    white-space: nowrap;
   }
 
   &__stats {
     display: flex;
     align-items: baseline;
     gap: 8px;
-    margin-bottom: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  &__stat-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
   }
 
   &__total {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 700;
     color: $text-primary;
     letter-spacing: -0.02em;
@@ -82,21 +108,66 @@
     color: $text-muted;
   }
 
+  &__stat-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+
+    &--retrieved {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
+
+    &--lost {
+      background: rgba(248, 113, 113, 0.12);
+      color: #b91c1c;
+    }
+  }
+
   &__rate {
     font-size: 11px;
     font-weight: 500;
-    color: $emerald-700;
+    color: #047857;
     margin-left: auto;
   }
 
   &__canvas-wrap {
     position: relative;
-    height: 140px;
+    height: 126px;
     width: 100%;
+    margin-top: auto;
 
     canvas {
       width: 100% !important;
-      height: 140px !important;
+      height: 126px !important;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .weekly-chart {
+    &__header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__legend {
+      justify-content: flex-start;
+    }
+
+    &__rate {
+      margin-left: 0;
     }
   }
 }

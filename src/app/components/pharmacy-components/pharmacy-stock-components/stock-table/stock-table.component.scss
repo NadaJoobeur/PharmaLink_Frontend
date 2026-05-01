@@ -3,9 +3,10 @@
 
 .stock-table {
   background: $surface;
-  border: 1px solid $border-color;
-  border-radius: $radius-lg;
+  border: 1px solid $pharmacy-card-border;
+  border-radius: 1.05rem;
   overflow: hidden;
+  box-shadow: $pharmacy-card-shadow;
 
   &__scroll {
     overflow-x: auto;
@@ -16,29 +17,47 @@
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 0.8fr 0.8fr 1fr 1fr 1.3fr;
     align-items: center;
-    padding: 0 $spacing-lg;
-    background-color: $gray-50;
-    border-bottom: 1px solid $gray-200;
-    min-width: 800px;
+    padding: 0 1.1rem;
+    background: rgba(244, 249, 248, 0.82);
+    border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+    min-width: 860px;
   }
 
   &__head-cell {
-    padding: 12px 0;
-    color: $text-muted;
+    padding: 0.9rem 0;
+    color: $gray-500;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     white-space: nowrap;
 
-    &--center { text-align: center; }
-    &--right  { text-align: right;  }
-    &--med    { padding-left: 0;    }
+    &--center {
+      text-align: center;
+    }
+
+    &--right {
+      text-align: right;
+    }
+
+    &--med {
+      padding-left: 0;
+    }
   }
 
   &__body {
     display: flex;
     flex-direction: column;
-    min-width: 800px;
+    min-width: 860px;
+    background: $surface;
+  }
+}
+
+@media (max-width: 640px) {
+  .stock-table {
+    &__header {
+      padding-left: 0.95rem;
+      padding-right: 0.95rem;
+    }
   }
 }

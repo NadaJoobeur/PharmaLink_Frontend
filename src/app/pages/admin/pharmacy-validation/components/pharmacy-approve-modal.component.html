@@ -7,13 +7,21 @@
     <h3>Approuver {{ pharmacy().name }} ?</h3>
 
     <p>
-      Êtes-vous sûr d'approuver <strong>{{ pharmacy().name }}</strong> ?
-      Cette action lui accordera l'accès complet à la plateforme.
+      Etes-vous sur d'approuver <strong>{{ pharmacy().name }}</strong> ?
+      Cette action lui accordera l'acces complet a la plateforme.
     </p>
 
+    @if (errorMessage(); as errorMessage) {
+      <div class="pharmacy-approve-modal__error" role="alert" aria-live="assertive">
+        <p>{{ errorMessage }}</p>
+      </div>
+    }
+
     <div class="pharmacy-approve-modal__actions">
-      <button type="button" (click)="cancel.emit()">Annuler</button>
-      <button type="button" (click)="onConfirm()">Approuver</button>
+      <button type="button" [disabled]="submitting()" (click)="cancel.emit()">Annuler</button>
+      <button type="button" [disabled]="submitting()" (click)="onConfirm()">
+        {{ submitting() ? 'Validation...' : 'Approuver' }}
+      </button>
     </div>
   </div>
 </section>

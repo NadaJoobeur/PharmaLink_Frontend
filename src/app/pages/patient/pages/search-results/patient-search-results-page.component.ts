@@ -61,6 +61,13 @@ export class PatientSearchResultsPageComponent {
 
   readonly medicationsView = computed(() => this.facade.medications);
   readonly selectedMedicationIdsView = computed(() => this.facade.selectedMedications());
+  readonly currentLocationView = computed(() => {
+    const profile = this.facade.profile();
+
+    return profile?.latitude != null && profile.longitude != null
+      ? { latitude: profile.latitude, longitude: profile.longitude }
+      : null;
+  });
 
   readonly filteredPharmacies = computed(() =>
     [...this.facade.searchResultPharmacies].sort((left, right) => left.distanceKm - right.distanceKm)

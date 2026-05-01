@@ -33,6 +33,13 @@ export class PatientPharmaciesPageComponent {
   readonly filteredPharmacies = computed(() =>
     this.facade.pharmacies.filter((pharmacy) => pharmacy.distanceKm <= this.selectedRadiusKm())
   );
+  readonly currentLocation = computed(() => {
+    const profile = this.facade.profile();
+
+    return profile?.latitude != null && profile.longitude != null
+      ? { latitude: profile.latitude, longitude: profile.longitude }
+      : null;
+  });
 
   protected readonly arrowLeftIcon = ArrowLeft;
   protected readonly listIcon = List;

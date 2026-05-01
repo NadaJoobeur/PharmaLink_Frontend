@@ -66,6 +66,7 @@
             [medications]="facade.medications"
             [selectedMedicationIds]="[]"
             [selectedPharmacyId]="selectedPharmacyId()"
+            [currentLocation]="currentLocation()"
             (selectPharmacy)="onMapSelect($event.pharmacyId, $event.availableMedicationIds)"
           />
         </section>

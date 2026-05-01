@@ -1,8 +1,28 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal
+} from '@angular/core';
 import { CheckCircle2, ChevronRight, Clock, LucideAngularModule, MapPin, Phone, X } from 'lucide-angular';
+import * as L from 'leaflet';
 
 import { Medication } from '../../../../../core/patient/models/medication.model';
 import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
+
+interface PatientMapLocation {
+  readonly latitude: number;
+  readonly longitude: number;
+}
 
 @Component({
   selector: 'app-pharmacy-map',
@@ -12,18 +32,24 @@ import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
   styleUrl: './pharmacy-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PharmacyMapComponent {
+export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;
+
   readonly pharmacies = input.required<ReadonlyArray<Pharmacy>>();
   readonly medications = input.required<ReadonlyArray<Medication>>();
   readonly selectedMedicationIds = input<ReadonlyArray<string>>([]);
   readonly selectedPharmacyId = input<string | null>(null);
+  readonly currentLocation = input<PatientMapLocation | null>(null);
 
   readonly selectPharmacy = output<{ pharmacyId: string; availableMedicationIds: ReadonlyArray<string> }>();
 
-  readonly mapWidth = 400;
-  readonly mapHeight = 280;
-
+  private readonly zone = inject(NgZone);
   private readonly selectedPinState = signal<string | null>(null);
+  private readonly pharmacyMarkers = new Map<string, L.Marker>();
+  private map: L.Map | null = null;
+  private currentLocationMarker: L.Marker | null = null;
+  private hasRenderedMarkers = false;
+  private lastViewportKey = '';
 
   readonly selectedPharmacy = computed(() => {
     const selectedPin = this.selectedPinState();
@@ -34,70 +60,7 @@ export class PharmacyMapComponent {
     return this.pharmacies().find((pharmacy) => pharmacy.id === selectedPin) ?? null;
   });
 
-  readonly bounds = computed(() => {
-    const pharmacies = this.pharmacies();
-    if (pharmacies.length === 0) {
-      return { minLat: 48.84, maxLat: 48.88, minLng: 2.3, maxLng: 2.37 };
-    }
-
-    const latitudes = pharmacies.map((pharmacy) => pharmacy.lat);
-    const longitudes = pharmacies.map((pharmacy) => pharmacy.lng);
-
-    const latSpread = Math.max(...latitudes) - Math.min(...latitudes);
-    const lngSpread = Math.max(...longitudes) - Math.min(...longitudes);
-    const latPad = Math.max(0.025, latSpread * 0.45);
-    const lngPad = Math.max(0.025, lngSpread * 0.45);
-
-    return {
-      minLat: Math.min(...latitudes) - latPad,
-      maxLat: Math.max(...latitudes) + latPad,
-      minLng: Math.min(...longitudes) - lngPad,
-      maxLng: Math.max(...longitudes) + lngPad
-    };
-  });
-
-  readonly streetLines = computed(() => {
-    const lines: Array<{ x1: number; y1: number; x2: number; y2: number; opacity: number }> = [];
-
-    for (let i = 1; i <= 5; i += 1) {
-      const y = (this.mapHeight / 6) * i;
-      lines.push({ x1: 0, y1: y, x2: this.mapWidth, y2: y, opacity: 0.12 + (i % 2) * 0.06 });
-    }
-
-    for (let i = 1; i <= 6; i += 1) {
-      const x = (this.mapWidth / 7) * i;
-      lines.push({ x1: x, y1: 0, x2: x, y2: this.mapHeight, opacity: 0.12 + (i % 2) * 0.06 });
-    }
-
-    lines.push({ x1: 0, y1: this.mapHeight * 0.2, x2: this.mapWidth, y2: this.mapHeight * 0.8, opacity: 0.15 });
-    lines.push({ x1: this.mapWidth * 0.15, y1: 0, x2: this.mapWidth * 0.85, y2: this.mapHeight, opacity: 0.1 });
-
-    return lines;
-  });
-
-  readonly buildingBlocks = computed(() => {
-    const blocks: Array<{ x: number; y: number; w: number; h: number; rx: number; opacity: number }> = [];
-
-    for (let row = 0; row < 5; row += 1) {
-      for (let col = 0; col < 6; col += 1) {
-        if ((row + col) % 2 === 0) {
-          const x = (this.mapWidth / 7) * (col + 0.6) + (row % 2) * 8;
-          const y = (this.mapHeight / 6) * (row + 0.5) + (col % 2) * 6;
-
-          blocks.push({
-            x,
-            y,
-            w: 22 + (col % 3) * 8,
-            h: 16 + (row % 3) * 6,
-            rx: 2,
-            opacity: 0.06 + ((row + col) % 3) * 0.02
-          });
-        }
-      }
-    }
-
-    return blocks;
-  });
+  readonly hasCurrentLocation = computed(() => this.isValidCoordinate(this.currentLocation()));
 
   constructor() {
     effect(() => {
@@ -106,11 +69,27 @@ export class PharmacyMapComponent {
         this.selectedPinState.set(externalSelectedPharmacyId);
       }
     });
+
+    effect(() => {
+      const pharmacies = this.pharmacies();
+      const selectedPinId = this.selectedPinState();
+      const currentLocation = this.currentLocation();
+      const selectedMedicationIds = this.selectedMedicationIds();
+
+      this.syncMapLayers(pharmacies, selectedPinId, currentLocation, selectedMedicationIds);
+    });
   }
 
-  pinTransform(pharmacy: Pharmacy): string {
-    const position = this.toPixel(pharmacy.lat, pharmacy.lng);
-    return `translate(${position.x}, ${position.y})`;
+  ngAfterViewInit(): void {
+    this.initializeMap();
+    this.syncMapLayers(this.pharmacies(), this.selectedPinState(), this.currentLocation(), this.selectedMedicationIds());
+  }
+
+  ngOnDestroy(): void {
+    if (this.map) {
+      this.map.remove();
+      this.map = null;
+    }
   }
 
   pinColor(pharmacy: Pharmacy): string {
@@ -119,10 +98,6 @@ export class PharmacyMapComponent {
 
   pinScale(pharmacyId: string): number {
     return this.isSelected(pharmacyId) ? 1.25 : 1;
-  }
-
-  waterPath(): string {
-    return `M 0 ${this.mapHeight * 0.55} Q ${this.mapWidth * 0.25} ${this.mapHeight * 0.48}, ${this.mapWidth * 0.5} ${this.mapHeight * 0.52} T ${this.mapWidth} ${this.mapHeight * 0.48}`;
   }
 
   togglePin(pharmacyId: string): void {
@@ -156,6 +131,229 @@ export class PharmacyMapComponent {
     return this.getAvailableMedicationIds(pharmacy);
   }
 
+  private initializeMap(): void {
+    this.map = L.map(this.mapContainer.nativeElement, {
+      center: this.resolveInitialCenter(),
+      zoom: 13,
+      zoomControl: true,
+      scrollWheelZoom: true,
+      doubleClickZoom: true,
+      touchZoom: true,
+      dragging: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(this.map);
+
+    setTimeout(() => this.map?.invalidateSize(), 0);
+  }
+
+  private syncMapLayers(
+    pharmacies: ReadonlyArray<Pharmacy>,
+    selectedPinId: string | null,
+    currentLocation: PatientMapLocation | null,
+    selectedMedicationIds: ReadonlyArray<string>
+  ): void {
+    if (!this.map) {
+      return;
+    }
+
+    const visiblePharmacyIds = new Set(pharmacies.map((pharmacy) => pharmacy.id));
+
+    for (const [pharmacyId, marker] of this.pharmacyMarkers.entries()) {
+      if (!visiblePharmacyIds.has(pharmacyId)) {
+        marker.remove();
+        this.pharmacyMarkers.delete(pharmacyId);
+      }
+    }
+
+    for (const pharmacy of pharmacies) {
+      const latLng: L.LatLngExpression = [pharmacy.lat, pharmacy.lng];
+      const selected = pharmacy.id === selectedPinId;
+      const icon = this.createPharmacyIcon(pharmacy, selected);
+      const marker = this.pharmacyMarkers.get(pharmacy.id);
+
+      if (marker) {
+        marker.setLatLng(latLng);
+        marker.setIcon(icon);
+        marker.setZIndexOffset(selected ? 500 : 0);
+        continue;
+      }
+
+      const createdMarker = L.marker(latLng, {
+        icon,
+        keyboard: true,
+        title: pharmacy.name,
+        zIndexOffset: selected ? 500 : 0
+      });
+
+      createdMarker.on('click', () => {
+        this.zone.run(() => this.togglePin(pharmacy.id));
+      });
+
+      createdMarker.addTo(this.map);
+      this.pharmacyMarkers.set(pharmacy.id, createdMarker);
+    }
+
+    this.syncCurrentLocationMarker(currentLocation);
+
+    const viewportKey = this.buildViewportKey(pharmacies, currentLocation, selectedMedicationIds);
+    if (viewportKey !== this.lastViewportKey) {
+      this.lastViewportKey = viewportKey;
+      this.fitMapToContent(pharmacies, currentLocation);
+    }
+
+    this.hasRenderedMarkers = true;
+  }
+
+  private syncCurrentLocationMarker(currentLocation: PatientMapLocation | null): void {
+    if (!this.map) {
+      return;
+    }
+
+    if (!this.isValidCoordinate(currentLocation)) {
+      this.currentLocationMarker?.remove();
+      this.currentLocationMarker = null;
+      return;
+    }
+
+    const latLng: L.LatLngExpression = [currentLocation.latitude, currentLocation.longitude];
+
+    if (this.currentLocationMarker) {
+      this.currentLocationMarker.setLatLng(latLng);
+      return;
+    }
+
+    this.currentLocationMarker = L.marker(latLng, {
+      icon: this.createCurrentLocationIcon(),
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 1000
+    }).addTo(this.map);
+  }
+
+  private fitMapToContent(pharmacies: ReadonlyArray<Pharmacy>, currentLocation: PatientMapLocation | null): void {
+    if (!this.map) {
+      return;
+    }
+
+    const points = pharmacies.map((pharmacy) => L.latLng(pharmacy.lat, pharmacy.lng));
+
+    if (this.isValidCoordinate(currentLocation)) {
+      points.push(L.latLng(currentLocation.latitude, currentLocation.longitude));
+    }
+
+    if (points.length === 0) {
+      return;
+    }
+
+    if (points.length === 1) {
+      this.map.setView(points[0], this.hasRenderedMarkers ? this.map.getZoom() : 14, {
+        animate: this.hasRenderedMarkers
+      });
+      return;
+    }
+
+    this.map.fitBounds(L.latLngBounds(points), {
+      animate: this.hasRenderedMarkers,
+      maxZoom: 15,
+      padding: [48, 48]
+    });
+  }
+
+  private resolveInitialCenter(): L.LatLngExpression {
+    const currentLocation = this.currentLocation();
+    if (this.isValidCoordinate(currentLocation)) {
+      return [currentLocation.latitude, currentLocation.longitude];
+    }
+
+    const firstPharmacy = this.pharmacies()[0];
+    if (firstPharmacy) {
+      return [firstPharmacy.lat, firstPharmacy.lng];
+    }
+
+    return [36.8065, 10.1815];
+  }
+
+  private createPharmacyIcon(pharmacy: Pharmacy, selected: boolean): L.DivIcon {
+    const color = this.pinColor(pharmacy);
+    const scale = selected ? 1.25 : 1;
+    const medicationCount = this.availableMedicationCount(pharmacy);
+    const selectedPulse = selected
+      ? `<span class="patient-map-marker__pulse" style="border-color: ${color}; background: ${color};"></span>`
+      : '';
+
+    return L.divIcon({
+      className: 'patient-map-marker leaflet-div-icon',
+      iconSize: [44, 50],
+      iconAnchor: [22, 40],
+      html: `
+        <button class="patient-map-marker__button" type="button" style="--marker-color: ${color}; --marker-scale: ${scale};" aria-label="${this.escapeHtml(pharmacy.name)}">
+          ${selectedPulse}
+          <span class="patient-map-marker__shadow"></span>
+          <svg class="patient-map-marker__pin" viewBox="-14 -28 28 34" aria-hidden="true" focusable="false">
+            <path
+              d="M0 0 C0 0, -10.8 -7.2, -10.8 -15.6 C-10.8 -22.8, -6 -27.6, 0 -27.6 C6 -27.6, 10.8 -22.8, 10.8 -15.6 C10.8 -7.2, 0 0, 0 0 Z"
+              fill="${color}"
+              stroke="white"
+              stroke-width="1.8"
+            />
+            <line x1="-3.6" y1="-16.8" x2="3.6" y2="-16.8" stroke="white" stroke-width="2" stroke-linecap="round" />
+            <line x1="0" y1="-20.4" x2="0" y2="-13.2" stroke="white" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span class="patient-map-marker__count">${medicationCount}</span>
+        </button>
+      `
+    });
+  }
+
+  private createCurrentLocationIcon(): L.DivIcon {
+    return L.divIcon({
+      className: 'patient-map-you leaflet-div-icon',
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+      html: `
+        <span class="patient-map-you__pulse"></span>
+        <span class="patient-map-you__halo"></span>
+        <span class="patient-map-you__dot"></span>
+      `
+    });
+  }
+
+  private buildViewportKey(
+    pharmacies: ReadonlyArray<Pharmacy>,
+    currentLocation: PatientMapLocation | null,
+    selectedMedicationIds: ReadonlyArray<string>
+  ): string {
+    const pharmacyKey = pharmacies.map((pharmacy) => `${pharmacy.id}:${pharmacy.lat}:${pharmacy.lng}`).join('|');
+    const locationKey = this.isValidCoordinate(currentLocation)
+      ? `${currentLocation.latitude}:${currentLocation.longitude}`
+      : 'no-location';
+
+    return `${pharmacyKey}::${locationKey}::${selectedMedicationIds.join(',')}`;
+  }
+
+  private isValidCoordinate(value: PatientMapLocation | null): value is PatientMapLocation {
+    return Boolean(
+      value &&
+        Number.isFinite(value.latitude) &&
+        Number.isFinite(value.longitude) &&
+        Math.abs(value.latitude) <= 90 &&
+        Math.abs(value.longitude) <= 180
+    );
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   private getAvailableMedicationIds(pharmacy: Pharmacy): ReadonlyArray<string> {
     const selectedMedicationIds = this.selectedMedicationIds();
 
@@ -168,14 +366,6 @@ export class PharmacyMapComponent {
     return selectedMedicationIds.filter((medicationId) =>
       pharmacy.medications.some((stock) => stock.medicationId === medicationId && stock.available)
     );
-  }
-
-  private toPixel(lat: number, lng: number): { x: number; y: number } {
-    const bounds = this.bounds();
-    const x = ((lng - bounds.minLng) / (bounds.maxLng - bounds.minLng)) * this.mapWidth;
-    const y = ((bounds.maxLat - lat) / (bounds.maxLat - bounds.minLat)) * this.mapHeight;
-
-    return { x, y };
   }
 
   protected readonly mapPinIcon = MapPin;

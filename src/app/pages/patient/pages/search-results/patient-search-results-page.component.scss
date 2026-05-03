@@ -307,3 +307,26 @@
         background: #f3f4f6;
       }
     
+.patient-results__coverage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+  flex-wrap: wrap;
+}
+
+.patient-results__coverage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ecfeff;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.patient-results__coverage-note {
+  color: #16a34a;
+  font-size: 12px;
+}

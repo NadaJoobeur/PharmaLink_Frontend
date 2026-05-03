@@ -32,8 +32,38 @@
   flex-wrap: wrap;
   gap: 8px;
   max-width: calc(100% - 24px);
-  pointer-events: none;
 }
+.patient-map__legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid rgba(209, 231, 229, 0.9);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #4b5563;
+  font-size: 10px;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+.patient-map__legend-btn:hover {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.patient-map__legend-btn:focus-visible {
+  outline: 2px solid #0ea5a4;
+  outline-offset: 1px;
+}
+.patient-map__coverage {
+  margin: 0 0 10px;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 
 .patient-map__legend span {
   display: inline-flex;
@@ -307,25 +337,26 @@ button:focus-visible {
 
 :host ::ng-deep .patient-map-marker__count {
   position: absolute;
-  right: 2px;
-  top: 0;
+  right: -2px;
+  top: -1px;
   z-index: 3;
-  width: 16px;
-  min-width: 16px;
-  max-width: 16px;
+  min-width: 22px;
+  max-width: 28px;
   height: 16px;
-  padding: 0;
+  padding: 0 4px;
   border: 2px solid #ffffff;
   border-radius: 999px;
-  background: #ef4444;
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--marker-count-color);
   font-size: 8px;
   font-weight: 700;
   line-height: 12px;
   text-align: center;
   white-space: nowrap;
-  box-shadow: 0 8px 16px rgba(239, 68, 68, 0.24);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18);
 }
+
+
 
 :host ::ng-deep .patient-map-you {
   pointer-events: none;

@@ -17,6 +17,20 @@ export class PatientHomePageComponent {
   private readonly router = inject(Router);
   private readonly patientFacade = inject(PatientAppFacade);
 
+  readonly greeting = computed(() => {
+    const hour = new Date().getHours();
+
+    if (hour < 12) {
+      return 'Bonjour';
+    }
+
+    if (hour < 18) {
+      return 'Bon après-midi';
+    }
+
+    return 'Bonsoir';
+  });
+
   readonly firstName = computed(() => this.patientFacade.userName.split(' ')[0]);
   readonly activeReservations = this.patientFacade.activeReservations;
 

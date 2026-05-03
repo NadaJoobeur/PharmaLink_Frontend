@@ -13,6 +13,7 @@ import {
 } from 'lucide-angular';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
+import { Medication } from '../../../../../core/patient/models/medication.model';
 import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
 import { PharmacyMapComponent } from '../../../../shared/components/patient/pharmacy-map/pharmacy-map.component';
 
@@ -24,10 +25,13 @@ import { PharmacyMapComponent } from '../../../../shared/components/patient/phar
   styleUrl: './patient-search-results-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
+// Cette page affiche les pharmacies proches avec ou sans contexte medicament.
 export class PatientSearchResultsPageComponent {
   readonly radiusKm = signal(5);
   readonly onlyOpen = signal(false);
   readonly showFilters = signal(false);
+  readonly pharmacyStatusFilter = signal<'all' | 'open' | 'closed'>('all');
+  readonly selectedMapPharmacyId = signal<string | null>(null);
 
   readonly facade = inject(PatientAppFacade);
   private readonly location = inject(Location);
@@ -61,6 +65,8 @@ export class PatientSearchResultsPageComponent {
 
   readonly medicationsView = computed(() => this.facade.medications);
   readonly selectedMedicationIdsView = computed(() => this.facade.selectedMedications());
+  readonly hasMedicationContext = computed(() => this.selectedMedicationsView().length > 0);
+
   readonly currentLocationView = computed(() => {
     const profile = this.facade.profile();
 
@@ -69,9 +75,41 @@ export class PatientSearchResultsPageComponent {
       : null;
   });
 
-  readonly filteredPharmacies = computed(() =>
-    [...this.facade.searchResultPharmacies].sort((left, right) => left.distanceKm - right.distanceKm)
-  );
+  readonly filteredPharmacies = computed(() => {
+    const statusFilter = this.pharmacyStatusFilter();
+    const hasMedicationContext = this.hasMedicationContext();
+
+    const ranked = this.facade.searchResultPharmacies
+      .filter((pharmacy) => {
+        if (statusFilter === 'open') {
+          return pharmacy.openNow;
+        }
+
+        if (statusFilter === 'closed') {
+          return !pharmacy.openNow;
+        }
+
+        return true;
+      })
+      .map((pharmacy) => ({
+        pharmacy,
+        availableCount: hasMedicationContext ? this.matchedSelectedMedications(pharmacy).length : 0
+      }));
+
+    ranked.sort((left, right) => {
+      if (left.pharmacy.openNow !== right.pharmacy.openNow) {
+        return left.pharmacy.openNow ? -1 : 1;
+      }
+
+      if (hasMedicationContext && left.availableCount !== right.availableCount) {
+        return right.availableCount - left.availableCount;
+      }
+
+      return left.pharmacy.distanceKm - right.pharmacy.distanceKm;
+    });
+
+    return ranked.map((item) => item.pharmacy);
+  });
 
   protected readonly arrowLeftIcon = ArrowLeft;
   protected readonly filtersIcon = SlidersHorizontal;
@@ -98,23 +136,104 @@ export class PatientSearchResultsPageComponent {
     this.location.back();
   }
 
-  availableMedIds(pharmacy: Pharmacy): ReadonlyArray<string> {
-    const selectedMedicationIds = this.facade.selectedMedications();
+  // Cette methode applique un filtre ouvert ou ferme sur la map et la liste.
+  setPharmacyStatusFilter(filter: 'all' | 'open' | 'closed'): void {
+    this.pharmacyStatusFilter.set(filter);
+  }
 
-    if (selectedMedicationIds.length === 0) {
-      return pharmacy.medications
-        .filter((stock) => stock.available)
-        .map((stock) => stock.medicationId);
+  // Cette methode traite les actions de la legende de la carte.
+  onMapLegendAction(action: 'open' | 'closed' | 'you'): void {
+    if (action === 'open') {
+      this.setPharmacyStatusFilter('open');
+      return;
     }
 
-    return selectedMedicationIds.filter((medicationId) =>
-      pharmacy.medications.some((stock) => stock.medicationId === medicationId && stock.available)
+    if (action === 'closed') {
+      this.setPharmacyStatusFilter('closed');
+      return;
+    }
+
+    this.setPharmacyStatusFilter('all');
+  }
+
+  // Cette methode retourne le resume x/y par carte medicament et non par IDs equivalents.
+  coverageSummary(pharmacy: Pharmacy): { available: number; total: number; label: string } {
+    const selectedMedications = this.selectedMedicationsView();
+
+    if (selectedMedications.length === 0) {
+      return {
+        available: 0,
+        total: 0,
+        label: ''
+      };
+    }
+
+    const available = this.matchedSelectedMedications(pharmacy).length;
+
+    return {
+      available,
+      total: selectedMedications.length,
+      label: `${available}/${selectedMedications.length} medicament${selectedMedications.length > 1 ? 's' : ''}`
+    };
+  }
+
+  // Cette methode retourne les cartes medicaments effectivement couvertes par la pharmacie.
+  matchedSelectedMedications(pharmacy: Pharmacy): ReadonlyArray<Medication> {
+    return this.selectedMedicationsView().filter((medication) =>
+      this.equivalentIds(medication).some((medicationId) =>
+        pharmacy.medications.some((stock) => stock.medicationId === medicationId && stock.available)
+      )
     );
   }
 
+  // Cette methode retourne les IDs techniques disponibles pour la reservation.
+  availableMedIds(pharmacy: Pharmacy): ReadonlyArray<string> {
+    const availableIds = new Set<string>();
+
+    for (const medication of this.selectedMedicationsView()) {
+      for (const medicationId of this.equivalentIds(medication)) {
+        const isAvailable = pharmacy.medications.some(
+          (stock) => stock.medicationId === medicationId && stock.available
+        );
+
+        if (isAvailable) {
+          availableIds.add(medicationId);
+        }
+      }
+    }
+
+    return [...availableIds];
+  }
+
+  // Cette methode synchronise le clic d une carte avec la carte map.
+  onPharmacyCardClick(pharmacy: Pharmacy): void {
+    this.selectedMapPharmacyId.set(pharmacy.id);
+
+    if (!this.hasMedicationContext()) {
+      return;
+    }
+
+    const medicationIds = this.availableMedIds(pharmacy);
+
+    if (medicationIds.length === 0) {
+      return;
+    }
+
+    this.openReserve(pharmacy.id, medicationIds);
+  }
+
+
+    // Cette methode ouvre la reservation depuis la map seulement si un medicament est reservable.
   onMapPharmacySelected(pharmacyId: string, availableMedicationIds: ReadonlyArray<string>): void {
+    this.selectedMapPharmacyId.set(pharmacyId);
+
+    if (!this.hasMedicationContext() || availableMedicationIds.length === 0) {
+      return;
+    }
+
     this.openReserve(pharmacyId, availableMedicationIds);
   }
+
 
   getMedicationNameById(medicationId: string): string {
     return this.facade.getMedicationNameById(medicationId);
@@ -124,5 +243,10 @@ export class PatientSearchResultsPageComponent {
     void this.router.navigate(['/patient/reserve', pharmacyId], {
       state: { medicationIds }
     });
+  }
+
+  // Cette methode retourne les IDs equivalents portes par une carte medicament.
+  private equivalentIds(medication: Medication): ReadonlyArray<string> {
+    return medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
   }
 }

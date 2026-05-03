@@ -1,8 +1,10 @@
 
     <div class="patient-home">
-      <section class="patient-home__header">
-        <p>Bonjour,</p>
-        <h2>{{ firstName() }}</h2>
+     <section class="patient-home__header">
+        <div class="patient-home__greeting">
+          <p>{{ greeting() }},</p>
+          <h2>{{ firstName() }}</h2>
+        </div>
       </section>
 
       <button type="button" class="patient-home__search-btn" (click)="goTo('/patient/search')">

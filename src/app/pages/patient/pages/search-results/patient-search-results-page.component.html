@@ -1,135 +1,152 @@
+<div class="patient-results">
+  <header class="patient-results__head">
+    <div class="patient-results__top-row">
+      <button type="button" class="patient-results__back" (click)="goBack()">
+        <lucide-icon [img]="arrowLeftIcon" [size]="22" />
+      </button>
+      <div>
+        <h3>Pharmacies proches</h3>
+        <p>
+          @if (selectedMedicationsView().length > 0) {
+            @for (medication of selectedMedicationsView(); track medication.id; let idx = $index) {
+              <span>{{ medication.name }}@if (idx < selectedMedicationsView().length - 1) {, }</span>
+            }
+          } @else {
+            Pharmacies proches de votre position
+          }
+        </p>
+      </div>
+      <button
+        type="button"
+        class="patient-results__filters-toggle"
+        [class.patient-results__filters-toggle--active]="showFilters()"
+        (click)="toggleFilters()"
+      >
+        <lucide-icon [img]="filtersIcon" [size]="18" />
+      </button>
+    </div>
 
-    <div class="patient-results">
-      <header class="patient-results__head">
-        <div class="patient-results__top-row">
-          <button type="button" class="patient-results__back" (click)="goBack()">
-            <lucide-icon [img]="arrowLeftIcon" [size]="22" />
-          </button>
-          <div>
-            <h3>Pharmacies proches</h3>
-            <p>
-              @if (selectedMedicationsView().length > 0) {
-                @for (medication of selectedMedicationsView(); track medication.id; let idx = $index) {
-                  <span>{{ medication.name }}@if (idx < selectedMedicationsView().length - 1) {, }</span>
-                }
-              } @else {
-                Tous les médicaments
-              }
-            </p>
+    @if (showFilters()) {
+      <div class="patient-results__filters">
+        <div>
+          <div class="patient-results__label-row">
+            <p>Rayon de recherche</p>
+            <span>{{ radiusKm() }} km</span>
           </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            [value]="radiusKm()"
+            [style.background]="rangeTrack()"
+            (input)="onRadiusInput($event)"
+          />
+          <div class="patient-results__scale"><span>1 km</span><span>10 km</span></div>
+        </div>
+
+        <button
+          type="button"
+          class="patient-results__open-filter"
+          [class.patient-results__open-filter--active]="onlyOpen()"
+          (click)="toggleOnlyOpen()"
+        >
+          Ouvertes maintenant
+        </button>
+      </div>
+    }
+  </header>
+
+  <section class="patient-results__map">
+    <app-pharmacy-map
+      [pharmacies]="filteredPharmacies()"
+      [medications]="medicationsView()"
+      [selectedMedicationIds]="selectedMedicationIdsView()"
+      [selectedPharmacyId]="selectedMapPharmacyId()"
+      [currentLocation]="currentLocationView()"
+      (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
+      (legendAction)="onMapLegendAction($event)"
+    />
+  </section>
+
+  <section class="patient-results__list">
+    <div class="patient-results__list-head">
+      <lucide-icon [img]="listIcon" [size]="14" />
+      <p>
+        {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s} trouvée@if (filteredPharmacies().length > 1) {s}
+      </p>
+    </div>
+
+    @if (filteredPharmacies().length === 0) {
+      <div class="patient-results__empty">
+        <span><lucide-icon [img]="mapPinIcon" [size]="28" /></span>
+        <p>Aucune pharmacie trouvée</p>
+        <small>Essayez d'élargir le rayon de recherche</small>
+      </div>
+    } @else {
+      <div class="patient-results__grid">
+        @for (pharmacy of filteredPharmacies(); track pharmacy.id) {
           <button
             type="button"
-            class="patient-results__filters-toggle"
-            [class.patient-results__filters-toggle--active]="showFilters()"
-            (click)="toggleFilters()"
+            class="patient-results__card"
+            (click)="onPharmacyCardClick(pharmacy)"
           >
-            <lucide-icon [img]="filtersIcon" [size]="18" />
-          </button>
-        </div>
-
-        @if (showFilters()) {
-          <div class="patient-results__filters">
-            <div>
-              <div class="patient-results__label-row">
-                <p>Rayon de recherche</p>
-                <span>{{ radiusKm() }} km</span>
+            <div class="patient-results__card-head">
+              <div>
+                <h4>{{ pharmacy.name }}</h4>
+                <p>
+                  <lucide-icon [img]="mapPinIcon" [size]="13" />
+                  <span>{{ pharmacy.distance }}</span>
+                </p>
               </div>
-              <input
-                type="range"
-                min="1"
-                max="10"
-                step="1"
-                [value]="radiusKm()"
-                [style.background]="rangeTrack()"
-                (input)="onRadiusInput($event)"
-              />
-              <div class="patient-results__scale"><span>1 km</span><span>10 km</span></div>
+              <span [class.patient-results__state--open]="pharmacy.openNow">
+                <lucide-icon [img]="clockIcon" [size]="10" />
+                {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }}
+              </span>
             </div>
 
-            <button
-              type="button"
-              class="patient-results__open-filter"
-              [class.patient-results__open-filter--active]="onlyOpen()"
-              (click)="toggleOnlyOpen()"
-            >
-              Ouvertes maintenant
-            </button>
-          </div>
-        }
-      </header>
+            <p class="patient-results__address">{{ pharmacy.address }}</p>
 
-      <section class="patient-results__map">
-        <app-pharmacy-map
-          [pharmacies]="filteredPharmacies()"
-          [medications]="medicationsView()"
-          [selectedMedicationIds]="selectedMedicationIdsView()"
-          [currentLocation]="currentLocationView()"
-          (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
-        />
-      </section>
+            @if (hasMedicationContext()) {
+  <div class="patient-results__coverage">
+    <span class="patient-results__coverage-badge">
+      {{ coverageSummary(pharmacy).label }}
+    </span>
 
-      <section class="patient-results__list">
-        <div class="patient-results__list-head">
-          <lucide-icon [img]="listIcon" [size]="14" />
-          <p>
-            {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s} trouvée@if (filteredPharmacies().length > 1) {s}
-          </p>
-        </div>
+    @if (
+      coverageSummary(pharmacy).total > 0 &&
+      coverageSummary(pharmacy).available === coverageSummary(pharmacy).total
+    ) {
+      <span class="patient-results__coverage-note">Couverture complete</span>
+    }
+  </div>
 
-        @if (filteredPharmacies().length === 0) {
-          <div class="patient-results__empty">
-            <span><lucide-icon [img]="mapPinIcon" [size]="28" /></span>
-            <p>Aucune pharmacie trouvée</p>
-            <small>Essayez d'élargir le rayon de recherche</small>
-          </div>
-        } @else {
-          <div class="patient-results__grid">
-            @for (pharmacy of filteredPharmacies(); track pharmacy.id) {
-              <button
-                type="button"
-                class="patient-results__card"
-                (click)="openReserve(pharmacy.id, availableMedIds(pharmacy))"
-              >
-                <div class="patient-results__card-head">
-                  <div>
-                    <h4>{{ pharmacy.name }}</h4>
-                    <p>
-                      <lucide-icon [img]="mapPinIcon" [size]="13" />
-                      <span>{{ pharmacy.distance }}</span>
-                    </p>
-                  </div>
-                  <span [class.patient-results__state--open]="pharmacy.openNow">
-                    <lucide-icon [img]="clockIcon" [size]="10" />
-                    {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }}
-                  </span>
-                </div>
-
-                <p class="patient-results__address">{{ pharmacy.address }}</p>
-
-                @if (availableMedIds(pharmacy).length > 0) {
-                  <div class="patient-results__available-meds">
-                    @for (medicationId of availableMedIds(pharmacy); track medicationId) {
-                      <span>
-                        <lucide-icon [img]="checkIcon" [size]="11" />
-                        {{ getMedicationNameById(medicationId) }}
-                      </span>
-                    }
-                  </div>
-                }
-
-                <div class="patient-results__card-foot">
-                  <span>
-                    <lucide-icon [img]="clockIcon" [size]="12" />
-                    {{ pharmacy.hours }}
-                  </span>
-                  <span>
-                    Réserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
-                  </span>
-                </div>
-              </button>
-            }
-          </div>
-        }
-      </section>
+  @if (matchedSelectedMedications(pharmacy).length > 0) {
+    <div class="patient-results__available-meds">
+      @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
+        <span>
+          <lucide-icon [img]="checkIcon" [size]="11" />
+          {{ medication.name }}
+        </span>
+      }
     </div>
-  
+  }
+}
+
+
+            <div class="patient-results__card-foot">
+              <span>
+                <lucide-icon [img]="clockIcon" [size]="12" />
+                {{ pharmacy.hours }}
+              </span>
+              <span>
+                {{ hasMedicationContext() ? 'Réserver' : 'Voir sur la carte' }}
+                <lucide-icon [img]="chevronRightIcon" [size]="14" />
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  </section>
+</div>

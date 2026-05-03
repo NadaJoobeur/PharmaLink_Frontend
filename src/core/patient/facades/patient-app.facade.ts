@@ -17,7 +17,8 @@ import { PatientDataService } from '../services/patient-data.service';
 
 const DEFAULT_PATIENT_LATITUDE = 36.8065;
 const DEFAULT_PATIENT_LONGITUDE = 10.1815;
-
+const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
+const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
 @Injectable({ providedIn: 'root' })
 export class PatientAppFacade {
   private readonly repository = inject(PatientRepository);
@@ -31,8 +32,8 @@ export class PatientAppFacade {
   private readonly reservationsState = signal<ReadonlyArray<Reservation>>([]);
   private readonly notificationsState = signal<ReadonlyArray<PatientNotification>>([]);
 
-  private readonly selectedMedicationsState = signal<ReadonlyArray<string>>([]);
-  private readonly searchQueryState = signal<string>('');
+  private readonly selectedMedicationsState = signal<ReadonlyArray<string>>(this.readSelectedMedications());
+  private readonly searchQueryState = signal<string>(this.readSearchQuery());
   private readonly scannedOrdonnanceState = signal<{ readonly hasScanned: boolean; readonly imageUrl: string | null }>(
     {
       hasScanned: false,
@@ -173,15 +174,24 @@ export class PatientAppFacade {
     this.isInitializingState.set(false);
     this.isInitializedState.set(false);
     this.loadErrorState.set(null);
+    sessionStorage.removeItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+    sessionStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
   }
 
-  setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
-    this.selectedMedicationsState.set([...medicationIds]);
-  }
+  // Cette methode memorise les medicaments selectionnes pour survivre au refresh.
+setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
+  const normalized = [...medicationIds];
+  this.selectedMedicationsState.set(normalized);
+  sessionStorage.setItem(SELECTED_MEDICATIONS_STORAGE_KEY, JSON.stringify(normalized));
+}
 
+
+  // Cette methode memorise la requete de recherche pour survivre au refresh.
   setSearchQuery(query: string): void {
     this.searchQueryState.set(query);
-  }
+    sessionStorage.setItem(SEARCH_QUERY_STORAGE_KEY, query);
+  }   
+
 
   setHasScannedOrdonnance(value: boolean, ordonnanceImageUrl: string | null = null): void {
     this.scannedOrdonnanceState.set({
@@ -316,6 +326,7 @@ export class PatientAppFacade {
     );
   }
 
+  // Cette méthode appelle l’API de recherche médicament et enrichit le cache local.
   searchMedications(query: string, selectedForm: string, dosageAmount: string, dosageUnit: string) {
     return this.repository
       .searchMedications({
@@ -330,6 +341,7 @@ export class PatientAppFacade {
       );
   }
 
+  // Cette méthode charge les pharmacies liées aux IDs médicaments sélectionnés.
   loadSearchResultPharmacies(radiusKm: number, onlyOpen: boolean): void {
     const { latitude, longitude } = this.resolveCoordinates();
 
@@ -353,9 +365,14 @@ export class PatientAppFacade {
     return this.medicationsState().find((medication) => medication.id === id);
   }
 
+  // Cette methode cherche d abord la pharmacie dans les resultats de recherche puis dans la liste generale.
   getPharmacyById(id: string) {
-    return this.pharmaciesState().find((pharmacy) => pharmacy.id === id);
+    return (
+      this.searchResultPharmaciesState().find((pharmacy) => pharmacy.id === id) ??
+      this.pharmaciesState().find((pharmacy) => pharmacy.id === id)
+    );
   }
+
 
   getReservationById(reservationId: string): Reservation | undefined {
     return this.reservationsState().find((reservation) => reservation.id === reservationId);
@@ -412,6 +429,26 @@ export class PatientAppFacade {
       longitude: profile?.longitude ?? DEFAULT_PATIENT_LONGITUDE
     };
   }
+  // Cette methode relit les IDs de medicaments selectionnes depuis le stockage session.
+private readSelectedMedications(): ReadonlyArray<string> {
+  const raw = sessionStorage.getItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+
+  if (!raw) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+// Cette methode relit la derniere requete de recherche depuis le stockage session.
+private readSearchQuery(): string {
+  return sessionStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? '';
+}
 
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim()) {

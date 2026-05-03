@@ -104,7 +104,7 @@ export class PatientReservePageComponent {
   protected readonly warningIcon = AlertTriangle;
   protected readonly chevronRightIcon = ChevronRight;
 
-  constructor() {
+    constructor() {
     effect(
       () => {
         if (this.selectedMeds().length > 0) {
@@ -116,11 +116,16 @@ export class PatientReservePageComponent {
           quantity: 1
         }));
 
+        if (initial.length === 0) {
+          return;
+        }
+
         this.selectedMeds.set(initial);
       },
       { allowSignalWrites: true }
     );
   }
+
 
   goBack(): void {
     history.back();

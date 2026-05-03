@@ -37,7 +37,9 @@ interface MedicationApi {
   readonly dosageUnit?: string;
   readonly genericMedicament?: boolean;
   readonly genericOfId?: number | null;
+  readonly allIds?: ReadonlyArray<number>;
 }
+
 
 interface PharmacyMedicationApi {
   readonly medicationId: number;
@@ -374,24 +376,29 @@ export class PatientRepository {
     };
   }
 
-  private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
-    const medications = this.unwrapArray(payload).map((medication) => ({
-      id: String(medication.id),
-      name: decodeEscapedUnicode(medication.name),
-      dci: decodeEscapedUnicode(medication.dci ?? medication.name),
-      dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
-      form: this.mapMedicationForm(medication.form),
-      generic: Boolean(medication.genericMedicament),
-      genericOf: medication.genericOfId != null ? String(medication.genericOfId) : undefined
-    }));
+ // Cette methode mappe les cartes medicaments renvoyees par l API patient.
+private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
+  const medications = this.unwrapArray(payload).map((medication) => ({
+    id: String(medication.id),
+    name: decodeEscapedUnicode(medication.name),
+    dci: decodeEscapedUnicode(medication.dci ?? medication.name),
+    dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
+    form: this.mapMedicationForm(medication.form),
+    generic: Boolean(medication.genericMedicament),
+    genericOf: medication.genericOfId != null ? String(medication.genericOfId) : undefined,
+    equivalentIds: Array.isArray(medication.allIds)
+      ? medication.allIds.map(String)
+      : [String(medication.id)]
+  }));
 
-    const medicationNameById = new Map(medications.map((medication) => [medication.id, medication.name]));
+  const medicationNameById = new Map(medications.map((medication) => [medication.id, medication.name]));
 
-    return medications.map((medication) => ({
-      ...medication,
-      genericOf: medication.genericOf ? medicationNameById.get(medication.genericOf) : undefined
-    }));
-  }
+  return medications.map((medication) => ({
+    ...medication,
+    genericOf: medication.genericOf ? medicationNameById.get(medication.genericOf) : undefined
+  }));
+}
+
 
   private toPharmacy(pharmacy: PharmacyApi): Pharmacy {
     return {

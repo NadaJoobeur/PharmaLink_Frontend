@@ -28,6 +28,7 @@ import { Medication } from '../../../../../core/patient/models/medication.model'
   styleUrl: './patient-search-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
+// Cette page pilote la recherche patient par nom, DCI, forme et dosage.
 export class PatientSearchPageComponent {
   readonly query = signal('');
   readonly selectedForm = signal('');
@@ -45,49 +46,47 @@ export class PatientSearchPageComponent {
 
   readonly isSearching = signal(false);
 
-private readonly searchResultsState = toSignal(
-  combineLatest([
-    toObservable(this.query),
-    toObservable(this.selectedForm),
-    toObservable(this.dosageAmount),
-    toObservable(this.dosageUnit)
-  ]).pipe(
-    debounceTime(250),
-    map(([query, selectedForm, dosageAmount, dosageUnit]) => ({
-      query: query.trim(),
-      selectedForm,
-      dosageAmount: dosageAmount.trim(),
-      dosageUnit
-    })),
-    distinctUntilChanged(
-      (previous, current) =>
-        previous.query === current.query &&
-        previous.selectedForm === current.selectedForm &&
-        previous.dosageAmount === current.dosageAmount &&
-        previous.dosageUnit === current.dosageUnit
-    ),
-    switchMap(({ query, selectedForm, dosageAmount, dosageUnit }) => {
-      if (!query && !selectedForm && !dosageAmount) {
-        this.isSearching.set(false);
-        return of([] as ReadonlyArray<Medication>);
-      }
-
-      this.isSearching.set(true);
-
-      return this.facade.searchMedications(query, selectedForm, dosageAmount, dosageUnit).pipe(
-        map((results) => {
+  private readonly searchResultsState = toSignal(
+    combineLatest([
+      toObservable(this.query),
+      toObservable(this.selectedForm),
+      toObservable(this.dosageAmount),
+      toObservable(this.dosageUnit)
+    ]).pipe(
+      debounceTime(250),
+      map(([query, selectedForm, dosageAmount, dosageUnit]) => ({
+        query: query.trim(),
+        selectedForm,
+        dosageAmount: dosageAmount.trim(),
+        dosageUnit
+      })),
+      distinctUntilChanged(
+        (previous, current) =>
+          previous.query === current.query &&
+          previous.selectedForm === current.selectedForm &&
+          previous.dosageAmount === current.dosageAmount &&
+          previous.dosageUnit === current.dosageUnit
+      ),
+      switchMap(({ query, selectedForm, dosageAmount, dosageUnit }) => {
+        if (!query && !selectedForm && !dosageAmount) {
           this.isSearching.set(false);
-          return results;
-        })
-      );
-    })
-  ),
-  { initialValue: [] as ReadonlyArray<Medication> }
-);
+          return of([] as ReadonlyArray<Medication>);
+        }
 
-readonly results = computed(() => this.searchResultsState());
+        this.isSearching.set(true);
 
+        return this.facade.searchMedications(query, selectedForm, dosageAmount, dosageUnit).pipe(
+          map((results) => {
+            this.isSearching.set(false);
+            return results;
+          })
+        );
+      })
+    ),
+    { initialValue: [] as ReadonlyArray<Medication> }
+  );
 
+  readonly results = computed(() => this.searchResultsState());
   readonly suggestions = computed(() => this.facade.searchSuggestions(this.query()));
   readonly hasResults = computed(() => this.query().trim() !== '' || this.hasActiveFilters());
 
@@ -125,21 +124,29 @@ readonly results = computed(() => this.searchResultsState());
     const matchedResults = this.results();
 
     if (matchedResults.length === 1) {
-      this.selectMedication(matchedResults[0].id);
+      this.selectMedication(matchedResults[0]);
       return;
     }
 
     this.searchAll();
   }
 
-  selectMedication(medicationId: string): void {
-    this.facade.setSelectedMedications([medicationId]);
+  // Cette methode ouvre les pharmacies pour une seule carte medicament.
+  selectMedication(medication: Medication): void {
+    const ids = medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
+    this.facade.setSelectedMedications(ids);
     this.facade.setSearchQuery(this.query());
     void this.router.navigateByUrl('/patient/search-results');
   }
 
+  // Cette methode ouvre les pharmacies pour toutes les cartes visibles.
   searchAll(): void {
-    const medicationIds = this.results().map((medication) => medication.id);
+    const medicationIds = [...new Set(
+      this.results().flatMap((medication) =>
+        medication.equivalentIds?.length ? medication.equivalentIds : [medication.id]
+      )
+    )];
+
     if (medicationIds.length === 0) {
       return;
     }

@@ -4,10 +4,16 @@
 
     <div class="patient-map__legend">
       @if (hasCurrentLocation()) {
-        <span><i class="patient-map__dot patient-map__dot--you"></i> Vous</span>
+        <button type="button" class="patient-map__legend-btn" (click)="triggerLegendAction('you')">
+          <i class="patient-map__dot patient-map__dot--you"></i> Vous
+        </button>
       }
-      <span><i class="patient-map__dot patient-map__dot--open"></i> Ouverte</span>
-      <span><i class="patient-map__dot patient-map__dot--closed"></i> Fermee</span>
+      <button type="button" class="patient-map__legend-btn" (click)="triggerLegendAction('open')">
+        <i class="patient-map__dot patient-map__dot--open"></i> Ouverte
+      </button>
+      <button type="button" class="patient-map__legend-btn" (click)="triggerLegendAction('closed')">
+        <i class="patient-map__dot patient-map__dot--closed"></i> Fermee
+      </button>
     </div>
   </div>
 
@@ -38,15 +44,20 @@
 
       <p class="patient-map__address">{{ pharmacy.address }}</p>
 
-      @if (availableMedicationIds(pharmacy).length > 0) {
-        <div class="patient-map__meds">
-          @for (medicationId of availableMedicationIds(pharmacy); track medicationId) {
-            <span>
-              <lucide-icon [img]="checkIcon" [size]="10" />
-              {{ medicationName(medicationId) }}
-            </span>
-          }
-        </div>
+      @if (hasMedicationContext()) {
+        <p class="patient-map__coverage">{{ coverageSummary(pharmacy).label }} couverts</p>
+
+        @if (matchedSelectedMedications(pharmacy).length > 0) {
+  <div class="patient-map__meds">
+    @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
+      <span>
+        <lucide-icon [img]="checkIcon" [size]="10" />
+        {{ medication.name }}
+      </span>
+    }
+  </div>
+}
+
       }
 
       <div class="patient-map__detail-foot">
@@ -54,9 +65,11 @@
           <lucide-icon [img]="clockIcon" [size]="11" />
           <span>{{ pharmacy.hours }}</span>
         </span>
-        <button type="button" class="patient-map__cta" (click)="reserve(pharmacy)">
-          Reserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
-        </button>
+        @if (hasMedicationContext()) {
+          <button type="button" class="patient-map__cta" (click)="reserve(pharmacy)">
+            Reserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
+          </button>
+        }
       </div>
     </article>
   }

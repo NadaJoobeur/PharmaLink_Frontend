@@ -19,6 +19,7 @@ export class PatientRegisterService {
       .pipe(map((response: MessageResponseDto) => response.message));
   }
 
+    // Convertit la commande UI en requête API.
   private toRequestDto(command: PatientRegistration): PatientRegisterRequestDto {
     return {
       firstName: command.firstName.trim(),
@@ -27,8 +28,13 @@ export class PatientRegisterService {
       phone: command.phone.trim(),
       password: command.password,
       confirmPassword: command.confirmPassword,
+      buildingNumber: command.buildingNumber.trim(),
+      street: command.street.trim(),
+      city: command.city.trim(),
+      postalCode: command.postalCode.trim(),
       latitude: command.latitude,
       longitude: command.longitude,
     };
   }
+
 }

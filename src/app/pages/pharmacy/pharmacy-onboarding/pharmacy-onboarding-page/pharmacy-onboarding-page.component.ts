@@ -10,7 +10,6 @@ import { FormGroup } from '@angular/forms';
 
 import { AuthHeaderComponent } from '../../../../components/auth-header/auth-header.component';
 import { PharmacyLegalDocumentFieldsComponent } from '../../../../components/pharmacy-legal-document-fields/pharmacy-legal-document-fields.component';
-import { PharmacyGpsComponent } from '../../../../components/pharmacy-register-steps/pharmacy-gps/pharmacy-gps.component';
 import { PharmacyInfoComponent } from '../../../../components/pharmacy-register-steps/pharmacy-info/pharmacy-info.component';
 import { PharmacyLocationComponent } from '../../../../components/pharmacy-register-steps/pharmacy-location/pharmacy-location.component';
 import {
@@ -19,7 +18,7 @@ import {
 } from '../../../../../core/pharmacy/profile/models/pharmacy-profile.model';
 import { PharmacyOnboardingFacade } from './pharmacy-onboarding.facade';
 
-type OnboardingStepKey = 'pharmacy' | 'location' | 'gps' | 'document';
+type OnboardingStepKey = 'pharmacy' | 'location' | 'document';
 
 @Component({
   selector: 'app-pharmacy-onboarding-page',
@@ -29,7 +28,6 @@ type OnboardingStepKey = 'pharmacy' | 'location' | 'gps' | 'document';
     AuthHeaderComponent,
     PharmacyInfoComponent,
     PharmacyLocationComponent,
-    PharmacyGpsComponent,
     PharmacyLegalDocumentFieldsComponent,
   ],
   templateUrl: './pharmacy-onboarding-page.component.html',
@@ -41,13 +39,12 @@ export class PharmacyOnboardingPageComponent {
   readonly facade = inject(PharmacyOnboardingFacade);
 
   readonly currentStep = signal(1);
-  readonly totalSteps = 4;
+  readonly totalSteps = 3;
 
   readonly steps = [
     { id: 1, label: 'Pharmacie' },
-    { id: 2, label: 'Adresse' },
-    { id: 3, label: 'GPS' },
-    { id: 4, label: 'Documents' },
+    { id: 2, label: 'Localisation' },
+    { id: 3, label: 'Documents' },
   ] as const;
 
   readonly forms: Partial<Record<OnboardingStepKey, FormGroup>> = {};
@@ -64,6 +61,7 @@ export class PharmacyOnboardingPageComponent {
     });
   }
 
+  // Enregistre les formulaires enfants.
   protected onFormReady(key: OnboardingStepKey, form: FormGroup): void {
     this.forms[key] = form;
 
@@ -74,6 +72,7 @@ export class PharmacyOnboardingPageComponent {
     }
   }
 
+  // Passe à l'étape suivante.
   protected goNext(): void {
     if (!this.validateCurrentStep()) {
       return;
@@ -82,10 +81,12 @@ export class PharmacyOnboardingPageComponent {
     this.currentStep.update((value) => Math.min(value + 1, this.totalSteps));
   }
 
+  // Revient à l'étape précédente.
   protected goPrevious(): void {
     this.currentStep.update((value) => Math.max(value - 1, 1));
   }
 
+  // Soumet l'onboarding complet.
   protected submit(): void {
     if (!this.validateAllSteps()) {
       this.currentStep.set(this.resolveFirstInvalidStep());
@@ -94,10 +95,9 @@ export class PharmacyOnboardingPageComponent {
 
     const pharmacy = this.forms['pharmacy']?.getRawValue();
     const location = this.forms['location']?.getRawValue();
-    const gps = this.forms['gps']?.getRawValue();
     const documents = this.forms['document']?.getRawValue();
 
-    if (!pharmacy || !location || !gps || !documents) {
+    if (!pharmacy || !location || !documents) {
       return;
     }
 
@@ -109,8 +109,8 @@ export class PharmacyOnboardingPageComponent {
       city: location.ville.trim(),
       postalCode: location.codePostal.trim(),
       pays: location.pays.trim(),
-      latitude: gps.latitude,
-      longitude: gps.longitude,
+      latitude: location.latitude,
+      longitude: location.longitude,
       openingHours: `${pharmacy.openingTime} - ${pharmacy.closingTime}`,
     };
 
@@ -120,6 +120,7 @@ export class PharmacyOnboardingPageComponent {
     });
   }
 
+  // Valide l'étape courante.
   private validateCurrentStep(): boolean {
     switch (this.currentStep()) {
       case 1:
@@ -127,24 +128,23 @@ export class PharmacyOnboardingPageComponent {
       case 2:
         return this.validateStandardForm('location');
       case 3:
-        return this.validateStandardForm('gps');
-      case 4:
         return this.validateDocuments();
       default:
         return false;
     }
   }
 
+  // Valide tout l'onboarding.
   private validateAllSteps(): boolean {
     return (
       this.validateStandardForm('pharmacy') &&
       this.validateStandardForm('location') &&
-      this.validateStandardForm('gps') &&
       this.validateDocuments()
     );
   }
 
-  private validateStandardForm(key: 'pharmacy' | 'location' | 'gps'): boolean {
+  // Valide un formulaire standard.
+  private validateStandardForm(key: 'pharmacy' | 'location'): boolean {
     const form = this.forms[key];
 
     if (!form) {
@@ -159,6 +159,7 @@ export class PharmacyOnboardingPageComponent {
     return true;
   }
 
+  // Valide les documents.
   private validateDocuments(): boolean {
     const form = this.forms['document'];
     const settings = this.facade.settings();
@@ -183,6 +184,7 @@ export class PharmacyOnboardingPageComponent {
     return hasCnopt && hasAutorisation;
   }
 
+  // Cherche la première étape invalide.
   private resolveFirstInvalidStep(): number {
     if (!this.validateStandardForm('pharmacy')) {
       return 1;
@@ -192,17 +194,13 @@ export class PharmacyOnboardingPageComponent {
       return 2;
     }
 
-    if (!this.validateStandardForm('gps')) {
-      return 3;
-    }
-
-    return 4;
+    return 3;
   }
 
+  // Réinjecte les valeurs connues.
   private patchKnownForms(settings: PharmacyProfile): void {
     const pharmacyForm = this.forms['pharmacy'];
     const locationForm = this.forms['location'];
-    const gpsForm = this.forms['gps'];
 
     if (pharmacyForm) {
       this.patchForm('pharmacy', pharmacyForm, settings);
@@ -211,12 +209,9 @@ export class PharmacyOnboardingPageComponent {
     if (locationForm) {
       this.patchForm('location', locationForm, settings);
     }
-
-    if (gpsForm) {
-      this.patchForm('gps', gpsForm, settings);
-    }
   }
 
+  // Pré-remplit un formulaire.
   private patchForm(
     key: OnboardingStepKey,
     form: FormGroup,
@@ -247,13 +242,6 @@ export class PharmacyOnboardingPageComponent {
             ville: settings.city,
             codePostal: settings.postalCode,
             pays: settings.pays,
-          },
-          { emitEvent: false }
-        );
-        break;
-      case 'gps':
-        form.patchValue(
-          {
             latitude: settings.latitude,
             longitude: settings.longitude,
           },
@@ -268,6 +256,7 @@ export class PharmacyOnboardingPageComponent {
     form.markAsUntouched();
   }
 
+  // Découpe les horaires.
   private parseOpeningHours(value: string): [string, string] {
     const parts = value.split(/\s*-\s*/);
 

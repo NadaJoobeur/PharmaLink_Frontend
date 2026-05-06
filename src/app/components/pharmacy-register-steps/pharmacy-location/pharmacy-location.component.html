@@ -1,7 +1,65 @@
 <div class="step-content" [formGroup]="locationForm">
   @if (showTitle) {
-    <h3>Localisation</h3>
+    <h3>Localisation de votre pharmacie</h3>
   }
+
+  <div class="gps-hero">
+    <div class="gps-icon-wrapper" [class.gps-icon-wrapper--success]="locationGranted" [class.gps-icon-wrapper--idle]="!locationGranted">
+      @if (locationGranted) {
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+        </svg>
+      }
+    </div>
+
+    <h4 class="gps-status-title">
+      {{ locationGranted ? 'Localisation activee' : 'Activation de la localisation' }}
+    </h4>
+
+    <p class="gps-status-subtitle">
+      Autorisez la localisation pour detecter automatiquement l'adresse de votre pharmacie.
+    </p>
+
+    <div class="gps-action">
+      <button
+        class="gps-toggle"
+        type="button"
+        [disabled]="locationLoading"
+        [class.gps-toggle--loading]="locationLoading"
+        [class.gps-toggle--active]="locationGranted"
+        (click)="requestLocation()"
+      >
+        <span class="gps-toggle__box">
+          @if (locationGranted) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          }
+        </span>
+
+        <span class="gps-toggle__text">
+          {{ locationLoading ? 'Detection en cours...' : 'Activer la localisation' }}
+        </span>
+      </button>
+    </div>
+
+    @if (!locationGranted && !locationLoading) {
+      <p class="gps-helper-error">
+        Vous devez activer la localisation avant de passer a l'etape suivante.
+      </p>
+    }
+
+    @if (locationError) {
+      <p class="field-error">
+        {{ locationError }}
+      </p>
+    }
+
+  </div>
 
   <div class="fields">
     <div class="fields-row">
@@ -20,44 +78,46 @@
       </div>
 
       <div class="field">
-        <label>Rue <span class="required">*</span></label>
-        <input
-          type="text"
-          formControlName="rue"
-          placeholder="Avenue Habib Bourguiba"
-          [class.is-invalid]="isFieldInvalid('rue')"
-        />
-        @if (isFieldInvalid('rue')) {
-          <p class="field-error">{{ getFieldError('rue') }}</p>
-        }
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Ville <span class="required">*</span></label>
-      <input
-        type="text"
-        formControlName="ville"
-        placeholder="Tunis"
-        [class.is-invalid]="isFieldInvalid('ville')"
-      />
-      @if (isFieldInvalid('ville')) {
-        <p class="field-error">{{ getFieldError('ville') }}</p>
-      }
-    </div>
-
-    <div class="fields-row">
-      <div class="field">
         <label>Code postal <span class="required">*</span></label>
         <input
           type="text"
           formControlName="codePostal"
           placeholder="2000"
           inputmode="numeric"
+          maxlength="4"
+          (input)="onPostalCodeInput($event)"
           [class.is-invalid]="isFieldInvalid('codePostal')"
         />
         @if (isFieldInvalid('codePostal')) {
           <p class="field-error">{{ getFieldError('codePostal') }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Rue <span class="required">*</span></label>
+      <input
+        type="text"
+        formControlName="rue"
+        placeholder="Avenue Habib Bourguiba"
+        [class.is-invalid]="isFieldInvalid('rue')"
+      />
+      @if (isFieldInvalid('rue')) {
+        <p class="field-error">{{ getFieldError('rue') }}</p>
+      }
+    </div>
+
+    <div class="fields-row">
+      <div class="field">
+        <label>Ville <span class="required">*</span></label>
+        <input
+          type="text"
+          formControlName="ville"
+          placeholder="Tunis"
+          [class.is-invalid]="isFieldInvalid('ville')"
+        />
+        @if (isFieldInvalid('ville')) {
+          <p class="field-error">{{ getFieldError('ville') }}</p>
         }
       </div>
 

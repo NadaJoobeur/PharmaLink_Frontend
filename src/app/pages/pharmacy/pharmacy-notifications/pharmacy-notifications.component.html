@@ -36,9 +36,10 @@
   }
 
   <!-- Error -->
-  @if (facade.error(); as err) {
-    <div class="notif-page__error">{{ err }}</div>
+   @if (facade.error() && facade.filtered().length === 0) {
+    <div class="notif-page__error">{{ facade.error() }}</div>
   }
+
 
   <!-- Liste -->
   @if (!facade.isLoading()) {

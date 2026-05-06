@@ -8,6 +8,7 @@ import { AuthStorageService } from '../../auth/services/auth-storage.service';
 import { MyProfileService } from '../../myProfile/services/my-profile.service';
 import { AdminShellNavItem, AdminShellProfile } from '../models/admin-shell.model';
 import { PharmacyValidationFacade } from './pharmacy-validation.facade';
+import { ReclamationManagementFacade } from './reclamation-management.facade';
 
 // Gere l etat global du shell admin et sa navigation laterale.
 @Injectable({ providedIn: 'root' })
@@ -17,6 +18,7 @@ export class AdminShellFacade {
   private readonly authStorage = inject(AuthStorageService);
   private readonly myProfileService = inject(MyProfileService);
   private readonly pharmacyValidationFacade = inject(PharmacyValidationFacade);
+  private readonly reclamationManagementFacade = inject(ReclamationManagementFacade);
 
   private readonly profilePhotoUrlState = signal<string | null>(null);
 
@@ -42,7 +44,7 @@ export class AdminShellFacade {
     { key: 'reclamations', path: '/admin/reclamations', label: 'Réclamations' },
     { key: 'statistics', path: '/admin/statistics', label: 'Statistiques' },
     { key: 'rules', path: '/admin/rules', label: 'Regles systeme' },
-    { key: 'settings', path: '/admin/settings', label: 'Parametres' }
+    { key: 'settings', path: '/admin/settings', label: 'Profil' }
   ];
 
   readonly profile = computed<AdminShellProfile>(() => {
@@ -78,16 +80,27 @@ export class AdminShellFacade {
 
   readonly navItems = computed<ReadonlyArray<AdminShellNavItem>>(() => {
     const pendingPharmacies = this.pharmacyValidationFacade.statusCounts().EN_ATTENTE;
+    const newReclamations = this.reclamationManagementFacade.statusCounts().nouvelle;
 
-    return this.baseNavItems.map((item) =>
-      item.key === 'pharmacies'
-        ? {
-            ...item,
-            badge: pendingPharmacies > 0 ? String(pendingPharmacies) : undefined
-          }
-        : item
-    );
+    return this.baseNavItems.map((item) => {
+      if (item.key === 'pharmacies') {
+        return {
+          ...item,
+          badge: pendingPharmacies > 0 ? String(pendingPharmacies) : undefined
+        };
+      }
+
+      if (item.key === 'reclamations') {
+        return {
+          ...item,
+          badge: newReclamations > 0 ? String(newReclamations) : undefined
+        };
+      }
+
+      return item;
+    });
   });
+
 
   readonly activeTitle = computed(() => {
     const currentUrl = this.currentUrlState();
@@ -101,6 +114,7 @@ export class AdminShellFacade {
   constructor() {
   this.authService.refreshCurrentUser();
   this.pharmacyValidationFacade.loadPharmacies();
+  this.reclamationManagementFacade.loadReclamations();
 
   effect(() => {
     const photoPath = this.authStorage.currentUser()?.photoPath ?? null;
@@ -122,6 +136,7 @@ export class AdminShellFacade {
       });
   });
 }
+
 
   openSidebar(): void {
     this.sidebarOpenState.set(true);

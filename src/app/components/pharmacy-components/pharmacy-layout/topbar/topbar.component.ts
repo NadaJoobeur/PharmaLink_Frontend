@@ -1,4 +1,4 @@
-// Barre supérieure du shell pharmacie : profil, notifications dynamiques, titre.
+// Barre superieure du shell pharmacie : profil, notifications dynamiques, titre.
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +10,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../../../core/auth/services/auth.service';
@@ -28,35 +27,22 @@ import { PharmacyNotificationService } from '../../../../../core/pharmacy/notifi
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TopbarComponent {
-  private readonly router              = inject(Router);
-  private readonly authService         = inject(AuthService);
-  private readonly authStorage         = inject(AuthStorageService);
-  private readonly myProfileService    = inject(MyProfileService);
-  // Service branché sur src/core — conforme aux CONSIGNES (pas src/services).
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly authStorage = inject(AuthStorageService);
+  private readonly myProfileService = inject(MyProfileService);
   private readonly notificationService = inject(PharmacyNotificationService);
 
   private readonly profilePhotoUrlState = signal<string | null>(null);
 
-  readonly title       = input<string>('Tableau de bord');
-  readonly subtitle    = input<string>('');
-  readonly menuToggle  = output<void>();
+  readonly title = input<string>('Tableau de bord');
+  readonly subtitle = input<string>('');
+  readonly menuToggle = output<void>();
 
-  readonly currentUser      = this.authStorage.currentUser;
-  readonly profileOpen      = signal(false);
+  readonly currentUser = this.authStorage.currentUser;
+  readonly profileOpen = signal(false);
   readonly currentDateLabel = this.formatCurrentDate();
-
-  // Charge les notifications au montage du composant.
-  // catchError garantit qu'une erreur HTTP ne brise pas l'affichage (count reste à 0).
-  private readonly notifications = toSignal(
-    this.notificationService.getAll().pipe(catchError(() => of([]))),
-    { initialValue: [] }
-  );
-
-  // Nombre de notifications non lues — recalculé automatiquement dès que
-  // le signal `notifications` change. Remplace l'ancien input<number>(0) statique.
-  readonly unreadCount = computed(() =>
-    this.notifications().filter(n => !n.isRead).length
-  );
+  readonly unreadCount = this.notificationService.unreadCount;
 
   readonly pharmacistName = computed(() => {
     const user = this.currentUser();
@@ -92,8 +78,8 @@ export class TopbarComponent {
 
   constructor() {
     this.authService.refreshCurrentUser();
+    this.notificationService.initialize();
 
-    // Recharge le blob de photo via JWT chaque fois que le photoPath du currentUser change.
     effect(() => {
       const photoPath = this.currentUser()?.photoPath ?? null;
 
@@ -115,7 +101,7 @@ export class TopbarComponent {
     });
   }
 
-  // Formate la date affichée dans l'en-tête.
+  // Formate la date d'en-tete.
   private formatCurrentDate(): string {
     const formatted = new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
@@ -125,23 +111,28 @@ export class TopbarComponent {
     return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
 
-  // Convertit le rôle backend en libellé lisible.
+  // Convertit le role backend en libelle.
   private toRoleLabel(role: UserRole | null): string {
     switch (role) {
-      case 'PHARMACIEN': return 'Pharmacien';
-      case 'ASSISTANT':  return 'Assistant';
-      case 'ADMIN':      return 'Administrateur';
-      case 'PATIENT':    return 'Patient';
-      default:           return 'Utilisateur';
+      case 'PHARMACIEN':
+        return 'Pharmacien';
+      case 'ASSISTANT':
+        return 'Assistant';
+      case 'ADMIN':
+        return 'Administrateur';
+      case 'PATIENT':
+        return 'Patient';
+      default:
+        return 'Utilisateur';
     }
   }
 
-  // Ouvre ou ferme le menu latéral.
+  // Ouvre ou ferme le menu lateral.
   onMenuToggle(): void {
     this.menuToggle.emit();
   }
 
-  // Ouvre/ferme le menu profil.
+  // Ouvre ou ferme le menu profil.
   toggleProfileMenu(event: MouseEvent): void {
     event.stopPropagation();
     this.profileOpen.update((value) => !value);
@@ -152,15 +143,16 @@ export class TopbarComponent {
     this.profileOpen.set(false);
   }
 
-  // Redirige vers la page de profil personnel du staff connecté.
+  // Ouvre le profil staff.
   goToStaffProfile(): void {
     this.closeProfileMenu();
     this.router.navigate(['/pharmacy/staff-profile']);
   }
 
-  // Déconnecte proprement l'utilisateur avant retour au login.
+  // Deconnecte l'utilisateur courant.
   logout(): void {
     this.closeProfileMenu();
+    this.notificationService.disconnect();
     this.authService.logout();
     this.router.navigate(['/auth/login']);
   }

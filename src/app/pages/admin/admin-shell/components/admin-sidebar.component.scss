@@ -215,17 +215,19 @@ $sb-compact-w:     4rem;
   transform: translateY(-50%);
   opacity: 0;
   pointer-events: none;
-  padding: 0.4rem 0.55rem;
+  padding: 0.42rem 0.58rem;
   border-radius: 0.45rem;
-  background: #ffffff;
-  color: #102a33;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
   transition: opacity 0.14s ease;
 }
+
 
 .admin-sidebar--compact .admin-sidebar__nav-item:hover .admin-sidebar__nav-tooltip {
   opacity: 1;

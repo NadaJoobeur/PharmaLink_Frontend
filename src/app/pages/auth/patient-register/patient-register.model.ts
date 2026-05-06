@@ -7,6 +7,10 @@ export interface PatientRegistration {
   phone: string;
   password: string;
   confirmPassword: string;
+  buildingNumber: string;
+  street: string;
+  city: string;
+  postalCode: string;
   latitude: number;
   longitude: number;
 }
@@ -18,9 +22,14 @@ export interface PatientRegisterRequestDto {
   phone: string;
   password: string;
   confirmPassword: string;
+  buildingNumber: string;
+  street: string;
+  city: string;
+  postalCode: string;
   latitude: number;
   longitude: number;
 }
+
 
 export interface MessageResponseDto {
   message: string;

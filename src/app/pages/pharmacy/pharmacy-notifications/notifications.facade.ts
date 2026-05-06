@@ -1,5 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Notification, NotificationFilter } from '../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
+import {
+  getDashboardNotificationKey,
+  Notification,
+  NotificationFilter
+} from '../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
 import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
 
 @Injectable()
@@ -7,27 +11,30 @@ export class NotificationsFacade {
   private readonly notificationService = inject(PharmacyNotificationService);
   private readonly importantStorageKey = 'pharmacy-notifications-important';
 
-  private readonly _notifications = signal<Notification[]>([]);
   private readonly _activeFilter = signal<NotificationFilter>('all');
   private readonly _selectedNotif = signal<Notification | null>(null);
   private readonly _showModal = signal<boolean>(false);
-  private readonly _isLoading = signal<boolean>(false);
-  private readonly _error = signal<string | null>(null);
   private readonly _importantIds = signal<ReadonlySet<string>>(this.loadImportantIds());
 
   readonly activeFilter = this._activeFilter.asReadonly();
   readonly selectedNotif = this._selectedNotif.asReadonly();
   readonly showModal = this._showModal.asReadonly();
-  readonly isLoading = this._isLoading.asReadonly();
-  readonly error = this._error.asReadonly();
+  readonly isLoading = this.notificationService.loading;
+  readonly error = this.notificationService.error;
+
+  readonly displayedNotifications = computed(() =>
+    this.buildDisplayedNotifications(this.notificationService.notifications())
+  );
 
   readonly unreadCount = computed(() =>
-    this._notifications().filter((n) => !n.isRead).length
+    this.buildDisplayedNotifications(
+      this.notificationService.notifications().filter((notification) => !notification.isRead)
+    ).length
   );
 
   readonly filtered = computed(() => {
     const filter = this._activeFilter();
-    const all = this._notifications();
+    const all = this.displayedNotifications();
 
     switch (filter) {
       case 'unread':
@@ -46,20 +53,8 @@ export class NotificationsFacade {
   readonly hasUnread = computed(() => this.unreadCount() > 0);
 
   loadAll(): void {
-    this._isLoading.set(true);
-    this._error.set(null);
-
-    this.notificationService.getAll().subscribe({
-      next: (data) => {
-        this._notifications.set(data);
-        this.cleanImportantIds(data);
-        this._isLoading.set(false);
-      },
-      error: (err: Error) => {
-        this._error.set(err.message);
-        this._isLoading.set(false);
-      },
-    });
+    this.notificationService.initialize();
+    this.cleanImportantIds(this.notificationService.notifications());
   }
 
   setFilter(filter: NotificationFilter): void {
@@ -81,35 +76,23 @@ export class NotificationsFacade {
   }
 
   markAsRead(id: string): void {
-    this._notifications.update((list) =>
-      list.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-    );
-
     this.notificationService.markAsRead(id).subscribe({
-      next: (updated) => {
-        this._notifications.update((list) =>
-          list.map((n) => (n.id === id ? updated : n))
-        );
-      },
+      next: () => {
+        // Etat deja synchronise par le service.
+      }
     });
   }
 
   markAsUnread(id: string): void {
-    this._notifications.update((list) =>
-      list.map((n) => (n.id === id ? { ...n, isRead: false } : n))
-    );
-
     this.notificationService.markAsUnread(id).subscribe({
-      next: (updated) => {
-        this._notifications.update((list) =>
-          list.map((n) => (n.id === id ? updated : n))
-        );
-      },
+      next: () => {
+        // Etat deja synchronise par le service.
+      }
     });
   }
 
   toggleReadState(id: string): void {
-    const target = this._notifications().find((n) => n.id === id);
+    const target = this.notificationService.notifications().find((n) => n.id === id);
 
     if (!target) {
       return;
@@ -124,7 +107,6 @@ export class NotificationsFacade {
   }
 
   markAllRead(): void {
-    this._notifications.update((list) => list.map((n) => ({ ...n, isRead: true })));
     this.notificationService.markAllRead().subscribe();
   }
 
@@ -133,7 +115,6 @@ export class NotificationsFacade {
       this.closeDetail();
     }
 
-    this._notifications.update((list) => list.filter((n) => n.id !== id));
     this.removeImportant(id);
     this.notificationService.delete(id).subscribe();
   }
@@ -153,6 +134,25 @@ export class NotificationsFacade {
 
     this._importantIds.set(next);
     this.persistImportantIds(next);
+  }
+
+  private buildDisplayedNotifications(notifications: readonly Notification[]): Notification[] {
+    const ordered = [...notifications].sort(
+      (left, right) =>
+        new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+    );
+
+    const deduped = new Map<string, Notification>();
+
+    for (const notification of ordered) {
+      const key = getDashboardNotificationKey(notification);
+
+      if (!deduped.has(key)) {
+        deduped.set(key, notification);
+      }
+    }
+
+    return [...deduped.values()];
   }
 
   private removeImportant(id: string): void {

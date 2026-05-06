@@ -1,693 +1,886 @@
-
-      .patient-submit-claim {
-        min-height: 100%;
-        background: #f8fffe;
-      }
-
-      .patient-submit-claim__header {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        background: #ffffff;
-        border-bottom: 1px solid #e5e7eb;
-        padding: 24px 20px 16px;
-      }
-
-      .patient-submit-claim__header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 4px;
-      }
-
-      .patient-submit-claim__header-main {
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      .patient-submit-claim__back {
-        width: 32px;
-        height: 32px;
-        border: none;
-        border-radius: 8px;
-        background: transparent;
-        color: #374151;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-      }
-
-      .patient-submit-claim__header h2 {
-        margin: 0;
-        color: #111827;
-        font-size: 20px;
-        font-weight: 500;
-      }
-
-      .patient-submit-claim__history-toggle {
-        border: 1px solid #d1fae5;
-        border-radius: 10px;
-        background: #f0fdfa;
-        color: #0f766e;
-        min-height: 38px;
-        padding: 8px 12px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-
-      .patient-submit-claim__history {
-        border: 1px solid #99f6e4;
-        border-radius: 12px;
-        background: #f8fffe;
-        padding: 16px;
-      }
-
-      .patient-submit-claim__history-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 40;
-        background: rgba(15, 23, 42, 0.38);
-        padding: 20px;
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        overflow: auto;
-      }
-
-      .patient-submit-claim__history-modal {
-        width: min(760px, 100%);
-        margin-top: 60px;
-      }
-
-      .patient-submit-claim__history-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .patient-submit-claim__history-actions {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .patient-submit-claim__history-toolbar p {
-        margin: 0;
-        color: #0b8c8b;
-        font-size: 12px;
-        line-height: 1.5;
-      }
-
-      .patient-submit-claim__history-refresh {
-        border: 1px solid #99f6e4;
-        border-radius: 8px;
-        background: #ffffff;
-        color: #0b8c8b;
-        min-height: 30px;
-        padding: 6px 10px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        cursor: pointer;
-        flex-shrink: 0;
-      }
-
-      .patient-submit-claim__history-close {
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        background: #ffffff;
-        color: #6b7280;
-        min-height: 30px;
-        padding: 6px 10px;
-        font-size: 12px;
-        cursor: pointer;
-
-        &:hover {
-          background: #f9fafb;
-        }
-      }
-
-      .patient-submit-claim__history-refresh:disabled {
-        opacity: 0.6;
-        cursor: wait;
-      }
-
-      .patient-submit-claim__history-state {
-        margin: 10px 0 0;
-        color: #6b7280;
-        font-size: 12px;
-      }
-
-      .patient-submit-claim__history-state--error {
-        color: #dc2626;
-      }
-
-      .patient-submit-claim__history-list {
-        margin: 10px 0 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .patient-submit-claim__history-item {
-        width: 100%;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        background: #ffffff;
-        padding: 10px 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        text-align: left;
-        cursor: default;
-      }
-
-      .patient-submit-claim__history-item--expandable {
-        cursor: pointer;
-      }
-
-      .patient-submit-claim__history-item--open {
-        border-color: #99f6e4;
-      }
-
-      .patient-submit-claim__history-main {
-        min-width: 0;
-      }
-
-      .patient-submit-claim__history-ref {
-        margin: 0;
-        color: #9ca3af;
-        font-size: 11px;
-      }
-
-      .patient-submit-claim__history-type {
-        margin: 2px 0 0;
-        color: #111827;
-        font-size: 13px;
-      }
-
-      .patient-submit-claim__history-side {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-
-      .patient-submit-claim__history-status {
-        border-radius: 999px;
-        padding: 4px 8px;
-        font-size: 11px;
-        font-weight: 500;
-      }
-
-      .patient-submit-claim__history-status--nouvelle {
-        background: #eff6ff;
-        color: #1d4ed8;
-      }
-
-      .patient-submit-claim__history-status--en_cours {
-        background: #fff7ed;
-        color: #c2410c;
-      }
-
-      .patient-submit-claim__history-status--traitee {
-        background: #ecfdf5;
-        color: #047857;
-      }
-
-      .patient-submit-claim__history-chevron--open {
-        transform: rotate(180deg);
-      }
-
-      .patient-submit-claim__history-response {
-        border: 1px solid #99f6e4;
-        border-radius: 10px;
-        background: #f0fdfa;
-        color: #0b8c8b;
-        font-size: 12px;
-        line-height: 1.6;
-        margin-top: 6px;
-        padding: 10px 12px;
-      }
-
-      .patient-submit-claim__history-response p {
-        margin: 0;
-      }
-
-      .patient-submit-claim__body {
-        padding: 20px 20px 40px;
-      }
-
-      .patient-submit-claim__banner {
-        margin-bottom: 24px;
-        border: 1px solid #fde68a;
-        border-radius: 16px;
-        background: #fff7ed;
-        color: #92400e;
-        padding: 16px;
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-      }
-
-      .patient-submit-claim__banner-icon {
-        flex-shrink: 0;
-        margin-top: 2px;
-      }
-
-      .patient-submit-claim__banner p {
-        margin: 0;
-        font-size: 13px;
-        line-height: 1.6;
-      }
-
-      .patient-submit-claim__banner strong {
-        margin-left: 4px;
-        font-weight: 500;
-      }
-
-      .patient-submit-claim__form {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      label {
-        display: block;
-        color: #374151;
-        font-size: 13px;
-        margin-bottom: 6px;
-      }
-
-      label span {
-        color: #ef4444;
-      }
-
-      .patient-submit-claim__select-wrap {
-        position: relative;
-      }
-
-      .patient-submit-claim__select {
-        width: 100%;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        min-height: 48px;
-        padding: 10px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        color: #111827;
-        font-size: 14px;
-        text-align: left;
-        cursor: pointer;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      }
-
-      .patient-submit-claim__select:hover {
-        border-color: #d1d5db;
-      }
-
-      .patient-submit-claim__select--open {
-        border-color: #0ea5a4;
-        box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
-      }
-
-      .patient-submit-claim__select--error {
-        border-color: #f87171;
-      }
-
-      .patient-submit-claim__placeholder {
-        color: #9ca3af;
-      }
-
-      .patient-submit-claim__chevron--open {
-        transform: rotate(180deg);
-      }
-
-      .patient-submit-claim__select lucide-icon {
-        color: #9ca3af;
-        transition: transform 0.2s ease;
-      }
-
-      .patient-submit-claim__options {
-        position: absolute;
-        top: calc(100% + 6px);
-        left: 0;
-        right: 0;
-        z-index: 20;
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
-        overflow: hidden;
-      }
-
-      .patient-submit-claim__option {
-        width: 100%;
-        border: none;
-        border-bottom: 1px solid #f3f4f6;
-        background: #ffffff;
-        color: #374151;
-        font-size: 14px;
-        text-align: left;
-        padding: 12px 16px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        transition: background-color 0.2s ease, color 0.2s ease;
-      }
-
-      .patient-submit-claim__option:last-child {
-        border-bottom: none;
-      }
-
-      .patient-submit-claim__option:hover {
-        background: #f0fdfa;
-      }
-
-      .patient-submit-claim__option--selected {
-        background: #f0fdfa;
-        color: #0ea5a4;
-      }
-
-      .patient-submit-claim__option-check {
-        color: #0ea5a4;
-        flex-shrink: 0;
-      }
-
-      .patient-submit-claim__option-label--offset {
-        padding-left: 22px;
-      }
-
-      .patient-submit-claim__custom-type {
-        margin-top: 12px;
-      }
-
-      .patient-submit-claim__pharmacy-field {
-        margin-top: 12px;
-      }
-
-      .patient-submit-claim__input {
-        width: 100%;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #111827;
-        font-size: 14px;
-        line-height: 1.5;
-        padding: 12px 16px;
-        outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      }
-
-      .patient-submit-claim__input::placeholder {
-        color: #9ca3af;
-      }
-
-      .patient-submit-claim__input:focus {
-        border-color: #0ea5a4;
-        box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
-      }
-
-      .patient-submit-claim__input--error {
-        border-color: #f87171;
-      }
-
-      textarea {
-        width: 100%;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #111827;
-        font-size: 14px;
-        line-height: 1.5;
-        padding: 12px 16px;
-        resize: none;
-        outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      }
-
-      textarea::placeholder {
-        color: #9ca3af;
-      }
-
-      textarea:focus {
-        border-color: #0ea5a4;
-        box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
-      }
-
-      .patient-submit-claim__textarea--error {
-        border-color: #f87171;
-      }
-
-      .patient-submit-claim__textarea-meta {
-        margin-top: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .patient-submit-claim__textarea-meta small {
-        color: #9ca3af;
-        font-size: 12px;
-      }
-
-      .patient-submit-claim__counter--ok {
-        color: #0ea5a4 !important;
-      }
-
-      .patient-submit-claim__error {
-        margin: 4px 0 0;
-        color: #ef4444;
-        font-size: 12px;
-      }
-
-      .patient-submit-claim__privacy-note {
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        background: #f9fafb;
-        padding: 12px 16px;
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
-        color: #6b7280;
-      }
-
-      .patient-submit-claim__privacy-icon {
-        flex-shrink: 0;
-        margin-top: 2px;
-      }
-
-      .patient-submit-claim__privacy-note p {
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.6;
-      }
-
-      .patient-submit-claim__submit-error {
-        margin: 0;
-        border: 1px solid #fecaca;
-        border-radius: 10px;
-        background: #fef2f2;
-        color: #b91c1c;
-        font-size: 12px;
-        padding: 10px 12px;
-      }
-
-      .patient-submit-claim__submit {
-        width: 100%;
-        border: none;
-        border-radius: 12px;
-        background: #0ea5a4;
-        color: #ffffff;
-        min-height: 54px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        font-size: 15px;
-        cursor: pointer;
-        margin-top: 8px;
-        transition: background-color 0.2s ease;
-      }
-
-      .patient-submit-claim__submit--success {
-        max-width: 320px;
-        margin-top: 24px;
-      }
-
-      .patient-submit-claim__submit:active {
-        background: #0b8c8b;
-      }
-
-      .patient-submit-claim__submit:disabled {
-        opacity: 0.65;
-        cursor: wait;
-      }
-
-      .patient-submit-claim__spinner {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        border: 2px solid #ffffff;
-        border-top-color: transparent;
-        animation: spin 0.8s linear infinite;
-      }
-
-      .patient-submit-claim--success {
-        min-height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .patient-submit-claim__success-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 16px;
-        padding: 32px;
-      }
-
-      .patient-submit-claim__success-icon-wrap {
-        width: 80px;
-        height: 80px;
-        border-radius: 999px;
-        background: #f0fdfa;
-        color: #0ea5a4;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 8px;
-      }
-
-      .patient-submit-claim__success-content h3 {
-        margin: 0;
-        color: #111827;
-        font-size: 20px;
-        font-weight: 500;
-      }
-
-      .patient-submit-claim__success-content p {
-        margin: 0;
-        color: #6b7280;
-        font-size: 14px;
-        line-height: 1.6;
-        max-width: 320px;
-      }
-
-      .patient-submit-claim__success-content p span {
-        color: #0ea5a4;
-      }
-
-      .patient-submit-claim__success-note {
-        width: 100%;
-        max-width: 320px;
-        border-radius: 12px;
-        border: 1px solid #fde68a;
-        background: #fff7ed;
-        text-align: left;
-        padding: 12px 16px;
-      }
-
-      .patient-submit-claim__success-note p {
-        color: #92400e;
-        font-size: 12px;
-      }
-
-      @keyframes spin {
-        from {
-          transform: rotate(0deg);
-        }
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      button:focus-visible,
-      textarea:focus-visible {
-        outline: 2px solid #0ea5a4;
-        outline-offset: 1px;
-      }
-
-      .patient-submit-claim__back:active {
-        background: #e5e7eb;
-      }
-
-      @media (hover: hover) {
-        .patient-submit-claim__back:hover {
-          background: #f3f4f6;
-        }
-
-        .patient-submit-claim__submit:hover:not(:disabled) {
-          background: #0b8c8b;
-          color: #ffffff;
-        }
-
-        .patient-submit-claim__history-toggle:hover {
-          background: #ccfbf1;
-        }
-
-        .patient-submit-claim__history-refresh:hover:not(:disabled) {
-          background: #f0fdfa;
-        }
-
-        .patient-submit-claim__history-item--expandable:hover {
-          border-color: #99f6e4;
-        }
-      }
-
-      @media (max-width: 640px) {
-        .patient-submit-claim__header-row {
-          align-items: flex-start;
-        }
-
-        .patient-submit-claim__history-toggle {
-          min-height: 34px;
-          padding: 6px 10px;
-        }
-
-        .patient-submit-claim__history-toolbar {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        .patient-submit-claim__history-overlay {
-          padding: 12px;
-        }
-
-        .patient-submit-claim__history-modal {
-          margin-top: 28px;
-        }
-
-        .patient-submit-claim__history-actions {
-          width: 100%;
-        }
-
-        .patient-submit-claim__history-refresh,
-        .patient-submit-claim__history-close {
-          flex: 1;
-          justify-content: center;
-        }
-      }
-    
+.patient-submit-claim {
+  min-height: 100%;
+  background: #f8fffe;
+}
+
+.patient-submit-claim__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 24px 20px 16px;
+}
+
+.patient-submit-claim__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.patient-submit-claim__header-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.patient-submit-claim__back {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.patient-submit-claim__header h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.patient-submit-claim__history-toggle {
+  border: 1px solid #d1fae5;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0f766e;
+  min-height: 38px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.patient-submit-claim__history {
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  background: #f8fffe;
+  padding: 16px;
+}
+
+.patient-submit-claim__history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(15, 23, 42, 0.38);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+}
+
+.patient-submit-claim__history-modal {
+  width: min(760px, 100%);
+  margin-top: 60px;
+}
+
+.patient-submit-claim__history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.patient-submit-claim__history-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.patient-submit-claim__history-toolbar p {
+  margin: 0;
+  color: #0b8c8b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.patient-submit-claim__history-refresh {
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b8c8b;
+  min-height: 30px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.patient-submit-claim__history-close {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #6b7280;
+  min-height: 30px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f9fafb;
+  }
+}
+
+.patient-submit-claim__history-refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.patient-submit-claim__history-feedback {
+  margin-top: 10px;
+  border: 1px solid #ccfbf1;
+  border-radius: 10px;
+  background: #f0fdfa;
+  padding: 9px 12px;
+}
+
+.patient-submit-claim__history-feedback p {
+  margin: 0;
+  color: #0b8c8b;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.patient-submit-claim__history-delete-popup {
+  margin-top: 10px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.patient-submit-claim__history-delete-popup-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patient-submit-claim__history-delete-popup-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.patient-submit-claim__history-delete-popup-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #991b1b;
+}
+
+.patient-submit-claim__history-delete-popup-text {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #b91c1c;
+}
+
+.patient-submit-claim__history-delete-popup-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.patient-submit-claim__history-delete-cancel,
+.patient-submit-claim__history-delete-confirm {
+  min-height: 28px;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.patient-submit-claim__history-delete-cancel {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #4b5563;
+
+  &:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: #374151;
+  }
+}
+
+.patient-submit-claim__history-delete-confirm {
+  border: 1px solid #fecaca;
+  background: #fee2e2;
+  color: #b91c1c;
+
+  &:hover:not(:disabled) {
+    background: #fecaca;
+    border-color: #fecaca;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+}
+
+.patient-submit-claim__history-state {
+  margin: 10px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.patient-submit-claim__history-state--error {
+  color: #dc2626;
+}
+
+.patient-submit-claim__history-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-submit-claim__history-item {
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: default;
+}
+
+.patient-submit-claim__history-item--expandable {
+  cursor: pointer;
+}
+
+.patient-submit-claim__history-item--open {
+  border-color: #99f6e4;
+}
+
+.patient-submit-claim__history-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.patient-submit-claim__history-ref {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.patient-submit-claim__history-type {
+  margin: 2px 0 0;
+  color: #111827;
+  font-size: 13px;
+}
+
+.patient-submit-claim__history-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.patient-submit-claim__history-delete-trigger {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}
+
+.patient-submit-claim__history-status {
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.patient-submit-claim__history-status--nouvelle {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.patient-submit-claim__history-status--en_cours {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.patient-submit-claim__history-status--traitee {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.patient-submit-claim__history-chevron--open {
+  transform: rotate(180deg);
+}
+
+.patient-submit-claim__history-response {
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0b8c8b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 6px;
+  padding: 10px 12px;
+}
+
+.patient-submit-claim__history-response p {
+  margin: 0;
+}
+
+.patient-submit-claim__body {
+  padding: 20px 20px 40px;
+}
+
+.patient-submit-claim__banner {
+  margin-bottom: 24px;
+  border: 1px solid #fde68a;
+  border-radius: 16px;
+  background: #fff7ed;
+  color: #92400e;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.patient-submit-claim__banner-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.patient-submit-claim__banner p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.patient-submit-claim__banner strong {
+  margin-left: 4px;
+  font-weight: 500;
+}
+
+.patient-submit-claim__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+label {
+  display: block;
+  color: #374151;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+label span {
+  color: #ef4444;
+}
+
+.patient-submit-claim__select-wrap {
+  position: relative;
+}
+
+.patient-submit-claim__select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  min-height: 48px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #111827;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.patient-submit-claim__select:hover {
+  border-color: #d1d5db;
+}
+
+.patient-submit-claim__select--open {
+  border-color: #0ea5a4;
+  box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
+}
+
+.patient-submit-claim__select--error {
+  border-color: #f87171;
+}
+
+.patient-submit-claim__placeholder {
+  color: #9ca3af;
+}
+
+.patient-submit-claim__chevron--open {
+  transform: rotate(180deg);
+}
+
+.patient-submit-claim__select lucide-icon {
+  color: #9ca3af;
+  transition: transform 0.2s ease;
+}
+
+.patient-submit-claim__options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.patient-submit-claim__option {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  text-align: left;
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.patient-submit-claim__option:last-child {
+  border-bottom: none;
+}
+
+.patient-submit-claim__option:hover {
+  background: #f0fdfa;
+}
+
+.patient-submit-claim__option--selected {
+  background: #f0fdfa;
+  color: #0ea5a4;
+}
+
+.patient-submit-claim__option-check {
+  color: #0ea5a4;
+  flex-shrink: 0;
+}
+
+.patient-submit-claim__option-label--offset {
+  padding-left: 22px;
+}
+
+.patient-submit-claim__custom-type {
+  margin-top: 12px;
+}
+
+.patient-submit-claim__pharmacy-field {
+  margin-top: 12px;
+}
+
+.patient-submit-claim__input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.patient-submit-claim__input::placeholder {
+  color: #9ca3af;
+}
+
+.patient-submit-claim__input:focus {
+  border-color: #0ea5a4;
+  box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
+}
+
+.patient-submit-claim__input--error {
+  border-color: #f87171;
+}
+
+textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px 16px;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+textarea:focus {
+  border-color: #0ea5a4;
+  box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.2);
+}
+
+.patient-submit-claim__textarea--error {
+  border-color: #f87171;
+}
+
+.patient-submit-claim__textarea-meta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.patient-submit-claim__textarea-meta small {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.patient-submit-claim__counter--ok {
+  color: #0ea5a4 !important;
+}
+
+.patient-submit-claim__error {
+  margin: 4px 0 0;
+  color: #ef4444;
+  font-size: 12px;
+}
+
+.patient-submit-claim__privacy-note {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #6b7280;
+}
+
+.patient-submit-claim__privacy-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.patient-submit-claim__privacy-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.patient-submit-claim__submit-error {
+  margin: 0;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  padding: 10px 12px;
+}
+
+.patient-submit-claim__submit {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  background: #0ea5a4;
+  color: #ffffff;
+  min-height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.patient-submit-claim__submit--success {
+  max-width: 320px;
+  margin-top: 24px;
+}
+
+.patient-submit-claim__submit:active {
+  background: #0b8c8b;
+}
+
+.patient-submit-claim__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.patient-submit-claim__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+.patient-submit-claim--success {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.patient-submit-claim__success-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  padding: 32px;
+}
+
+.patient-submit-claim__success-icon-wrap {
+  width: 80px;
+  height: 80px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: #0ea5a4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.patient-submit-claim__success-content h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.patient-submit-claim__success-content p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 320px;
+}
+
+.patient-submit-claim__success-content p span {
+  color: #0ea5a4;
+}
+
+.patient-submit-claim__success-note {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 12px;
+  border: 1px solid #fde68a;
+  background: #fff7ed;
+  text-align: left;
+  padding: 12px 16px;
+}
+
+.patient-submit-claim__success-note p {
+  color: #92400e;
+  font-size: 12px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0ea5a4;
+  outline-offset: 1px;
+}
+
+.patient-submit-claim__back:active {
+  background: #e5e7eb;
+}
+
+@media (hover: hover) {
+  .patient-submit-claim__back:hover {
+    background: #f3f4f6;
+  }
+
+  .patient-submit-claim__submit:hover:not(:disabled) {
+    background: #0b8c8b;
+    color: #ffffff;
+  }
+
+  .patient-submit-claim__history-toggle:hover {
+    background: #ccfbf1;
+  }
+
+  .patient-submit-claim__history-refresh:hover:not(:disabled) {
+    background: #f0fdfa;
+  }
+
+  .patient-submit-claim__history-item--expandable:hover {
+    border-color: #99f6e4;
+  }
+}
+
+@media (max-width: 640px) {
+  .patient-submit-claim__header-row {
+    align-items: flex-start;
+  }
+
+  .patient-submit-claim__history-toggle {
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+
+  .patient-submit-claim__history-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .patient-submit-claim__history-overlay {
+    padding: 12px;
+  }
+
+  .patient-submit-claim__history-modal {
+    margin-top: 28px;
+  }
+
+  .patient-submit-claim__history-actions {
+    width: 100%;
+  }
+
+  .patient-submit-claim__history-refresh,
+  .patient-submit-claim__history-close {
+    flex: 1;
+    justify-content: center;
+  }
+
+   .patient-submit-claim__history-delete-popup {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-areas:
+      'icon content'
+      'actions actions';
+    align-items: start;
+    gap: 8px 10px;
+    padding: 10px 10px;
+    border-radius: 10px;
+  }
+
+  .patient-submit-claim__history-delete-popup-icon {
+    grid-area: icon;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+
+  .patient-submit-claim__history-delete-popup-content {
+    grid-area: content;
+    min-width: 0;
+  }
+
+  .patient-submit-claim__history-delete-popup-title {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  .patient-submit-claim__history-delete-popup-text {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .patient-submit-claim__history-delete-popup-actions {
+    grid-area: actions;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .patient-submit-claim__history-delete-cancel,
+  .patient-submit-claim__history-delete-confirm {
+    flex: 1;
+    justify-content: center;
+    min-height: 26px;
+    padding: 4px 8px;
+    font-size: 10px;
+    border-radius: 7px;
+  }
+
+}
+.patient-submit-claim__history-item--highlighted {
+  border-color: rgba(20, 184, 166, 0.45);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
+}

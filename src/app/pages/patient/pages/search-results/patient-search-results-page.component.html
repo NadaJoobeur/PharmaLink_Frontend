@@ -35,14 +35,17 @@
           </div>
           <input
             type="range"
-            min="1"
-            max="10"
-            step="1"
+            [min]="minRadiusKm()"
+            [max]="maxRadiusKm()"
+            [step]="1"
             [value]="radiusKm()"
             [style.background]="rangeTrack()"
             (input)="onRadiusInput($event)"
           />
-          <div class="patient-results__scale"><span>1 km</span><span>10 km</span></div>
+          <div class="patient-results__scale">
+            <span>{{ minRadiusKm() }} km</span>
+            <span>{{ maxRadiusKm() }} km</span>
+          </div>
         </div>
 
         <button
@@ -108,31 +111,30 @@
             <p class="patient-results__address">{{ pharmacy.address }}</p>
 
             @if (hasMedicationContext()) {
-  <div class="patient-results__coverage">
-    <span class="patient-results__coverage-badge">
-      {{ coverageSummary(pharmacy).label }}
-    </span>
+              <div class="patient-results__coverage">
+                <span class="patient-results__coverage-badge">
+                  {{ coverageSummary(pharmacy).label }}
+                </span>
 
-    @if (
-      coverageSummary(pharmacy).total > 0 &&
-      coverageSummary(pharmacy).available === coverageSummary(pharmacy).total
-    ) {
-      <span class="patient-results__coverage-note">Couverture complete</span>
-    }
-  </div>
+                @if (
+                  coverageSummary(pharmacy).total > 0 &&
+                  coverageSummary(pharmacy).available === coverageSummary(pharmacy).total
+                ) {
+                  <span class="patient-results__coverage-note">Couverture complete</span>
+                }
+              </div>
 
-  @if (matchedSelectedMedications(pharmacy).length > 0) {
-    <div class="patient-results__available-meds">
-      @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
-        <span>
-          <lucide-icon [img]="checkIcon" [size]="11" />
-          {{ medication.name }}
-        </span>
-      }
-    </div>
-  }
-}
-
+              @if (matchedSelectedMedications(pharmacy).length > 0) {
+                <div class="patient-results__available-meds">
+                  @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
+                    <span>
+                      <lucide-icon [img]="checkIcon" [size]="11" />
+                      {{ medication.name }}
+                    </span>
+                  }
+                </div>
+              }
+            }
 
             <div class="patient-results__card-foot">
               <span>

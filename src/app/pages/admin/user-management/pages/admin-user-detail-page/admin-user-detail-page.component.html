@@ -29,7 +29,7 @@
       (delete)="facade.openDeleteConfirm()"
     />
 
-    <app-admin-user-detail-sections [user]="user" />
+    <app-admin-user-detail-sections [user]="user" [photoUrl]="facade.photoUrl()" />
 
     <app-admin-confirm-modal
       [visible]="facade.deleteConfirmVisible()"

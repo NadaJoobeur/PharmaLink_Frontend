@@ -122,6 +122,7 @@ export class EditPersonalInfoFormComponent {
     this.cityAutocompleteOpenState.set(false);
   }
 
+   // Détecte la position et remplit l'adresse.
   detectCurrentLocation(): void {
     if (!navigator.geolocation) {
       this.geolocationStatusState.set('error');
@@ -136,9 +137,8 @@ export class EditPersonalInfoFormComponent {
       async (position) => {
         const { latitude, longitude } = position.coords;
 
-        const fallbackAddress = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-        let resolvedAddress = fallbackAddress;
-        let resolvedStreetNumber = '';
+        let resolvedBuildingNumber = '';
+        let resolvedStreet = '';
         let resolvedCity = '';
         let resolvedPostalCode = '';
 
@@ -149,9 +149,10 @@ export class EditPersonalInfoFormComponent {
 
           if (response.ok) {
             const data = (await response.json()) as {
-              display_name?: string;
               address?: {
                 road?: string;
+                pedestrian?: string;
+                suburb?: string;
                 house_number?: string;
                 city?: string;
                 town?: string;
@@ -161,14 +162,13 @@ export class EditPersonalInfoFormComponent {
               };
             };
 
-            resolvedAddress = data.display_name ?? fallbackAddress;
-
-            const streetParts = [data.address?.house_number, data.address?.road].filter(Boolean);
-            const streetAddress = streetParts.join(' ').trim();
-            resolvedStreetNumber = (data.address?.house_number ?? '').trim();
-            if (streetAddress.length) {
-              resolvedAddress = (data.address?.road ?? '').trim() || streetAddress;
-            }
+            resolvedBuildingNumber = (data.address?.house_number ?? '').trim();
+            resolvedStreet = (
+              data.address?.road ??
+              data.address?.pedestrian ??
+              data.address?.suburb ??
+              ''
+            ).trim();
 
             const detectedCity =
               data.address?.city ??
@@ -181,16 +181,16 @@ export class EditPersonalInfoFormComponent {
             resolvedPostalCode = (data.address?.postcode ?? '').replace(/\D/g, '').slice(0, 4);
           }
         } catch {
-          // Keep fallback coordinates when reverse geocoding fails.
+          // Laisse la saisie manuelle en secours.
         }
 
-        this.form.controls.streetNumber.setValue(resolvedStreetNumber);
-        this.form.controls.streetNumber.markAsTouched();
-        this.form.controls.streetNumber.markAsDirty();
+        this.form.controls.buildingNumber.setValue(resolvedBuildingNumber);
+        this.form.controls.buildingNumber.markAsTouched();
+        this.form.controls.buildingNumber.markAsDirty();
 
-        this.form.controls.address.setValue(resolvedAddress);
-        this.form.controls.address.markAsTouched();
-        this.form.controls.address.markAsDirty();
+        this.form.controls.street.setValue(resolvedStreet);
+        this.form.controls.street.markAsTouched();
+        this.form.controls.street.markAsDirty();
 
         if (resolvedCity) {
           this.form.controls.city.setValue(resolvedCity);
@@ -207,7 +207,7 @@ export class EditPersonalInfoFormComponent {
 
         this.geolocationStatusState.set('success');
         this.geolocationMessageState.set(
-          'Localisation detectée. Les champs adresse ont été mis a jour automatiquement.'
+          'Localisation detectee. Les champs adresse ont ete mis a jour automatiquement.'
         );
       },
       (error) => {
@@ -232,6 +232,7 @@ export class EditPersonalInfoFormComponent {
       { enableHighAccuracy: true, timeout: 10000 }
     );
   }
+
 
   private matchTunisiaCity(rawCity: string): string {
     const normalizedRawCity = this.normalizeCity(rawCity);

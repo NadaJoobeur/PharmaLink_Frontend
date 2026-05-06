@@ -32,12 +32,13 @@
       <div class="notif-panel__state">
         <p class="notif-panel__state-title">Chargement des notifications...</p>
       </div>
-    } @else if (error()) {
+    } @else if (error() && !hasNotifications()) {
       <div class="notif-panel__state notif-panel__state--error">
         <p class="notif-panel__state-title">Impossible d'afficher les notifications</p>
         <p class="notif-panel__state-sub">{{ error() }}</p>
       </div>
-       } @else if (hasNotifications()) {
+    } @else if (hasNotifications()) {
+
       <div class="notif-panel__list">
         @for (notification of unreadNotifications(); track notification.id) {
           <article

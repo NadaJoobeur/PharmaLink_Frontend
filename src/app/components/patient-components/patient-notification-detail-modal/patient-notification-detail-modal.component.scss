@@ -1,0 +1,338 @@
+.patient-notif-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.patient-notif-detail__dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.patient-notif-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 10px;
+}
+
+.patient-notif-detail__header-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.patient-notif-detail__close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  border-radius: 10px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.patient-notif-detail__close:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.patient-notif-detail__close:active {
+  background: #e5e7eb;
+  color: #111827;
+  transform: scale(0.96);
+}
+
+.patient-notif-detail__close:focus-visible {
+  outline: 2px solid #9ca3af;
+  outline-offset: 2px;
+}
+
+.patient-notif-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 20px 14px;
+}
+
+.patient-notif-detail__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.patient-notif-detail__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.patient-notif-detail__avatar--reservation {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.patient-notif-detail__avatar--reclamation {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.patient-notif-detail__avatar--generic {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.patient-notif-detail__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.patient-notif-detail__type-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.patient-notif-detail__type-badge--reservation {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.patient-notif-detail__type-badge--reclamation {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.patient-notif-detail__type-badge--generic {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.patient-notif-detail__detail-card {
+  background: #f9fafb;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.patient-notif-detail__message {
+  margin: 0;
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.patient-notif-detail__divider {
+  height: 1px;
+  background: #e5e7eb;
+  border-radius: 999px;
+}
+
+.patient-notif-detail__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.patient-notif-detail__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.patient-notif-detail__row-label {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.patient-notif-detail__row-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+  text-align: right;
+}
+
+.patient-notif-detail__status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.patient-notif-detail__state {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-notif-detail__link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  border-radius: 14px;
+  padding: 10px 14px;
+  border: 1px solid;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.patient-notif-detail__link-btn:active {
+  transform: scale(0.98);
+}
+
+.patient-notif-detail__link-btn--reservation {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #2563eb;
+}
+
+.patient-notif-detail__link-btn--reservation:hover {
+  background: #bfdbfe;
+  border-color: #60a5fa;
+}
+
+.patient-notif-detail__link-btn--reservation:active {
+  background: #93c5fd;
+  border-color: #3b82f6;
+}
+
+.patient-notif-detail__link-btn--reclamation {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #d97706;
+}
+
+.patient-notif-detail__link-btn--reclamation:hover {
+  background: #fde68a;
+  border-color: #f59e0b;
+}
+
+.patient-notif-detail__link-btn--reclamation:active {
+  background: #fcd34d;
+  border-color: #f59e0b;
+}
+
+.patient-notif-detail__date {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.patient-notif-detail__actions {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 20px;
+}
+
+.patient-notif-detail__btn {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.patient-notif-detail__btn:active {
+  transform: scale(0.98);
+}
+
+.patient-notif-detail__btn--delete {
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.patient-notif-detail__btn--delete:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.patient-notif-detail__btn--delete:active {
+  background: #fecaca;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.patient-notif-detail__btn--delete:focus-visible {
+  outline: 2px solid #f87171;
+  outline-offset: 2px;
+}
+
+.patient-notif-detail__btn--close {
+  border: 1px solid #d1d5db;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.patient-notif-detail__btn--close:hover {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.patient-notif-detail__btn--close:active {
+  background: #d1d5db;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.patient-notif-detail__btn--close:focus-visible {
+  outline: 2px solid #9ca3af;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .patient-notif-detail__actions {
+    flex-direction: column;
+  }
+
+  .patient-notif-detail__row {
+    align-items: flex-start;
+  }
+}

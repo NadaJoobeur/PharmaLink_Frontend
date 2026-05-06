@@ -9,7 +9,7 @@
 
     <button type="button" class="pharmacy-claim-page__history-toggle" (click)="toggleHistoryPanel()">
       <lucide-icon [img]="historyIcon" [size]="16" />
-      Mes reclamations
+      Reclamations pharmacie
     </button>
   </div>
 
@@ -17,7 +17,7 @@
     <section class="pharmacy-claim-page__history-overlay" (click)="toggleHistoryPanel()" aria-label="Historique des reclamations">
       <div class="pharmacy-claim-page__history pharmacy-claim-page__history-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="pharmacy-claim-page__history-toolbar">
-          <p>Suivez vos reclamations passees, leur statut et la reponse admin.</p>
+          <p>Suivez les reclamations liees a votre pharmacie, leur statut et la reponse admin.</p>
           <div class="pharmacy-claim-page__history-actions">
             <button type="button" class="pharmacy-claim-page__history-refresh" (click)="refreshHistory()" [disabled]="historyLoading()">
               <lucide-icon [img]="refreshIcon" [size]="14" />
@@ -106,35 +106,42 @@
                   [class.pharmacy-claim-page__history-item--highlighted]="highlightedHistoryId() === item.id"
                   (click)="toggleHistoryItem(item)"
                 >
-                  <button
-                    type="button"
-                    class="pharmacy-claim-page__history-delete-trigger"
-                    aria-label="Supprimer la reclamation"
-                    [disabled]="deletingHistoryId() === item.id"
-                    (click)="requestDeleteHistoryItem(item, $event)"
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
+                  @if (canDeleteHistoryItem(item)) {
+                    <button
+                      type="button"
+                      class="pharmacy-claim-page__history-delete-trigger"
+                      aria-label="Supprimer la reclamation"
+                      [disabled]="deletingHistoryId() === item.id"
+                      (click)="requestDeleteHistoryItem(item, $event)"
                     >
-                      <path d="M3 6h18" />
-                      <path d="M8 6V4h8v2" />
-                      <path d="M19 6l-1 14H6L5 6" />
-                      <path d="M10 11v6" />
-                      <path d="M14 11v6" />
-                    </svg>
-                  </button>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6" />
+                        <path d="M14 11v6" />
+                      </svg>
+                    </button>
+                  }
 
                   <div class="pharmacy-claim-page__history-main">
-                    <p class="pharmacy-claim-page__history-ref">{{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}</p>
+                    <p class="pharmacy-claim-page__history-ref">
+                      {{ formatHistoryReference(item.id) }} - {{ formatHistoryDate(item.createdAt) }}
+                    </p>
                     <p class="pharmacy-claim-page__history-type">{{ item.claimType }}</p>
+                    <p class="pharmacy-claim-page__history-sender">
+                      Expediteur : {{ item.senderName }}
+                    </p>
                   </div>
 
                   <div class="pharmacy-claim-page__history-side">
@@ -158,6 +165,7 @@
                 @if (expandedHistoryId() === item.id && item.response) {
                   <div class="pharmacy-claim-page__history-response">
                     <p>{{ item.response }}</p>
+
                   </div>
                 }
               </li>

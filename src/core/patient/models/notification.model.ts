@@ -1,4 +1,7 @@
+import { decodeEscapedUnicode } from '../../utils/text-encoding.util';
+
 export type NotificationType = 'success' | 'warning' | 'info' | 'error';
+export type PatientNotificationKind = 'reservation' | 'reclamation' | 'generic';
 
 export interface PatientNotification {
   readonly id: string;
@@ -7,5 +10,173 @@ export interface PatientNotification {
   readonly time: string;
   readonly read: boolean;
   readonly type: NotificationType;
+  readonly kind: PatientNotificationKind;
   readonly reservationId?: string;
+  readonly reclamationId?: string;
+  readonly createdAt: string;
+}
+
+export interface PatientNotificationApiResponse {
+  readonly id: number;
+  readonly title: string;
+  readonly message: string;
+  readonly type: string;
+  readonly read: boolean;
+  readonly reservationId?: number | null;
+  readonly createdAt: string;
+}
+
+export interface PatientNotificationStreamPayload {
+  readonly event: string;
+  readonly notification: PatientNotificationApiResponse;
+  readonly unreadCount: number;
+  readonly sentAt: string;
+}
+
+export function toPatientNotificationFromApi(
+  notification: PatientNotificationApiResponse
+): PatientNotification {
+  const decodedTitle = decodeEscapedUnicode(notification.title);
+  const decodedMessage = decodeEscapedUnicode(notification.message);
+  const localizedTitle = localizeNotificationTitle(decodedTitle, decodedMessage);
+  const localizedMessage = localizeNotificationMessage(decodedMessage);
+  const kind = toPatientNotificationKind(notification.type, localizedTitle, localizedMessage);
+  const fallbackReferenceId =
+    notification.reservationId != null
+      ? String(notification.reservationId)
+      : extractHashReference(localizedTitle, localizedMessage);
+
+  return {
+    id: String(notification.id),
+    title: localizedTitle,
+    message: localizedMessage,
+    time: toRelativeTime(notification.createdAt),
+    read: Boolean(notification.read),
+    type: toNotificationType(notification.type),
+    kind,
+    reservationId: kind === 'reservation' ? fallbackReferenceId : undefined,
+    reclamationId: kind === 'reclamation' ? fallbackReferenceId : undefined,
+    createdAt: notification.createdAt
+  };
+}
+
+function localizeNotificationTitle(title: string, message: string): string {
+  const normalizedTitle = title.trim().toLowerCase();
+
+  if (normalizedTitle === 'reservation created') {
+    return 'reservation creee';
+  }
+
+  if (normalizedTitle === 'reservation status updated') {
+    return /status\s+is\s+now\s+cancelled\./i.test(message)
+      ? 'reservation annulee'
+      : 'statut de reservation mis a jour';
+  }
+
+  if (normalizedTitle === 'reclamation mise a jour') {
+    return 'reclamation mise a jour';
+  }
+
+  return title;
+}
+
+function localizeNotificationMessage(message: string): string {
+  const createdMatch = /^Your reservation #(\d+) is pending confirmation\.$/i.exec(message.trim());
+  if (createdMatch) {
+    return `Votre reservation #${createdMatch[1]} est en attente de confirmation.`;
+  }
+
+  const statusMatch = /^Your reservation #(\d+) status is now ([a-z_]+)\.$/i.exec(message.trim());
+  if (!statusMatch) {
+    return message;
+  }
+
+  const reservationId = statusMatch[1];
+  const statusLabel = toLocalizedReservationStatusLabel(statusMatch[2]);
+
+  if (statusLabel === 'annulee') {
+    return `Votre reservation #${reservationId} a ete annulee.`;
+  }
+
+  return `Le statut de votre reservation #${reservationId} est maintenant ${statusLabel}.`;
+}
+
+function toLocalizedReservationStatusLabel(status: string): string {
+  switch (status.trim().toLowerCase()) {
+    case 'pending':
+      return 'en attente';
+    case 'confirmed':
+      return 'confirmee';
+    case 'refused':
+      return 'refusee';
+    case 'cancelled':
+      return 'annulee';
+    case 'expired':
+      return 'expiree';
+    case 'retrieved':
+      return 'recuperee';
+    default:
+      return decodeEscapedUnicode(status);
+  }
+}
+
+function toNotificationType(type: string): NotificationType {
+  switch ((type ?? '').trim().toUpperCase()) {
+    case 'ALERT':
+      return 'warning';
+    case 'RESERVATION':
+      return 'info';
+    case 'INFO':
+    default:
+      return 'success';
+  }
+}
+
+function toPatientNotificationKind(
+  apiType: string,
+  title: string,
+  message: string
+): PatientNotificationKind {
+  const normalizedApiType = (apiType ?? '').trim().toUpperCase();
+  const combined = `${title} ${message}`.toLowerCase();
+
+  if (normalizedApiType === 'RESERVATION') {
+    return 'reservation';
+  }
+
+  if (normalizedApiType === 'ALERT' || combined.includes('reclamation')) {
+    return 'reclamation';
+  }
+
+  return 'generic';
+}
+
+function extractHashReference(...candidates: Array<string | null | undefined>): string | undefined {
+  for (const candidate of candidates) {
+    const match = candidate?.match(/#(\d+)/);
+    if (match) {
+      return match[1];
+    }
+  }
+
+  return undefined;
+}
+
+function toRelativeTime(dateValue: string): string {
+  const date = new Date(dateValue);
+  const diffSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+  if (Number.isNaN(date.getTime()) || diffSeconds < 60) {
+    return "A l'instant";
+  }
+
+  if (diffSeconds < 3600) {
+    return `Il y a ${Math.floor(diffSeconds / 60)} min`;
+  }
+
+  if (diffSeconds < 86400) {
+    return `Il y a ${Math.floor(diffSeconds / 3600)} h`;
+  }
+
+  return `Il y a ${Math.floor(diffSeconds / 86400)} j`;
 }

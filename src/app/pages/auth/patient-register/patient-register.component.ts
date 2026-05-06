@@ -109,9 +109,14 @@ export class PatientRegisterComponent {
     }
 
     this.locationForm.reset({
+      buildingNumber: '',
+      street: '',
+      city: '',
+      postalCode: '',
       latitude: null,
       longitude: null,
     });
+
     this.locationForm.markAsPristine();
     this.locationForm.markAsUntouched();
     this.locationGranted.set(false);
@@ -144,16 +149,21 @@ export class PatientRegisterComponent {
       return;
     }
 
-    const command: PatientRegistration = {
+      const command: PatientRegistration = {
       firstName: identity.firstName,
       lastName: identity.lastName,
       email: identity.email,
       phone: identity.phone,
       password: identity.password,
       confirmPassword: identity.confirmPassword,
+      buildingNumber: location.buildingNumber,
+      street: location.street,
+      city: location.city,
+      postalCode: location.postalCode,
       latitude: location.latitude,
       longitude: location.longitude,
     };
+
 
     await this.facade.register(command);
   }

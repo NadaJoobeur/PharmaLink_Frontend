@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 
 import {
+  extractReclamationReferenceId,
+  getDashboardNotificationKey,
   Notification,
   NotificationType,
 } from '../../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
@@ -21,26 +23,24 @@ export class NotifPanelComponent {
   private readonly notificationService = inject(PharmacyNotificationService);
   private readonly importantStorageKey = 'pharmacy-notifications-important';
 
-  readonly loading = signal<boolean>(true);
-  readonly error = signal<string | null>(null);
-  readonly notifications = signal<readonly Notification[]>([]);
+  readonly loading = this.notificationService.loading;
+  readonly error = this.notificationService.error;
+  readonly notifications = this.notificationService.notifications;
   readonly pendingDeleteNotification = signal<Notification | null>(null);
   readonly importantIds = signal<ReadonlySet<string>>(this.loadImportantIds());
 
   readonly unreadNotifications = computed(() =>
-    this.notifications()
-      .filter((notification) => !notification.isRead)
-      .slice(0, 5)
+    this.buildDashboardNotifications(
+      this.notifications().filter((notification) => !notification.isRead)
+    ).slice(0, 5)
   );
 
-  readonly unreadCount = computed(() =>
-    this.notifications().filter((notification) => !notification.isRead).length
-  );
+  readonly unreadCount = this.notificationService.unreadCount;
 
   readonly hasNotifications = computed(() => this.unreadNotifications().length > 0);
 
   constructor() {
-    this.loadNotifications();
+    this.notificationService.initialize();
   }
 
   getSenderLabel(type: NotificationType): string {
@@ -83,15 +83,10 @@ export class NotifPanelComponent {
       return;
     }
 
-    this.setNotificationReadStateLocally(notification.id, true);
-
     if (!notification.isRead) {
       this.notificationService.markAsRead(notification.id).subscribe({
-        next: (updatedNotification) => {
-          this.replaceNotification(updatedNotification);
-        },
         error: () => {
-          // On garde l'etat local pour une experience fluide dans le dashboard.
+          // Le service restaure l'etat en cas d'erreur.
         }
       });
     }
@@ -117,19 +112,13 @@ export class NotifPanelComponent {
   toggleRead(notification: Notification, event: MouseEvent): void {
     event.stopPropagation();
 
-    const nextReadState = !notification.isRead;
-    this.setNotificationReadStateLocally(notification.id, nextReadState);
-
     const request$ = notification.isRead
       ? this.notificationService.markAsUnread(notification.id)
       : this.notificationService.markAsRead(notification.id);
 
     request$.subscribe({
-      next: (updatedNotification) => {
-        this.replaceNotification(updatedNotification);
-      },
       error: () => {
-        this.replaceNotification(notification);
+        // Le service restaure l'etat en cas d'erreur.
       }
     });
   }
@@ -152,14 +141,10 @@ export class NotifPanelComponent {
 
     this.notificationService.delete(notification.id).subscribe({
       next: () => {
-        this.notifications.update((notifications) =>
-          notifications.filter((item) => item.id !== notification.id)
-        );
         this.removeImportant(notification.id);
         this.pendingDeleteNotification.set(null);
       },
       error: () => {
-        this.error.set('Impossible de supprimer la notification.');
         this.pendingDeleteNotification.set(null);
       }
     });
@@ -171,23 +156,6 @@ export class NotifPanelComponent {
 
   formatTimeAgo(value: string): string {
     return formatNotificationTimeAgo(value);
-  }
-
-  private loadNotifications(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.notificationService.getAll().subscribe({
-      next: (notifications) => {
-        this.notifications.set(notifications);
-        this.cleanImportantIds(notifications);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('Impossible de charger les notifications.');
-        this.loading.set(false);
-      }
-    });
   }
 
   private navigateFromNotification(notification: Notification): void {
@@ -202,29 +170,36 @@ export class NotifPanelComponent {
     }
 
     if (notification.type === 'reclamation') {
-      this.router.navigate(['/pharmacy/reclamations']);
+      const reclamationId = extractReclamationReferenceId(notification);
+
+      this.router.navigate(['/pharmacy/reclamations'], {
+        queryParams: reclamationId != null
+          ? { history: 'open', highlight: String(reclamationId) }
+          : { history: 'open' }
+      });
       return;
     }
 
     this.router.navigate(['/pharmacy/notifications']);
   }
 
-  private setNotificationReadStateLocally(notificationId: string, isRead: boolean): void {
-    this.notifications.update((notifications) =>
-      notifications.map((notification) =>
-        notification.id === notificationId
-          ? { ...notification, isRead }
-          : notification
-      )
+  private buildDashboardNotifications(notifications: readonly Notification[]): Notification[] {
+    const ordered = [...notifications].sort(
+      (left, right) =>
+        new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
     );
-  }
 
-  private replaceNotification(updatedNotification: Notification): void {
-    this.notifications.update((notifications) =>
-      notifications.map((notification) =>
-        notification.id === updatedNotification.id ? updatedNotification : notification
-      )
-    );
+    const deduped = new Map<string, Notification>();
+
+    for (const notification of ordered) {
+      const key = getDashboardNotificationKey(notification);
+
+      if (!deduped.has(key)) {
+        deduped.set(key, notification);
+      }
+    }
+
+    return [...deduped.values()];
   }
 
   private removeImportant(notificationId: string): void {
@@ -236,16 +211,6 @@ export class NotifPanelComponent {
     next.delete(notificationId);
     this.importantIds.set(next);
     this.persistImportantIds(next);
-  }
-
-  private cleanImportantIds(notifications: readonly Notification[]): void {
-    const validIds = new Set(notifications.map((notification) => notification.id));
-    const cleaned = new Set(
-      [...this.importantIds()].filter((id) => validIds.has(id))
-    );
-
-    this.importantIds.set(cleaned);
-    this.persistImportantIds(cleaned);
   }
 
   private loadImportantIds(): ReadonlySet<string> {

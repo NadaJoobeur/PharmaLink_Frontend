@@ -192,6 +192,31 @@
         margin-top: 12px;
       }
 
+      .patient-sidebar--mobile .patient-sidebar__brand-row {
+        padding: 0.95rem 0.85rem 0.9rem;
+      }
+
+      .patient-sidebar--mobile .patient-sidebar__menu {
+        gap: 0.12rem;
+        padding: 0.6rem 0.45rem;
+      }
+
+      .patient-sidebar--mobile .patient-sidebar__link,
+      .patient-sidebar--mobile .patient-sidebar__logout {
+        gap: 0.6rem;
+        min-height: 2.55rem;
+        padding: 0 0.65rem;
+      }
+
+      .patient-sidebar--mobile .patient-sidebar__link > span,
+      .patient-sidebar--mobile .patient-sidebar__logout span {
+        font-size: 0.85rem;
+      }
+
+      .patient-sidebar--mobile .patient-sidebar__footer {
+        padding: 0.65rem 0.45rem 1.15rem;
+      }
+
       @media (hover: hover) {
         .patient-sidebar__link:hover {
           color: $sb-text-on;

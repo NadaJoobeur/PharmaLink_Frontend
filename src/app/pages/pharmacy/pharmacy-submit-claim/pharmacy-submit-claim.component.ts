@@ -20,9 +20,17 @@ import {
   STAFF_RECLAMATION_TYPE_OPTIONS,
   ReclamationTypeOption
 } from '../../../../core/admin/models/reclamation-management.model';
+import {
+  AuthenticatedSseEvent
+} from '../../../../core/auth/services/authenticated-sse-client.service';
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { PatientReclamationSubmissionFacade } from '../../../../core/patient/facades/patient-reclamation-submission.facade';
 import { PatientReclamationService } from '../../../../core/patient/services/patient-reclamation.service';
+import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
+import {
+  PharmacyReclamationStreamPayload,
+  toAdminReclamationFromApi
+} from '../../../../core/reclamation/models/pharmacy-reclamation-stream.model';
 import { AdminStatusBadgeComponent } from '../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
 import { PageTitleService } from '../../../../services/page-title.service';
 
@@ -65,6 +73,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authStorage = inject(AuthStorageService);
   private readonly reclamationService = inject(PatientReclamationService);
+  private readonly notificationService = inject(PharmacyNotificationService);
   private readonly titleService = inject(PageTitleService);
   private readonly submissionFacade = inject(PatientReclamationSubmissionFacade);
   private readonly route = inject(ActivatedRoute);
@@ -91,6 +100,83 @@ export class PharmacySubmitClaimComponent implements OnInit {
     customClaimType: this.formBuilder.control(''),
     claimText: this.formBuilder.control('')
   });
+
+  readonly claimTypeValue = toSignal(this.form.controls.claimType.valueChanges, {
+    initialValue: this.form.controls.claimType.value
+  });
+
+  readonly claimTextValue = toSignal(this.form.controls.claimText.valueChanges, {
+    initialValue: this.form.controls.claimText.value
+  });
+
+  readonly selectedLabel = computed(() =>
+    this.claimTypes.find((type) => type.value === this.claimTypeValue())?.label ?? ''
+  );
+
+  readonly isCustomClaimType = computed(() => this.claimTypeValue() === 'autre');
+  readonly textCount = computed(() => this.claimTextValue().length);
+
+  readonly activeProfile = computed<StaffProfile>(() => {
+    const role = this.detectedRole();
+    const fullName = `${this.connectedUser.firstName} ${this.connectedUser.lastName}`.trim();
+
+    return {
+      label: STAFF_LABEL_BY_ROLE[role],
+      name:
+        fullName.length > 0
+          ? fullName
+          : role === 'assistant'
+            ? 'Assistant Pharmacie Al Amal'
+            : 'Responsable Pharmacie Al Amal',
+      email:
+        this.connectedUser.email ||
+        (role === 'assistant' ? 'assistant@pharmalink-pharmacy.tn' : 'contact@pharmalink-pharmacy.tn')
+    };
+  });
+
+  protected readonly alertTriangleIcon = AlertTriangle;
+  protected readonly checkCircleIcon = CheckCircle2;
+  protected readonly chevronDownIcon = ChevronDown;
+  protected readonly historyIcon = History;
+  protected readonly messageSquareWarningIcon = MessageSquareWarning;
+  protected readonly refreshIcon = RefreshCw;
+  protected readonly sendIcon = Send;
+
+ ngOnInit(): void {
+  const connectedRole = this.resolveConnectedRole();
+  this.detectedRole.set(connectedRole);
+  this.form.controls.sourceRole.setValue(connectedRole);
+  this.titleService.set('Reclamations');
+
+  this.bindLiveReclamationEvents();
+  this.bindStreamReconnectSync();
+
+  const queryParams = this.route.snapshot.queryParamMap;
+  const highlightId = queryParams.get('highlight');
+  const shouldOpenHistory = queryParams.get('history') === 'open' || !!highlightId;
+
+  if (highlightId) {
+    this.highlightedHistoryId.set(highlightId);
+  }
+
+  if (shouldOpenHistory) {
+    this.historyOpen.set(true);
+    this.loadHistory();
+  }
+}
+
+private bindStreamReconnectSync(): void {
+  this.notificationService
+    .getStreamOpenedEvents()
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(() => {
+      if (this.historyOpen()) {
+        this.loadHistory();
+      }
+    });
+}
+
+
   requestDeleteHistoryItem(item: AdminReclamation, event: MouseEvent): void {
     event.stopPropagation();
     this.historyError.set(null);
@@ -122,16 +208,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
           return;
         }
 
-        this.historyItems.update((items) => items.filter((entry) => entry.id !== item.id));
-
-        if (this.expandedHistoryId() === item.id) {
-          this.expandedHistoryId.set(null);
-        }
-
-        if (this.highlightedHistoryId() === item.id) {
-          this.highlightedHistoryId.set(null);
-        }
-
+        this.removeHistoryItem(item.id);
         this.pendingDeleteHistoryItem.set(null);
         this.historySuccessMessage.set(
           `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
@@ -139,68 +216,11 @@ export class PharmacySubmitClaimComponent implements OnInit {
       });
   }
 
-  readonly claimTypeValue = toSignal(this.form.controls.claimType.valueChanges, {
-    initialValue: this.form.controls.claimType.value
-  });
-
-  readonly claimTextValue = toSignal(this.form.controls.claimText.valueChanges, {
-    initialValue: this.form.controls.claimText.value
-  });
-
-  readonly selectedLabel = computed(() =>
-    this.claimTypes.find((type) => type.value === this.claimTypeValue())?.label ?? ''
-  );
-
-  readonly isCustomClaimType = computed(() => this.claimTypeValue() === 'autre');
-  readonly textCount = computed(() => this.claimTextValue().length);
-  readonly activeProfile = computed<StaffProfile>(() => {
-    const role = this.detectedRole();
-    const fullName = `${this.connectedUser.firstName} ${this.connectedUser.lastName}`.trim();
-
-    return {
-      label: STAFF_LABEL_BY_ROLE[role],
-      name:
-        fullName.length > 0
-          ? fullName
-          : role === 'assistant'
-            ? 'Assistant Pharmacie Al Amal'
-            : 'Responsable Pharmacie Al Amal',
-      email:
-        this.connectedUser.email ||
-        (role === 'assistant' ? 'assistant@pharmalink-pharmacy.tn' : 'contact@pharmalink-pharmacy.tn')
-    };
-  });
-
-  protected readonly alertTriangleIcon = AlertTriangle;
-  protected readonly checkCircleIcon = CheckCircle2;
-  protected readonly chevronDownIcon = ChevronDown;
-  protected readonly historyIcon = History;
-  protected readonly messageSquareWarningIcon = MessageSquareWarning;
-  protected readonly refreshIcon = RefreshCw;
-  protected readonly sendIcon = Send;
-
-  ngOnInit(): void {
-    const connectedRole = this.resolveConnectedRole();
-    this.detectedRole.set(connectedRole);
-    this.form.controls.sourceRole.setValue(connectedRole);
-    this.titleService.set('Reclamations');
-
-    const queryParams = this.route.snapshot.queryParamMap;
-    const highlightId = queryParams.get('highlight');
-    const shouldOpenHistory = queryParams.get('history') === 'open' || !!highlightId;
-
-    if (highlightId) {
-      this.highlightedHistoryId.set(highlightId);
-    }
-
-    if (shouldOpenHistory) {
-      this.historyOpen.set(true);
-      this.loadHistory();
-    }
-
+  canDeleteHistoryItem(item: AdminReclamation): boolean {
+    return item.sourceRole === 'pharmacien' || item.sourceRole === 'assistant';
   }
 
-    toggleHistoryPanel(): void {
+  toggleHistoryPanel(): void {
     const nextOpen = !this.historyOpen();
     this.historyOpen.set(nextOpen);
 
@@ -211,7 +231,6 @@ export class PharmacySubmitClaimComponent implements OnInit {
 
     this.loadHistory();
   }
-
 
   refreshHistory(): void {
     this.loadHistory();
@@ -331,18 +350,11 @@ export class PharmacySubmitClaimComponent implements OnInit {
     this.historyLoading.set(true);
     this.historyError.set(null);
 
-    const role = this.detectedRole();
-    const currentEmail = this.activeProfile().email.toLowerCase();
-
     this.reclamationService
       .getReclamations()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reclamations) => {
-        const roleClaims = reclamations.filter((item) => item.sourceRole === role);
-        const claimsForCurrentUser = roleClaims.filter((item) => item.senderEmail.toLowerCase() === currentEmail);
-        const claimsToDisplay = (claimsForCurrentUser.length > 0 ? claimsForCurrentUser : roleClaims).sort(
-          (left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
-        );
+        const claimsToDisplay = this.sortHistoryItems(reclamations);
 
         this.historyItems.set(claimsToDisplay);
         this.historyLoading.set(false);
@@ -354,6 +366,63 @@ export class PharmacySubmitClaimComponent implements OnInit {
 
         this.applyHighlightIfPresent(claimsToDisplay);
       });
+  }
+
+  private bindLiveReclamationEvents(): void {
+    this.notificationService
+      .getReclamationEvents()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => this.handleLiveReclamationEvent(event));
+  }
+
+  private handleLiveReclamationEvent(
+    event: AuthenticatedSseEvent<PharmacyReclamationStreamPayload>
+  ): void {
+    const payload = event.data;
+
+    if (!payload?.reclamation) {
+      return;
+    }
+
+    const nextItem = toAdminReclamationFromApi(payload.reclamation);
+
+    if (event.event === 'reclamation-deleted') {
+      this.removeHistoryItem(nextItem.id);
+      return;
+    }
+
+    this.historyError.set(null);
+    this.upsertHistoryItem(nextItem);
+
+    if (event.event === 'reclamation-updated') {
+      if (this.highlightedHistoryId() === nextItem.id || this.expandedHistoryId() === nextItem.id) {
+        this.expandedHistoryId.set(nextItem.id);
+      }
+    }
+  }
+
+  private upsertHistoryItem(item: AdminReclamation): void {
+    this.historyItems.update((items) =>
+      this.sortHistoryItems([item, ...items.filter((entry) => entry.id !== item.id)])
+    );
+  }
+
+  private removeHistoryItem(id: string): void {
+    this.historyItems.update((items) => items.filter((entry) => entry.id !== id));
+
+    if (this.expandedHistoryId() === id) {
+      this.expandedHistoryId.set(null);
+    }
+
+    if (this.highlightedHistoryId() === id) {
+      this.highlightedHistoryId.set(null);
+    }
+  }
+
+  private sortHistoryItems(items: ReadonlyArray<AdminReclamation>): ReadonlyArray<AdminReclamation> {
+    return [...items].sort(
+      (left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+    );
   }
 
   private applyHighlightIfPresent(items: ReadonlyArray<AdminReclamation>): void {
@@ -369,9 +438,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
       return;
     }
 
-    if (target.response) {
-      this.expandedHistoryId.set(target.id);
-    }
+    this.expandedHistoryId.set(target.id);
 
     queueMicrotask(() => {
       if (typeof document === 'undefined') {
@@ -434,36 +501,4 @@ export class PharmacySubmitClaimComponent implements OnInit {
       return fallback;
     }
   }
-    deleteHistoryItem(item: AdminReclamation, event: MouseEvent): void {
-    event.stopPropagation();
-
-    this.deletingHistoryId.set(item.id);
-
-    this.reclamationService
-      .deleteReclamation(item.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((success) => {
-        this.deletingHistoryId.set(null);
-
-        if (!success) {
-          this.historyError.set('Impossible de supprimer cette reclamation.');
-          return;
-        }
-
-        this.historyItems.update((items) => items.filter((entry) => entry.id !== item.id));
-
-        if (this.expandedHistoryId() === item.id) {
-          this.expandedHistoryId.set(null);
-        }
-
-        if (this.highlightedHistoryId() === item.id) {
-          this.highlightedHistoryId.set(null);
-        }
-
-        this.historySuccessMessage.set(
-          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
-        );
-      });
-  }
-
 }

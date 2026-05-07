@@ -55,15 +55,6 @@
       </div>
 
       <div [hidden]="currentStep() !== 3">
-        <app-pharmacy-gps
-          [form]="forms['gps'] ?? null"
-          [showTitle]="false"
-          [showNote]="true"
-          (formReady)="onFormReady('gps', $event)"
-        />
-      </div>
-
-      <div [hidden]="currentStep() !== 4">
         <app-pharmacy-legal-document-fields
           title="Documents justificatifs"
           description="Ajoutez le CNOPT et l autorisation pour terminer la completion de votre pharmacie."

@@ -6,7 +6,7 @@ import {
   output
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChevronDown, LogOut, LucideAngularModule, Settings, ShieldCheck, User } from 'lucide-angular';
+import { ChevronDown, LucideAngularModule, User } from 'lucide-angular';
 
 import { AdminShellProfile } from '../../../../../../core/admin/models/admin-shell.model';
 
@@ -31,10 +31,7 @@ export class AdminTopbarComponent {
 
   readonly userIcon     = User;
   readonly chevronIcon  = ChevronDown;
-  readonly settingsIcon = Settings;
-  readonly logoutIcon   = LogOut;
-  readonly shieldIcon   = ShieldCheck;
-
+ 
   readonly currentDate: string = this.formatDate();
 
   readonly greeting: string = (() => {

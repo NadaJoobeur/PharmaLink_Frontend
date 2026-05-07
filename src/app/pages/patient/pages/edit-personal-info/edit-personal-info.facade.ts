@@ -243,8 +243,8 @@ export class EditPersonalInfoFacade {
     birthDate: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
-    streetNumber: this.formBuilder.control(''),
-    address: this.formBuilder.control('', {
+    buildingNumber: this.formBuilder.control(''),
+    street: this.formBuilder.control('', {
       validators: [Validators.required]
     }),
     city: this.formBuilder.control('', {
@@ -310,6 +310,7 @@ export class EditPersonalInfoFacade {
     });
   }
 
+  // Bascule l'affichage d'un mot de passe.
   togglePasswordVisibility(field: PasswordField): void {
     this.showPasswords.update((current) => ({
       ...current,
@@ -317,6 +318,7 @@ export class EditPersonalInfoFacade {
     }));
   }
 
+  // Enregistre les informations personnelles.
   save(): void {
     if (this.isSaving()) {
       return;
@@ -329,11 +331,9 @@ export class EditPersonalInfoFacade {
 
     this.passwordError.set(null);
     this.passwordSuccess.set(false);
-
     this.saveState.set('saving');
 
     const formValue = this.form.getRawValue();
-    const composedAddress = this.composeAddress(formValue.streetNumber, formValue.address);
 
     this.patientFacade
       .saveProfile({
@@ -342,7 +342,8 @@ export class EditPersonalInfoFacade {
         email: formValue.email.trim().toLowerCase(),
         phone: formValue.phone.trim(),
         birthDate: formValue.birthDate,
-        address: composedAddress,
+        buildingNumber: formValue.buildingNumber.trim(),
+        street: formValue.street.trim(),
         city: formValue.city.trim(),
         postalCode: formValue.postalCode.trim()
       })
@@ -360,6 +361,7 @@ export class EditPersonalInfoFacade {
       });
   }
 
+  // Enregistre uniquement le mot de passe.
   savePasswordOnly(): void {
     if (this.isSaving()) {
       return;
@@ -391,7 +393,8 @@ export class EditPersonalInfoFacade {
         email: profile.email.trim().toLowerCase(),
         phone: profile.phone.trim(),
         birthDate: profile.birthDate,
-        address: profile.address.trim(),
+        buildingNumber: profile.buildingNumber.trim(),
+        street: profile.street.trim(),
         city: profile.city.trim(),
         postalCode: profile.postalCode.trim(),
         currentPassword: formValue.currentPassword || undefined,
@@ -412,24 +415,25 @@ export class EditPersonalInfoFacade {
       });
   }
 
+  // Retourne à la page profil.
   cancel(): void {
     void this.router.navigateByUrl('/patient/profile');
   }
 
+  // Réinitialise le formulaire depuis le profil.
   resetForm(): void {
     this.hideProfileSuccessToast();
     const profile = this.patientFacade.profile();
 
     if (profile) {
-      const parsedAddress = this.splitAddress(profile.address);
       this.form.reset({
         firstName: profile.firstName,
         lastName: profile.lastName,
         email: profile.email,
         phone: profile.phone,
         birthDate: profile.birthDate,
-        streetNumber: parsedAddress.streetNumber,
-        address: parsedAddress.street,
+        buildingNumber: profile.buildingNumber,
+        street: profile.street,
         city: profile.city,
         postalCode: profile.postalCode,
         currentPassword: '',
@@ -448,6 +452,7 @@ export class EditPersonalInfoFacade {
     this.saveState.set('idle');
   }
 
+  // Réinitialise la zone mot de passe.
   resetPasswordSection(): void {
     this.form.patchValue(
       {
@@ -473,6 +478,7 @@ export class EditPersonalInfoFacade {
     }
   }
 
+  // Charge le profil dans le formulaire.
   private bindProfileToForm(): void {
     effect(
       () => {
@@ -486,8 +492,6 @@ export class EditPersonalInfoFacade {
           postalCode: profile.postalCode
         };
 
-        const parsedAddress = this.splitAddress(profile.address);
-
         this.form.patchValue(
           {
             firstName: profile.firstName,
@@ -495,8 +499,8 @@ export class EditPersonalInfoFacade {
             email: profile.email,
             phone: profile.phone,
             birthDate: profile.birthDate,
-            streetNumber: parsedAddress.streetNumber,
-            address: parsedAddress.street,
+            buildingNumber: profile.buildingNumber,
+            street: profile.street,
             city: profile.city,
             postalCode: profile.postalCode
           },
@@ -510,6 +514,7 @@ export class EditPersonalInfoFacade {
     );
   }
 
+  // Efface les messages quand le mot de passe change.
   private bindPasswordFeedbackReset(): void {
     merge(
       this.form.controls.currentPassword.valueChanges,
@@ -523,6 +528,7 @@ export class EditPersonalInfoFacade {
       });
   }
 
+  // Valide la section mot de passe.
   private validatePasswordSection(requireChange: boolean = false): boolean {
     if (!this.hasPendingPasswordChange()) {
       if (requireChange) {
@@ -555,12 +561,14 @@ export class EditPersonalInfoFacade {
     return true;
   }
 
+  // Vérifie si un changement de mot de passe est demandé.
   private hasPendingPasswordChange(): boolean {
     const { currentPassword, newPassword, confirmPassword } = this.form.getRawValue();
 
     return Boolean(currentPassword || newPassword || confirmPassword);
   }
 
+  // Valide la ville tunisienne.
   private createCityValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = typeof control.value === 'string' ? control.value : '';
@@ -579,6 +587,7 @@ export class EditPersonalInfoFacade {
     };
   }
 
+  // Valide le code postal tunisien.
   private createPostalCodeValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = typeof control.value === 'string' ? control.value.trim() : '';
@@ -596,6 +605,7 @@ export class EditPersonalInfoFacade {
     };
   }
 
+  // Affiche le toast de succès.
   private showProfileSuccessToast(): void {
     this.clearProfileSuccessToastTimeout();
     this.profileSuccessToastVisible.set(true);
@@ -606,11 +616,13 @@ export class EditPersonalInfoFacade {
     }, 3500);
   }
 
+  // Cache le toast de succès.
   private hideProfileSuccessToast(): void {
     this.clearProfileSuccessToastTimeout();
     this.profileSuccessToastVisible.set(false);
   }
 
+  // Nettoie le timer du toast.
   private clearProfileSuccessToastTimeout(): void {
     if (this.profileSuccessToastTimeoutId !== null) {
       window.clearTimeout(this.profileSuccessToastTimeoutId);
@@ -618,6 +630,7 @@ export class EditPersonalInfoFacade {
     }
   }
 
+  // Construit les valeurs initiales du formulaire.
   private initialFormValue(): EditPersonalInfoFormValue {
     const profile = this.patientFacade.profile();
 
@@ -629,7 +642,8 @@ export class EditPersonalInfoFacade {
         email: profile.email,
         phone: profile.phone,
         birthDate: profile.birthDate,
-        ...this.splitAddress(profile.address),
+        buildingNumber: profile.buildingNumber,
+        street: profile.street,
         city: profile.city,
         postalCode: profile.postalCode
       };
@@ -637,33 +651,4 @@ export class EditPersonalInfoFacade {
 
     return { ...EDIT_PERSONAL_INFO_DEFAULTS };
   }
-
-  private splitAddress(address: string): { streetNumber: string; street: string } {
-    const trimmed = (address ?? '').trim();
-    if (!trimmed.length) {
-      return { streetNumber: '', street: '' };
-    }
-
-    const match = trimmed.match(/^(\d+[A-Za-z-]*)\s+(.+)$/);
-    if (!match) {
-      return { streetNumber: '', street: trimmed };
-    }
-
-    return {
-      streetNumber: match[1],
-      street: match[2]
-    };
-  }
-
-  private composeAddress(streetNumber: string, street: string): string {
-    const number = streetNumber.trim();
-    const streetValue = street.trim();
-
-    if (!number.length) {
-      return streetValue;
-    }
-
-    return `${number} ${streetValue}`.trim();
-  }
-
 }

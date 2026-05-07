@@ -11,7 +11,11 @@ import {
 import { decodeEscapedUnicode } from '../../utils/text-encoding.util';
 import { environment } from '../../../environments/environment';
 import { Medication } from '../models/medication.model';
-import { NotificationType, PatientNotification } from '../models/notification.model';
+import {
+  PatientNotification,
+  PatientNotificationApiResponse,
+  toPatientNotificationFromApi
+} from '../models/notification.model';
 import { Pharmacy, PharmacyStockLevel } from '../models/pharmacy.model';
 import {
   Reservation,
@@ -39,7 +43,6 @@ interface MedicationApi {
   readonly genericOfId?: number | null;
   readonly allIds?: ReadonlyArray<number>;
 }
-
 
 interface PharmacyMedicationApi {
   readonly medicationId: number;
@@ -86,15 +89,7 @@ interface ReservationApi {
   readonly medications: ReservationMedicationApi[];
 }
 
-interface NotificationApi {
-  readonly id: number;
-  readonly title: string;
-  readonly message: string;
-  readonly type: string;
-  readonly read: boolean;
-  readonly reservationId?: number | null;
-  readonly createdAt: string;
-}
+type NotificationApi = PatientNotificationApiResponse;
 
 interface ProfileApi {
   readonly firstName: string;
@@ -102,7 +97,9 @@ interface ProfileApi {
   readonly email: string;
   readonly phone: string;
   readonly birthDate: string;
-  readonly address: string;
+  readonly buildingNumber?: string | null;
+  readonly street?: string | null;
+  readonly address?: string | null;
   readonly city: string;
   readonly postalCode: string;
   readonly latitude?: number | null;
@@ -143,6 +140,8 @@ export interface PatientProfile {
   readonly email: string;
   readonly phone: string;
   readonly birthDate: string;
+  readonly buildingNumber: string;
+  readonly street: string;
   readonly address: string;
   readonly city: string;
   readonly postalCode: string;
@@ -156,7 +155,8 @@ export interface UpdatePatientProfilePayload {
   readonly email: string;
   readonly phone: string;
   readonly birthDate: string;
-  readonly address: string;
+  readonly buildingNumber: string;
+  readonly street: string;
   readonly city: string;
   readonly postalCode: string;
   readonly currentPassword?: string;
@@ -199,21 +199,26 @@ export class PatientRepository {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiBaseUrl;
 
+  // Charge le profil patient.
   getProfile(): Observable<PatientProfile> {
     return this.http.get<ProfileApi>(`${this.baseUrl}/api/patient/profile`).pipe(
       map((profile) => this.toProfile(profile))
     );
   }
+
+  // Supprime une reclamation patient.
   deleteReclamation(reclamationId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/api/reclamations/${reclamationId}`);
   }
 
+  // Met a jour le profil patient.
   updateProfile(payload: UpdatePatientProfilePayload): Observable<PatientProfile> {
     return this.http.put<ProfileApi>(`${this.baseUrl}/api/patient/profile`, payload).pipe(
       map((profile) => this.toProfile(profile))
     );
   }
 
+  // Met a jour la localisation patient.
   updateLocation(latitude: number, longitude: number): Observable<PatientProfile> {
     return this.http
       .patch<ProfileApi>(`${this.baseUrl}/api/patient/profile/location`, {
@@ -223,6 +228,7 @@ export class PatientRepository {
       .pipe(map((profile) => this.toProfile(profile)));
   }
 
+  // Cherche les medicaments patient.
   searchMedications(query?: {
     readonly text?: string;
     readonly form?: string;
@@ -252,7 +258,7 @@ export class PatientRepository {
       .pipe(map((payload) => this.toMedications(payload)));
   }
 
-
+  // Cherche les pharmacies autour du patient.
   searchPharmacies(payload: SearchPharmaciesPayload): Observable<ReadonlyArray<Pharmacy>> {
     let params = new HttpParams()
       .set('radiusKm', String(payload.radiusKm))
@@ -271,18 +277,21 @@ export class PatientRepository {
       .pipe(map((response) => this.unwrapArray(response).map((item) => this.toPharmacy(item))));
   }
 
+  // Charge les reservations du patient.
   getReservations(): Observable<ReadonlyArray<Reservation>> {
     return this.http
       .get<ReservationApi[] | ApiArrayWrapper<ReservationApi>>(`${this.baseUrl}/api/reservations`)
       .pipe(map((response) => this.unwrapArray(response).map((item) => this.toReservation(item))));
   }
 
+  // Charge une reservation par id.
   getReservationById(reservationId: string): Observable<Reservation> {
     return this.http
       .get<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}`)
       .pipe(map((item) => this.toReservation(item)));
   }
 
+  // Cree une reservation patient.
   createReservation(payload: CreateReservationPayload): Observable<Reservation> {
     return this.http
       .post<ReservationApi>(`${this.baseUrl}/api/reservations`, {
@@ -297,36 +306,42 @@ export class PatientRepository {
       .pipe(map((item) => this.toReservation(item)));
   }
 
+  // Met a jour le statut d'une reservation.
   updateReservationStatus(reservationId: string, status: ReservationStatus): Observable<Reservation> {
     return this.http
       .patch<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}/status`, { status })
       .pipe(map((item) => this.toReservation(item)));
   }
 
+  // Charge les notifications patient.
   getNotifications(): Observable<ReadonlyArray<PatientNotification>> {
     return this.http
       .get<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications`)
-      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+      .pipe(map((response) => this.unwrapArray(response).map((item) => toPatientNotificationFromApi(item))));
   }
 
+  // Marque une notification comme lue.
   markNotificationRead(notificationId: string): Observable<PatientNotification> {
     return this.http
       .patch<NotificationApi>(`${this.baseUrl}/api/notifications/${notificationId}/read`, {})
-      .pipe(map((item) => this.toNotification(item)));
+      .pipe(map((item) => toPatientNotificationFromApi(item)));
   }
 
+  // Marque toutes les notifications comme lues.
   markAllNotificationsRead(): Observable<ReadonlyArray<PatientNotification>> {
     return this.http
       .patch<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/read-all`, {})
-      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+      .pipe(map((response) => this.unwrapArray(response).map((item) => toPatientNotificationFromApi(item))));
   }
 
+  // Supprime une notification.
   deleteNotification(notificationId: string): Observable<ReadonlyArray<PatientNotification>> {
     return this.http
       .delete<NotificationApi[] | ApiArrayWrapper<NotificationApi>>(`${this.baseUrl}/api/notifications/${notificationId}`)
-      .pipe(map((response) => this.unwrapArray(response).map((item) => this.toNotification(item))));
+      .pipe(map((response) => this.unwrapArray(response).map((item) => toPatientNotificationFromApi(item))));
   }
 
+  // Extrait une ordonnance depuis un fichier image.
   extractOrdonnanceFromFile(file: File): Observable<ScanOrdonnanceResult> {
     const formData = new FormData();
     formData.append('imageFile', file);
@@ -349,26 +364,38 @@ export class PatientRepository {
     );
   }
 
+  // Charge les reclamations du patient.
   getReclamations(): Observable<ReadonlyArray<AdminReclamation>> {
     return this.http
       .get<ReclamationApi[] | ApiArrayWrapper<ReclamationApi>>(`${this.baseUrl}/api/reclamations`)
       .pipe(map((response) => this.unwrapArray(response).map((item) => this.toReclamation(item))));
   }
 
+  // Cree une reclamation.
   submitReclamation(payload: AdminReclamationSubmissionPayload): Observable<AdminReclamation> {
     return this.http
       .post<ReclamationApi>(`${this.baseUrl}/api/reclamations`, payload)
       .pipe(map((item) => this.toReclamation(item)));
   }
 
+  // Transforme la reponse profil du backend.
   private toProfile(profile: ProfileApi): PatientProfile {
+    const buildingNumber = decodeEscapedUnicode(profile.buildingNumber ?? '');
+    const street = decodeEscapedUnicode(profile.street ?? '');
+    const fallbackAddress = decodeEscapedUnicode(profile.address ?? '');
+    const address =
+      [buildingNumber, street].filter((value) => value.trim().length > 0).join(' ').trim() ||
+      fallbackAddress;
+
     return {
       firstName: decodeEscapedUnicode(profile.firstName),
       lastName: decodeEscapedUnicode(profile.lastName),
       email: decodeEscapedUnicode(profile.email),
       phone: decodeEscapedUnicode(profile.phone),
       birthDate: decodeEscapedUnicode(profile.birthDate),
-      address: decodeEscapedUnicode(profile.address),
+      buildingNumber,
+      street,
+      address,
       city: decodeEscapedUnicode(profile.city),
       postalCode: decodeEscapedUnicode(profile.postalCode),
       latitude: profile.latitude ?? null,
@@ -376,30 +403,30 @@ export class PatientRepository {
     };
   }
 
- // Cette methode mappe les cartes medicaments renvoyees par l API patient.
-private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
-  const medications = this.unwrapArray(payload).map((medication) => ({
-    id: String(medication.id),
-    name: decodeEscapedUnicode(medication.name),
-    dci: decodeEscapedUnicode(medication.dci ?? medication.name),
-    dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
-    form: this.mapMedicationForm(medication.form),
-    generic: Boolean(medication.genericMedicament),
-    genericOf: medication.genericOfId != null ? String(medication.genericOfId) : undefined,
-    equivalentIds: Array.isArray(medication.allIds)
-      ? medication.allIds.map(String)
-      : [String(medication.id)]
-  }));
+  // Mappe les medicaments renvoyes par l'API.
+  private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
+    const medications = this.unwrapArray(payload).map((medication) => ({
+      id: String(medication.id),
+      name: decodeEscapedUnicode(medication.name),
+      dci: decodeEscapedUnicode(medication.dci ?? medication.name),
+      dosage: this.formatDosage(medication.dosageAmount, medication.dosageUnit),
+      form: this.mapMedicationForm(medication.form),
+      generic: Boolean(medication.genericMedicament),
+      genericOf: medication.genericOfId != null ? String(medication.genericOfId) : undefined,
+      equivalentIds: Array.isArray(medication.allIds)
+        ? medication.allIds.map(String)
+        : [String(medication.id)]
+    }));
 
-  const medicationNameById = new Map(medications.map((medication) => [medication.id, medication.name]));
+    const medicationNameById = new Map(medications.map((medication) => [medication.id, medication.name]));
 
-  return medications.map((medication) => ({
-    ...medication,
-    genericOf: medication.genericOf ? medicationNameById.get(medication.genericOf) : undefined
-  }));
-}
+    return medications.map((medication) => ({
+      ...medication,
+      genericOf: medication.genericOf ? medicationNameById.get(medication.genericOf) : undefined
+    }));
+  }
 
-
+  // Mappe une pharmacie API vers le modele UI.
   private toPharmacy(pharmacy: PharmacyApi): Pharmacy {
     return {
       id: String(pharmacy.pharmacyId),
@@ -420,6 +447,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     };
   }
 
+  // Convertit le niveau de stock backend.
   private mapStockLevel(stock: number | null | undefined): PharmacyStockLevel {
     if (stock == null || stock <= 0) {
       return 'out';
@@ -432,6 +460,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return 'high';
   }
 
+  // Mappe une reservation API vers le modele UI.
   private toReservation(reservation: ReservationApi): Reservation {
     const status = this.toReservationStatus(reservation.status);
     const statusHistory = this.toReservationHistory(status, reservation.createdAt, reservation.statusHistory);
@@ -451,6 +480,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     };
   }
 
+  // Construit l'historique d'une reservation.
   private toReservationHistory(
     status: ReservationStatus,
     createdAt: string,
@@ -469,6 +499,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return [{ status, date: createdAt }];
   }
 
+  // Convertit le statut reservation backend.
   private toReservationStatus(status: string): ReservationStatus {
     const normalized = status.trim().toLowerCase();
 
@@ -488,121 +519,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     }
   }
 
-  private toNotification(notification: NotificationApi): PatientNotification {
-    const decodedTitle = decodeEscapedUnicode(notification.title);
-    const decodedMessage = decodeEscapedUnicode(notification.message);
-    const localizedTitle = this.localizeNotificationTitle(decodedTitle, decodedMessage);
-    const localizedMessage = this.localizeNotificationMessage(decodedMessage);
-
-    return {
-      id: String(notification.id),
-      title: localizedTitle,
-      message: localizedMessage,
-      time: this.toRelativeTime(notification.createdAt),
-      read: Boolean(notification.read),
-      type: this.toNotificationType(notification.type),
-      reservationId: notification.reservationId != null ? String(notification.reservationId) : undefined
-    };
-  }
-
-  private localizeNotificationTitle(title: string, message: string): string {
-    const normalizedTitle = title.trim().toLowerCase();
-
-    if (normalizedTitle === 'reservation created') {
-      return 'réservation créée';
-    }
-
-    if (normalizedTitle === 'reservation status updated') {
-      return /status\s+is\s+now\s+cancelled\./i.test(message)
-        ? 'réservation annulée'
-        : 'statut de réservation mis à jour';
-    }
-
-    return title;
-  }
-
-  private localizeNotificationMessage(message: string): string {
-    const createdMatch = /^Your reservation #(\d+) is pending confirmation\.$/i.exec(message.trim());
-    if (createdMatch) {
-      return `Votre réservation #${createdMatch[1]} est en attente de confirmation.`;
-    }
-
-    const statusMatch = /^Your reservation #(\d+) status is now ([a-z_]+)\.$/i.exec(message.trim());
-    if (!statusMatch) {
-      return message;
-    }
-
-    const reservationId = statusMatch[1];
-    const statusLabel = this.toLocalizedReservationStatusLabel(statusMatch[2]);
-
-    if (statusLabel === 'annulée') {
-      return `Votre réservation #${reservationId} a été annulée.`;
-    }
-
-    return `Le statut de votre réservation #${reservationId} est maintenant ${statusLabel}.`;
-  }
-
-  private toLocalizedReservationStatusLabel(status: string): string {
-    switch (status.trim().toLowerCase()) {
-      case 'pending':
-        return 'en attente';
-      case 'confirmed':
-        return 'confirmée';
-      case 'refused':
-        return 'refusée';
-      case 'cancelled':
-        return 'annulée';
-      case 'expired':
-        return 'expirée';
-      case 'retrieved':
-        return 'récupérée';
-      default:
-        return decodeEscapedUnicode(status);
-    }
-  }
-
-  private toNotificationType(type: string): NotificationType {
-    switch ((type ?? '').trim().toUpperCase()) {
-      case 'ALERT':
-        return 'warning';
-      case 'RESERVATION':
-        return 'info';
-      case 'INFO':
-      default:
-        return 'success';
-    }
-  }
-
-  private toRelativeTime(dateValue: string): string {
-    const date = new Date(dateValue);
-    const diffSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
-
-    if (Number.isNaN(date.getTime()) || diffSeconds < 60) {
-      return "À l'instant";
-    }
-
-    if (diffSeconds < 3600) {
-      return `Il y a ${Math.floor(diffSeconds / 60)} min`;
-    }
-
-    if (diffSeconds < 86400) {
-      return `Il y a ${Math.floor(diffSeconds / 3600)} h`;
-    }
-
-    return `Il y a ${Math.floor(diffSeconds / 86400)} j`;
-  }
-
-  private toScanResults(ordonnance: OrdonnanceApi): ReadonlyArray<ScanResult> {
-    return (ordonnance.medications ?? [])
-      .filter((medication) => medication.medicationId != null)
-      .map((medication) => ({
-        id: String(medication.id),
-        name: [medication.detectedName, medication.detectedDosage].filter(Boolean).join(' '),
-        matched: medication.medicationId != null,
-        medicationId: String(medication.medicationId)
-      }));
-  }
-
+  // Mappe une reclamation API vers le modele admin partage.
   private toReclamation(reclamation: ReclamationApi): AdminReclamation {
     return {
       id: String(reclamation.id),
@@ -619,6 +536,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     };
   }
 
+  // Normalise le role source d'une reclamation.
   private normalizeReclamationRole(sourceRole: string): AdminReclamation['sourceRole'] {
     const normalized = sourceRole.trim().toLowerCase();
 
@@ -633,6 +551,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return 'patient';
   }
 
+  // Normalise le statut d'une reclamation.
   private normalizeReclamationStatus(status: string): ReclamationStatus {
     const normalized = this.normalizeText(status);
 
@@ -647,6 +566,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return 'nouvelle';
   }
 
+  // Normalise un texte pour comparaison.
   private normalizeText(value: string): string {
     return value
       .trim()
@@ -655,6 +575,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  // Mappe la forme medicament.
   private mapMedicationForm(form: string | undefined): string {
     if (!form) {
       return '';
@@ -664,6 +585,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return MEDICATION_FORM_LABELS[key] ?? form;
   }
 
+  // Construit le dosage affiche.
   private formatDosage(amount?: string, unit?: string): string {
     const normalizedAmount = amount?.trim() ?? '';
     const normalizedUnit = unit?.trim() ?? '';
@@ -683,7 +605,7 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return `${normalizedAmount}${normalizedUnit}`;
   }
 
-  // Normalise l unite de dosage envoyee au backend patient.
+  // Normalise l'unite de dosage pour l'API.
   private normalizeDosageUnitForApi(value: string): string {
     const normalized = value.trim();
 
@@ -694,6 +616,19 @@ private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>)
     return normalized;
   }
 
+  // Mappe les resultats d'extraction ordonnance.
+  private toScanResults(ordonnance: OrdonnanceApi): ReadonlyArray<ScanResult> {
+    return (ordonnance.medications ?? [])
+      .filter((medication) => medication.medicationId != null)
+      .map((medication) => ({
+        id: String(medication.id),
+        name: [medication.detectedName, medication.detectedDosage].filter(Boolean).join(' '),
+        matched: medication.medicationId != null,
+        medicationId: String(medication.medicationId)
+      }));
+  }
+
+  // Deballe une reponse liste backend.
   private unwrapArray<T>(payload: T[] | ApiArrayWrapper<T>): T[] {
     if (Array.isArray(payload)) {
       return payload;

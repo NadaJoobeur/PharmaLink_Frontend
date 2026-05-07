@@ -21,8 +21,8 @@ export interface EditPersonalInfoFormValue {
   readonly email: string;
   readonly phone: string;
   readonly birthDate: string;
-  readonly streetNumber: string;
-  readonly address: string;
+  readonly buildingNumber: string;
+  readonly street: string;
   readonly city: string;
   readonly postalCode: string;
   readonly currentPassword: string;
@@ -36,8 +36,8 @@ export interface EditPersonalInfoFormControls {
   readonly email: FormControl<string>;
   readonly phone: FormControl<string>;
   readonly birthDate: FormControl<string>;
-  readonly streetNumber: FormControl<string>;
-  readonly address: FormControl<string>;
+  readonly buildingNumber: FormControl<string>;
+  readonly street: FormControl<string>;
   readonly city: FormControl<string>;
   readonly postalCode: FormControl<string>;
   readonly currentPassword: FormControl<string>;
@@ -51,8 +51,8 @@ export const EDIT_PERSONAL_INFO_DEFAULTS: EditPersonalInfoFormValue = {
   email: 'sarah.benali@email.com',
   phone: '+33 6 12 34 56 78',
   birthDate: '1990-03-15',
-  streetNumber: '',
-  address: 'Rue de Marseille',
+  buildingNumber: '',
+  street: 'Rue de Marseille',
   city: 'Tunis',
   postalCode: '1000',
   currentPassword: '',

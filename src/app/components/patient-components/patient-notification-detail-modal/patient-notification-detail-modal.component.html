@@ -1,0 +1,200 @@
+@if (visible() && notification(); as notif) {
+  <div class="patient-notif-detail" (click)="close()">
+    <div class="patient-notif-detail__dialog" (click)="$event.stopPropagation()">
+      <div class="patient-notif-detail__header">
+        <h3 class="patient-notif-detail__header-title">Detail de la notification</h3>
+
+        <button
+        type="button"
+        class="patient-notif-detail__close"
+        (click)="close()"
+        aria-label="Fermer"
+        >
+        <span aria-hidden="true">&times;</span>
+        </button>
+
+      </div>
+
+      <div class="patient-notif-detail__body">
+        <div class="patient-notif-detail__meta">
+          <div
+            class="patient-notif-detail__avatar"
+            [class.patient-notif-detail__avatar--reservation]="notificationKind() === 'reservation'"
+            [class.patient-notif-detail__avatar--reclamation]="notificationKind() === 'reclamation'"
+            [class.patient-notif-detail__avatar--generic]="notificationKind() === 'generic'"
+          >
+            @if (notificationKind() === 'reservation') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            } @else if (notificationKind() === 'reclamation') {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            } @else {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            }
+          </div>
+
+          <div>
+            <p class="patient-notif-detail__title">{{ notif.title }}</p>
+
+            <span
+              class="patient-notif-detail__type-badge"
+              [class.patient-notif-detail__type-badge--reservation]="notificationKind() === 'reservation'"
+              [class.patient-notif-detail__type-badge--reclamation]="notificationKind() === 'reclamation'"
+              [class.patient-notif-detail__type-badge--generic]="notificationKind() === 'generic'"
+            >
+              {{ kindLabel() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="patient-notif-detail__detail-card">
+          <p class="patient-notif-detail__message">{{ notif.message }}</p>
+
+          <div class="patient-notif-detail__divider"></div>
+
+          @if (notificationKind() === 'reclamation') {
+            <div class="patient-notif-detail__rows">
+              @if (reclamationState().loading) {
+                <p class="patient-notif-detail__state">Chargement de la reclamation...</p>
+              } @else {
+                @if (reclamationState().data; as claim) {
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Statut</span>
+                    <span
+                      class="patient-notif-detail__status-badge"
+                      [style.backgroundColor]="reclamationStatusTone(claim.status).background"
+                      [style.color]="reclamationStatusTone(claim.status).color"
+                    >
+                      {{ reclamationStatusLabel(claim.status) }}
+                    </span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Type</span>
+                    <span class="patient-notif-detail__row-value">{{ claim.claimType }}</span>
+                  </div>
+                } @else {
+                  <p class="patient-notif-detail__state">
+                    Impossible de charger les details de la reclamation.
+                  </p>
+                }
+              }
+            </div>
+          }
+
+          @if (notificationKind() === 'reservation') {
+            <div class="patient-notif-detail__rows">
+              @if (reservationState().loading) {
+                <p class="patient-notif-detail__state">Chargement de la reservation...</p>
+              } @else {
+                @if (reservationState().data; as reservation) {
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Reference</span>
+                    <span class="patient-notif-detail__row-value">#{{ reservation.id }}</span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Statut</span>
+                    <span
+                      class="patient-notif-detail__status-badge"
+                      [style.backgroundColor]="reservationStatusTone(reservation.status).background"
+                      [style.color]="reservationStatusTone(reservation.status).color"
+                    >
+                      {{ reservationStatusLabel(reservation.status) }}
+                    </span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Creee le</span>
+                    <span class="patient-notif-detail__row-value">
+                      {{ formatDate(reservation.createdAt) }}
+                    </span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Echeance</span>
+                    <span class="patient-notif-detail__row-value">
+                      {{ formatDate(reservation.deadline) }}
+                    </span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Medicaments</span>
+                    <span class="patient-notif-detail__row-value">
+                      {{ reservation.medications.length }}
+                    </span>
+                  </div>
+
+                  <div class="patient-notif-detail__row">
+                    <span class="patient-notif-detail__row-label">Ordonnance</span>
+                    <span class="patient-notif-detail__row-value">
+                      {{ reservation.hasOrdonnance ? 'Oui' : 'Non' }}
+                    </span>
+                  </div>
+                } @else {
+                  <p class="patient-notif-detail__state">
+                    Impossible de charger les details de la reservation.
+                  </p>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        @if (notificationKind() === 'reclamation') {
+          <button
+            type="button"
+            class="patient-notif-detail__link-btn patient-notif-detail__link-btn--reclamation"
+            (click)="goToReclamation()"
+          >
+            Voir la reclamation
+          </button>
+        }
+
+        @if (notificationKind() === 'reservation') {
+          <button
+            type="button"
+            class="patient-notif-detail__link-btn patient-notif-detail__link-btn--reservation"
+            (click)="goToReservation()"
+          >
+            Voir la reservation
+          </button>
+        }
+
+        <p class="patient-notif-detail__date">{{ formatDate(notif.createdAt) }}</p>
+      </div>
+
+      <div class="patient-notif-detail__actions">
+        <button
+          type="button"
+          class="patient-notif-detail__btn patient-notif-detail__btn--delete"
+          (click)="onDelete()"
+        >
+          Supprimer
+        </button>
+
+        <button
+          type="button"
+          class="patient-notif-detail__btn patient-notif-detail__btn--close"
+          (click)="close()"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+}

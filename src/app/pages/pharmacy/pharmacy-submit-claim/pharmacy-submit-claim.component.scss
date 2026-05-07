@@ -308,6 +308,12 @@
     color: $text-primary;
     font-size: 13px;
   }
+  &__history-sender {
+    margin: 4px 0 0;
+    color: $text-secondary;
+    font-size: 11px;
+    line-height: 1.4;
+  }
 
   &__history-side {
     display: flex;
@@ -387,6 +393,35 @@
 
     p {
       margin: 0;
+    }
+  }
+
+  &__history-response-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__history-response-delete {
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #b91c1c;
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+    &:hover:not(:disabled) {
+      background: #fecaca;
+      border-color: #fecaca;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: wait;
     }
   }
 

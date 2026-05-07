@@ -130,15 +130,13 @@
                 </p>
               }
             </div>
-
             <div class="edit-personal-info__street-row">
-              <app-edit-personal-info-field label="Numero">
+              <app-edit-personal-info-field label="Numero batiment">
                 <div class="edit-personal-info__plain-input">
                   <input
                     type="text"
-                    formControlName="streetNumber"
+                    formControlName="buildingNumber"
                     class="edit-personal-info__input"
-                    inputmode="numeric"
                     placeholder="45"
                   />
                 </div>
@@ -148,7 +146,7 @@
                 <app-edit-personal-info-input-wrapper [icon]="mapPinIcon">
                   <input
                     type="text"
-                    formControlName="address"
+                    formControlName="street"
                     class="edit-personal-info__input"
                     placeholder="Avenue Habib Bourguiba"
                   />
@@ -156,6 +154,7 @@
               </app-edit-personal-info-field>
             </div>
 
+            
             <div class="edit-personal-info__two-columns">
               <app-edit-personal-info-field label="Code postal">
                 <div class="edit-personal-info__plain-input">

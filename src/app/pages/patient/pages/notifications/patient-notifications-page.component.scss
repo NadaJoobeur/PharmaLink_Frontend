@@ -95,6 +95,7 @@
         gap: 12px;
         align-items: center;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
         box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         transition: all 0.2s ease;
       }
@@ -155,6 +156,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
         transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
       }
 
@@ -189,16 +191,15 @@
 
       button {
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
       }
 
       button:focus-visible {
-        outline: 2px solid #0ea5a4;
-        outline-offset: 1px;
+        outline: none;
       }
 
       .patient-notifications__card:focus-visible {
-        outline: 2px solid #0ea5a4;
-        outline-offset: 2px;
+        outline: none;
       }
 
       @media (hover: hover) {

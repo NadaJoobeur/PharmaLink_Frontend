@@ -37,7 +37,27 @@ export class PatientSearchResultsPageComponent {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
 
+  private radiusInitialized = false;
+
+  readonly minRadiusKm = computed(() => this.facade.systemRules().minRayonKm);
+  readonly maxRadiusKm = computed(() => this.facade.systemRules().maxRayonKm);
+
   constructor() {
+    effect(() => {
+      this.facade.systemRules();
+
+      const currentRadius = this.radiusKm();
+      const nextRadius = this.radiusInitialized
+        ? this.facade.clampSearchRadius(currentRadius)
+        : this.facade.getDefaultSearchRadius();
+
+      if (currentRadius !== nextRadius) {
+        this.radiusKm.set(nextRadius);
+      }
+
+      this.radiusInitialized = true;
+    });
+
     effect(() => {
       const radiusKm = this.radiusKm();
       const onlyOpen = this.onlyOpen();
@@ -55,8 +75,13 @@ export class PatientSearchResultsPageComponent {
   }
 
   readonly rangeTrack = computed(() => {
-    const progress = ((this.radiusKm() - 1) / 9) * 100;
-    return `linear-gradient(to right, #0EA5A4 0%, #0EA5A4 ${progress}%, #E5E7EB ${progress}%, #E5E7EB 100%)`;
+    const min = this.minRadiusKm();
+    const max = this.maxRadiusKm();
+    const span = Math.max(max - min, 1);
+    const progress = ((this.radiusKm() - min) / span) * 100;
+    const clampedProgress = Math.max(0, Math.min(100, progress));
+
+    return `linear-gradient(to right, #0EA5A4 0%, #0EA5A4 ${clampedProgress}%, #E5E7EB ${clampedProgress}%, #E5E7EB 100%)`;
   });
 
   readonly selectedMedicationsView = computed(() =>
@@ -129,7 +154,11 @@ export class PatientSearchResultsPageComponent {
 
   onRadiusInput(event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
-    this.radiusKm.set(Number.isNaN(value) ? 5 : value);
+    this.radiusKm.set(
+      Number.isNaN(value)
+        ? this.facade.getDefaultSearchRadius()
+        : this.facade.clampSearchRadius(value)
+    );
   }
 
   goBack(): void {
@@ -222,8 +251,7 @@ export class PatientSearchResultsPageComponent {
     this.openReserve(pharmacy.id, medicationIds);
   }
 
-
-    // Cette methode ouvre la reservation depuis la map seulement si un medicament est reservable.
+  // Cette methode ouvre la reservation depuis la map seulement si un medicament est reservable.
   onMapPharmacySelected(pharmacyId: string, availableMedicationIds: ReadonlyArray<string>): void {
     this.selectedMapPharmacyId.set(pharmacyId);
 
@@ -233,7 +261,6 @@ export class PatientSearchResultsPageComponent {
 
     this.openReserve(pharmacyId, availableMedicationIds);
   }
-
 
   getMedicationNameById(medicationId: string): string {
     return this.facade.getMedicationNameById(medicationId);

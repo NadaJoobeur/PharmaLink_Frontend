@@ -1,4 +1,4 @@
-﻿<div class="admin-user-detail-sections">
+<div class="admin-user-detail-sections">
 <section class="admin-user-detail-sections__card">
   <div class="admin-user-detail-sections__section-header">
     <h2>Informations generales</h2>
@@ -6,25 +6,29 @@
   </div>
 
   <div class="admin-user-detail-sections__grid">
-    @if (getPhotoUrl(user().photoPath); as photoUrl) {
+    @if (user().photoPath) {
       <div class="admin-user-detail-sections__item admin-user-detail-sections__item--photo">
         <span class="admin-user-detail-sections__label">Photo de profil</span>
 
         <div class="admin-user-detail-sections__photo-content">
-          <img
-            class="admin-user-detail-sections__photo-preview"
-            [src]="photoUrl"
-            [alt]="'Photo de ' + user().prenom + ' ' + user().nom"
-          />
+          @if (photoUrl(); as resolvedPhotoUrl) {
+            <img
+              class="admin-user-detail-sections__photo-preview"
+              [src]="resolvedPhotoUrl"
+              [alt]="'Photo de ' + user().prenom + ' ' + user().nom"
+            />
 
-          <a
-            class="admin-user-detail-sections__photo-link"
-            [href]="photoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Voir la photo
-          </a>
+            <a
+              class="admin-user-detail-sections__photo-link"
+              [href]="resolvedPhotoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir la photo
+            </a>
+          } @else {
+            <strong class="admin-user-detail-sections__value">Chargement de la photo...</strong>
+          }
         </div>
       </div>
     } @else {
@@ -72,15 +76,12 @@
       />
     </div>
 
-
-
     <div class="admin-user-detail-sections__item">
       <span class="admin-user-detail-sections__label">Cree par admin</span>
       <strong class="admin-user-detail-sections__value">{{ getBooleanLabel(user().createdByAdmin) }}</strong>
     </div>
   </div>
 </section>
-
 
   <section class="admin-user-detail-sections__card">
     <div class="admin-user-detail-sections__section-header">

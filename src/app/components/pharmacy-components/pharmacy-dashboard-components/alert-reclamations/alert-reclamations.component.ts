@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
-import { Notification } from '../../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
+import {
+  extractReclamationReferenceId,
+  getDashboardNotificationKey,
+  Notification
+} from '../../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
 import { PharmacyNotificationService } from '../../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
 import { ReclamationDetailService } from '../../../../../core/reclamation/services/reclamation-detail.service';
 import { formatNotificationTimeAgo } from '../../../../utils/notif-panel.utils';
@@ -52,7 +56,7 @@ export class AlertReclamationsComponent {
     });
   }
 
-    openItem(item: ReclamationAlertItem): void {
+  openItem(item: ReclamationAlertItem): void {
     this.markAsReadLocally(item.notificationId);
 
     if (!item.isRead) {
@@ -77,7 +81,6 @@ export class AlertReclamationsComponent {
       queryParams: { history: 'open' }
     });
   }
-
 
   markItemAsRead(item: ReclamationAlertItem, event: MouseEvent): void {
     event.stopPropagation();
@@ -115,10 +118,11 @@ export class AlertReclamationsComponent {
 
     this.notificationService.getAll().pipe(
       map((notifications) =>
-        notifications
-          .filter((notification) => notification.type === 'reclamation' && !notification.isRead)
-          .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime())
-          .slice(0, 4)
+        this.buildUnreadReclamationAlerts(
+          notifications.filter(
+            (notification) => notification.type === 'reclamation' && !notification.isRead
+          )
+        ).slice(0, 4)
       ),
       switchMap((notifications) => {
         if (notifications.length === 0) {
@@ -140,8 +144,28 @@ export class AlertReclamationsComponent {
     });
   }
 
+  private buildUnreadReclamationAlerts(notifications: readonly Notification[]): Notification[] {
+    const ordered = [...notifications].sort(
+      (left, right) =>
+        new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+    );
+
+    const deduped = new Map<string, Notification>();
+
+    for (const notification of ordered) {
+      const key = getDashboardNotificationKey(notification);
+
+      if (!deduped.has(key)) {
+        deduped.set(key, notification);
+      }
+    }
+
+    return [...deduped.values()];
+  }
+
   private toAlertItem(notification: Notification) {
-    const reclamationId = notification.referenceId != null ? String(notification.referenceId) : null;
+    const referenceId = extractReclamationReferenceId(notification);
+    const reclamationId = referenceId != null ? String(referenceId) : null;
 
     if (!reclamationId) {
       return of({

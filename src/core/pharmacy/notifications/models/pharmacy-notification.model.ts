@@ -1,4 +1,4 @@
-// Source de vérité pour tous les types UI — ne jamais importer depuis src/models/.
+// Source de verite pour tous les types UI pharmacie.
 export type NotificationType =
   | 'reservation'
   | 'stock'
@@ -12,52 +12,89 @@ export type NotificationFilter =
   | 'reclamation';
 
 export interface Notification {
-  readonly id:          string;
-  readonly type:        NotificationType;
-  readonly title:       string;
-  readonly message:     string;
-  readonly details:     string | null;
-  readonly isRead:      boolean;
-  // stockId, reservationId ou reclamationId selon le type — null si absent.
+  readonly id: string;
+  readonly type: NotificationType;
+  readonly title: string;
+  readonly message: string;
+  readonly details: string | null;
+  readonly isRead: boolean;
   readonly referenceId: number | null;
-  readonly createdAt:   string;
+  readonly createdAt: string;
 }
 
-// Forme brute retournée par GET /api/notifications.
-// Le backend sérialise le champ sous le nom "reservationId" (nom du champ dans NotificationResponse.java).
 export interface PharmacyNotificationApiResponse {
-  readonly id:            number;
-  readonly type:          string;
-  readonly title:         string;
-  readonly message:       string;
-  readonly details:       string | null;
-  readonly read:          boolean;
-  readonly reservationId: number | null; // ← nom réel du champ JSON backend
-  readonly createdAt:     string;
+  readonly id: number;
+  readonly type: string;
+  readonly title: string;
+  readonly message: string;
+  readonly details: string | null;
+  readonly read: boolean;
+  readonly reservationId: number | null;
+  readonly createdAt: string;
 }
 
-// Table de correspondance type backend → catégorie UI frontend.
+export interface PharmacyNotificationStreamPayload {
+  readonly event: string;
+  readonly notification: PharmacyNotificationApiResponse;
+  readonly unreadCount: number;
+  readonly sentAt: string;
+}
+
 const TYPE_MAP: Record<string, NotificationType> = {
-  STOCK_FAIBLE:           'stock',
-  STOCK_RUPTURE:          'stock',
+  STOCK_FAIBLE: 'stock',
+  STOCK_RUPTURE: 'stock',
   RESERVATION_EN_ATTENTE: 'reservation',
-  RESERVATION_CONFIRMEE:  'reservation',
-  RESERVATION_EXPIREE:    'reservation',
-  RESERVATION_ANNULEE:    'reservation',
-  RECLAMATION:            'reclamation',
-  ALERT:                  'reclamation', // NotificationUtilisateur — réclamation traitée par l'admin
+  RESERVATION_CONFIRMEE: 'reservation',
+  RESERVATION_EXPIREE: 'reservation',
+  RESERVATION_ANNULEE: 'reservation',
+  RECLAMATION: 'reclamation',
+  ALERT: 'reclamation'
 };
 
-// Convertit une réponse API brute en modèle UI consommé par les composants.
+// Convertit une reponse API brute en modele UI.
 export function versNotification(api: PharmacyNotificationApiResponse): Notification {
   return {
-    id:          String(api.id),
-    type:        TYPE_MAP[api.type] ?? 'stock',
-    title:       api.title,
-    message:     api.message,
-    details:     api.details ?? null,
-    isRead:      api.read,
+    id: String(api.id),
+    type: TYPE_MAP[api.type] ?? 'stock',
+    title: api.title,
+    message: api.message,
+    details: api.details ?? null,
+    isRead: api.read,
     referenceId: api.reservationId ?? null,
-    createdAt:   api.createdAt,
+    createdAt: api.createdAt
   };
+}
+
+export function extractReclamationReferenceId(
+  notification: Pick<Notification, 'type' | 'referenceId' | 'title' | 'message' | 'details'>
+): number | null {
+  if (notification.type !== 'reclamation') {
+    return null;
+  }
+
+  if (notification.referenceId != null) {
+    return notification.referenceId;
+  }
+
+  const candidates = [notification.details, notification.message, notification.title];
+
+  for (const candidate of candidates) {
+    const match = candidate?.match(/#(\d+)/);
+
+    if (match) {
+      return Number(match[1]);
+    }
+  }
+
+  return null;
+}
+
+export function getDashboardNotificationKey(notification: Notification): string {
+  const reclamationId = extractReclamationReferenceId(notification);
+
+  if (reclamationId != null) {
+    return `reclamation:${reclamationId}`;
+  }
+
+  return `notification:${notification.id}`;
 }

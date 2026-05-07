@@ -216,8 +216,23 @@ export class NotificationDetailModalComponent {
   }
 
   goToReclamation(): void {
+    const referenceId = this._reclamationRefId();
+
     this.closed.emit();
-    this.router.navigate(['/pharmacy/reclamations']);
+
+    if (referenceId) {
+      this.router.navigate(['/pharmacy/reclamations'], {
+        queryParams: {
+          history: 'open',
+          highlight: String(referenceId)
+        }
+      });
+      return;
+    }
+
+    this.router.navigate(['/pharmacy/reclamations'], {
+      queryParams: { history: 'open' }
+    });
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────────

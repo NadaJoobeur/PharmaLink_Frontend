@@ -1,4 +1,4 @@
-﻿import { DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import {
@@ -9,7 +9,6 @@ import {
 } from '../../../../../../core/admin/constants/admin-user.constants';
 import { AdminUserDetail } from '../../../../../../core/admin/models/admin-user-detail.model';
 import { AdminAssistantPermission } from '../../../../../../core/admin/models/admin-user.types';
-import { environment } from '../../../../../../environments/environment';
 import {
   ADMIN_USER_DISPLAY_STATUS_BADGE_STYLES,
   ADMIN_USER_ROLE_BADGE_STYLES,
@@ -27,6 +26,7 @@ import { AdminStatusBadgeComponent } from '../../../../../shared/components/admi
 })
 export class AdminUserDetailSectionsComponent {
   readonly user = input.required<AdminUserDetail>();
+  readonly photoUrl = input<string | null>(null);
   readonly roleBadgeStyles = ADMIN_USER_ROLE_BADGE_STYLES;
 
   private readonly permissionLabels: Record<AdminAssistantPermission, string> = {
@@ -68,18 +68,5 @@ export class AdminUserDetailSectionsComponent {
     }
 
     return permissions.map((permission) => this.permissionLabels[permission]).join(', ');
-  }
-
-  // Retourne l url complete de la photo si elle existe.
-  getPhotoUrl(photoPath: string | null): string | null {
-    if (!photoPath || photoPath.trim().length === 0) {
-      return null;
-    }
-
-    if (photoPath.startsWith('http://') || photoPath.startsWith('https://')) {
-      return photoPath;
-    }
-
-    return `${environment.apiBaseUrl}/uploads/${photoPath}`;
   }
 }

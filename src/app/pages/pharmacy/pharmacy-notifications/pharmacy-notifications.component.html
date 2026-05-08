@@ -48,11 +48,9 @@
         @for (notif of facade.filtered(); track notif.id) {
           <app-notification-list-item
             [notification]="notif"
-            [important]="isImportant(notif.id)"
             (open)="onOpen($event)"
             (delete)="onDelete($event)"
             (toggleRead)="onToggleRead($event)"
-            (toggleImportant)="onToggleImportant($event)"
           />
 
         }

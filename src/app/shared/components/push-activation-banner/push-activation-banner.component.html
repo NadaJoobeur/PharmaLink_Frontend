@@ -1,0 +1,33 @@
+<section
+  class="push-activation-banner"
+  role="region"
+  aria-label="Activation des notifications"
+  [attr.aria-busy]="busy()"
+>
+  <div class="push-activation-banner__content">
+    <p class="push-activation-banner__title">Activez les notifications navigateur</p>
+    <p class="push-activation-banner__message">
+      Recevez vos notifications importantes meme lorsque l application est en arriere-plan.
+    </p>
+  </div>
+
+  <div class="push-activation-banner__actions">
+    <button
+      type="button"
+      class="push-activation-banner__button push-activation-banner__button--ghost"
+      [disabled]="busy()"
+      (click)="dismiss.emit()"
+    >
+      Plus tard
+    </button>
+
+    <button
+      type="button"
+      class="push-activation-banner__button push-activation-banner__button--primary"
+      [disabled]="busy()"
+      (click)="activate.emit()"
+    >
+      {{ busy() ? 'Activation...' : 'Activer' }}
+    </button>
+  </div>
+</section>

@@ -12,7 +12,7 @@
     <button
       type="button"
       class="pharmacy-shell__overlay"
-      aria-label="Fermer le menu latéral"
+      aria-label="Fermer le menu lateral"
       (click)="closeSidebar()"
     ></button>
   }
@@ -25,6 +25,18 @@
     />
 
     <main class="pharmacy-shell__content">
+      @if (shouldShowPushPrompt()) {
+        <app-push-activation-banner
+          [busy]="isPushSyncing()"
+          (activate)="activatePushNotifications()"
+          (dismiss)="dismissPushPrompt()"
+        />
+      }
+
+      @if (pushSyncError(); as pushError) {
+        <p class="pharmacy-shell__push-error">{{ pushError }}</p>
+      }
+
       <router-outlet />
     </main>
   </div>

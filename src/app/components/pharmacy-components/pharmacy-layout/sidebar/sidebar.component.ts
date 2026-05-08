@@ -31,13 +31,13 @@ export type NavIcon =
   | 'profile';
 
 export interface NavItem {
-  readonly label:  string;
-  readonly route:  string;
-  readonly icon:   NavIcon;
+  readonly label: string;
+  readonly route: string;
+  readonly icon: NavIcon;
   readonly badge?: string;
 }
 
-// Gère la navigation latérale pharmacie et son affichage compact.
+// Gere la navigation laterale pharmacie et son affichage compact.
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -47,92 +47,111 @@ export interface NavItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly authStorage = inject(AuthStorageService);
+  private readonly reservationService = inject(PharmacyReservationService);
+  private readonly notificationService = inject(PharmacyNotificationService);
 
-  private readonly router               = inject(Router);
-  private readonly authService          = inject(AuthService);
-  private readonly authStorage          = inject(AuthStorageService);
-  private readonly reservationService   = inject(PharmacyReservationService);
-  private readonly notificationService  = inject(PharmacyNotificationService);
-
-  readonly isOpen    = input<boolean>(false);
+  readonly isOpen = input<boolean>(false);
   readonly isCompact = input<boolean>(false);
-  readonly closeSidebar  = output<void>();
+  readonly closeSidebar = output<void>();
   readonly sidebarToggle = output<void>();
 
   readonly currentUser = this.authStorage.currentUser;
 
-  // Compteur dynamique des réservations en attente.
-  private readonly _compteurEnAttente   = signal(0);
+  // Compteur dynamique des reservations en attente.
+  private readonly _compteurEnAttente = signal(0);
   // Compteur dynamique des notifications non lues.
-  private readonly _unreadNotifCount    = signal(0);
+  private readonly _unreadNotifCount = signal(0);
 
   constructor() {
     this.reservationService.getAll()
       .pipe(takeUntilDestroyed())
-      .subscribe(reservations => {
+      .subscribe((reservations) => {
         const compteur = reservations.filter(
-          r => r.statut === StatutReservation.EnAttente
+          (reservation) => reservation.statut === StatutReservation.EnAttente
         ).length;
+
         this._compteurEnAttente.set(compteur);
       });
 
     this.notificationService.getAll()
       .pipe(takeUntilDestroyed())
-      .subscribe(notifications => {
-        const count = notifications.filter(n => !n.isRead).length;
+      .subscribe((notifications) => {
+        const count = notifications.filter((notification) => !notification.isRead).length;
         this._unreadNotifCount.set(count);
       });
   }
 
-  // Items de navigation de base — les badges sont injectés dynamiquement dans navItems.
+  // Items de navigation de base avec badges dynamiques.
   private readonly tousLesNavItems: readonly NavItem[] = [
-    { label: 'Tableau de bord', route: '/pharmacy/dashboard',    icon: 'dashboard'    },
-    { label: 'Réservations',    route: '/pharmacy/reservations', icon: 'reservations' },
-    { label: 'Stock',           route: '/pharmacy/stock',         icon: 'stock'        },
-    { label: 'Notifications',   route: '/pharmacy/notifications', icon: 'notifications'},
-    { label: 'Réclamations',    route: '/pharmacy/reclamations',  icon: 'reclamations' },
-    { label: 'Ma pharmacie',    route: '/pharmacy/settings',      icon: 'pharmacy'     },
-    { label: 'Profil',      route: '/pharmacy/staff-profile', icon: 'profile'      },
-    { label: 'Assistants',      route: '/pharmacy/assistants',    icon: 'assistants'   },
+    { label: 'Tableau de bord', route: '/pharmacy/dashboard', icon: 'dashboard' },
+    { label: 'Reservations', route: '/pharmacy/reservations', icon: 'reservations' },
+    { label: 'Stock', route: '/pharmacy/stock', icon: 'stock' },
+    { label: 'Notifications', route: '/pharmacy/notifications', icon: 'notifications' },
+    { label: 'Reclamations', route: '/pharmacy/reclamations', icon: 'reclamations' },
+    { label: 'Ma pharmacie', route: '/pharmacy/settings', icon: 'pharmacy' },
+    { label: 'Profil', route: '/pharmacy/staff-profile', icon: 'profile' },
+    { label: 'Assistants', route: '/pharmacy/assistants', icon: 'assistants' },
   ];
 
   readonly navItems = computed(() => {
-    const user          = this.currentUser();
-    const compteur      = this._compteurEnAttente();
-    const unreadNotifs  = this._unreadNotifCount();
+    const user = this.currentUser();
+    const compteur = this._compteurEnAttente();
+    const unreadNotifs = this._unreadNotifCount();
 
-    const items = this.tousLesNavItems.map(item => {
+    const items = this.tousLesNavItems.map((item) => {
       if (item.route === '/pharmacy/reservations') {
         return { ...item, badge: compteur > 0 ? String(compteur) : undefined };
       }
+
       if (item.route === '/pharmacy/notifications') {
         return { ...item, badge: unreadNotifs > 0 ? String(unreadNotifs) : undefined };
       }
+
       return item;
     });
 
-    if (!user) return [] as readonly NavItem[];
+    if (!user) {
+      return [] as readonly NavItem[];
+    }
 
-    if (user.role === 'PHARMACIEN') return items;
+    if (user.role === 'PHARMACIEN') {
+      return items;
+    }
 
-    if (user.role !== 'ASSISTANT') return items;
+    if (user.role !== 'ASSISTANT') {
+      return items;
+    }
 
-    return items.filter(item => {
-      if (item.route === '/pharmacy/dashboard')      return true;
-      if (item.route === '/pharmacy/staff-profile')  return true;
-      if (item.route === '/pharmacy/reservations')   return this.aPermission(user.permissions, 'RESERVATIONS');
-      if (item.route === '/pharmacy/stock')          return this.aPermission(user.permissions, 'STOCK');
-      if (item.route === '/pharmacy/notifications')  return this.aPermission(user.permissions, 'NOTIFICATIONS');
-      if (item.route === '/pharmacy/reclamations')   return this.aPermission(user.permissions, 'RECLAMATIONS');
+    return items.filter((item) => {
+      if (item.route === '/pharmacy/dashboard') return true;
+      if (item.route === '/pharmacy/staff-profile') return true;
+      if (item.route === '/pharmacy/reservations') return this.aPermission(user.permissions, 'RESERVATIONS');
+      if (item.route === '/pharmacy/stock') return this.aPermission(user.permissions, 'STOCK');
+      if (item.route === '/pharmacy/notifications') return this.aPermission(user.permissions, 'NOTIFICATIONS');
+      if (item.route === '/pharmacy/reclamations') return this.aPermission(user.permissions, 'RECLAMATIONS');
+
       return false;
     });
   });
 
-  onSidebarToggle(): void { this.sidebarToggle.emit(); }
-  onNavigate(): void      { this.closeSidebar.emit();  }
-  onClose(): void         { this.closeSidebar.emit();  }
+  onSidebarToggle(): void {
+    this.sidebarToggle.emit();
+  }
 
+  onNavigate(): void {
+    this.closeSidebar.emit();
+  }
+
+  onClose(): void {
+    this.closeSidebar.emit();
+  }
+
+  // Coupe le flux notifications puis lance le logout commun.
   logout(): void {
+    this.notificationService.disconnect();
     this.authService.logout();
     this.closeSidebar.emit();
     this.router.navigate(['/auth/login']);
@@ -145,4 +164,3 @@ export class SidebarComponent {
     return permissions.includes(attendue);
   }
 }
-

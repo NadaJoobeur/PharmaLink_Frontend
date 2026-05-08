@@ -8,6 +8,7 @@ import {
   AuthenticatedSseEvent,
   AuthenticatedSseSubscription
 } from '../../auth/services/authenticated-sse-client.service';
+import { AppVisibilityService } from '../../utils/services/app-visibility.service';
 import { Medication } from '../models/medication.model';
 import {
   PatientNotification,
@@ -46,6 +47,7 @@ export class PatientAppFacade {
   private readonly authStorage = inject(AuthStorageService);
   private readonly dataService = inject(PatientDataService);
   private readonly sseClient = inject(AuthenticatedSseClientService);
+  private readonly appVisibility = inject(AppVisibilityService);
 
   private readonly profileState = signal<PatientProfile | null>(null);
   private readonly medicationsState = signal<ReadonlyArray<Medication>>([]);
@@ -85,6 +87,8 @@ export class PatientAppFacade {
   readonly isInitialized = computed(() => this.isInitializedState());
   readonly loadError = computed(() => this.loadErrorState());
   readonly systemRules = computed(() => this.systemRulesState());
+  readonly isAppVisible = computed(() => this.appVisibility.isAppVisible());
+  readonly isAppHidden = computed(() => this.appVisibility.isAppHidden());
 
   readonly activeReservations = computed(() =>
     this.reservationsState().filter(

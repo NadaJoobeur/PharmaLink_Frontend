@@ -1,0 +1,81 @@
+.push-activation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+  color: #1e3a8a;
+}
+
+.push-activation-banner__content {
+  min-width: 0;
+}
+
+.push-activation-banner__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.push-activation-banner__message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1d4ed8;
+}
+
+.push-activation-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.push-activation-banner__button {
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.push-activation-banner__button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.push-activation-banner__button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.push-activation-banner__button--ghost {
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: #1d4ed8;
+}
+
+.push-activation-banner__button--primary {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+}
+
+@media (max-width: 768px) {
+  .push-activation-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .push-activation-banner__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -36,6 +36,18 @@
   }
 
   <main class="patient-shell__content">
+    @if (shouldShowPushPrompt()) {
+      <app-push-activation-banner
+        [busy]="isPushSyncing()"
+        (activate)="activatePushNotifications()"
+        (dismiss)="dismissPushPrompt()"
+      />
+    }
+
+    @if (pushSyncError(); as pushError) {
+      <p class="patient-shell__push-error">{{ pushError }}</p>
+    }
+
     <router-outlet></router-outlet>
   </main>
 </div>

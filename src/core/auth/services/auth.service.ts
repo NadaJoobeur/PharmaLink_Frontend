@@ -9,6 +9,7 @@ import { ActivationRequest } from '../models/activation-request.model';
 import { ActivationResponse } from '../models/activation-response.model';
 import { CurrentUser } from '../models/current-user.model';
 import { AuthStorageService } from './auth-storage.service';
+import { PushSubscriptionService } from '../../utils/services/push-subscription.service';
 
 export interface AdminTempLoginResponse {
   tempToken: string;
@@ -40,7 +41,8 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private authStorage: AuthStorageService
+    private authStorage: AuthStorageService,
+    private pushSubscriptionService: PushSubscriptionService
   ) {}
 
   login(request: AdminLoginRequest): Observable<AdminTempLoginResponse> {
@@ -97,7 +99,23 @@ export class AuthService {
     );
   }
 
+  // Lance le logout backend et nettoie aussi le device push courant.
   logout(): void {
+    void this.performLogout();
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.authStorage.getToken();
+  }
+
+  // Enchaine desactivation push locale puis logout backend classique.
+  private async performLogout(): Promise<void> {
+    try {
+      await this.pushSubscriptionService.disableCurrentBrowserSubscription();
+    } catch {
+      // Le logout doit continuer meme si le nettoyage push echoue.
+    }
+
     this.http
       .post<MessageResponse>(`${this.authBaseUrl}/logout`, {})
       .pipe(
@@ -107,9 +125,5 @@ export class AuthService {
         })
       )
       .subscribe();
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.authStorage.getToken();
   }
 }

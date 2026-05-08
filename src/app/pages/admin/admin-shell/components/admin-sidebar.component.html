@@ -63,13 +63,13 @@
       >
         <span class="admin-sidebar__nav-icon">
           <lucide-icon [img]="iconFor(item.key)" [size]="18" />
+
+          @if (item.badge; as badge) {
+            <span class="admin-sidebar__nav-badge">{{ badge }}</span>
+          }
         </span>
 
         <span class="admin-sidebar__nav-label">{{ item.label }}</span>
-
-        @if (item.badge; as badge) {
-          <span class="admin-sidebar__nav-badge">{{ badge }}</span>
-        }
 
         @if (isCompact()) {
           <span class="admin-sidebar__nav-tooltip">{{ item.label }}</span>

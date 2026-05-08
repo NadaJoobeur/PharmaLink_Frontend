@@ -6,12 +6,12 @@ import { AdminPharmacyResponse } from '../models/admin-pharmacy-response.model';
 import { AdminPharmacyRejectRequest } from '../models/admin-pharmacy-reject-request.model';
 import { Pharmacy, PharmacyStatus } from '../models/pharmacy.model';
 import { EditablePharmacyStatus, PharmacyDocumentType } from '../models/pharmacy-validation.model';
+import { environment } from '../../../environments/environment';
 
 // Ce fichier parle directement avec l API admin des pharmacies.
 @Injectable({ providedIn: 'root' })
 export class PharmacyValidationRepository {
-  private readonly baseUrl = 'http://localhost:8080/api/admin/pharmacies';
-
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/admin/pharmacies`;
   constructor(private readonly http: HttpClient) {}
 
   // Cette methode charge toutes les pharmacies depuis l API admin.

@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { OwnerIdentityComponent } from '../../../components/pharmacy-register-steps/owner-identity/owner-identity.component';
 import { PharmacyInfoComponent } from '../../../components/pharmacy-register-steps/pharmacy-info/pharmacy-info.component';
 import { PharmacyLocationComponent } from '../../../components/pharmacy-register-steps/pharmacy-location/pharmacy-location.component';
-import { PharmacyGpsComponent } from '../../../components/pharmacy-register-steps/pharmacy-gps/pharmacy-gps.component';
 import { LegalDocumentComponent } from '../../../components/pharmacy-register-steps/legal-document/legal-document.component';
 import { AuthHeaderComponent } from '../../../components/auth-header/auth-header.component';
 
@@ -21,7 +20,6 @@ import { PharmacyRegisterForm } from '../../../../core/pharmacy/register/models/
     OwnerIdentityComponent,
     PharmacyInfoComponent,
     PharmacyLocationComponent,
-    PharmacyGpsComponent,
     LegalDocumentComponent,
     AuthHeaderComponent
   ],
@@ -30,7 +28,7 @@ import { PharmacyRegisterForm } from '../../../../core/pharmacy/register/models/
 })
 export class PharmacyRegisterComponent {
   currentStep = 1;
-  totalSteps = 5;
+  totalSteps = 4;
   loading = false;
   submitted = false;
   submitError = '';
@@ -39,11 +37,10 @@ export class PharmacyRegisterComponent {
     { id: 1, label: 'Identite' },
     { id: 2, label: 'Pharmacie' },
     { id: 3, label: 'Adresse' },
-    { id: 4, label: 'GPS' },
-    { id: 5, label: 'Document' }
+    { id: 4, label: 'Document' }
   ];
 
-  private readonly formKeys = ['identity', 'pharmacy', 'location', 'gps', 'document'];
+  private readonly formKeys = ['identity', 'pharmacy', 'location', 'document'];
 
   forms: { [key: string]: FormGroup } = {};
 
@@ -158,11 +155,6 @@ export class PharmacyRegisterComponent {
           codePostal: '',
           pays: ''
         };
-      case 'gps':
-        return {
-          latitude: null,
-          longitude: null
-        };
       case 'document':
         return {
           cnopt: null,
@@ -177,7 +169,6 @@ export class PharmacyRegisterComponent {
     const identity = this.forms['identity'].value;
     const pharmacy = this.forms['pharmacy'].value;
     const location = this.forms['location'].value;
-    const gps = this.forms['gps'].value;
     const document = this.forms['document'].value;
 
     return {
@@ -197,8 +188,8 @@ export class PharmacyRegisterComponent {
       codePostal: location.codePostal,
       pays: location.pays,
 
-      latitude: gps.latitude,
-      longitude: gps.longitude,
+      latitude: location.latitude,
+      longitude: location.longitude,
 
       cnopt: document.cnopt,
       autorisation: document.autorisation

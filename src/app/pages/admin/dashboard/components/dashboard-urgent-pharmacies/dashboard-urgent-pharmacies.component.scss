@@ -1,15 +1,13 @@
-// ─── Oversight table — gris minéraux, editorial authority ─────────────────────
 .oversight-table {
   background: #ffffff;
   border-radius: 14px;
   border: 1px solid rgba(30, 41, 59, 0.08);
   box-shadow:
     0 2px 12px rgba(30, 41, 59, 0.055),
-    0 1px 3px  rgba(30, 41, 59, 0.04);
+    0 1px 3px rgba(30, 41, 59, 0.04);
   overflow: hidden;
 }
 
-// ─── Header ────────────────────────────────────────────────────────────────────
 .oversight-table__header {
   display: flex;
   justify-content: space-between;
@@ -40,8 +38,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 10px;
-  background: rgba(30, 41, 59, 0.07);
-  color: #475569;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
   font-size: 10px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -52,26 +50,27 @@
   background: transparent;
   padding: 0;
   font-size: 11px;
-  font-weight: 500;
-  color: #94a3b8;
+  font-weight: 600;
+  color: #219ca3;
   cursor: pointer;
   transition: color 0.12s ease;
   letter-spacing: 0.01em;
 
-  &:hover { color: #0ea5a4; }
+  &:hover {
+    color: #1e9399;
+  }
 }
 
-// ─── Scrollable wrapper ────────────────────────────────────────────────────────
 .oversight-table__scroll {
   overflow-x: auto;
+  min-height: 220px;
 }
 
-// ─── Table ─────────────────────────────────────────────────────────────────────
 .oversight-table__table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 
-  // Head row
   thead tr {
     border-bottom: 1px solid rgba(30, 41, 59, 0.07);
   }
@@ -95,61 +94,58 @@
     border-bottom: 1px solid rgba(30, 41, 59, 0.045);
     white-space: nowrap;
     vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   tbody tr {
+    height: 44px;
     transition: background 0.1s ease;
+    cursor: pointer;
 
-    &:last-child td { border-bottom: none; }
-    &:hover td      { background: rgba(30, 41, 59, 0.018); }
-
-    // High-urgency row gets a very subtle warm tint
-    &.oversight-table__row--high td {
-      background: rgba(239, 68, 68, 0.02);
+    &:last-child td {
+      border-bottom: none;
     }
-    &.oversight-table__row--high:hover td {
-      background: rgba(239, 68, 68, 0.04);
+
+    &:hover td {
+      background: rgba(30, 41, 59, 0.018);
     }
   }
 }
 
-// ─── Column-specific styles ────────────────────────────────────────────────────
-.oversight-table__col-name  { font-weight: 600; color: #0f172a; }
+.oversight-table__col-name { font-weight: 600; color: #0f172a; }
 .oversight-table__col-owner { color: #475569; }
-.oversight-table__col-city  { color: #64748b; }
-.oversight-table__col-date  { color: #94a3b8; font-size: 11.5px; }
+.oversight-table__col-contact { color: #475569; font-size: 11.5px; }
+.oversight-table__col-city { color: #64748b; }
+.oversight-table__col-date { color: #94a3b8; font-size: 11.5px; }
 
-// ─── Days waiting — numbers with urgency color ─────────────────────────────────
+.oversight-table__status-column {
+  width: 132px;
+  min-width: 132px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.oversight-table__status-wrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+}
+
+.oversight-table__status-badge {
+  display: inline-flex;
+  justify-content: flex-start;
+  width: auto;
+  max-width: 100%;
+}
+
 .oversight-table__days-val {
   font-size: 12.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-
-  &--high   { color: #b91c1c; }
-  &--medium { color: #b45309; }
-  &--low    { color: #334155; }
+  color: #0f172a;
 }
 
-// ─── Status indicator — dot + text, no pill background ────────────────────────
-.oversight-table__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
 
-  &--high   { color: #b91c1c; }
-  &--medium { color: #b45309; }
-  &--low    { color: #64748b; }
-}
 
-.oversight-table__status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-
-  .oversight-table__status--high   & { background: #ef4444; }
-  .oversight-table__status--medium & { background: #f59e0b; }
-  .oversight-table__status--low    & { background: #cbd5e1; }
-}

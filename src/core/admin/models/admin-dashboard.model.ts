@@ -13,6 +13,7 @@ export interface DashboardUrgentPharmacy {
   readonly id: string;
   readonly name: string;
   readonly owner: string;
+  readonly contactEmail: string;
   readonly city: string;
   readonly submittedAt: string;
   readonly hoursWaiting: number;
@@ -21,13 +22,15 @@ export interface DashboardUrgentPharmacy {
   readonly urgencyLevel: Exclude<DashboardUrgencyLevel, 'critical'>;
 }
 
+
 export interface DashboardBlockedReservation {
   readonly id: string;
-  readonly patientName: string;
+  readonly senderName: string;
+  readonly claimType: string;
+  readonly message: string;
+  readonly createdAt: string;
   readonly pharmacyName: string;
-  readonly pharmacyCity: string;
-  readonly medicationNames: ReadonlyArray<string>;
-  readonly hasOrdonnance: boolean;
+  readonly sourceRole: ReclamationSourceRole;
   readonly hoursWaiting: number;
   readonly waitingAgeLabel: string;
 }
@@ -36,6 +39,8 @@ export interface DashboardUrgentReclamation {
   readonly id: string;
   readonly senderName: string;
   readonly claimType: string;
+  readonly message: string;
+  readonly createdAt: string;
   readonly sourceRole: ReclamationSourceRole;
   readonly status: ReclamationStatus;
   readonly hoursOpen: number;

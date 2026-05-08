@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, CheckCircle2, Filter, X } from 'lucide-angular';
 
 import { PharmacyValidationFacade } from '../../../../core/admin/facades/pharmacy-validation.facade';
@@ -34,6 +36,8 @@ export class PharmacyValidationPageComponent implements OnInit {
   readonly closeIcon = X;
 
   private readonly facade = inject(PharmacyValidationFacade);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = this.facade.loading;
   readonly error = this.facade.error;
@@ -72,6 +76,12 @@ export class PharmacyValidationPageComponent implements OnInit {
   // Cette methode charge les pharmacies des l'ouverture de la page.
   ngOnInit(): void {
     this.facade.loadPharmacies();
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        this.facade.setFocusedPharmacyId(params.get('focus'));
+      });
   }
 
   // Cette methode transmet la recherche texte a la facade.

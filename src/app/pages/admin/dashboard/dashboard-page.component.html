@@ -1,14 +1,14 @@
 <div class="dashboard-page">
   <app-admin-page-header
     title="Tableau de bord"
-    subtitle="Vue opérationnelle — actions prioritaires en premier"
+    subtitle="Vue operationnelle - actions prioritaires en premier"
   />
 
   @if (facade.error()) {
     <p class="dashboard-page__error">{{ facade.error() }}</p>
   }
 
-  @if (facade.hasCriticalAlerts()) {
+  @if (dashboardData()) {
     <app-dashboard-alert-banner
       [alerts]="facade.criticalAlerts()"
       (navigate)="navigate($event)"
@@ -16,16 +16,18 @@
   }
 
   @if (dashboardData()) {
-    <!--<app-dashboard-kpi-grid [items]="kpis()" />-->
-
     <section class="dashboard-page__action-grid">
       <app-dashboard-blocked-reservations
         [reservations]="facade.blockedReservations()"
-        (manage)="navigate('/admin/reservations')"
+        (manage)="navigate('/admin/reclamations')"
+        (open)="openBlockedReservation($event)"
+        (remove)="removeBlockedReservation($event)"
       />
       <app-dashboard-urgent-reclamations
         [reclamations]="facade.urgentReclamations()"
         (manage)="navigate('/admin/reclamations')"
+        (open)="openUrgentReclamation($event)"
+        (remove)="removeUrgentReclamation($event)"
       />
     </section>
 
@@ -33,6 +35,7 @@
       <app-dashboard-urgent-pharmacies
         [pharmacies]="facade.urgentPharmacies()"
         (manage)="navigate('/admin/pharmacies')"
+        (open)="openUrgentPharmacy($event)"
       />
     }
   }

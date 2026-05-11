@@ -39,12 +39,4 @@ export class PharmacyNotificationsComponent implements OnInit {
   onToggleRead(id: string): void {
     this.facade.toggleReadState(id);
   }
-
-  onToggleImportant(id: string): void {
-    this.facade.toggleImportant(id);
-  }
-
-  isImportant(id: string): boolean {
-    return this.facade.isImportant(id);
-  }
 }

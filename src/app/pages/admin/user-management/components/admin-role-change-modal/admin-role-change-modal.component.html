@@ -1,0 +1,153 @@
+<section class="role-change-modal" role="dialog" aria-modal="true" aria-labelledby="role-change-modal-title">
+  <div class="role-change-modal__panel">
+
+    <!-- En-tete -->
+    <div class="role-change-modal__header">
+      <div class="role-change-modal__icon-wrap">
+        <lucide-icon [img]="roleIcon" [size]="22" />
+      </div>
+      <div class="role-change-modal__title-block">
+        <h3 id="role-change-modal-title">Changer le role</h3>
+        <p>{{ user().prenom }} {{ user().nom }}</p>
+      </div>
+      <button
+        type="button"
+        class="role-change-modal__close"
+        [disabled]="submitting()"
+        (click)="cancel.emit()"
+        aria-label="Fermer"
+      >
+        <lucide-icon [img]="closeIcon" [size]="18" />
+      </button>
+    </div>
+
+    <!-- Formulaire -->
+    <form class="role-change-modal__body" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <!-- Nouveau role -->
+      <label class="role-change-modal__field">
+        <span>Nouveau role</span>
+        <select formControlName="nouveauRole">
+          @for (role of roleOptions; track role) {
+            <option [value]="role">{{ roleLabels[role] }}</option>
+          }
+        </select>
+        @if (showError(form.controls.nouveauRole)) {
+          <small class="role-change-modal__error-hint">Le role est obligatoire.</small>
+        }
+      </label>
+
+      <!-- Avertissement : pharmacie sans pharmacien apres le changement -->
+      @if (showPharmacienWarning()) {
+        <div class="role-change-modal__warning" role="alert">
+          <span class="role-change-modal__warning-icon">⚠️</span>
+          <p>Cette pharmacie n'aura plus de pharmacien actif après cette modification. Pensez à en affecter un nouveau dès que possible.</p>
+        </div>
+      }
+
+      <!-- Mode definitif / temporaire -->
+      <fieldset class="role-change-modal__fieldset">
+        <legend>Duree du changement</legend>
+        <div class="role-change-modal__mode-group">
+          <label class="role-change-modal__radio">
+            <input type="radio" formControlName="mode" value="DEFINITIF" />
+            <span>Definitif</span>
+          </label>
+          <label class="role-change-modal__radio">
+            <input type="radio" formControlName="mode" value="TEMPORAIRE" />
+            <span>Temporaire</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Date de restauration du role (visible uniquement en mode TEMPORAIRE) -->
+      @if (showDateField()) {
+        <label class="role-change-modal__field">
+          <span>Date de restauration du role d'origine</span>
+          <small class="role-change-modal__field-hint">
+            A cette date, le role « {{ roleLabels[user().role] }} » sera automatiquement restaure.
+          </small>
+          <input
+            type="datetime-local"
+            formControlName="dateFinRoleTemporaire"
+          />
+          @if (showError(form.controls.dateFinRoleTemporaire)) {
+            <small class="role-change-modal__error-hint">La date de restauration est obligatoire.</small>
+          }
+        </label>
+      }
+
+      <!-- Selecteur de pharmacie (visible si role = PHARMACIEN ou ASSISTANT) -->
+      @if (showPharmacieField()) {
+        <label class="role-change-modal__field">
+          <span>Pharmacie</span>
+          @if (pharmaciesLoading()) {
+            <select disabled>
+              <option>Chargement des pharmacies...</option>
+            </select>
+          } @else {
+            <select formControlName="pharmacieId">
+              <option value="">Selectionner une pharmacie</option>
+              @for (pharmacy of pharmacies(); track pharmacy.id) {
+                <option [value]="pharmacy.id">
+                  {{ pharmacy.name }}{{ pharmacy.city ? ' — ' + pharmacy.city : '' }}
+                </option>
+              }
+            </select>
+          }
+          @if (showError(form.controls.pharmacieId)) {
+            <small class="role-change-modal__error-hint">La pharmacie est obligatoire pour ce role.</small>
+          }
+          @if (!pharmaciesLoading() && pharmacies().length === 0) {
+            <small class="role-change-modal__hint">Aucune pharmacie active disponible.</small>
+          }
+        </label>
+      }
+
+      <!-- Permissions (visible uniquement si role = ASSISTANT) -->
+      @if (showPermissionsField()) {
+        <fieldset class="role-change-modal__fieldset">
+          <legend>Permissions de l'assistant</legend>
+          <div class="role-change-modal__permissions">
+            <label class="role-change-modal__checkbox">
+              <input type="checkbox" formControlName="permissionReservations" />
+              <span>Reservations</span>
+            </label>
+            <label class="role-change-modal__checkbox">
+              <input type="checkbox" formControlName="permissionStock" />
+              <span>Stock</span>
+            </label>
+            <label class="role-change-modal__checkbox">
+              <input type="checkbox" formControlName="permissionNotifications" />
+              <span>Notifications</span>
+            </label>
+            <label class="role-change-modal__checkbox">
+              <input type="checkbox" formControlName="permissionReclamations" />
+              <span>Reclamations</span>
+            </label>
+          </div>
+        </fieldset>
+      }
+
+      <!-- Actions -->
+      <div class="role-change-modal__actions">
+        <button
+          type="button"
+          class="role-change-modal__btn role-change-modal__btn--secondary"
+          [disabled]="submitting()"
+          (click)="cancel.emit()"
+        >
+          Annuler
+        </button>
+        <button
+          type="submit"
+          class="role-change-modal__btn role-change-modal__btn--primary"
+          [disabled]="submitting() || form.invalid"
+        >
+          {{ submitting() ? 'Application...' : 'Appliquer le changement' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</section>

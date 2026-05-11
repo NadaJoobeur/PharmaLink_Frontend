@@ -1,38 +1,101 @@
-<section class="op-card op-card--reclamations">
-  <header class="op-card__header">
-    <div class="op-card__header-left">
-      <h3 class="op-card__title">Réclamations urgentes</h3>
-      @if (reclamations().length > 0) {
-        <span class="op-card__count">{{ reclamations().length }}</span>
-      }
+<section class="claim-alerts">
+  <div class="claim-alerts__header">
+    <div class="claim-alerts__header-left">
+      <h3 class="claim-alerts__title">Reclamations urgentes</h3>
+      <span class="claim-alerts__badge">{{ total() }}</span>
     </div>
-    <button type="button" class="op-card__link" (click)="manage.emit()">Voir tout →</button>
-  </header>
 
-  <div class="op-card__list">
+    <button class="claim-alerts__view-all" type="button" (click)="manage.emit()">
+      Voir tout
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="claim-alerts__body">
     @if (reclamations().length === 0) {
-      <p class="op-card__empty">Aucune réclamation urgente</p>
-    } @else {
-      @for (rec of reclamations(); track rec.id) {
-        <div
-          class="op-card__row"
-          [class.op-card__row--critical]="rec.urgencyLevel === 'critical'"
-          [class.op-card__row--high]="rec.urgencyLevel === 'high'"
-        >
-          <div class="op-card__row-main">
-            <span class="op-card__urgency-dot op-card__urgency-dot--{{ rec.urgencyLevel }}" aria-hidden="true"></span>
-            <span class="op-card__name">{{ rec.senderName }}</span>
-            <span class="op-card__age op-card__age--reclamation">{{ rec.openAgeLabel }}</span>
-          </div>
-          <p class="op-card__sub">
-            {{ rec.claimType }}
-            <span class="op-card__sub-sep">·</span>
-            <span class="op-card__role">{{ rec.sourceRole }}</span>
-            <span class="op-card__sub-sep">·</span>
-            <span class="op-card__urgency-label op-card__urgency-label--{{ rec.urgencyLevel }}">{{ getUrgencyLabel(rec.urgencyLevel) }}</span>
-          </p>
+      <div class="claim-alerts__empty">
+        <div class="claim-alerts__empty-icon" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
         </div>
-      }
+        <p class="claim-alerts__empty-title">Aucune reclamation urgente</p>
+        <p class="claim-alerts__empty-sub">Les nouvelles reclamations apparaitront ici.</p>
+      </div>
+    } @else {
+      <div class="claim-alerts__list">
+        @for (rec of visibleReclamations(); track rec.id) {
+          <article
+            class="claim-alerts__row"
+            tabindex="0"
+            role="link"
+            (click)="open.emit(rec.id)"
+            (keydown.enter)="open.emit(rec.id)"
+            (keydown.space)="open.emit(rec.id); $event.preventDefault()"
+            [attr.aria-label]="'Ouvrir la reclamation ' + rec.senderName"
+          >
+            <div class="claim-alerts__mail-line">
+              <span class="claim-alerts__sender">{{ rec.senderName }}</span>
+              <span class="claim-alerts__separator">-</span>
+              <span class="claim-alerts__preview">{{ buildPreview(rec) }}</span>
+            </div>
+
+            <div class="claim-alerts__meta">
+              <span class="claim-alerts__time">{{ formatTimeAgo(rec.createdAt) }}</span>
+
+              <div class="claim-alerts__actions" (click)="$event.stopPropagation()">
+                <button
+                  type="button"
+                  class="claim-alerts__action-btn"
+                  data-tooltip="Supprimer"
+                  aria-label="Supprimer"
+                  (click)="remove.emit(rec.id)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
     }
   </div>
 </section>

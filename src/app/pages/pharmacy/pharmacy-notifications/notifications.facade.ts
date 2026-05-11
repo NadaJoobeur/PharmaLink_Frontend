@@ -9,12 +9,10 @@ import { PharmacyNotificationService } from '../../../../core/pharmacy/notificat
 @Injectable()
 export class NotificationsFacade {
   private readonly notificationService = inject(PharmacyNotificationService);
-  private readonly importantStorageKey = 'pharmacy-notifications-important';
 
   private readonly _activeFilter = signal<NotificationFilter>('all');
   private readonly _selectedNotif = signal<Notification | null>(null);
   private readonly _showModal = signal<boolean>(false);
-  private readonly _importantIds = signal<ReadonlySet<string>>(this.loadImportantIds());
 
   readonly activeFilter = this._activeFilter.asReadonly();
   readonly selectedNotif = this._selectedNotif.asReadonly();
@@ -54,7 +52,6 @@ export class NotificationsFacade {
 
   loadAll(): void {
     this.notificationService.initialize();
-    this.cleanImportantIds(this.notificationService.notifications());
   }
 
   setFilter(filter: NotificationFilter): void {
@@ -115,25 +112,7 @@ export class NotificationsFacade {
       this.closeDetail();
     }
 
-    this.removeImportant(id);
     this.notificationService.delete(id).subscribe();
-  }
-
-  isImportant(id: string): boolean {
-    return this._importantIds().has(id);
-  }
-
-  toggleImportant(id: string): void {
-    const next = new Set(this._importantIds());
-
-    if (next.has(id)) {
-      next.delete(id);
-    } else {
-      next.add(id);
-    }
-
-    this._importantIds.set(next);
-    this.persistImportantIds(next);
   }
 
   private buildDisplayedNotifications(notifications: readonly Notification[]): Notification[] {
@@ -153,58 +132,5 @@ export class NotificationsFacade {
     }
 
     return [...deduped.values()];
-  }
-
-  private removeImportant(id: string): void {
-    if (!this._importantIds().has(id)) {
-      return;
-    }
-
-    const next = new Set(this._importantIds());
-    next.delete(id);
-    this._importantIds.set(next);
-    this.persistImportantIds(next);
-  }
-
-  private cleanImportantIds(notifications: readonly Notification[]): void {
-    const validIds = new Set(notifications.map((notification) => notification.id));
-    const cleaned = new Set(
-      [...this._importantIds()].filter((id) => validIds.has(id))
-    );
-
-    this._importantIds.set(cleaned);
-    this.persistImportantIds(cleaned);
-  }
-
-  private loadImportantIds(): ReadonlySet<string> {
-    if (typeof localStorage === 'undefined') {
-      return new Set<string>();
-    }
-
-    try {
-      const raw = localStorage.getItem(this.importantStorageKey);
-
-      if (!raw) {
-        return new Set<string>();
-      }
-
-      const parsed = JSON.parse(raw);
-
-      if (!Array.isArray(parsed)) {
-        return new Set<string>();
-      }
-
-      return new Set(parsed.filter((value): value is string => typeof value === 'string'));
-    } catch {
-      return new Set<string>();
-    }
-  }
-
-  private persistImportantIds(ids: ReadonlySet<string>): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-
-    localStorage.setItem(this.importantStorageKey, JSON.stringify([...ids]));
   }
 }

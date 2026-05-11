@@ -60,12 +60,33 @@
 
     <div class="admin-user-detail-sections__item">
       <span class="admin-user-detail-sections__label">Role</span>
-      <app-admin-status-badge
-        [label]="getRoleLabel(user().role)"
-        [bgClass]="roleBadgeStyles[user().role].bgClass"
-        [textClass]="roleBadgeStyles[user().role].textClass"
-      />
+      <div class="admin-user-detail-sections__role-wrap">
+        <app-admin-status-badge
+          [label]="getRoleLabel(user().role)"
+          [bgClass]="roleBadgeStyles[user().role].bgClass"
+          [textClass]="roleBadgeStyles[user().role].textClass"
+        />
+        @if (user().roleTemporaireActif) {
+          <span class="admin-user-detail-sections__temp-badge">
+            ⏱ Temporaire
+            @if (user().dateFinRoleTemporaire) {
+              · jusqu'au {{ user().dateFinRoleTemporaire | date:'dd/MM/yyyy HH:mm' }}
+            }
+          </span>
+        }
+      </div>
     </div>
+
+    @if (user().roleTemporaireActif && user().roleOriginel) {
+      <div class="admin-user-detail-sections__item">
+        <span class="admin-user-detail-sections__label">Role d'origine</span>
+        <app-admin-status-badge
+          [label]="getRoleLabel(user().roleOriginel!)"
+          [bgClass]="roleBadgeStyles[user().roleOriginel!].bgClass"
+          [textClass]="roleBadgeStyles[user().roleOriginel!].textClass"
+        />
+      </div>
+    }
 
     <div class="admin-user-detail-sections__item">
       <span class="admin-user-detail-sections__label">Statut</span>

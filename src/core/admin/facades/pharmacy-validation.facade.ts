@@ -24,6 +24,7 @@ export class PharmacyValidationFacade {
   private readonly pharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
   private readonly searchState = signal<string>('');
   private readonly statusFilterState = signal<PharmacyFilter>('all');
+  private readonly focusedPharmacyIdState = signal<string | null>(null);
   private readonly selectedPharmacyState = signal<Pharmacy | null>(null);
   private readonly docReadStatesState = signal<Record<string, PharmacyDocumentReadState>>({});
   private readonly viewerState = signal<PharmacyDocumentViewerState | null>(null);
@@ -138,6 +139,7 @@ export class PharmacyValidationFacade {
       next: (pharmacies) => {
         this.pharmaciesState.set(pharmacies);
         this.syncDocReadStates(pharmacies);
+        this.syncFocusedPharmacySelection();
         this.loadingState.set(false);
       },
       error: () => {
@@ -155,6 +157,12 @@ export class PharmacyValidationFacade {
   // Cette methode change le filtre de statut actif.
   setStatusFilter(filter: PharmacyFilter): void {
     this.statusFilterState.set(filter);
+  }
+
+  // Cette methode memorise une pharmacie ciblee via l URL et ouvre son detail si possible.
+  setFocusedPharmacyId(pharmacyId: string | null): void {
+    this.focusedPharmacyIdState.set(pharmacyId);
+    this.syncFocusedPharmacySelection();
   }
 
   // Cette methode selectionne une pharmacie pour ouvrir son detail.
@@ -500,6 +508,25 @@ export class PharmacyValidationFacade {
     return this.pharmaciesState().map((pharmacy) =>
       pharmacy.id === updatedPharmacy.id ? updatedPharmacy : pharmacy
     );
+  }
+
+  // Cette methode ouvre automatiquement le detail de la pharmacie ciblee par l URL.
+  private syncFocusedPharmacySelection(): void {
+    const focusedPharmacyId = this.focusedPharmacyIdState();
+
+    if (!focusedPharmacyId) {
+      return;
+    }
+
+    if (this.selectedPharmacyState()?.id === focusedPharmacyId) {
+      return;
+    }
+
+    const focusedPharmacy = this.pharmaciesState().find((pharmacy) => pharmacy.id === focusedPharmacyId);
+
+    if (focusedPharmacy) {
+      this.selectPharmacy(focusedPharmacy);
+    }
   }
 
   // Cette methode nettoie l URL Blob et l etat de previsualisation courant.

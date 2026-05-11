@@ -34,4 +34,13 @@ export interface AdminUserDetail {
   readonly statutAssistant: AdminAssistantStatus | null;
   readonly dateDernierEnvoiInvitation: string | null;
   readonly dateActivation: string | null;
+
+  // ── Role temporaire ────────────────────────────────────────────────────────
+  // Role d origine avant le changement temporaire, null si role definitif.
+  readonly roleOriginel: AdminUserRole | null;
+  // Date d expiration du role temporaire en ISO, null si role definitif.
+  readonly dateFinRoleTemporaire: string | null;
+  // Vrai si l utilisateur est actuellement sous un role temporaire.
+  readonly roleTemporaireActif: boolean;
+  // ──────────────────────────────────────────────────────────────────────────
 }

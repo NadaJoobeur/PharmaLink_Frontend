@@ -21,13 +21,11 @@ import { formatNotificationTimeAgo } from '../../../../utils/notif-panel.utils';
 export class NotifPanelComponent {
   private readonly router = inject(Router);
   private readonly notificationService = inject(PharmacyNotificationService);
-  private readonly importantStorageKey = 'pharmacy-notifications-important';
 
   readonly loading = this.notificationService.loading;
   readonly error = this.notificationService.error;
   readonly notifications = this.notificationService.notifications;
   readonly pendingDeleteNotification = signal<Notification | null>(null);
-  readonly importantIds = signal<ReadonlySet<string>>(this.loadImportantIds());
 
   readonly unreadNotifications = computed(() =>
     this.buildDashboardNotifications(
@@ -68,16 +66,6 @@ export class NotifPanelComponent {
     return notification.isRead ? 'Marquer comme non lu' : 'Marquer comme lu';
   }
 
-  getImportantTooltip(notificationId: string): string {
-    return this.isImportant(notificationId)
-      ? 'Retirer des importantes'
-      : 'Marquer comme importante';
-  }
-
-  isImportant(notificationId: string): boolean {
-    return this.importantIds().has(notificationId);
-  }
-
   openNotification(notification: Notification): void {
     if (this.pendingDeleteNotification()) {
       return;
@@ -92,21 +80,6 @@ export class NotifPanelComponent {
     }
 
     this.navigateFromNotification(notification);
-  }
-
-  toggleImportant(notificationId: string, event: MouseEvent): void {
-    event.stopPropagation();
-
-    const next = new Set(this.importantIds());
-
-    if (next.has(notificationId)) {
-      next.delete(notificationId);
-    } else {
-      next.add(notificationId);
-    }
-
-    this.importantIds.set(next);
-    this.persistImportantIds(next);
   }
 
   toggleRead(notification: Notification, event: MouseEvent): void {
@@ -141,7 +114,6 @@ export class NotifPanelComponent {
 
     this.notificationService.delete(notification.id).subscribe({
       next: () => {
-        this.removeImportant(notification.id);
         this.pendingDeleteNotification.set(null);
       },
       error: () => {
@@ -200,48 +172,5 @@ export class NotifPanelComponent {
     }
 
     return [...deduped.values()];
-  }
-
-  private removeImportant(notificationId: string): void {
-    if (!this.importantIds().has(notificationId)) {
-      return;
-    }
-
-    const next = new Set(this.importantIds());
-    next.delete(notificationId);
-    this.importantIds.set(next);
-    this.persistImportantIds(next);
-  }
-
-  private loadImportantIds(): ReadonlySet<string> {
-    if (typeof localStorage === 'undefined') {
-      return new Set<string>();
-    }
-
-    try {
-      const raw = localStorage.getItem(this.importantStorageKey);
-
-      if (!raw) {
-        return new Set<string>();
-      }
-
-      const parsed = JSON.parse(raw);
-
-      if (!Array.isArray(parsed)) {
-        return new Set<string>();
-      }
-
-      return new Set(parsed.filter((value): value is string => typeof value === 'string'));
-    } catch {
-      return new Set<string>();
-    }
-  }
-
-  private persistImportantIds(ids: ReadonlySet<string>): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-
-    localStorage.setItem(this.importantStorageKey, JSON.stringify([...ids]));
   }
 }

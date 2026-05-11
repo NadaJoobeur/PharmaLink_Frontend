@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 
 import { AdminUserDetail } from '../../../../../../core/admin/models/admin-user-detail.model';
 import { AdminUserUpdatePayload } from '../../../../../../core/admin/models/admin-user-update.model';
+import { AdminRoleChangePayload } from '../../../../../../core/admin/models/admin-role-change.model';
+import { AdminUserPharmacyOption } from '../../../../../../core/admin/models/admin-user-pharmacy-option.model';
 import { UserManagementService } from '../../../../../../core/admin/services/user-management.service';
 
 @Injectable()
@@ -16,11 +18,19 @@ export class AdminUserEditFacade {
   private readonly loadingState = signal<boolean>(false);
   private readonly savingState = signal<boolean>(false);
   private readonly errorState = signal<string | null>(null);
+  private readonly pharmaciesState = signal<ReadonlyArray<AdminUserPharmacyOption>>([]);
+  private readonly pharmaciesLoadingState = signal<boolean>(false);
+  private readonly roleChangingState = signal<boolean>(false);
+  private readonly roleChangeErrorState = signal<string | null>(null);
 
   readonly user = computed(() => this.userState());
   readonly isLoading = computed(() => this.loadingState());
   readonly isSaving = computed(() => this.savingState());
   readonly error = computed(() => this.errorState());
+  readonly pharmacies = computed(() => this.pharmaciesState());
+  readonly pharmaciesLoading = computed(() => this.pharmaciesLoadingState());
+  readonly isRoleChanging = computed(() => this.roleChangingState());
+  readonly roleChangeError = computed(() => this.roleChangeErrorState());
 
   loadUser(userId: number): void {
     this.loadingState.set(true);
@@ -39,6 +49,45 @@ export class AdminUserEditFacade {
         }
 
         this.userState.set(result.data);
+        // Pre-charge les pharmacies pour la modale de changement de role.
+        this.loadPharmacies();
+      });
+  }
+
+  // Charge la liste des pharmacies eligibles pour un changement de role.
+  private loadPharmacies(): void {
+    this.pharmaciesLoadingState.set(true);
+
+    this.service
+      .getEligiblePharmacyOptions('PHARMACIEN_EXISTING')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((pharmacies) => {
+        this.pharmaciesLoadingState.set(false);
+        this.pharmaciesState.set(pharmacies);
+      });
+  }
+
+  // Applique un changement de role et met a jour l utilisateur en cas de succes.
+  changeRole(userId: number, payload: AdminRoleChangePayload): void {
+    this.roleChangingState.set(true);
+    this.roleChangeErrorState.set(null);
+
+    this.service
+      .changeUserRole(userId, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.roleChangingState.set(false);
+
+        if (!result.data) {
+          this.roleChangeErrorState.set(
+            result.error ?? 'Impossible de changer le role de cet utilisateur.'
+          );
+          return;
+        }
+
+        // Met a jour l utilisateur affiche avec les nouvelles donnees retournees par le backend.
+        this.userState.set(result.data.utilisateur);
+        this.roleChangeErrorState.set(null);
       });
   }
 

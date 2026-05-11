@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   ADMIN_RECLAMATION_STATUS_FILTER_OPTIONS,
@@ -29,6 +31,8 @@ import { ReclamationResponseModalComponent } from './components/reclamation-resp
 })
 export class ReclamationManagementPageComponent implements OnInit {
   private readonly facade = inject(ReclamationManagementFacade);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly search = this.facade.search;
   readonly statusFilter = this.facade.statusFilter;
@@ -44,6 +48,16 @@ export class ReclamationManagementPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadReclamations();
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const focusedReclamationId = params.get('focus');
+
+        if (focusedReclamationId) {
+          this.facade.openTreatment(focusedReclamationId);
+        }
+      });
   }
 
   setSearch(value: string): void {

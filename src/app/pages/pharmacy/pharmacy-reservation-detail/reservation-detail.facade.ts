@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -11,6 +12,7 @@ import {
 import { PharmacyReservationService } from '../../../../core/pharmacy/reservations/services/pharmacy-reservation.service';
 import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
 import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
+import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
 import { TimelineEvent } from '../../../../models/timeline-event.model';
 import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
 
@@ -19,7 +21,9 @@ export class ReservationDetailFacade {
 
   private readonly reservationService = inject(PharmacyReservationService);
   private readonly stockService = inject(PharmacyStockService);
+  private readonly notificationService = inject(PharmacyNotificationService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly _reservation = signal<Reservation | null>(null);
   private readonly _stockItems = signal<StockAlertItem[]>([]);
@@ -39,10 +43,8 @@ export class ReservationDetailFacade {
   readonly voirConfirm = this._voirConfirm.asReadonly();
   readonly voirRefus = this._voirRefus.asReadonly();
 
-  // Expose le statut courant de la reservation.
   readonly statut = computed(() => this._reservation()?.statut ?? null);
 
-  // Construit la timeline visible a partir de la reservation chargee.
   readonly timeline = computed((): TimelineEvent[] => {
     const res = this._reservation();
     if (!res) return [];
@@ -117,7 +119,6 @@ export class ReservationDetailFacade {
     return evenements;
   });
 
-  // Retourne l expiration seulement quand elle reste utile a afficher.
   readonly expiresAt = computed((): string | null => {
     const res = this._reservation();
     if (!res) return null;
@@ -132,7 +133,33 @@ export class ReservationDetailFacade {
     return res.expiresAt;
   });
 
-  // Charge la reservation detaillee et le stock visible par la pharmacie.
+  constructor() {
+    this.notificationService.getReservationEvents()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ data }) => {
+        const currentReservation = this._reservation();
+        const referenceId = data?.reservationId != null ? String(data.reservationId) : null;
+
+        if (!currentReservation || !referenceId || currentReservation.id !== referenceId) {
+          return;
+        }
+
+        this.rechargerSilencieusement(currentReservation.id);
+      });
+
+    this.notificationService.getStreamOpenedEvents()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const currentReservation = this._reservation();
+
+        if (!currentReservation) {
+          return;
+        }
+
+        this.rechargerSilencieusement(currentReservation.id);
+      });
+  }
+
   chargerReservation(id: string): void {
     this._chargement.set(true);
     this._erreurChargement.set(null);
@@ -154,29 +181,24 @@ export class ReservationDetailFacade {
     });
   }
 
-  // Ouvre la modale de confirmation.
   ouvrirModalConfirmation(): void {
     this._erreurAction.set(null);
     this._voirConfirm.set(true);
   }
 
-  // Ferme la modale de confirmation.
   fermerModalConfirmation(): void {
     this._voirConfirm.set(false);
   }
 
-  // Ouvre la modale de refus.
   ouvrirModalRefus(): void {
     this._erreurAction.set(null);
     this._voirRefus.set(true);
   }
 
-  // Ferme la modale de refus.
   fermerModalRefus(): void {
     this._voirRefus.set(false);
   }
 
-  // Confirme la reservation puis resynchronise l ecran.
   confirmer(): void {
     this.executerMiseAJourStatut(
       { status: StatutReservation.Confirmee },
@@ -184,7 +206,6 @@ export class ReservationDetailFacade {
     );
   }
 
-  // Refuse la reservation puis resynchronise l ecran.
   refuser(valeur: RefusalFormValue): void {
     this.executerMiseAJourStatut(
       {
@@ -195,7 +216,6 @@ export class ReservationDetailFacade {
     );
   }
 
-  // Marque la reservation comme recuperee puis resynchronise l ecran.
   marquerRecuperee(): void {
     this.executerMiseAJourStatut(
       { status: StatutReservation.Recuperee },
@@ -203,12 +223,10 @@ export class ReservationDetailFacade {
     );
   }
 
-  // Revient a la liste des reservations.
   retourListe(): void {
     this.router.navigate(['/pharmacy/reservations']);
   }
 
-  // Navigue vers le stock avec un filtre eventuel.
   allerAuStock(nomMedicament?: string | null): void {
     if (nomMedicament) {
       this.router.navigate(['/pharmacy/stock'], { queryParams: { search: nomMedicament } });
@@ -218,15 +236,13 @@ export class ReservationDetailFacade {
     this.router.navigate(['/pharmacy/stock']);
   }
 
-  // Efface le message de succes apres affichage.
   reinitialiserActionFaite(): void {
     this._actionFaite.set(false);
   }
 
-  // Execute une mutation de statut puis recharge les donnees.
   private executerMiseAJourStatut(
-            payload: MettreAJourStatutPayload,
-            options: { fermerConfirmation?: boolean; fermerRefus?: boolean }
+    payload: MettreAJourStatutPayload,
+    options: { fermerConfirmation?: boolean; fermerRefus?: boolean }
   ): void {
     const res = this._reservation();
     if (!res) return;
@@ -253,7 +269,6 @@ export class ReservationDetailFacade {
     });
   }
 
-  // Recharge reservation et stock apres une action reussie.
   private rechargerApresAction(id: string): void {
     forkJoin({
       reservation: this.reservationService.getById(id),
@@ -272,7 +287,23 @@ export class ReservationDetailFacade {
     });
   }
 
-  // Formate une date ISO pour l affichage detail.
+  private rechargerSilencieusement(id: string): void {
+    forkJoin({
+      reservation: this.reservationService.getById(id),
+      stock: this.stockService.getAll().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ reservation, stock }) => {
+        this._reservation.set(reservation);
+        this._stockItems.set(stock);
+        this._erreurChargement.set(null);
+        this._erreurAction.set(null);
+      },
+      error: () => {
+        // On n affiche pas d erreur bloquante pour un simple refresh passif.
+      },
+    });
+  }
+
   private formaterDate(iso: string): string {
     return new Intl.DateTimeFormat('fr-TN', {
       day: '2-digit',

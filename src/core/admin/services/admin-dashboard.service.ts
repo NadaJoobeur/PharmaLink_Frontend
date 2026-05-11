@@ -5,7 +5,6 @@ import { AdminDashboardRepository } from '../repositories/admin-dashboard.reposi
 import { MonthlyStatPoint, TopMedication } from '../models/statistics.model';
 import { Pharmacy } from '../models/pharmacy.model';
 import { AdminReclamation } from '../models/reclamation-management.model';
-import { AdminReservationRecord } from '../models/reservation-management.model';
 import {
   DashboardBlockedReservation,
   DashboardCriticalAlert,
@@ -19,7 +18,7 @@ export interface DashboardData {
   readonly stats: DashboardStats;
   readonly monthlyStats: ReadonlyArray<MonthlyStatPoint>;
   readonly topMedications: ReadonlyArray<TopMedication>;
-  readonly pendingPharmacies: ReadonlyArray<Pharmacy>; // conservé jusqu'au ticket 8 (refacto page)
+  readonly pendingPharmacies: ReadonlyArray<Pharmacy>;
   readonly urgentPharmacies: ReadonlyArray<DashboardUrgentPharmacy>;
   readonly blockedReservations: ReadonlyArray<DashboardBlockedReservation>;
   readonly urgentReclamations: ReadonlyArray<DashboardUrgentReclamation>;
@@ -36,88 +35,124 @@ export class AdminDashboardService {
       this.repository.getTopMedications(),
       this.repository.getPharmacies(),
       this.repository.getUsers(),
-      this.repository.getActiveReclamations(),
-      this.repository.getEnAttenteReservations()
+      this.repository.getActiveReclamations()
     ]).pipe(
-      map(([monthlyStats, topMedications, pharmacies, users, reclamations, pendingReservations]) => {
+      map(([monthlyStats, topMedications, pharmacies, users, reclamations]) => {
         const now = Date.now();
-        const pendingPharmacies = pharmacies.filter((p) => p.status === 'EN_ATTENTE');
+        const pendingPharmacies = pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE');
 
         const stats: DashboardStats = {
-          activePharmacies:  pharmacies.filter((p) => p.status === 'ACTIVE').length,
+          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'ACTIVE').length,
           pendingPharmacies: pendingPharmacies.length,
-          totalPatients:     users.filter((u) => u.role === 'patient').length,
-          totalPharmaciens:  users.filter((u) => u.role === 'pharmacien').length,
-          totalAssistants:   users.filter((u) => u.role === 'assistant').length,
+          totalPatients: users.filter((user) => user.role === 'patient').length,
+          totalPharmaciens: users.filter((user) => user.role === 'pharmacien').length,
+          totalAssistants: users.filter((user) => user.role === 'assistant').length,
           totalReservations: 1248,
-          confirmationRate:  78
+          confirmationRate: 78
         };
 
-        const urgentPharmacies    = this.buildUrgentPharmacies(pendingPharmacies, now);
-        const blockedReservations = this.buildBlockedReservations(pendingReservations, now);
-        const urgentReclamations  = this.buildUrgentReclamations(reclamations, now);
-        const criticalAlerts      = this.buildCriticalAlerts(urgentPharmacies, blockedReservations, urgentReclamations);
+        const urgentPharmacies = this.buildUrgentPharmacies(pendingPharmacies, now);
+        const blockedReservations = this.buildBlockedReservations(reclamations, now);
+        const urgentReclamations = this.buildUrgentReclamations(reclamations, now);
+        const criticalAlerts = this.buildCriticalAlerts(
+          urgentPharmacies,
+          blockedReservations,
+          urgentReclamations
+        );
 
-        return { stats, monthlyStats, topMedications, pendingPharmacies, urgentPharmacies, blockedReservations, urgentReclamations, criticalAlerts };
+        return {
+          stats,
+          monthlyStats,
+          topMedications,
+          pendingPharmacies,
+          urgentPharmacies,
+          blockedReservations,
+          urgentReclamations,
+          criticalAlerts
+        };
       }),
       catchError(() => of(this.emptyDashboard()))
     );
   }
 
-  private buildUrgentPharmacies(pharmacies: ReadonlyArray<Pharmacy>, now: number): ReadonlyArray<DashboardUrgentPharmacy> {
+  private buildUrgentPharmacies(
+    pharmacies: ReadonlyArray<Pharmacy>,
+    now: number
+  ): ReadonlyArray<DashboardUrgentPharmacy> {
     return pharmacies
-      .map((p) => {
-        const hoursWaiting = this.diffInHours(now, p.createdAt);
+      .map((pharmacy) => {
+        const hoursWaiting = this.diffInHours(now, pharmacy.createdAt);
         const daysWaiting = Math.floor(hoursWaiting / 24);
+
         return {
-          id: p.id,
-          name: p.name,
-          owner: p.owner,
-          city: p.city,
-          submittedAt: p.createdAt,
+          id: pharmacy.id,
+          name: pharmacy.name,
+          owner: pharmacy.owner,
+          contactEmail: pharmacy.email?.trim() || '—',
+          city: pharmacy.city,
+          submittedAt: pharmacy.createdAt,
           hoursWaiting,
           daysWaiting,
           waitingAgeLabel: this.formatAge(hoursWaiting),
           urgencyLevel: this.pharmacyUrgency(hoursWaiting)
         };
       })
-      .sort((a, b) => b.hoursWaiting - a.hoursWaiting);
+      .sort((left, right) => right.hoursWaiting - left.hoursWaiting);
   }
 
-  private buildBlockedReservations(reservations: ReadonlyArray<AdminReservationRecord>, now: number): ReadonlyArray<DashboardBlockedReservation> {
-    return reservations
-      .map((r) => {
-        const hoursWaiting = this.diffInHours(now, r.createdAt);
+  private buildBlockedReservations(
+    reclamations: ReadonlyArray<AdminReclamation>,
+    now: number
+  ): ReadonlyArray<DashboardBlockedReservation> {
+    return reclamations
+      .filter(
+        (reclamation) =>
+          this.isBlockedReservationReclamation(reclamation) && reclamation.status === 'nouvelle'
+      )
+      .map((reclamation) => {
+        const hoursWaiting = this.diffInHours(now, reclamation.createdAt);
+
         return {
-          id: r.id,
-          patientName: r.patientName,
-          pharmacyName: r.pharmacyName,
-          pharmacyCity: r.pharmacyCity,
-          medicationNames: r.medications.map((m) => m.name),
-          hasOrdonnance: r.hasOrdonnance,
+          id: reclamation.id,
+          senderName: reclamation.senderName,
+          claimType: reclamation.claimType,
+          message: reclamation.message,
+          createdAt: reclamation.createdAt,
+          pharmacyName: reclamation.pharmacyName?.trim() || 'Pharmacie non précisée',
+          sourceRole: reclamation.sourceRole,
           hoursWaiting,
           waitingAgeLabel: this.formatAge(hoursWaiting)
         };
       })
-      .sort((a, b) => b.hoursWaiting - a.hoursWaiting);
+      .sort((left, right) => right.hoursWaiting - left.hoursWaiting);
   }
 
-  private buildUrgentReclamations(reclamations: ReadonlyArray<AdminReclamation>, now: number): ReadonlyArray<DashboardUrgentReclamation> {
+  private buildUrgentReclamations(
+    reclamations: ReadonlyArray<AdminReclamation>,
+    now: number
+  ): ReadonlyArray<DashboardUrgentReclamation> {
     return reclamations
-      .map((r) => {
-        const hoursOpen = this.diffInHours(now, r.createdAt);
+      .filter(
+        (reclamation) =>
+          !this.isBlockedReservationReclamation(reclamation) && reclamation.status === 'nouvelle'
+      )
+      .map((reclamation) => {
+        const hoursOpen = this.diffInHours(now, reclamation.createdAt);
+
         return {
-          id: r.id,
-          senderName: r.senderName,
-          claimType: r.claimType,
-          sourceRole: r.sourceRole,
-          status: r.status,
+          id: reclamation.id,
+          senderName: reclamation.senderName,
+          claimType: reclamation.claimType,
+          message: reclamation.message,
+          createdAt: reclamation.createdAt,
+          sourceRole: reclamation.sourceRole,
+          status: reclamation.status,
           hoursOpen,
           openAgeLabel: this.formatAge(hoursOpen),
-          urgencyLevel: this.reclamationUrgency(hoursOpen)
+          urgencyLevel: 'low' as const
         };
       })
-      .sort((a, b) => b.hoursOpen - a.hoursOpen);
+      .sort((left, right) => right.hoursOpen - left.hoursOpen);
   }
 
   private buildCriticalAlerts(
@@ -128,17 +163,31 @@ export class AdminDashboardService {
     const alerts: DashboardCriticalAlert[] = [];
 
     if (reservations.length > 0) {
-      alerts.push({ type: 'blocked_reservations', count: reservations.length, maxAgeLabel: this.formatAge(reservations[0].hoursWaiting), routerLink: '/admin/reservations' });
+      alerts.push({
+        type: 'blocked_reservations',
+        count: reservations.length,
+        maxAgeLabel: this.formatAge(reservations[0].hoursWaiting),
+        routerLink: '/admin/reservations'
+      });
     }
 
-    const criticalRec = reclamations.filter((r) => r.urgencyLevel === 'critical' || r.urgencyLevel === 'high');
-    if (criticalRec.length > 0) {
-      alerts.push({ type: 'urgent_reclamations', count: criticalRec.length, maxAgeLabel: this.formatAge(criticalRec[0].hoursOpen), routerLink: '/admin/reclamations' });
+    if (reclamations.length > 0) {
+      alerts.push({
+        type: 'urgent_reclamations',
+        count: reclamations.length,
+        maxAgeLabel: this.formatAge(reclamations[0].hoursOpen),
+        routerLink: '/admin/reclamations'
+      });
     }
 
-    const overduePharmacies = pharmacies.filter((p) => p.urgencyLevel === 'high');
+    const overduePharmacies = pharmacies.filter((pharmacy) => pharmacy.urgencyLevel === 'high');
     if (overduePharmacies.length > 0) {
-      alerts.push({ type: 'overdue_pharmacies', count: overduePharmacies.length, maxAgeLabel: overduePharmacies[0].waitingAgeLabel, routerLink: '/admin/pharmacies' });
+      alerts.push({
+        type: 'overdue_pharmacies',
+        count: overduePharmacies.length,
+        maxAgeLabel: overduePharmacies[0].waitingAgeLabel,
+        routerLink: '/admin/pharmacies'
+      });
     }
 
     return alerts;
@@ -150,13 +199,6 @@ export class AdminDashboardService {
     return 'low';
   }
 
-  private reclamationUrgency(hours: number): DashboardUrgencyLevel {
-    if (hours >= 48) return 'critical';
-    if (hours >= 24) return 'high';
-    if (hours >= 12) return 'medium';
-    return 'low';
-  }
-
   private formatAge(hours: number): string {
     return hours >= 24 ? `${Math.floor(hours / 24)}j` : `${hours}h`;
   }
@@ -165,11 +207,42 @@ export class AdminDashboardService {
     return Math.max(0, Math.floor((now - new Date(isoDate).getTime()) / 3_600_000));
   }
 
+  private isBlockedReservationReclamation(reclamation: AdminReclamation): boolean {
+    const normalizedClaimType = reclamation.claimType.trim().toLowerCase();
+    const normalizedRole = reclamation.sourceRole.trim().toLowerCase();
+
+    const isPharmacienFlowIssue =
+      normalizedRole === 'pharmacien' &&
+      normalizedClaimType.includes('flux') &&
+      (normalizedClaimType.includes('reservation') ||
+        normalizedClaimType.includes('réservation'));
+
+    const isPatientReservationNotUpdated =
+      normalizedRole === 'patient' &&
+      (normalizedClaimType.includes('réservation non mise à jour') ||
+        normalizedClaimType.includes('reservation non mise à jour'));
+
+    return isPharmacienFlowIssue || isPatientReservationNotUpdated;
+  }
+
   private emptyDashboard(): DashboardData {
     return {
-      stats: { activePharmacies: 0, pendingPharmacies: 0, totalPatients: 0, totalPharmaciens: 0, totalAssistants: 0, totalReservations: 0, confirmationRate: 0 },
-      monthlyStats: [], topMedications: [], pendingPharmacies: [],
-      urgentPharmacies: [], blockedReservations: [], urgentReclamations: [], criticalAlerts: []
+      stats: {
+        activePharmacies: 0,
+        pendingPharmacies: 0,
+        totalPatients: 0,
+        totalPharmaciens: 0,
+        totalAssistants: 0,
+        totalReservations: 0,
+        confirmationRate: 0
+      },
+      monthlyStats: [],
+      topMedications: [],
+      pendingPharmacies: [],
+      urgentPharmacies: [],
+      blockedReservations: [],
+      urgentReclamations: [],
+      criticalAlerts: []
     };
   }
 }

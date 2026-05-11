@@ -11,12 +11,10 @@ import { timeAgo } from '../../../../utils/reservation.utils';
 })
 export class NotificationListItemComponent {
   readonly notification = input.required<Notification>();
-  readonly important = input<boolean>(false);
 
   readonly open = output<Notification>();
   readonly delete = output<string>();
   readonly toggleRead = output<string>();
-  readonly toggleImportant = output<string>();
 
   readonly showDeleteConfirm = signal(false);
   readonly timeAgo = timeAgo;
@@ -46,10 +44,6 @@ export class NotificationListItemComponent {
     return notification.isRead ? 'Marquer comme non lu' : 'Marquer comme lu';
   }
 
-  getImportantTooltip(): string {
-    return this.important() ? 'Retirer des importantes' : 'Marquer comme importante';
-  }
-
   onOpen(): void {
     if (this.showDeleteConfirm()) {
       return;
@@ -66,11 +60,6 @@ export class NotificationListItemComponent {
   onToggleReadClick(event: MouseEvent): void {
     event.stopPropagation();
     this.toggleRead.emit(this.notification().id);
-  }
-
-  onToggleImportantClick(event: MouseEvent): void {
-    event.stopPropagation();
-    this.toggleImportant.emit(this.notification().id);
   }
 
   cancelDelete(): void {

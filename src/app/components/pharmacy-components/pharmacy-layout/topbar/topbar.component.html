@@ -62,7 +62,7 @@
   <div class="topbar__actions">
     <!-- Notification simple : rollback du style accentue -->
     <button
-      class="topbar__icon-btn"
+      class="topbar__icon-btn topbar__icon-btn--notif"
       type="button"
       [routerLink]="'/pharmacy/notifications'"
       [attr.aria-label]="unreadCount() > 0
@@ -70,8 +70,8 @@
         : 'Notifications'"
     >
       <svg
-        width="18"
-        height="18"
+        width="20"
+        height="20"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

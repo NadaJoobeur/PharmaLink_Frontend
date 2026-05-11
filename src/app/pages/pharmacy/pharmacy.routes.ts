@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from '../../../core/auth/guards/auth.guard';
 import { onboardingEnforcementGuard } from '../../../core/auth/guards/onboarding-enforcement.guard';
 import { PharmacyLayoutComponent } from './pharmacy-layout/pharmacy-layout.component';
 import { PharmacyDashboardComponent } from './pharmacy-dashboard/pharmacy-dashboard.component';
@@ -23,6 +24,7 @@ export const PharmacyRoutes: Routes = [
   {
     path: '',
     component: PharmacyLayoutComponent,
+    canActivate: [authGuard],
     canActivateChild: [onboardingEnforcementGuard],
     children: [
       {

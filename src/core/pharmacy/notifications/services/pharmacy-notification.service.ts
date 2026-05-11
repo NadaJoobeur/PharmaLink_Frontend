@@ -9,11 +9,13 @@ import {
   AuthenticatedSseSubscription
 } from '../../../auth/services/authenticated-sse-client.service';
 import { AuthStorageService } from '../../../auth/services/auth-storage.service';
+import { AppVisibilityService } from '../../../utils/services/app-visibility.service';
 import {
   PharmacyReclamationStreamPayload
 } from '../../../reclamation/models/pharmacy-reclamation-stream.model';
 import {
   Notification,
+  PharmacyNotificationApiResponse,
   PharmacyNotificationStreamPayload,
   versNotification
 } from '../models/pharmacy-notification.model';
@@ -28,6 +30,7 @@ export class PharmacyNotificationService {
   private readonly repository = inject(PharmacyNotificationRepository);
   private readonly authStorage = inject(AuthStorageService);
   private readonly sseClient = inject(AuthenticatedSseClientService);
+  private readonly appVisibility = inject(AppVisibilityService);
 
   private readonly notificationsState = signal<readonly Notification[]>([]);
   private readonly loadingState = signal(false);
@@ -38,6 +41,8 @@ export class PharmacyNotificationService {
   private readonly notificationsStreamUrl = `${environment.apiBaseUrl}/api/notifications/stream`;
   private readonly reclamationEventsSubject =
     new Subject<AuthenticatedSseEvent<PharmacyReclamationStreamPayload>>();
+  private readonly reservationEventsSubject =
+    new Subject<AuthenticatedSseEvent<PharmacyNotificationApiResponse>>();
 
   private notificationStreamSubscription: AuthenticatedSseSubscription | null = null;
 
@@ -45,6 +50,8 @@ export class PharmacyNotificationService {
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly initialized = this.initializedState.asReadonly();
+  readonly isAppVisible = computed(() => this.appVisibility.isAppVisible());
+  readonly isAppHidden = computed(() => this.appVisibility.isAppHidden());
   private readonly streamOpenedSubject = new Subject<void>();
 
   readonly unreadCount = computed(() =>
@@ -93,6 +100,11 @@ export class PharmacyNotificationService {
     return this.reclamationEventsSubject.asObservable();
   }
 
+  getReservationEvents(): Observable<AuthenticatedSseEvent<PharmacyNotificationApiResponse>> {
+    this.initialize();
+    return this.reservationEventsSubject.asObservable();
+  }
+
   markAsRead(id: string): Observable<Notification> {
     const previous = this.notificationsState();
 
@@ -114,10 +126,11 @@ export class PharmacyNotificationService {
       })
     );
   }
-getStreamOpenedEvents(): Observable<void> {
-  this.initialize();
-  return this.streamOpenedSubject.asObservable();
-}
+
+  getStreamOpenedEvents(): Observable<void> {
+    this.initialize();
+    return this.streamOpenedSubject.asObservable();
+  }
 
   markAsUnread(id: string): Observable<Notification> {
     const previous = this.notificationsState();
@@ -229,8 +242,17 @@ getStreamOpenedEvents(): Observable<void> {
       return;
     }
 
-    this.upsertNotification(versNotification(payload.notification));
+    const notification = versNotification(payload.notification);
+
+    this.upsertNotification(notification);
     this.errorState.set(null);
+
+    if (notification.type === 'reservation' && notification.referenceId != null) {
+      this.reservationEventsSubject.next({
+        event: event.event,
+        data: payload.notification
+      });
+    }
   }
 
   private refreshNotificationsFromApi(): void {

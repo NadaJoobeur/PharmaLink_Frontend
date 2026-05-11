@@ -34,6 +34,7 @@ export class TopbarComponent {
   private readonly notificationService = inject(PharmacyNotificationService);
 
   private readonly profilePhotoUrlState = signal<string | null>(null);
+  private lastLoadedPhotoPath: string | null = null;
 
   readonly title = input<string>('Tableau de bord');
   readonly subtitle = input<string>('');
@@ -80,25 +81,55 @@ export class TopbarComponent {
     this.authService.refreshCurrentUser();
     this.notificationService.initialize();
 
-    effect(() => {
-      const photoPath = this.currentUser()?.photoPath ?? null;
+    effect(
+      (onCleanup) => {
+        const photoPath = this.currentUser()?.photoPath ?? null;
 
-      if (!photoPath) {
-        const prev = this.profilePhotoUrlState();
-        if (prev) URL.revokeObjectURL(prev);
-        this.profilePhotoUrlState.set(null);
-        return;
-      }
+        if (!photoPath) {
+          const previousUrl = this.profilePhotoUrlState();
 
-      this.myProfileService
-        .getProfilePhoto()
-        .pipe(catchError(() => of(null)))
-        .subscribe((url) => {
-          const prev = this.profilePhotoUrlState();
-          if (prev) URL.revokeObjectURL(prev);
-          this.profilePhotoUrlState.set(url);
+          if (previousUrl) {
+            URL.revokeObjectURL(previousUrl);
+          }
+
+          this.lastLoadedPhotoPath = null;
+          this.profilePhotoUrlState.set(null);
+          return;
+        }
+
+        if (photoPath === this.lastLoadedPhotoPath) {
+          return;
+        }
+
+        const subscription = this.myProfileService
+          .getProfilePhoto()
+          .pipe(
+            catchError((err) => {
+              console.warn('[Topbar] getProfilePhoto failed — photo will not display.', err);
+              return of(null);
+            })
+          )
+          .subscribe((url) => {
+            const previousUrl = this.profilePhotoUrlState();
+
+            if (previousUrl) {
+              URL.revokeObjectURL(previousUrl);
+            }
+
+            // Si l'URL est null (erreur HTTP), on ne marque pas le chemin comme chargé
+            // afin de permettre une nouvelle tentative au prochain changement de signal.
+            if (url !== null) {
+              this.lastLoadedPhotoPath = photoPath;
+            }
+            this.profilePhotoUrlState.set(url);
+          });
+
+        onCleanup(() => {
+          subscription.unsubscribe();
         });
-    });
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   // Formate la date d'en-tete.

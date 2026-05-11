@@ -2,8 +2,9 @@
   <header class="oversight-table__header">
     <div class="oversight-table__header-left">
       <h3 class="oversight-table__title">Pharmacies en attente de validation</h3>
-      <span class="oversight-table__total">{{ pharmacies().length }}</span>
+      <span class="oversight-table__total">{{ total() }}</span>
     </div>
+
     <button type="button" class="oversight-table__link" (click)="manage.emit()">
       Gérer tout →
     </button>
@@ -15,33 +16,50 @@
         <tr>
           <th>Pharmacie</th>
           <th>Propriétaire</th>
+          <th>Contact</th>
           <th>Ville</th>
           <th>Soumis le</th>
           <th>Attente</th>
-          <th>Statut</th>
+          <th class="oversight-table__status-column">Statut</th>
         </tr>
       </thead>
-      <tbody>
-        @for (pharmacy of pharmacies(); track pharmacy.id) {
-          <tr [class.oversight-table__row--high]="pharmacy.urgencyLevel === 'high'">
-            <td class="oversight-table__col-name">{{ pharmacy.name }}</td>
-            <td class="oversight-table__col-owner">{{ pharmacy.owner }}</td>
-            <td class="oversight-table__col-city">{{ pharmacy.city }}</td>
-            <td class="oversight-table__col-date">{{ formatDate(pharmacy.submittedAt) }}</td>
-            <td class="oversight-table__col-days">
-              <span class="oversight-table__days-val oversight-table__days-val--{{ pharmacy.urgencyLevel }}">
-                {{ pharmacy.waitingAgeLabel }}
-              </span>
-            </td>
-            <td>
-              <span class="oversight-table__status oversight-table__status--{{ pharmacy.urgencyLevel }}">
-                <span class="oversight-table__status-dot" aria-hidden="true"></span>
-                {{ urgencyLabel(pharmacy.urgencyLevel) }}
-              </span>
-            </td>
-          </tr>
-        }
-      </tbody>
+
+<tbody>
+ @for (pharmacy of visiblePharmacies(); track pharmacy.id) {
+  <tr
+    tabindex="0"
+    role="button"
+    (click)="open.emit(pharmacy.id)"
+    (keydown.enter)="open.emit(pharmacy.id)"
+    (keydown.space)="open.emit(pharmacy.id)"
+  >
+    <td class="oversight-table__col-name">{{ pharmacy.name }}</td>
+    <td class="oversight-table__col-owner">{{ pharmacy.owner }}</td>
+    <td class="oversight-table__col-contact">{{ pharmacy.contactEmail }}</td>
+    <td class="oversight-table__col-city">{{ pharmacy.city }}</td>
+    <td class="oversight-table__col-date">{{ formatDate(pharmacy.submittedAt) }}</td>
+    <td class="oversight-table__col-days">
+    <span class="oversight-table__days-val">
+      {{ formatWaitingAge(pharmacy.submittedAt) }}
+    </span>
+  </td>
+    <td class="oversight-table__status-column">
+      <div class="oversight-table__status-wrapper">
+        <app-admin-status-badge
+          class="oversight-table__status-badge"
+          [label]="statusLabel"
+          [bgClass]="statusBgClass"
+          [textClass]="statusTextClass"
+        />
+      </div>
+    </td>
+
+  </tr>
+}
+
+
+</tbody>
+
     </table>
   </div>
 </section>

@@ -21,7 +21,7 @@ export class DashboardAlertBannerComponent {
     const labels: Record<DashboardCriticalAlert['type'], string> = {
       blocked_reservations: 'réservation(s) bloquée(s) sans action pharmacien',
       urgent_reclamations: 'réclamation(s) critique(s) non traitée(s)',
-      overdue_pharmacies: 'pharmacie(s) en attente depuis +7 jours'
+      overdue_pharmacies: 'pharmacie(s) inscrite(s) en attente de validation'
     };
     return labels[type];
   }

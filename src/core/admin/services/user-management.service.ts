@@ -20,6 +20,10 @@ import { AdminUserRequestResult } from '../models/admin-user-request-result.mode
 import { AdminUsersListQuery } from '../models/admin-users-list-query.model';
 import { AdminUsersListResponse } from '../models/admin-users-list-response.model';
 import { AdminUserUpdatePayload } from '../models/admin-user-update.model';
+import {
+  AdminRoleChangePayload,
+  AdminRoleChangeResponse,
+} from '../models/admin-role-change.model';
 import { UserManagementRepository } from '../repositories/user-management.repository';
 
 // Orchestre les appels backend de lecture et creation pour la gestion admin des utilisateurs.
@@ -137,6 +141,19 @@ export class UserManagementService {
     return this.handleCreation(
       this.repository.createPharmacienForExistingPharmacy(payload),
       'Impossible d affecter ce pharmacien a la pharmacie.'
+    );
+  }
+
+  // Delegue le changement de role au repository.
+  changeUserRole(
+    userId: number,
+    payload: AdminRoleChangePayload
+  ): Observable<AdminUserRequestResult<AdminRoleChangeResponse>> {
+    return this.repository.changeUserRole(userId, payload).pipe(
+      map((response) => ({ data: response, error: null, details: null })),
+      catchError((error: HttpErrorResponse) =>
+        of(this.toFailureResult<AdminRoleChangeResponse>(error, 'Impossible de changer le role de cet utilisateur.'))
+      )
     );
   }
 

@@ -15,8 +15,13 @@
     <app-admin-user-edit-form
       [user]="user"
       [saving]="facade.isSaving()"
+      [pharmacies]="facade.pharmacies()"
+      [pharmaciesLoading]="facade.pharmaciesLoading()"
+      [roleChanging]="facade.isRoleChanging()"
+      [roleChangeError]="facade.roleChangeError()"
       (cancel)="facade.navigateBack()"
       (save)="facade.saveUser(user.id, $event)"
+      (roleChange)="facade.changeRole(user.id, $event)"
     />
   }
 </div>

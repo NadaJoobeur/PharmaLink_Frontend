@@ -3,14 +3,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
-import { AuthStorageService } from '../../auth/services/auth-storage.service';
+import { AuthService } from '../../auth/services/auth.service';
 import { PatientAppFacade } from './patient-app.facade';
 import { PatientNavItem } from '../models/patient-shell.model';
 
 @Injectable({ providedIn: 'root' })
 export class PatientShellFacade {
   private readonly router = inject(Router);
-  private readonly authStorage = inject(AuthStorageService);
+  private readonly authService = inject(AuthService);
   private readonly patientAppFacade = inject(PatientAppFacade);
 
   private readonly mobileMenuOpenState = signal<boolean>(false);
@@ -67,7 +67,7 @@ export class PatientShellFacade {
   logout(): void {
     this.mobileMenuOpenState.set(false);
     this.patientAppFacade.resetState();
-    this.authStorage.clearAuth();
+    this.authService.logout();
     this.router.navigate(['/auth/login']);
   }
 }

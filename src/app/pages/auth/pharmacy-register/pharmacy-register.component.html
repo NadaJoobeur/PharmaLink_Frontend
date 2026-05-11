@@ -69,9 +69,6 @@
           <app-pharmacy-location (formReady)="onFormReady('location', $event)"></app-pharmacy-location>
         }
         @if (currentStep === 4) {
-          <app-pharmacy-gps (formReady)="onFormReady('gps', $event)"></app-pharmacy-gps>
-        }
-        @if (currentStep === 5) {
           <app-legal-document (formReady)="onFormReady('document', $event)"></app-legal-document>
         }
 

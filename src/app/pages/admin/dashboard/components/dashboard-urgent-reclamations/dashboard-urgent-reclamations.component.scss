@@ -1,184 +1,293 @@
-// ─── Op-card — urgent reclamations (amber left accent) ────────────────────────
-.op-card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid rgba(30, 41, 59, 0.08);
-  box-shadow:
-    0 2px 8px  rgba(30, 41, 59, 0.05),
-    0 1px 2px  rgba(30, 41, 59, 0.03);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+:host {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
 
-  &--reclamations {
-    border-left: 3px solid #fcd34d;
+.claim-alerts {
+  background: #ffffff;
+  border: 1px solid rgba(217, 226, 223, 0.9);
+  border-radius: 0.95rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  height: 100%;
+  min-height: 21rem;
+}
+
+.claim-alerts__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(230, 236, 234, 0.95);
+  background: #f8fafc;
+}
+
+.claim-alerts__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.claim-alerts__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #12262f;
+}
+
+.claim-alerts__badge {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(220, 38, 38, 0.12);
+}
+
+.claim-alerts__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #219ca3;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+
+  &:hover {
+    color: #1e9399;
+    opacity: 0.9;
   }
 }
 
-// ─── Header ────────────────────────────────────────────────────────────────────
-.op-card__header {
+.claim-alerts__body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.claim-alerts__list {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  min-height: 236px;
+  max-height: 236px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.claim-alerts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  padding: 13px 16px 12px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
+  gap: 0.75rem;
+  padding: 0.82rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  position: relative;
+  min-width: 0;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid rgba(240, 244, 243, 0.95);
+  }
+
+  &:hover {
+    background: rgba(247, 250, 249, 0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(33, 156, 163, 0.28);
+    outline-offset: -2px;
+  }
+}
+
+.claim-alerts__mail-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.claim-alerts__sender {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #18313a;
+}
+
+.claim-alerts__separator {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.claim-alerts__preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #667982;
+}
+
+.claim-alerts__meta {
+  position: relative;
+  min-width: 88px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   flex-shrink: 0;
 }
 
-.op-card__header-left {
-  display: flex;
+.claim-alerts__time {
+  font-size: 10.5px;
+  color: #80919a;
+  white-space: nowrap;
+  transition: opacity 0.14s ease;
+}
+
+.claim-alerts__actions {
+  position: absolute;
+  right: 0;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
 }
 
-.op-card__title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #1e293b;
-  letter-spacing: 0.005em;
+.claim-alerts__row:hover .claim-alerts__actions,
+.claim-alerts__row:focus-within .claim-alerts__actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
 }
 
-.op-card__count {
+.claim-alerts__row:hover .claim-alerts__time,
+.claim-alerts__row:focus-within .claim-alerts__time {
+  opacity: 0;
+}
+
+.claim-alerts__action-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #eef2f3;
+  color: #667982;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 10px;
-  background: rgba(30, 41, 59, 0.07);
-  color: #475569;
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.op-card__link {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: 11px;
-  font-weight: 500;
-  color: #94a3b8;
   cursor: pointer;
-  transition: color 0.12s ease;
-  letter-spacing: 0.01em;
+  position: relative;
+  transition: background-color 0.14s ease, color 0.14s ease;
 
-  &:hover { color: #0ea5a4; }
+  &:hover {
+    background: #e5eaec;
+    color: #30434b;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(33, 156, 163, 0.28);
+    outline-offset: 1px;
+  }
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(2px);
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
-// ─── Scrollable list ───────────────────────────────────────────────────────────
-.op-card__list {
+.claim-alerts__empty {
+  min-height: 11.5rem;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  max-height: 290px;
-  flex: 1;
-}
-
-.op-card__empty {
-  padding: 28px 16px;
-  text-align: center;
-  font-size: 12px;
-  color: #cbd5e1;
-}
-
-// ─── Row ───────────────────────────────────────────────────────────────────────
-.op-card__row {
-  padding: 10px 16px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.05);
-  transition: background 0.1s ease;
-  position: relative;
-
-  &:last-child { border-bottom: none; }
-  &:hover { background: rgba(30, 41, 59, 0.018); }
-
-  // Left row accent for critical/high rows
-  &--critical::before,
-  &--high::before {
-    content: '';
-    position: absolute;
-    inset: 6px auto 6px 0;
-    width: 2px;
-    border-radius: 1px;
-  }
-
-  &--critical::before { background: #ef4444; }
-  &--high::before     { background: #f97316; }
-}
-
-.op-card__row-main {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 3px;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
 }
 
-// ─── Urgency dot ───────────────────────────────────────────────────────────────
-.op-card__urgency-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-
-  &--critical { background: #ef4444; }
-  &--high     { background: #f97316; }
-  &--medium   { background: #f59e0b; }
-  &--low      { background: #94a3b8; }
-}
-
-// ─── Sender name ───────────────────────────────────────────────────────────────
-.op-card__name {
-  font-size: 12px;
+.claim-alerts__empty-title {
+  margin: 0 0 0.2rem;
+  font-size: 13px;
   font-weight: 600;
   color: #0f172a;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-// ─── Age badge ─────────────────────────────────────────────────────────────────
-.op-card__age {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 5px;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-
-  &--reclamation {
-    background: rgba(30, 41, 59, 0.06);
-    color: #475569;
-  }
-}
-
-// ─── Secondary meta line ───────────────────────────────────────────────────────
-.op-card__sub {
+.claim-alerts__empty-sub {
+  margin: 0;
   font-size: 11px;
+  line-height: 1.45;
   color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.op-card__sub-sep {
-  color: #cbd5e1;
-  margin: 0 3px;
+.claim-alerts__empty-icon {
+  width: 2.7rem;
+  height: 2.7rem;
+  margin-bottom: 0.6rem;
+  border-radius: 999px;
+  background: #fef3f2;
+  color: #f97316;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.op-card__role {
-  text-transform: capitalize;
-  color: #94a3b8;
-}
+@media (max-width: 640px) {
+  .claim-alerts__header {
+    padding: 0.8rem 0.9rem;
+  }
 
-// ─── Urgency text label (inline, no background) ────────────────────────────────
-.op-card__urgency-label {
-  font-size: 10px;
-  font-weight: 600;
+  .claim-alerts__row {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.78rem 0.9rem;
+  }
 
-  &--critical { color: #b91c1c; }
-  &--high     { color: #c2410c; }
-  &--medium   { color: #b45309; }
-  &--low      { color: #64748b; }
+  .claim-alerts__meta {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .claim-alerts__actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .claim-alerts__time {
+    opacity: 1;
+  }
 }

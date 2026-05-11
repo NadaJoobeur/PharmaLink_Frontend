@@ -19,6 +19,15 @@
     [bgClass]="getStatusStyle(user()).bgClass"
     [textClass]="getStatusStyle(user()).textClass"
   />
+
+  @if (user().roleTemporaireActif) {
+    <span class="admin-user-edit-form__temp-badge">
+      ⏱ Temporaire
+      @if (user().dateFinRoleTemporaire) {
+        · exp. {{ user().dateFinRoleTemporaire | date:'dd/MM/yyyy HH:mm' }}
+      }
+    </span>
+  }
 </div>
 
       </div>
@@ -36,6 +45,28 @@
       </button>
     </div>
   </header>
+
+  <!-- Banniere d erreur de changement de role (dismissible) -->
+  @if (bannerError(); as msg) {
+    <div class="admin-user-edit-form__banner admin-user-edit-form__banner--error" role="alert" aria-live="assertive">
+      <span class="admin-user-edit-form__banner-icon" aria-hidden="true">⛔</span>
+      <p>{{ msg }}</p>
+      <button
+        type="button"
+        class="admin-user-edit-form__banner-close"
+        (click)="bannerError.set(null)"
+        aria-label="Fermer la notification"
+      >×</button>
+    </div>
+  }
+
+  <!-- Banniere d avertissement suspension pharmacien (reactive, non dismissible) -->
+  @if (showPharmacienSuspensionWarning()) {
+    <div class="admin-user-edit-form__banner admin-user-edit-form__banner--warning" role="alert">
+      <span class="admin-user-edit-form__banner-icon" aria-hidden="true">⚠️</span>
+      <p>En suspendant ce compte, la pharmacie <strong>{{ user().pharmacieName }}</strong> n'aura plus de pharmacien actif. Pensez à en affecter un nouveau dès que possible.</p>
+    </div>
+  }
 
   <form class="admin-user-edit-form__body" [formGroup]="form">
     <section class="admin-user-edit-form__card">
@@ -79,10 +110,22 @@
           }
         </label>
 
-        <label>
+        <div class="admin-user-edit-form__role-field">
           <span>Role</span>
-          <input type="text" [value]="getRoleLabel(user().role)" readonly />
-        </label>
+          <div class="admin-user-edit-form__role-row">
+            <input type="text" [value]="getRoleLabel(user().role)" readonly />
+            <button
+              type="button"
+              class="admin-user-edit-form__btn admin-user-edit-form__btn--role"
+              [disabled]="saving() || roleChanging()"
+              (click)="openRoleModal()"
+              title="Changer le role"
+            >
+              <lucide-icon [img]="roleChangeIcon" [size]="15" />
+              <span>Changer</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -103,3 +146,15 @@
     }
   </form>
 </section>
+
+<!-- Modale de changement de role -->
+@if (showRoleModal()) {
+  <app-admin-role-change-modal
+    [user]="user()"
+    [pharmacies]="pharmacies()"
+    [pharmaciesLoading]="pharmaciesLoading()"
+    [submitting]="roleChanging()"
+    (cancel)="showRoleModal.set(false)"
+    (confirmed)="roleChange.emit($event); showRoleModal.set(false)"
+  />
+}

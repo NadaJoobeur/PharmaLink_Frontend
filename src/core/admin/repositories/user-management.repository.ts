@@ -20,6 +20,10 @@ import { AdminMessageResponse } from '../models/admin-message-response.model';
 import { AdminUsersListQuery } from '../models/admin-users-list-query.model';
 import { AdminUsersListResponse } from '../models/admin-users-list-response.model';
 import { AdminUserUpdatePayload } from '../models/admin-user-update.model';
+import {
+  AdminRoleChangePayload,
+  AdminRoleChangeResponse,
+} from '../models/admin-role-change.model';
 
 // Parle directement avec l API admin des utilisateurs.
 @Injectable({ providedIn: 'root' })
@@ -121,6 +125,17 @@ export class UserManagementRepository {
         passwordMode: payload.passwordMode,
         password: payload.password ?? null,
       }
+    );
+  }
+
+  // Envoie un changement de role (definitif ou temporaire) pour un utilisateur.
+  changeUserRole(
+    userId: number,
+    payload: AdminRoleChangePayload
+  ): Observable<AdminRoleChangeResponse> {
+    return this.http.patch<AdminRoleChangeResponse>(
+      `${this.baseUrl}/${userId}/role`,
+      payload
     );
   }
 }

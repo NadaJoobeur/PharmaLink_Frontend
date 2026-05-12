@@ -25,7 +25,7 @@
         @for (assistant of assistants(); track assistant.id) {
           <tr
             class="assistant-table__row"
-            [class.assistant-table__row--inactive]="!isActiveStatus(assistant)"
+            [class.assistant-table__row--inactive]="isSuspendedStatus(assistant)"
           >
             <td class="assistant-table__assistant-cell">
               <div class="assistant-user">
@@ -58,7 +58,8 @@
               <span
                 class="assistant-table__status-badge"
                 [class.assistant-table__status-badge--active]="isActiveStatus(assistant)"
-                [class.assistant-table__status-badge--inactive]="!isActiveStatus(assistant)"
+                [class.assistant-table__status-badge--inactive]="isSuspendedStatus(assistant)"
+                [class.assistant-table__status-badge--pending]="isPendingActivationStatus(assistant)"
               >
                 {{ getStatusLabel(assistant) }}
               </span>

@@ -6,6 +6,7 @@ import {
   AssistantCreateRequest
 } from '../models/assistant-create-request.model';
 import { AssistantCreateResponse } from '../models/assistant-create-response.model';
+import { AssistantMessageResponse } from '../models/assistant-message-response.model';
 import { AssistantFormValue } from '../models/assistant-form.model';
 import { Assistant, Permission } from '../models/assistant.model';
 import { AssistantResponse } from '../models/assistant-response.model';
@@ -31,6 +32,29 @@ export class AssistantService {
     );
   }
 
+  // Met a jour les informations metier d un assistant sans toucher a son email.
+  update(assistantId: string, payload: AssistantFormValue): Observable<Assistant> {
+    return this.http.put<AssistantResponse>(
+      `${this.baseUrl}/${assistantId}`,
+      {
+        nom: payload.nom.trim(),
+        prenom: payload.prenom.trim(),
+        telephone: payload.phone.trim(),
+        permissions: payload.permissions.map((permission) =>
+          this.toBackendPermission(permission)
+        ),
+        statut:
+          payload.isActive == null
+            ? null
+            : payload.isActive
+              ? 'ACTIF'
+              : 'SUSPENDED',
+      }
+    ).pipe(
+      map((item) => this.toAssistant(item))
+    );
+  }
+
   // Met a jour le statut d'un assistant deja active.
   updateStatus(assistantId: string, isActive: boolean): Observable<Assistant> {
     return this.http.patch<AssistantResponse>(
@@ -39,6 +63,11 @@ export class AssistantService {
     ).pipe(
       map((item) => this.toAssistant(item))
     );
+  }
+
+  // Supprime un assistant de la pharmacie.
+  delete(assistantId: string): Observable<AssistantMessageResponse> {
+    return this.http.delete<AssistantMessageResponse>(`${this.baseUrl}/${assistantId}`);
   }
 
   // Transforme les donnees du formulaire en payload backend.

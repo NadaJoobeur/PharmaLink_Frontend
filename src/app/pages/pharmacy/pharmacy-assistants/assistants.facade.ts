@@ -69,15 +69,10 @@ export class AssistantsFacade {
     this._selectedAssistant.set(null);
   }
 
-  // Ouvre le modal de modification pour un assistant deja active ou suspendu.
+  // Ouvre le modal de modification pour un assistant de la pharmacie.
   openEdit(assistant: Assistant): void {
     this._error.set(null);
     this._success.set(null);
-
-    if (assistant.status === 'EN_ATTENTE_ACTIVATION') {
-      this._error.set('Un assistant en attente d activation ne peut pas encore etre suspendu ou reactive.');
-      return;
-    }
 
     this._selectedAssistant.set(assistant);
     this._showEditModal.set(true);
@@ -91,6 +86,8 @@ export class AssistantsFacade {
 
   // Ouvre la confirmation de suppression.
   openDelete(assistant: Assistant): void {
+    this._error.set(null);
+    this._success.set(null);
     this._selectedAssistant.set(assistant);
     this._showDeleteModal.set(true);
   }
@@ -107,7 +104,7 @@ export class AssistantsFacade {
     this._success.set(null);
   }
 
-  // En creation, envoie l'invitation puis recharge la liste pour afficher l'assistant en attente.
+  // Cree un assistant ou met a jour les informations metier de l assistant selectionne.
   save(value: AssistantFormValue): void {
     const selected = this._selectedAssistant();
     const isNew = !selected;
@@ -133,37 +130,52 @@ export class AssistantsFacade {
       return;
     }
 
-    if (value.isActive == null) {
-      this._error.set('Le statut assistant est obligatoire.');
-      return;
-    }
-
     this._isLoading.set(true);
 
-    this.assistantService.updateStatus(selected.id, value.isActive).subscribe({
+    this.assistantService.update(selected.id, value).subscribe({
       next: (updatedAssistant) => {
         this._assistants.update((items) =>
           items.map((assistant) =>
             assistant.id === updatedAssistant.id ? updatedAssistant : assistant
           )
         );
-        this._success.set(
-          updatedAssistant.status === 'ACTIF'
-            ? 'Assistant reactive avec succes.'
-            : 'Assistant suspendu avec succes.'
-        );
+        this._success.set('Assistant mis a jour avec succes.');
         this._isLoading.set(false);
         this.closeEdit();
       },
       error: (err) => {
         this._isLoading.set(false);
-        this._error.set(err?.error?.message || 'Erreur lors de la mise a jour du statut assistant.');
+        this._error.set(err?.error?.message || 'Erreur lors de la mise a jour de l assistant.');
       },
     });
   }
 
-  // Garde la place pour une future suppression assistant.
+  // Supprime l assistant selectionne puis nettoie la liste locale.
   confirmDelete(): void {
-    this._error.set('La suppression assistant sera branchee dans une etape suivante.');
+    const selected = this._selectedAssistant();
+
+    if (!selected) {
+      this._error.set('Aucun assistant selectionne pour la suppression.');
+      return;
+    }
+
+    this._error.set(null);
+    this._success.set(null);
+    this._isLoading.set(true);
+
+    this.assistantService.delete(selected.id).subscribe({
+      next: (response) => {
+        this._assistants.update((items) =>
+          items.filter((assistant) => assistant.id !== selected.id)
+        );
+        this._success.set(response.message);
+        this._isLoading.set(false);
+        this.closeDelete();
+      },
+      error: (err) => {
+        this._isLoading.set(false);
+        this._error.set(err?.error?.message || 'Erreur lors de la suppression de l assistant.');
+      },
+    });
   }
 }

@@ -20,7 +20,6 @@
               type="text"
               class="ast-modal__input"
               [class.is-invalid]="isInvalid('nom')"
-              [readonly]="!isNew()"
               formControlName="nom"
               placeholder="Nom"
             />
@@ -32,7 +31,6 @@
               type="text"
               class="ast-modal__input"
               [class.is-invalid]="isInvalid('prenom')"
-              [readonly]="!isNew()"
               formControlName="prenom"
               placeholder="Prenom"
             />
@@ -59,7 +57,6 @@
             type="tel"
             class="ast-modal__input"
             [class.is-invalid]="isInvalid('phone')"
-            [readonly]="!isNew()"
             formControlName="phone"
             placeholder="+216 XX XXX XXX"
           />
@@ -69,27 +66,84 @@
           <label class="ast-modal__label">Permissions</label>
           <div class="ast-modal__permissions">
             @for (perm of allPermissions; track perm.key) {
-              <label
-                class="ast-modal__perm-item"
-                [class.ast-modal__perm-item--checked]="hasPermission(perm.key)"
-              >
-                <input
-                  type="checkbox"
-                  class="ast-modal__checkbox"
-                  [checked]="hasPermission(perm.key)"
-                  [disabled]="!isNew()"
-                  (change)="togglePermission(perm.key)"
-                />
-                <div class="ast-modal__perm-info">
-                  <span class="ast-modal__perm-label">{{ perm.label }}</span>
-                  <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
-                </div>
-              </label>
+                @switch (perm.key) {
+                  @case ('reservations') {
+                    <label
+                      class="ast-modal__perm-item"
+                      [class.ast-modal__perm-item--checked]="form.controls.permissionReservations.value"
+                    >
+                      <input
+                        type="checkbox"
+                        class="ast-modal__checkbox"
+                        formControlName="permissionReservations"
+                        (change)="permissionError = false"
+                      />
+                      <div class="ast-modal__perm-info">
+                        <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                        <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                      </div>
+                    </label>
+                  }
+
+                  @case ('stock') {
+                    <label
+                      class="ast-modal__perm-item"
+                      [class.ast-modal__perm-item--checked]="form.controls.permissionStock.value"
+                    >
+                      <input
+                        type="checkbox"
+                        class="ast-modal__checkbox"
+                        formControlName="permissionStock"
+                        (change)="permissionError = false"
+                      />
+                      <div class="ast-modal__perm-info">
+                        <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                        <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                      </div>
+                    </label>
+                  }
+
+                  @case ('notifications') {
+                    <label
+                      class="ast-modal__perm-item"
+                      [class.ast-modal__perm-item--checked]="form.controls.permissionNotifications.value"
+                    >
+                      <input
+                        type="checkbox"
+                        class="ast-modal__checkbox"
+                        formControlName="permissionNotifications"
+                        (change)="permissionError = false"
+                      />
+                      <div class="ast-modal__perm-info">
+                        <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                        <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                      </div>
+                    </label>
+                  }
+
+                  @case ('reclamations') {
+                    <label
+                      class="ast-modal__perm-item"
+                      [class.ast-modal__perm-item--checked]="form.controls.permissionReclamations.value"
+                    >
+                      <input
+                        type="checkbox"
+                        class="ast-modal__checkbox"
+                        formControlName="permissionReclamations"
+                        (change)="permissionError = false"
+                      />
+                      <div class="ast-modal__perm-info">
+                        <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                        <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                      </div>
+                    </label>
+                  }
+                }
             }
           </div>
         </div>
 
-        @if (!isNew()) {
+        @if (canEditStatus()) {
           <div class="ast-modal__status-box">
             <div class="ast-modal__status-copy">
               <p class="ast-modal__status-title">Statut du profil</p>

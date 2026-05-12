@@ -42,6 +42,16 @@ export class AssistantTableComponent {
     return assistant.status === 'ACTIF';
   }
 
+  // Indique si l assistant est reellement suspendu.
+  isSuspendedStatus(assistant: Assistant): boolean {
+    return assistant.status === 'SUSPENDU';
+  }
+
+  // Indique si l assistant attend encore son activation.
+  isPendingActivationStatus(assistant: Assistant): boolean {
+    return assistant.status === 'EN_ATTENTE_ACTIVATION';
+  }
+
   // Retourne le libelle metier du statut assistant.
   getStatusLabel(assistant: Assistant): string {
     switch (assistant.status) {

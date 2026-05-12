@@ -18,6 +18,10 @@ interface AssistantForm {
   email: FormControl<string>;
   phone: FormControl<string>;
   isActive: FormControl<boolean>;
+  permissionReservations: FormControl<boolean>;
+  permissionStock: FormControl<boolean>;
+  permissionNotifications: FormControl<boolean>;
+  permissionReclamations: FormControl<boolean>;
 }
 
 // Gere le formulaire d'invitation et de modification d'un assistant.
@@ -39,9 +43,10 @@ export class AssistantFormModalComponent {
   readonly cancelled = output<void>();
 
   readonly allPermissions = ALL_PERMISSIONS;
+  readonly canEditStatus = computed(() =>
+    !this.isNew() && this.assistant()?.status !== 'EN_ATTENTE_ACTIVATION'
+  );
 
-  // Les permissions sont gerees a part pour garder un controle simple sur le UI.
-  selectedPermissions: Permission[] = [];
   permissionError = false;
 
   readonly form = this.fb.group<AssistantForm>({
@@ -50,11 +55,15 @@ export class AssistantFormModalComponent {
     email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
     phone: this.fb.nonNullable.control('', Validators.required),
     isActive: this.fb.nonNullable.control(true),
+    permissionReservations: this.fb.nonNullable.control(false),
+    permissionStock: this.fb.nonNullable.control(false),
+    permissionNotifications: this.fb.nonNullable.control(false),
+    permissionReclamations: this.fb.nonNullable.control(false),
   });
 
   // Adapte le titre selon le mode creation ou modification.
   readonly modalTitle = computed(() =>
-    this.isNew() ? 'Inviter un assistant' : 'Modifier le statut de l assistant'
+    this.isNew() ? 'Inviter un assistant' : 'Modifier l assistant'
   );
 
   // Adapte le libelle du bouton principal.
@@ -73,7 +82,7 @@ export class AssistantFormModalComponent {
       this.permissionError = false;
 
       if (isNew || !ast) {
-        this.enableProfileFields();
+        this.enableCreateFields();
 
         this.form.reset({
           nom: '',
@@ -81,13 +90,15 @@ export class AssistantFormModalComponent {
           email: '',
           phone: '',
           isActive: true,
+          permissionReservations: false,
+          permissionStock: false,
+          permissionNotifications: false,
+          permissionReclamations: false,
         });
-
-        this.selectedPermissions = [];
         return;
       }
 
-      this.disableProfileFields();
+      this.enableEditFields();
 
       this.form.reset({
         nom: ast.nom,
@@ -95,32 +106,12 @@ export class AssistantFormModalComponent {
         email: ast.email,
         phone: ast.phone,
         isActive: ast.status === 'ACTIF',
+        permissionReservations: ast.permissions.includes('reservations'),
+        permissionStock: ast.permissions.includes('stock'),
+        permissionNotifications: ast.permissions.includes('notifications'),
+        permissionReclamations: ast.permissions.includes('reclamations'),
       });
-
-      this.selectedPermissions = [...ast.permissions];
     });
-  }
-
-  // Verifie si une permission est deja cochee.
-  hasPermission(key: Permission): boolean {
-    return this.selectedPermissions.includes(key);
-  }
-
-  // Ajoute ou retire une permission de la selection courante.
-  togglePermission(key: Permission): void {
-    if (!this.isNew()) {
-      return;
-    }
-
-    if (this.hasPermission(key)) {
-      this.selectedPermissions = this.selectedPermissions.filter((permission) => permission !== key);
-    } else {
-      this.selectedPermissions = [...this.selectedPermissions, key];
-    }
-
-    if (this.selectedPermissions.length > 0) {
-      this.permissionError = false;
-    }
   }
 
   // Verifie si un champ doit afficher son etat invalide.
@@ -136,7 +127,9 @@ export class AssistantFormModalComponent {
       return;
     }
 
-    if (this.isNew() && this.selectedPermissions.length === 0) {
+    const selectedPermissions = this.extractPermissions();
+
+    if (selectedPermissions.length === 0) {
       this.permissionError = true;
       return;
     }
@@ -148,10 +141,10 @@ export class AssistantFormModalComponent {
       prenom: raw.prenom.trim(),
       email: raw.email.trim(),
       phone: raw.phone.trim(),
-      permissions: [...this.selectedPermissions],
+      permissions: selectedPermissions,
     };
 
-    if (!this.isNew()) {
+    if (this.canEditStatus()) {
       payload.isActive = raw.isActive;
     }
 
@@ -163,19 +156,43 @@ export class AssistantFormModalComponent {
     this.cancelled.emit();
   }
 
-  // Reactive les champs de profil pendant la creation.
-  private enableProfileFields(): void {
+  // Active tous les champs utiles pendant la creation.
+  private enableCreateFields(): void {
     this.form.controls.nom.enable({ emitEvent: false });
     this.form.controls.prenom.enable({ emitEvent: false });
     this.form.controls.email.enable({ emitEvent: false });
     this.form.controls.phone.enable({ emitEvent: false });
   }
 
-  // Fige les champs de profil pendant la mise a jour de statut.
-  private disableProfileFields(): void {
-    this.form.controls.nom.disable({ emitEvent: false });
-    this.form.controls.prenom.disable({ emitEvent: false });
+  // Autorise l edition metier mais garde l email fige pendant la modification.
+  private enableEditFields(): void {
+    this.form.controls.nom.enable({ emitEvent: false });
+    this.form.controls.prenom.enable({ emitEvent: false });
     this.form.controls.email.disable({ emitEvent: false });
-    this.form.controls.phone.disable({ emitEvent: false });
+    this.form.controls.phone.enable({ emitEvent: false });
+  }
+
+  // Convertit les cases cochees en tableau de permissions metier.
+  private extractPermissions(): Permission[] {
+    const raw = this.form.getRawValue();
+    const permissions: Permission[] = [];
+
+    if (raw.permissionReservations) {
+      permissions.push('reservations');
+    }
+
+    if (raw.permissionStock) {
+      permissions.push('stock');
+    }
+
+    if (raw.permissionNotifications) {
+      permissions.push('notifications');
+    }
+
+    if (raw.permissionReclamations) {
+      permissions.push('reclamations');
+    }
+
+    return permissions;
   }
 }

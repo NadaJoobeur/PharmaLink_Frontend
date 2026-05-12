@@ -14,7 +14,6 @@ import { DashboardCriticalAlert } from '../../../../../../core/admin/models/admi
 export class DashboardAlertBannerComponent {
   readonly alerts = input.required<ReadonlyArray<DashboardCriticalAlert>>();
   readonly navigate = output<string>();
-
   readonly arrowIcon = ArrowRight;
 
   getLabel(type: DashboardCriticalAlert['type']): string {

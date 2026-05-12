@@ -1,30 +1,33 @@
 <section class="bi-card bi-rec">
   <header class="bi-card__header">
     <div>
-      <h3 class="bi-card__title">Réclamations</h3>
+      <h3 class="bi-card__title">Reclamations</h3>
       <p class="bi-card__sub">{{ overview().total }} signalements · lecture support compacte</p>
     </div>
   </header>
 
   <div class="bi-card__body">
-
-    <!-- ── Rangée KPIs : délai + 3 statuts cliquables ───────────────────── -->
     <div class="bi-rec__kpi-row">
-
-      <!-- Délai moyen (non cliquable) -->
       <div class="bi-rec__delay-card">
-        <span class="bi-rec__delay-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-        </span>
-        <span class="bi-rec__delay-label">Délai moyen de réponse</span>
+        <div class="bi-rec__delay-head">
+          <span class="bi-rec__delay-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </span>
+          <span class="bi-rec__delay-label">Delai moyen de reponse</span>
+        </div>
         <strong class="bi-rec__delay-value">{{ overview().avgResponseHours }}h</strong>
       </div>
 
-      <!-- 3 statuts cliquables -->
       @for (st of statusTotals(); track st.status) {
         <button
           class="bi-rec__tab"
@@ -33,88 +36,94 @@
           (click)="selectStatus(st.status)"
           type="button"
         >
-          <span class="bi-rec__tab-icon">
-            @switch (st.status) {
-              @case ('nouvelle') {
-                <!-- Document + -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="12" y1="18" x2="12" y2="12"/>
-                  <line x1="9"  y1="15" x2="15" y2="15"/>
-                </svg>
+          <div class="bi-rec__tab-head">
+            <span class="bi-rec__tab-icon">
+              @switch (st.status) {
+                @case ('nouvelle') {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                }
+                @case ('en_cours') {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 3h14M5 21h14" />
+                    <path d="M6 3l6 8 6-8" />
+                    <path d="M6 21l6-8 6 8" />
+                  </svg>
+                }
+                @case ('traitee') {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                }
               }
-              @case ('en_cours') {
-                <!-- Sablier -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 3h14M5 21h14"/>
-                  <path d="M6 3l6 8 6-8"/>
-                  <path d="M6 21l6-8 6 8"/>
-                </svg>
-              }
-              @case ('traitee') {
-                <!-- Cercle check -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="9 12 11 14 15 10"/>
-                </svg>
-              }
-            }
-          </span>
+            </span>
 
-          <span class="bi-rec__tab-label">{{ st.label }}</span>
+            <span class="bi-rec__tab-label">{{ st.label }}</span>
+          </div>
+
           <strong class="bi-rec__tab-count">{{ st.count }}</strong>
           <span class="bi-rec__tab-pct">{{ st.share }}%</span>
-
-          <span class="bi-rec__tab-arrow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
-          </span>
         </button>
       }
-
     </div>
 
-    <!-- ── Répartition par profil (panneau animé) ────────────────────────── -->
     <div class="bi-rec__profile-panel" [class.is-open]="activeStatus() !== null">
       <div class="bi-rec__profile-inner">
-
         <div class="bi-rec__profile-head">
-          <span class="bi-rec__profile-title">Répartition par profil</span>
+          <span class="bi-rec__profile-title">Repartition par profil</span>
           @if (activeStatusLabel(); as lbl) {
             <span class="bi-rec__filter-badge">
-              Basée sur&nbsp;: <strong>{{ lbl }}</strong>
+              Basee sur : <strong>{{ lbl }}</strong>
             </span>
           }
         </div>
 
         <div class="bi-rec__profile-body">
-
-          <!-- Donut SVG -->
           <div class="bi-rec__donut-wrap">
             <svg class="bi-rec__donut-svg" viewBox="0 0 140 140" aria-hidden="true">
-              <!-- Piste de fond -->
               <circle
                 class="bi-rec__donut-track"
-                cx="70" cy="70" [attr.r]="donutR"
+                cx="70"
+                cy="70"
+                [attr.r]="donutR"
               />
-              <!-- Segments colorés (morphent en CSS) -->
               @for (seg of donutSegments(); track seg.role) {
                 <circle
                   class="bi-rec__donut-seg"
-                  cx="70" cy="70"
+                  cx="70"
+                  cy="70"
                   [attr.r]="donutR"
                   [style.stroke]="seg.color"
                   [style.stroke-dasharray]="seg.dashArray"
                   [style.stroke-dashoffset]="seg.dashOffset"
                 />
               }
-              <!-- Centre : total + label -->
               <text class="bi-rec__donut-num" x="70" y="66" text-anchor="middle">
                 {{ donutTotal() }}
               </text>
@@ -124,7 +133,6 @@
             </svg>
           </div>
 
-          <!-- Légende rôles -->
           <ul class="bi-rec__legend">
             @for (seg of donutSegments(); track seg.role) {
               <li class="bi-rec__legend-row">
@@ -137,32 +145,22 @@
               </li>
             }
           </ul>
-
         </div>
       </div>
     </div>
 
-    <!-- ── Motifs fréquents ───────────────────────────────────────────────── -->
     @if (visibleTopTypes().length > 0) {
       <div class="bi-rec__motifs">
-        <p class="bi-rec__motifs-title">Motifs fréquents</p>
+        <p class="bi-rec__motifs-title">Motifs frequents</p>
         <ul class="bi-rec__motif-list">
           @for (motif of visibleTopTypes(); track motif.claimType; let i = $index) {
             <li class="bi-rec__motif-row">
               <span class="bi-rec__motif-rank">{{ i + 1 }}</span>
               <span class="bi-rec__motif-text">{{ motif.claimType }}</span>
-              <span class="bi-rec__motif-badge">{{ motif.count }}</span>
-              <span class="bi-rec__motif-chevron">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
-              </span>
             </li>
           }
         </ul>
       </div>
     }
-
   </div>
 </section>

@@ -1,4 +1,4 @@
-// ─── Situation board — pale minéral-teal, harmonisé avec la sidebar ───────────
+// â”€â”€â”€ Situation board â€” pale minÃ©ral-teal, harmonisÃ© avec la sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board {
   display: flex;
   align-items: stretch;
@@ -13,7 +13,7 @@
   min-height: 54px;
   position: relative;
 
-  // Accent teal à gauche — signature sidebar, renforce la hiérarchie
+  // Accent teal Ã  gauche â€” signature sidebar, renforce la hiÃ©rarchie
   &::before {
     content: '';
     position: absolute;
@@ -28,7 +28,7 @@
   }
 }
 
-// ─── Colonne "live" gauche ────────────────────────────────────────────────────
+// â”€â”€â”€ Colonne "live" gauche â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__live {
   display: flex;
   align-items: center;
@@ -53,7 +53,7 @@
   white-space: nowrap;
 }
 
-// ─── Dot vert animé — live pulse ──────────────────────────────────────────────
+// â”€â”€â”€ Dot vert animÃ© â€” live pulse â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__pulse {
   position: relative;
   width: 7px;
@@ -78,7 +78,7 @@
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-// ─── Zone des alertes ─────────────────────────────────────────────────────────
+// â”€â”€â”€ Zone des alertes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__items {
   display: flex;
   flex-wrap: wrap;
@@ -88,7 +88,7 @@
   padding: 10px 18px;
 }
 
-// ─── Chip d'alerte — surface blanche, bordure minérale ────────────────────────
+// â”€â”€â”€ Chip d'alerte â€” surface blanche, bordure minÃ©rale â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__item {
   display: inline-flex;
   align-items: center;
@@ -118,7 +118,7 @@
   }
 }
 
-// ─── Dot 6px par type d'alerte ────────────────────────────────────────────────
+// â”€â”€â”€ Dot 6px par type d'alerte â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__dot {
   width: 6px;
   height: 6px;
@@ -131,7 +131,7 @@
 .situation-board__item--amber  .situation-board__dot { background: #f59e0b; }
 .situation-board__item--yellow .situation-board__dot { background: #eab308; }
 
-// ─── Count figure ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ Count figure â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__count {
   font-size: 14px;
   font-weight: 700;
@@ -141,7 +141,7 @@
   letter-spacing: -0.01em;
 }
 
-// ─── Description ──────────────────────────────────────────────────────────────
+// â”€â”€â”€ Description â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__label {
   font-size: 11.5px;
   font-weight: 400;
@@ -149,7 +149,7 @@
   line-height: 1.2;
 }
 
-// ─── Âge — chip neutre ────────────────────────────────────────────────────────
+// â”€â”€â”€ Ã‚ge â€” chip neutre â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__age {
   font-size: 9.5px;
   font-weight: 600;
@@ -161,7 +161,7 @@
   white-space: nowrap;
 }
 
-// ─── Flèche → mouvement teal au hover ─────────────────────────────────────────
+// â”€â”€â”€ FlÃ¨che â†’ mouvement teal au hover â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 .situation-board__arrow {
   color: #cbd5e1;
   font-size: 12px;

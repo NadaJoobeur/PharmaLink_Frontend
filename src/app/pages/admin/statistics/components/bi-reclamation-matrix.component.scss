@@ -3,8 +3,6 @@
   height: 100%;
 }
 
-// ── Card shell ────────────────────────────────────────────────────────────────
-
 .bi-card {
   height: 100%;
   display: flex;
@@ -46,8 +44,6 @@
   overflow-y: auto;
 }
 
-// ── Rangée KPIs ───────────────────────────────────────────────────────────────
-
 .bi-rec__kpi-row {
   display: grid;
   grid-template-columns: 1fr repeat(3, minmax(0, 1.1fr));
@@ -55,32 +51,37 @@
   flex-shrink: 0;
 }
 
-// ─ Carte délai moyen (non cliquable)
-
 .bi-rec__delay-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 11px 12px 10px;
+  gap: 5px;
+  padding: 10px 11px 9px;
   border-radius: 12px;
   border: 1px solid rgba(30, 41, 59, 0.08);
   background: #fafafa;
 }
 
-.bi-rec__delay-icon {
+.bi-rec__delay-head {
   display: flex;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bi-rec__delay-icon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   background: rgba(14, 165, 164, 0.08);
-  color: #0EA5A4;
-  margin-bottom: 4px;
+  color: #0ea5a4;
+  flex-shrink: 0;
 
   svg {
-    width: 15px;
-    height: 15px;
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -92,24 +93,22 @@
 }
 
 .bi-rec__delay-value {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
-  margin-top: 2px;
+  margin-top: 1px;
 }
-
-// ─ Statut tabs (cliquables)
 
 .bi-rec__tab {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
-  padding: 11px 11px 10px;
+  gap: 4px;
+  padding: 10px 10px 9px;
   border-radius: 12px;
   border: 1px solid rgba(30, 41, 59, 0.08);
   background: #fafafa;
@@ -124,34 +123,42 @@
   }
 }
 
-.bi-rec__tab-icon {
+.bi-rec__tab-head {
   display: flex;
   align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bi-rec__tab-icon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   background: rgba(30, 41, 59, 0.05);
-  color: #6B7280;
-  margin-bottom: 4px;
+  color: #6b7280;
+  flex-shrink: 0;
   transition: background 0.18s ease, color 0.18s ease;
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
   }
 }
 
 .bi-rec__tab-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   color: #475569;
+  line-height: 1.25;
   transition: color 0.18s ease;
 }
 
 .bi-rec__tab-count {
-  font-size: 22px;
-  line-height: 1.1;
+  font-size: 20px;
+  line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #0f172a;
@@ -160,39 +167,21 @@
 }
 
 .bi-rec__tab-pct {
-  font-size: 9.5px;
+  font-size: 9px;
   color: #94a3b8;
   font-variant-numeric: tabular-nums;
 }
 
-.bi-rec__tab-arrow {
-  position: absolute;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #cbd5e1;
-  transition: color 0.18s ease;
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-// ─ Active states sémantiques
-
 .bi-rec__tab.is-active {
   box-shadow: 0 2px 8px rgba(14, 165, 164, 0.08);
-
-  .bi-rec__tab-arrow { color: rgba(14, 165, 164, 0.4); }
 
   &[data-status='nouvelle'] {
     background: rgba(14, 165, 164, 0.07);
     border-color: rgba(14, 165, 164, 0.35);
 
-    .bi-rec__tab-icon { background: rgba(14, 165, 164, 0.12); color: #0B8C8B; }
-    .bi-rec__tab-label { color: #0B8C8B; }
-    .bi-rec__tab-count { color: #0B8C8B; }
+    .bi-rec__tab-icon { background: rgba(14, 165, 164, 0.12); color: #0b8c8b; }
+    .bi-rec__tab-label { color: #0b8c8b; }
+    .bi-rec__tab-count { color: #0b8c8b; }
   }
 
   &[data-status='en_cours'] {
@@ -202,7 +191,6 @@
     .bi-rec__tab-icon { background: rgba(217, 119, 6, 0.1); color: #b45309; }
     .bi-rec__tab-label { color: #92400e; }
     .bi-rec__tab-count { color: #92400e; }
-    .bi-rec__tab-arrow { color: rgba(217, 119, 6, 0.4); }
   }
 
   &[data-status='traitee'] {
@@ -212,18 +200,16 @@
     .bi-rec__tab-icon { background: rgba(17, 94, 89, 0.08); color: #115e59; }
     .bi-rec__tab-label { color: #115e59; }
     .bi-rec__tab-count { color: #115e59; }
-    .bi-rec__tab-arrow { color: rgba(17, 94, 89, 0.35); }
   }
 }
-
-// ── Panneau répartition par profil ────────────────────────────────────────────
 
 .bi-rec__profile-panel {
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity    0.28s ease;
+  transition:
+    max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.28s ease;
   flex-shrink: 0;
 
   &.is-open {
@@ -267,7 +253,7 @@
   color: #64748b;
 
   strong {
-    color: #0B8C8B;
+    color: #0b8c8b;
     font-weight: 600;
   }
 }
@@ -277,8 +263,6 @@
   align-items: center;
   gap: 18px;
 }
-
-// ─ Donut SVG
 
 .bi-rec__donut-wrap {
   flex-shrink: 0;
@@ -300,14 +284,13 @@
   fill: none;
   stroke-width: 16;
   stroke-linecap: butt;
-  // rotate -90° depuis le centre du viewBox (70, 70)
   transform-box: view-box;
   transform-origin: 50% 50%;
   transform: rotate(-90deg);
-  // morphing animé quand les données changent
-  transition: stroke-dasharray  0.5s cubic-bezier(0.4, 0, 0.2, 1),
-              stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-              stroke            0.3s ease;
+  transition:
+    stroke-dasharray 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 0.3s ease;
 }
 
 .bi-rec__donut-num {
@@ -324,8 +307,6 @@
   font-weight: 500;
   dominant-baseline: auto;
 }
-
-// ─ Légende rôles
 
 .bi-rec__legend {
   flex: 1;
@@ -367,7 +348,7 @@
 
 .bi-rec__legend-pct {
   font-size: 10px;
-  color: #0EA5A4;
+  color: #0ea5a4;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   min-width: 32px;
@@ -377,8 +358,6 @@
     color: #94a3b8;
   }
 }
-
-// ── Motifs fréquents ──────────────────────────────────────────────────────────
 
 .bi-rec__motifs {
   display: flex;
@@ -404,12 +383,11 @@
 
 .bi-rec__motif-row {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 10px;
   padding: 8px 0;
   border-bottom: 1px solid rgba(30, 41, 59, 0.05);
-  transition: background 0.15s ease;
 
   &:last-child {
     border-bottom: none;
@@ -422,7 +400,7 @@
   height: 22px;
   border-radius: 7px;
   background: rgba(14, 165, 164, 0.08);
-  color: #0EA5A4;
+  color: #0ea5a4;
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -439,35 +417,6 @@
   font-weight: 500;
 }
 
-.bi-rec__motif-badge {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: rgba(14, 165, 164, 0.1);
-  color: #0B8C8B;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.bi-rec__motif-chevron {
-  color: #d1d5db;
-  flex-shrink: 0;
-
-  svg {
-    width: 14px;
-    height: 14px;
-    display: block;
-  }
-}
-
-// ── Responsive ────────────────────────────────────────────────────────────────
-
 @media (max-width: 780px) {
   .bi-rec__kpi-row {
     grid-template-columns: 1fr 1fr;
@@ -476,14 +425,7 @@
 
   .bi-rec__delay-card {
     grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
     padding: 10px 12px;
-  }
-
-  .bi-rec__delay-icon {
-    margin-bottom: 0;
   }
 
   .bi-rec__profile-panel.is-open {

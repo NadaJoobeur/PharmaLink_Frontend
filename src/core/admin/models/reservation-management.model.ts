@@ -1,4 +1,4 @@
-import { Reservation, ReservationStatus } from '../../../models/reservation.model';
+﻿import { Reservation, ReservationStatus } from '../../shared/models/reservation-workflow.model';
 
 export type AdminReservationFilter = 'all' | ReservationStatus;
 
@@ -26,9 +26,10 @@ export interface AdminReservationFilterOption {
 export const ADMIN_RESERVATION_FILTER_OPTIONS: ReadonlyArray<AdminReservationFilterOption> = [
   { value: 'all', label: 'Toutes' },
   { value: ReservationStatus.EnAttente, label: 'En attente' },
-  { value: ReservationStatus.Confirmee, label: 'Confirmées' },
-  { value: ReservationStatus.Recuperee, label: 'Récupérées' },
-  { value: ReservationStatus.Refusee, label: 'Refusées' },
-  { value: ReservationStatus.Expiree, label: 'Expirées' },
-  { value: ReservationStatus.Annulee, label: 'Annulées' }
+  { value: ReservationStatus.Confirmee, label: 'ConfirmÃ©es' },
+  { value: ReservationStatus.Recuperee, label: 'RÃ©cupÃ©rÃ©es' },
+  { value: ReservationStatus.Refusee, label: 'RefusÃ©es' },
+  { value: ReservationStatus.Expiree, label: 'ExpirÃ©es' },
+  { value: ReservationStatus.Annulee, label: 'AnnulÃ©es' }
 ];
+

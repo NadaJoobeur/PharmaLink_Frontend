@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { StatCard } from '../../../../../models/stat-card.model';
+import { StatCard } from '../../../../../core/pharmacy/dashboard/models/stat-card.model';
 
 @Component({
   selector: 'app-stat-cards-row',
@@ -15,9 +15,9 @@ export class StatCardsRowComponent {
 
   readonly cards: StatCard[] = [
     {
-      label: 'À traiter',
+      label: 'Ã€ traiter',
       value: 5,
-      subLabel: 'Demandes à valider',
+      subLabel: 'Demandes Ã  valider',
       icon: 'clock',
       clickable: true,
       route: '/pharmacy/reservations'

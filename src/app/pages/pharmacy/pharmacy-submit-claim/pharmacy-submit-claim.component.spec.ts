@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+﻿import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -6,7 +6,7 @@ import { AdminReclamation } from '../../../../core/admin/models/reclamation-mana
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { PatientReclamationSubmissionFacade } from '../../../../core/patient/facades/patient-reclamation-submission.facade';
 import { PatientReclamationService } from '../../../../core/patient/services/patient-reclamation.service';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { PharmacySubmitClaimComponent } from './pharmacy-submit-claim.component';
 
 describe('PharmacySubmitClaimComponent', () => {
@@ -28,8 +28,8 @@ describe('PharmacySubmitClaimComponent', () => {
       sourceRole: 'pharmacien',
       senderName: 'Yasmin Test',
       senderEmail: 'pharmacien@test.local',
-      claimType: 'Incohérence de stock synchronisé',
-      message: 'Le stock affiché ne correspond pas à la base de données.',
+      claimType: 'IncohÃ©rence de stock synchronisÃ©',
+      message: 'Le stock affichÃ© ne correspond pas Ã  la base de donnÃ©es.',
       pharmacyName: 'Pharmacie Al Amal',
       createdAt: '2026-04-23T10:00:00.000Z',
       status: 'nouvelle',

@@ -1,40 +1,118 @@
 <section class="bi-card bi-users">
   <header class="bi-card__header">
     <div>
-      <h3 class="bi-card__title">Activité utilisateurs</h3>
-      <p class="bi-card__sub">{{ activity().grandActive }} actifs sur {{ activity().grandTotal }} · {{ activity().globalActiveRate }}% global</p>
+      <h3 class="bi-card__title">Statut utilisateurs</h3>
+      <p class="bi-card__sub">
+        {{ activity().grandTotal }} comptes · {{ activity().globalActiveRate }}% actifs
+      </p>
     </div>
   </header>
 
   <div class="bi-card__body">
-    <div class="bi-users__legend">
-      <span class="bi-users__legend-role">Profil</span>
-      <span class="bi-users__legend-total">Total</span>
-      <span class="bi-users__legend-bar">Actifs</span>
-      <span class="bi-users__legend-rate">Taux</span>
-    </div>
+    <div class="bi-users__layout">
 
-    <ul class="bi-users__list">
-      @for (row of activity().rows; track row.role) {
-        <li class="bi-users__row">
-          <span class="bi-users__role">{{ row.label }}</span>
-          <span class="bi-users__total">{{ row.total }}</span>
-          <div class="bi-users__bar-area">
-            <div class="bi-users__track">
-              <div class="bi-users__fill" [style.width]="activeWidth(row.active, row.total)"></div>
-            </div>
-            <span class="bi-users__active-n">{{ row.active }}</span>
+      <!-- ── Colonne gauche : Donut ────────────────────────────────────── -->
+      <div class="bi-users__left">
+        <div class="bi-users__chart-zone">
+
+          <svg
+            class="bi-users__svg"
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label="Répartition des utilisateurs par statut"
+          >
+            <!-- Piste de fond -->
+            <circle
+              class="bi-users__track"
+              [attr.cx]="cx" [attr.cy]="cy" [attr.r]="r"
+            />
+
+            <!-- Segments -->
+            @for (seg of enrichedSegments(); track seg.key) {
+              @if (seg.count > 0) {
+                <path
+                  class="bi-users__seg"
+                  [class.is-lit]="activeSegment()?.key === seg.key"
+                  [attr.d]="describeArc(seg.startAngle, seg.endAngle)"
+                  [attr.stroke]="seg.color"
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="seg.label + ' : ' + seg.count + ' utilisateurs'"
+                  (pointerenter)="onEnter(seg.key)"
+                  (pointerleave)="onLeave()"
+                  (click)="onSelect(seg.key)"
+                  (keydown.enter)="onSelect(seg.key)"
+                  (keydown.space)="onSelect(seg.key)"
+                />
+              }
+            }
+          </svg>
+
+          <!-- Centre — toujours absolu, jamais dans le flux ────────────── -->
+          <div class="bi-users__center" aria-hidden="true">
+            <strong
+              class="bi-users__center-num"
+              [style.color]="activeSegment()?.color ?? '#0f172a'"
+            >{{ activeSegment()?.count ?? activity().grandTotal }}</strong>
+            <span class="bi-users__center-lbl">
+              {{ activeSegment()?.label ?? 'comptes' }}
+            </span>
+            <span
+              class="bi-users__center-rate"
+              [style.color]="activeSegment()?.color ?? '#94a3b8'"
+            >{{ activeSegment()?.rate ?? activity().globalActiveRate }}%</span>
           </div>
-          <span class="bi-users__rate">{{ row.activeRate }}%</span>
-        </li>
-      }
-    </ul>
 
-    <div class="bi-users__summary">
-      <span class="bi-users__summary-label">Total réseau</span>
-      <span class="bi-users__summary-val">{{ activity().grandTotal }}</span>
-      <span class="bi-users__summary-label">Actifs</span>
-      <span class="bi-users__summary-val bi-users__summary-val--accent">{{ activity().grandActive }}</span>
+        </div>
+      </div>
+
+      <!-- ── Colonne droite : statuts toujours rendus ──────────────────── -->
+      <div class="bi-users__right">
+        @for (seg of enrichedSegments(); track seg.key; let isLast = $last) {
+          <button
+            class="bi-users__row"
+            [class.is-active]="activeSegment()?.key === seg.key"
+            [style.--seg-color]="seg.color"
+            type="button"
+            (pointerenter)="onEnter(seg.key)"
+            (pointerleave)="onLeave()"
+            (click)="onSelect(seg.key)"
+          >
+            <!-- Ligne principale -->
+            <div class="bi-users__row-top">
+              <span class="bi-users__row-dot" [style.background]="seg.color"></span>
+              <span class="bi-users__row-label">{{ seg.label }}</span>
+              <strong class="bi-users__row-count">{{ seg.count }}</strong>
+              <span class="bi-users__row-pct">{{ seg.rate }}%</span>
+              <span class="bi-users__row-chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </span>
+            </div>
+
+            <!-- Rôles inline — toujours rendus, jamais conditionnels -->
+            <div class="bi-users__row-roles">
+              @for (chip of seg.roles; track chip.role; let chipLast = $last) {
+                <span class="bi-users__chip">
+                  <span class="bi-users__chip-role">{{ chip.role }}</span>
+                  <strong class="bi-users__chip-count">{{ chip.count }}</strong>
+                </span>
+                @if (!chipLast) {
+                  <span class="bi-users__chip-sep" aria-hidden="true">·</span>
+                }
+              }
+            </div>
+
+          </button>
+
+          @if (!isLast) {
+            <hr class="bi-users__divider" aria-hidden="true"/>
+          }
+        }
+      </div>
+
     </div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
@@ -6,7 +6,7 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
 import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
 import {
@@ -323,3 +323,4 @@ export class PharmacyDashboardComponent implements OnInit {
     return normalized;
   }
 }
+

@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+﻿import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -7,7 +7,7 @@ import { catchError } from 'rxjs/operators';
 import { StatutReservation } from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { AdminReservation } from '../../../../core/admin/models/admin-reservation.model';
 import { ReservationManagementService } from '../../../../core/admin/services/reservation-management.service';
-import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { TimelineEvent } from '../../../../core/shared/models/timeline-event.model';
 import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
 import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
 import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
@@ -36,7 +36,7 @@ export class AdminReservationDetailFacade {
   readonly showRefuse  = this._showRefuse.asReadonly();
   readonly stockItems  = this._stockItems.asReadonly();
 
-  // Statut courant extrait de la réservation chargée.
+  // Statut courant extrait de la rÃ©servation chargÃ©e.
   readonly status = computed(() => this._reservation()?.statut ?? null);
 
   // Construit la timeline avec types de couleur selon le statut.
@@ -45,26 +45,26 @@ export class AdminReservationDetailFacade {
     if (!r) return [];
 
     const events: TimelineEvent[] = [
-      { label: 'Réservation créée', time: this.formatDate(r.createdAt), status: 'done', type: 'cree' },
+      { label: 'RÃ©servation crÃ©Ã©e', time: this.formatDate(r.createdAt), status: 'done', type: 'cree' },
     ];
 
     if (r.confirmedAt) {
-      events.push({ label: 'Réservation confirmée', time: this.formatDate(r.confirmedAt), status: 'done', type: 'confirme' });
+      events.push({ label: 'RÃ©servation confirmÃ©e', time: this.formatDate(r.confirmedAt), status: 'done', type: 'confirme' });
     }
     if (r.statut === StatutReservation.Confirmee) {
-      events.push({ label: 'En attente de récupération', time: 'En cours', status: 'current', type: 'confirme_actif' });
+      events.push({ label: 'En attente de rÃ©cupÃ©ration', time: 'En cours', status: 'current', type: 'confirme_actif' });
     }
     if (r.statut === StatutReservation.Recuperee) {
-      events.push({ label: 'Récupérée par le patient', time: this.formatDate(r.updatedAt), status: 'done', type: 'recupere' });
+      events.push({ label: 'RÃ©cupÃ©rÃ©e par le patient', time: this.formatDate(r.updatedAt), status: 'done', type: 'recupere' });
     }
     if (r.statut === StatutReservation.Refusee) {
-      events.push({ label: r.motifRefus ? `Refusée : ${r.motifRefus}` : 'Réservation refusée', time: this.formatDate(r.updatedAt), status: 'done', type: 'refuse' });
+      events.push({ label: r.motifRefus ? `RefusÃ©e : ${r.motifRefus}` : 'RÃ©servation refusÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'refuse' });
     }
     if (r.statut === StatutReservation.Annulee) {
-      events.push({ label: 'Réservation annulée', time: this.formatDate(r.updatedAt), status: 'done', type: 'annule' });
+      events.push({ label: 'RÃ©servation annulÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'annule' });
     }
     if (r.statut === StatutReservation.Expiree) {
-      events.push({ label: 'Réservation expirée', time: this.formatDate(r.updatedAt), status: 'done', type: 'expire' });
+      events.push({ label: 'RÃ©servation expirÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'expire' });
     }
     if (r.statut === StatutReservation.EnAttente) {
       events.push({ label: 'En attente de traitement', time: 'En cours', status: 'current', type: 'en_attente' });
@@ -72,7 +72,7 @@ export class AdminReservationDetailFacade {
     return events;
   });
 
-  // Date d'expiration affichée uniquement si la réservation est confirmée ou récupérée.
+  // Date d'expiration affichÃ©e uniquement si la rÃ©servation est confirmÃ©e ou rÃ©cupÃ©rÃ©e.
   readonly expiresAt = computed((): string | null => {
     const r = this._reservation();
     if (!r) return null;
@@ -80,7 +80,7 @@ export class AdminReservationDetailFacade {
     return r.expiresAt;
   });
 
-  // Charge la réservation et le stock en parallèle.
+  // Charge la rÃ©servation et le stock en parallÃ¨le.
   loadReservation(id: string): void {
     this._loading.set(true);
     this._error.set(null);
@@ -93,7 +93,7 @@ export class AdminReservationDetailFacade {
       .subscribe(({ reservation, stock }) => {
         this._loading.set(false);
         if (!reservation) {
-          this._error.set('Cette réservation est introuvable.');
+          this._error.set('Cette rÃ©servation est introuvable.');
           return;
         }
         this._reservation.set(reservation);
@@ -106,25 +106,25 @@ export class AdminReservationDetailFacade {
   openRefuseModal():   void { this._showRefuse.set(true);   }
   closeRefuseModal():  void { this._showRefuse.set(false);  }
 
-  // Confirme la réservation — PATCH status: 'confirmed'.
+  // Confirme la rÃ©servation â€” PATCH status: 'confirmed'.
   accept(): void {
     this.updateStatus(StatutReservation.Confirmee);
     this._showConfirm.set(false);
   }
 
-  // Refuse la réservation avec motif — PATCH status: 'refused'.
+  // Refuse la rÃ©servation avec motif â€” PATCH status: 'refused'.
   refuse(value: RefusalFormValue): void {
     const motif = value.selectedReason || value.customMessage;
     this.updateStatus(StatutReservation.Refusee, motif);
     this._showRefuse.set(false);
   }
 
-  // Marque la réservation comme récupérée — PATCH status: 'retrieved'.
+  // Marque la rÃ©servation comme rÃ©cupÃ©rÃ©e â€” PATCH status: 'retrieved'.
   markPickedUp(): void { this.updateStatus(StatutReservation.Recuperee); }
 
   navigateBack(): void { this.router.navigate(['/admin/reservations']); }
 
-  // Appelle le service pour mettre à jour le statut et rafraîchit la réservation locale.
+  // Appelle le service pour mettre Ã  jour le statut et rafraÃ®chit la rÃ©servation locale.
   private updateStatus(statut: StatutReservation, motifRefus?: string): void {
     const r = this._reservation();
     if (!r) return;
@@ -138,7 +138,7 @@ export class AdminReservationDetailFacade {
       .subscribe(updated => {
         this._loading.set(false);
         if (!updated) {
-          this._error.set('Impossible de mettre à jour le statut.');
+          this._error.set('Impossible de mettre Ã  jour le statut.');
           return;
         }
         this._reservation.set(updated);

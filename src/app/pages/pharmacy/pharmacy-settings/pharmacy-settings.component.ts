@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -20,7 +20,7 @@ import { ReadonlyBannerComponent } from '../../../components/pharmacy-components
 import { SettingsSectionCardComponent } from '../../../components/pharmacy-components/pharmacy-settings-components/settings-section-card/settings-section-card.component';
 import { ActionSuccessBannerComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/action-success-banner/action-success-banner.component';
 import { PharmacySettingsFacade } from './pharmacy-settings.facade';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { PharmacyProfileCommand } from '../../../../core/pharmacy/profile/models/pharmacy-profile.model';
 
 // Valide que l'heure de fermeture est apres l'heure d'ouverture.
@@ -289,3 +289,4 @@ export class PharmacySettingsComponent {
     this.titleService.set('Ma pharmacie');
   }
 }
+

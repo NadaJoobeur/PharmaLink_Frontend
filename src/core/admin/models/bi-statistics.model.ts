@@ -1,13 +1,13 @@
-// ─── BI Statistics types — module Cockpit Super Admin ─────────────────────────
-// Toutes les structures sont calculées à partir des entités réelles du système
-// (pharmacies, réservations, réclamations, utilisateurs). Pas de chiffres injectés.
+﻿// â”€â”€â”€ BI Statistics types â€” module Cockpit Super Admin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Toutes les structures sont calculÃ©es Ã  partir des entitÃ©s rÃ©elles du systÃ¨me
+// (pharmacies, rÃ©servations, rÃ©clamations, utilisateurs). Pas de chiffres injectÃ©s.
 
 import { PharmacyStatus } from './pharmacy.model';
-import { ReservationStatus } from '../../../models/reservation.model';
+import { ReservationStatus } from '../../shared/models/reservation-workflow.model';
 import { ReclamationSourceRole, ReclamationStatus } from './reclamation-management.model';
 import { UserRole } from './user.model';
 
-// ─── 1. KPIs en-tête (4 chiffres clés du réseau) ──────────────────────────────
+// â”€â”€â”€ 1. KPIs en-tÃªte (4 chiffres clÃ©s du rÃ©seau) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiHeaderKpis {
   readonly networkSize: number;          // pharmacies actives
   readonly networkTotal: number;         // pharmacies tous statuts
@@ -15,22 +15,22 @@ export interface BiHeaderKpis {
   readonly totalReservations: number;
   readonly confirmationRate: number;     // % (confirmees + recuperees) / total
   readonly expirationRate: number;       // % expirees / total
-  readonly avgConfirmationMinutes: number; // temps moyen createdAt → confirmedAt
+  readonly avgConfirmationMinutes: number; // temps moyen createdAt â†’ confirmedAt
 }
 
-// ─── 2. Funnel pharmacies (cycle de vie réseau) ───────────────────────────────
+// â”€â”€â”€ 2. Funnel pharmacies (cycle de vie rÃ©seau) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiPharmacyFunnelStep {
   readonly status: PharmacyStatus;
   readonly label: string;
   readonly count: number;
-  readonly share: number; // % du total réseau
+  readonly share: number; // % du total rÃ©seau
 }
 
 export interface BiPharmacySignals {
   readonly invitationsExpirees: number;     // invitationExpiree === true
   readonly approuveesNonActives: number;    // APPROUVEE mais pas encore ACTIVE
   readonly attenteEnRetard: number;         // EN_ATTENTE depuis > 7 jours
-  readonly maxWaitingDays: number;          // âge max d'une EN_ATTENTE
+  readonly maxWaitingDays: number;          // Ã¢ge max d'une EN_ATTENTE
 }
 
 export interface BiPharmacyFunnel {
@@ -38,7 +38,7 @@ export interface BiPharmacyFunnel {
   readonly signals: BiPharmacySignals;
 }
 
-// ─── 3. Flux des réservations (qualité de service) ────────────────────────────
+// â”€â”€â”€ 3. Flux des rÃ©servations (qualitÃ© de service) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiReservationStatusBar {
   readonly status: ReservationStatus;
   readonly label: string;
@@ -58,7 +58,7 @@ export interface BiReservationFlow {
   readonly avgConfirmationMinutes: number;
 }
 
-// ─── 4. Réclamations (qualité support) ────────────────────────────────────────
+// â”€â”€â”€ 4. RÃ©clamations (qualitÃ© support) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiReclamationCell {
   readonly sourceRole: ReclamationSourceRole;
   readonly status: ReclamationStatus;
@@ -83,11 +83,11 @@ export interface BiReclamationOverview {
   readonly resolutionRate: number;     // traitee / total
   readonly avgResponseHours: number;   // moyenne (respondedAt - createdAt) sur traitees
   readonly statusTotals: ReadonlyArray<BiReclamationStatusTotal>;
-  readonly matrix: ReadonlyArray<BiReclamationCell>;     // status × sourceRole
+  readonly matrix: ReadonlyArray<BiReclamationCell>;     // status Ã— sourceRole
   readonly topTypes: ReadonlyArray<BiReclamationTopType>;
 }
 
-// ─── 5. Couverture territoriale (lecture géo réelle) ──────────────────────────
+// â”€â”€â”€ 5. Couverture territoriale (lecture gÃ©o rÃ©elle) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiCityCoverage {
   readonly city: string;
   readonly pharmacyTotal: number;
@@ -103,32 +103,50 @@ export interface BiTerritorialCoverage {
   readonly underTension: number;       // villes avec completionRate < 50%
 }
 
-// ─── 6. Top médicaments réels (depuis les réservations effectives) ────────────
+// â”€â”€â”€ 6. Top mÃ©dicaments rÃ©els (depuis les rÃ©servations effectives) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiTopMedication {
   readonly name: string;
-  readonly demandCount: number;        // nb total de réservations contenant ce médicament
-  readonly totalQuantity: number;      // somme des quantités réservées
-  readonly fulfillmentRate: number;    // % récupérées sur demandes
+  readonly demandCount: number;        // nb total de rÃ©servations contenant ce mÃ©dicament
+  readonly totalQuantity: number;      // somme des quantitÃ©s rÃ©servÃ©es
+  readonly fulfillmentRate: number;    // % rÃ©cupÃ©rÃ©es sur demandes
 }
 
-// ─── 7. Activité utilisateurs par rôle ────────────────────────────────────────
+// â”€â”€â”€ 7. ActivitÃ© utilisateurs par rÃ´le â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiUserActivityRow {
   readonly role: UserRole;
   readonly label: string;
   readonly total: number;
   readonly active: number;
+  readonly suspended: number;
+  readonly pendingActivation: number;
   readonly inactive: number;
   readonly activeRate: number;
+  readonly suspendedRate: number;
+  readonly pendingActivationRate: number;
+}
+
+export type BiUserActivityStatusKey = 'active' | 'suspended' | 'pendingActivation';
+
+export interface BiUserActivityStatusSlice {
+  readonly key: BiUserActivityStatusKey;
+  readonly label: string;
+  readonly count: number;
+  readonly rate: number;
 }
 
 export interface BiUserActivity {
   readonly rows: ReadonlyArray<BiUserActivityRow>;
   readonly grandTotal: number;
   readonly grandActive: number;
+  readonly grandSuspended: number;
+  readonly grandPendingActivation: number;
   readonly globalActiveRate: number;
+  readonly globalSuspendedRate: number;
+  readonly globalPendingActivationRate: number;
+  readonly statusBreakdown: ReadonlyArray<BiUserActivityStatusSlice>;
 }
 
-// ─── Conteneur final exposé par le service ────────────────────────────────────
+// â”€â”€â”€ Conteneur final exposÃ© par le service â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export interface BiStatisticsData {
   readonly headerKpis: BiHeaderKpis;
   readonly pharmacyFunnel: BiPharmacyFunnel;
@@ -137,5 +155,6 @@ export interface BiStatisticsData {
   readonly territorialCoverage: BiTerritorialCoverage;
   readonly topMedications: ReadonlyArray<BiTopMedication>;
   readonly userActivity: BiUserActivity;
-  readonly generatedAt: string;        // ISO — horodatage du calcul
+  readonly generatedAt: string;        // ISO â€” horodatage du calcul
 }
+

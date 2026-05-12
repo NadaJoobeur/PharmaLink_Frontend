@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { StockFacade } from './stock.facade';
 import { StockAlertBannerComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-alert-banner/stock-alert-banner.component';
@@ -8,7 +8,7 @@ import { StockTableComponent } from '../../../components/pharmacy-components/pha
 import { StockDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-detail-modal/stock-detail-modal.component';
 import { StockDeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-delete-confirm-modal/stock-delete-confirm-modal.component';
 import { StockFormModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-form-modal/stock-form-modal.component';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 
 @Component({
   selector: 'app-pharmacy-stock',
@@ -35,7 +35,7 @@ export class PharmacyStockComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadAll();
-    this.titleService.set('Stock médicaments');
+    this.titleService.set('Stock mÃ©dicaments');
     // Pre-remplit la recherche si on arrive depuis un clic sur un medicament.
     const recherche = this.route.snapshot.queryParamMap.get('search');
     if (recherche) this.facade.setSearchTerm(recherche);

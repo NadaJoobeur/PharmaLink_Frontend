@@ -1,13 +1,6 @@
-import { AdminStats } from './statistics.model';
 import { ReclamationSourceRole, ReclamationStatus } from './reclamation-management.model';
 
 export type DashboardUrgencyLevel = 'low' | 'medium' | 'high' | 'critical';
-
-// Étend AdminStats avec les compteurs spécifiques au dashboard
-export interface DashboardStats extends AdminStats {
-  readonly totalPharmaciens: number;
-  readonly totalAssistants: number;
-}
 
 export interface DashboardUrgentPharmacy {
   readonly id: string;
@@ -21,7 +14,6 @@ export interface DashboardUrgentPharmacy {
   readonly waitingAgeLabel: string;
   readonly urgencyLevel: Exclude<DashboardUrgencyLevel, 'critical'>;
 }
-
 
 export interface DashboardBlockedReservation {
   readonly id: string;

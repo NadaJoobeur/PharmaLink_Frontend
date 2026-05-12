@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+﻿import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -13,7 +13,7 @@ import { PharmacyReservationService } from '../../../../core/pharmacy/reservatio
 import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
 import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
 import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
-import { TimelineEvent } from '../../../../models/timeline-event.model';
+import { TimelineEvent } from '../../../../core/shared/models/timeline-event.model';
 import { RefusalFormValue } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
 
 @Injectable()
@@ -314,3 +314,4 @@ export class ReservationDetailFacade {
     }).format(new Date(iso));
   }
 }
+

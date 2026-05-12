@@ -1,153 +1,300 @@
-// ─── Base carte ───────────────────────────────────────────────────────────────
 :host { display: block; height: 100%; }
+
+// ── Card shell ────────────────────────────────────────────────────────────────
 
 .bi-card {
   height: 100%;
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid rgba(30, 41, 59, 0.09);
+  border-radius: 14px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
   box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
   overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 14px 20px 12px;
+  padding: 12px 16px 10px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
   flex-shrink: 0;
 }
 
-.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
+.bi-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.bi-card__sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 3px 0 0;
+}
 
 .bi-card__body {
   flex: 1;
-  padding: 12px 20px 16px;
+  padding: 14px 16px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+// ── Layout 2 colonnes ─────────────────────────────────────────────────────────
+
+.bi-users__layout {
+  display: grid;
+  grid-template-columns: 138px 1fr;
+  gap: 16px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+// ── Colonne gauche : donut ────────────────────────────────────────────────────
+
+.bi-users__left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bi-users__chart-zone {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+}
+
+.bi-users__svg {
+  width: 130px;
+  height: 130px;
+  display: block;
+  overflow: visible;
+}
+
+.bi-users__track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.12);
+  stroke-width: 9;
+}
+
+.bi-users__seg {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: butt;
+  cursor: pointer;
+  opacity: 0.38;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+
+  // Suppression totale de l'outline navigateur
+  outline: none;
+  &:focus        { outline: none; }
+  &:focus-visible { outline: none; }
+  // On ne met aucun outline : le segment éclairé suffit comme feedback
+
+  &:hover  { opacity: 0.75; }
+  &.is-lit { opacity: 1; stroke-width: 11; }
+}
+
+// Centre absolu — jamais dans le flux, zéro impact layout
+
+.bi-users__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
   gap: 0;
 }
 
-// ─── Légende colonnes ─────────────────────────────────────────────────────────
-.bi-users__legend {
-  display: grid;
-  grid-template-columns: 1fr 36px 1fr 40px;
-  gap: 8px;
-  padding: 0 0 7px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
-  margin-bottom: 4px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.bi-users__center-num {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
 }
 
-.bi-users__legend-total,
-.bi-users__legend-rate { text-align: right; }
+.bi-users__center-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #94a3b8;
+  margin-top: 5px;
+}
 
-// ─── Liste des rôles ──────────────────────────────────────────────────────────
-.bi-users__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
+.bi-users__center-rate {
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+// ── Colonne droite : statuts ──────────────────────────────────────────────────
+
+.bi-users__right {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-height: 0;
 }
+
+// Row bouton — sans aucun outline, bordure gauche toujours présente (pas de shift)
 
 .bi-users__row {
-  display: grid;
-  grid-template-columns: 1fr 36px 1fr 40px;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.04);
-
-  &:last-child { border-bottom: none; }
-}
-
-.bi-users__role {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.bi-users__total {
-  font-size: 12px;
-  font-weight: 700;
-  color: #0f172a;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-// ─── Barre actifs ─────────────────────────────────────────────────────────────
-.bi-users__bar-area {
+  flex: 1;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 6px 0 10px;
+  // Bordure gauche TOUJOURS dans le layout (transparent = pas de shift)
+  border-left: 2px solid transparent;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  border-radius: 0;
+  transition:
+    border-left-color 0.22s ease,
+    background        0.18s ease;
+
+  // Suppression de TOUT outline navigateur (black box fix)
+  outline: none;
+  &:focus        { outline: none; }
+  &:focus-visible { outline: none; }
+
+  &:hover {
+    background: rgba(14, 165, 164, 0.03);
+  }
+
+  &.is-active {
+    border-left-color: var(--seg-color, #0EA5A4);
+    background: rgba(14, 165, 164, 0.035);
+
+    .bi-users__row-count { color: var(--seg-color, #0EA5A4); }
+    .bi-users__row-chevron { color: rgba(14, 165, 164, 0.45); transform: rotate(90deg); }
+  }
+}
+
+// Ligne principale
+
+.bi-users__row-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
   align-items: center;
   gap: 7px;
 }
 
-.bi-users__track {
-  flex: 1;
-  height: 6px;
-  background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.bi-users__fill {
-  height: 100%;
-  background: #0d9488;
-  border-radius: 3px;
-  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bi-users__active-n {
-  font-size: 11px;
-  font-weight: 600;
-  color: #334155;
-  font-variant-numeric: tabular-nums;
-  min-width: 20px;
-  text-align: right;
+.bi-users__row-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
-.bi-users__rate {
-  font-size: 11px;
-  font-weight: 700;
-  color: #0d6f6a;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.bi-users__row-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-// ─── Ligne de synthèse ────────────────────────────────────────────────────────
-.bi-users__summary {
+.bi-users__row-count {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.22s ease;
+}
+
+.bi-users__row-pct {
+  font-size: 10px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.bi-users__row-chevron {
+  color: #d1d5db;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+
+  svg { width: 12px; height: 12px; display: block; }
+}
+
+// Rôles inline — compacts, toujours rendus
+
+.bi-users__row-roles {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px;
-  margin-top: 12px;
-  background: #f8fafc;
-  border-radius: 7px;
-  border: 1px solid rgba(30, 41, 59, 0.06);
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  padding-left: 14px; // aligné avec label (dot + gap)
 }
 
-.bi-users__summary-label {
-  font-size: 10.5px;
-  color: #64748b;
+.bi-users__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.bi-users__chip-role {
+  font-size: 9.5px;
+  color: #94a3b8;
   font-weight: 500;
 }
 
-.bi-users__summary-val {
-  font-size: 14px;
+.bi-users__chip-count {
+  font-size: 10px;
   font-weight: 700;
-  color: #0f172a;
+  color: #475569;
   font-variant-numeric: tabular-nums;
-  margin-right: auto;
+}
 
-  &--accent { color: #0d6f6a; margin-right: 0; }
+.bi-users__chip-sep {
+  font-size: 9.5px;
+  color: #d1d5db;
+  line-height: 1;
+}
+
+// Séparateur horizontal entre les 3 statuts
+
+.bi-users__divider {
+  border: none;
+  border-top: 1px solid rgba(30, 41, 59, 0.05);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────────
+
+@media (max-width: 580px) {
+  .bi-users__layout {
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+  }
+
+  .bi-users__chart-zone,
+  .bi-users__svg {
+    width: 110px;
+    height: 110px;
+  }
+
+  .bi-users__center-num { font-size: 20px; }
+
+  .bi-users__row-count  { font-size: 13px; }
+  .bi-users__row-label  { font-size: 10.5px; }
 }

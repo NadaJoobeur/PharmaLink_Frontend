@@ -1,10 +1,13 @@
-import { Injectable, inject } from '@angular/core';
-import { catchError, combineLatest, map, Observable, of } from 'rxjs';
+﻿import { Injectable, inject } from '@angular/core';
+import { catchError, combineLatest, map, Observable, of, switchMap } from 'rxjs';
 
 import { AdminDashboardRepository } from '../repositories/admin-dashboard.repository';
-import { ReservationStatus } from '../../../models/reservation.model';
+import { resolveAdminUserDisplayStatus } from '../constants/admin-user.constants';
+import { StatisticsRepository } from '../repositories/statistics.repository';
+import { ReservationStatus } from '../../shared/models/reservation-workflow.model';
+import { AdminUserSummary } from '../models/admin-user-summary.model';
 import { Pharmacy, PharmacyStatus } from '../models/pharmacy.model';
-import { AppUser, UserRole } from '../models/user.model';
+import { UserRole } from '../models/user.model';
 import { AdminReservationRecord } from '../models/reservation-management.model';
 import { AdminReclamation, ReclamationSourceRole, ReclamationStatus } from '../models/reclamation-management.model';
 import {
@@ -23,6 +26,7 @@ import {
   BiTerritorialCoverage,
   BiTopMedication,
   BiUserActivity,
+  BiUserActivityStatusKey,
   BiUserActivityRow
 } from '../models/bi-statistics.model';
 
@@ -33,43 +37,96 @@ const MIN_MS = 60_000;
 @Injectable({ providedIn: 'root' })
 export class StatisticsService {
   private readonly repository = inject(AdminDashboardRepository);
+  private readonly statisticsRepository = inject(StatisticsRepository);
 
   getStatisticsData(): Observable<BiStatisticsData> {
-    return combineLatest([
-      this.repository.getPharmacies(),
-      this.repository.getUsers(),
-      this.repository.getAllReservations(),
-      this.repository.getAllReclamations()
-    ]).pipe(
-      map(([pharmacies, users, reservations, reclamations]) =>
-        this.buildBiData(pharmacies, users, reservations, reclamations)
-      ),
-      catchError(() => of(this.emptyData()))
-    );
-  }
+  return combineLatest([
+    this.repository.getPharmacies(),
+    this.repository.getUserSummaries(),
+    this.repository.getAllReservations(),
+    this.repository.getAllReclamations()
+  ]).pipe(
+    switchMap(([pharmacies, userSummaries, reservations, reclamations]) =>
+      combineLatest([
+        this.statisticsRepository.getHeaderKpis().pipe(
+          catchError(() => of(this.buildHeaderKpis(pharmacies, reservations)))
+        ),
+        this.statisticsRepository.getUserActivity().pipe(
+          map((activity) => this.normalizeUserActivity(activity, userSummaries)),
+          catchError(() => of(this.buildUserActivity(userSummaries)))
+        ),
+        this.statisticsRepository.getTerritorialCoverage().pipe(
+          catchError(() => of(this.buildTerritorialCoverage(pharmacies, reservations)))
+        ),
+        this.statisticsRepository.getReclamationOverview().pipe(
+          catchError(() => of(this.buildReclamationOverview(reclamations)))
+        ),
+        this.statisticsRepository.getReservationFlow().pipe(
+          catchError(() => of(this.buildReservationFlow(reservations)))
+        ),
+        this.statisticsRepository.getPharmacyFunnel().pipe(
+          catchError(() => of(this.buildPharmacyFunnel(pharmacies)))
+        ),
+        this.statisticsRepository.getTopMedications().pipe(
+          catchError(() => of(this.buildTopMedications(reservations)))
+        )
+      ]).pipe(
+        map(([
+          headerKpis,
+          userActivity,
+          territorialCoverage,
+          reclamationOverview,
+          reservationFlow,
+          pharmacyFunnel,
+          topMedications
+        ]) =>
+          this.buildBiData(
+            headerKpis,
+            pharmacies,
+            userSummaries,
+            reservations,
+            reclamations,
+            userActivity,
+            territorialCoverage,
+            reclamationOverview,
+            reservationFlow,
+            pharmacyFunnel,
+            topMedications
+          )
+        )
+      )
+    ),
+    catchError(() => of(this.emptyData()))
+  );
+}
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Construction du conteneur BI complet
-  // ────────────────────────────────────────────────────────────────────────────
-  private buildBiData(
-    pharmacies: ReadonlyArray<Pharmacy>,
-    users: ReadonlyArray<AppUser>,
-    reservations: ReadonlyArray<AdminReservationRecord>,
-    reclamations: ReadonlyArray<AdminReclamation>
-  ): BiStatisticsData {
-    return {
-      headerKpis: this.buildHeaderKpis(pharmacies, reservations),
-      pharmacyFunnel: this.buildPharmacyFunnel(pharmacies),
-      reservationFlow: this.buildReservationFlow(reservations),
-      reclamationOverview: this.buildReclamationOverview(reclamations),
-      territorialCoverage: this.buildTerritorialCoverage(pharmacies, reservations),
-      topMedications: this.buildTopMedications(reservations),
-      userActivity: this.buildUserActivity(users),
-      generatedAt: new Date().toISOString()
-    };
-  }
 
-  // ─── KPIs en-tête ─────────────────────────────────────────────────────────
+ private buildBiData(
+  headerKpis: BiHeaderKpis,
+  pharmacies: ReadonlyArray<Pharmacy>,
+  userSummaries: ReadonlyArray<AdminUserSummary>,
+  reservations: ReadonlyArray<AdminReservationRecord>,
+  reclamations: ReadonlyArray<AdminReclamation>,
+  userActivity: BiUserActivity,
+  territorialCoverage: BiTerritorialCoverage,
+  reclamationOverview: BiReclamationOverview,
+  reservationFlow: BiReservationFlow,
+  pharmacyFunnel: BiPharmacyFunnel,
+  topMedications: ReadonlyArray<BiTopMedication>
+): BiStatisticsData {
+  return {
+    headerKpis,
+    pharmacyFunnel,
+    reservationFlow,
+    reclamationOverview,
+    territorialCoverage,
+    topMedications,
+    userActivity,
+    generatedAt: new Date().toISOString()
+  };
+}
+
+
   private buildHeaderKpis(
     pharmacies: ReadonlyArray<Pharmacy>,
     reservations: ReadonlyArray<AdminReservationRecord>
@@ -93,14 +150,13 @@ export class StatisticsService {
     };
   }
 
-  // ─── Funnel pharmacies ────────────────────────────────────────────────────
   private buildPharmacyFunnel(pharmacies: ReadonlyArray<Pharmacy>): BiPharmacyFunnel {
     const order: ReadonlyArray<{ status: PharmacyStatus; label: string }> = [
       { status: 'EN_ATTENTE', label: 'En attente' },
-      { status: 'APPROUVEE',  label: 'Approuvée' },
-      { status: 'ACTIVE',     label: 'Active' },
-      { status: 'REFUSEE',    label: 'Refusée' },
-      { status: 'SUSPENDUE',  label: 'Suspendue' }
+      { status: 'APPROUVEE', label: 'Approuvee' },
+      { status: 'ACTIVE', label: 'Active' },
+      { status: 'REFUSEE', label: 'Refusee' },
+      { status: 'SUSPENDUE', label: 'Suspendue' }
     ];
     const total = pharmacies.length;
 
@@ -128,16 +184,15 @@ export class StatisticsService {
     return { steps, signals };
   }
 
-  // ─── Flux des réservations ────────────────────────────────────────────────
   private buildReservationFlow(reservations: ReadonlyArray<AdminReservationRecord>): BiReservationFlow {
     const total = reservations.length;
     const order: ReadonlyArray<{ status: ReservationStatus; label: string; tone: BiReservationStatusBar['tone'] }> = [
-      { status: ReservationStatus.Recuperee, label: 'Récupérées',  tone: 'positive' },
-      { status: ReservationStatus.Confirmee, label: 'Confirmées',  tone: 'positive' },
-      { status: ReservationStatus.EnAttente, label: 'En attente',  tone: 'neutral'  },
-      { status: ReservationStatus.Expiree,   label: 'Expirées',    tone: 'warning'  },
-      { status: ReservationStatus.Refusee,   label: 'Refusées',    tone: 'negative' },
-      { status: ReservationStatus.Annulee,   label: 'Annulées',    tone: 'negative' }
+      { status: ReservationStatus.Recuperee, label: 'Recuperees', tone: 'positive' },
+      { status: ReservationStatus.Confirmee, label: 'Confirmees', tone: 'positive' },
+      { status: ReservationStatus.EnAttente, label: 'En attente', tone: 'neutral' },
+      { status: ReservationStatus.Expiree, label: 'Expirees', tone: 'warning' },
+      { status: ReservationStatus.Refusee, label: 'Refusees', tone: 'negative' },
+      { status: ReservationStatus.Annulee, label: 'Annulees', tone: 'negative' }
     ];
 
     const bars: BiReservationStatusBar[] = order.map((entry) => {
@@ -169,7 +224,6 @@ export class StatisticsService {
     };
   }
 
-  // ─── Réclamations ─────────────────────────────────────────────────────────
   private buildReclamationOverview(reclamations: ReadonlyArray<AdminReclamation>): BiReclamationOverview {
     const total = reclamations.length;
     const resolved = reclamations.filter((r) => r.status === 'traitee').length;
@@ -178,7 +232,7 @@ export class StatisticsService {
     const statusOrder: ReadonlyArray<{ status: ReclamationStatus; label: string }> = [
       { status: 'nouvelle', label: 'Nouvelles' },
       { status: 'en_cours', label: 'En cours' },
-      { status: 'traitee',  label: 'Traitées' }
+      { status: 'traitee', label: 'Traitees' }
     ];
     const statusTotals: BiReclamationStatusTotal[] = statusOrder.map((entry) => ({
       status: entry.status,
@@ -198,7 +252,6 @@ export class StatisticsService {
       }
     }
 
-    // Top types de réclamation
     const typeMap = new Map<string, number>();
     for (const r of reclamations) {
       typeMap.set(r.claimType, (typeMap.get(r.claimType) ?? 0) + 1);
@@ -208,7 +261,6 @@ export class StatisticsService {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
 
-    // Temps moyen de réponse (sur les traitées uniquement)
     const responseDurations = reclamations
       .filter((r) => r.status === 'traitee' && r.respondedAt)
       .map((r) => new Date(r.respondedAt!).getTime() - new Date(r.createdAt).getTime());
@@ -229,7 +281,6 @@ export class StatisticsService {
     };
   }
 
-  // ─── Couverture territoriale ──────────────────────────────────────────────
   private buildTerritorialCoverage(
     pharmacies: ReadonlyArray<Pharmacy>,
     reservations: ReadonlyArray<AdminReservationRecord>
@@ -237,17 +288,19 @@ export class StatisticsService {
     const cityMap = new Map<string, { total: number; active: number; reservations: number; recuperated: number }>();
 
     for (const p of pharmacies) {
-      const slot = cityMap.get(p.city) ?? { total: 0, active: 0, reservations: 0, recuperated: 0 };
+      const city = p.city?.trim() || 'Ville inconnue';
+      const slot = cityMap.get(city) ?? { total: 0, active: 0, reservations: 0, recuperated: 0 };
       slot.total += 1;
       if (p.status === 'ACTIVE') slot.active += 1;
-      cityMap.set(p.city, slot);
+      cityMap.set(city, slot);
     }
 
     for (const r of reservations) {
-      const slot = cityMap.get(r.pharmacyCity) ?? { total: 0, active: 0, reservations: 0, recuperated: 0 };
+      const city = r.pharmacyCity?.trim() || 'Ville inconnue';
+      const slot = cityMap.get(city) ?? { total: 0, active: 0, reservations: 0, recuperated: 0 };
       slot.reservations += 1;
       if (r.status === ReservationStatus.Recuperee) slot.recuperated += 1;
-      cityMap.set(r.pharmacyCity, slot);
+      cityMap.set(city, slot);
     }
 
     const cities: BiCityCoverage[] = [...cityMap.entries()]
@@ -271,7 +324,6 @@ export class StatisticsService {
     };
   }
 
-  // ─── Top médicaments (calcul réel depuis les réservations) ────────────────
   private buildTopMedications(reservations: ReadonlyArray<AdminReservationRecord>): ReadonlyArray<BiTopMedication> {
     const medMap = new Map<string, { demand: number; quantity: number; recuperated: number }>();
 
@@ -296,41 +348,130 @@ export class StatisticsService {
       .slice(0, 8);
   }
 
-  // ─── Activité utilisateurs par rôle ───────────────────────────────────────
-  private buildUserActivity(users: ReadonlyArray<AppUser>): BiUserActivity {
+  private normalizeUserActivity(
+    activity: BiUserActivity,
+    users: ReadonlyArray<AdminUserSummary>
+  ): BiUserActivity {
+    const fallback = this.buildUserActivity(users);
+
+    if (!activity || !Array.isArray(activity.statusBreakdown) || activity.statusBreakdown.length < 3) {
+      return fallback;
+    }
+
+    const hasDetailedRows = activity.rows.every(
+      (row) =>
+        typeof row.suspended === 'number' &&
+        typeof row.pendingActivation === 'number' &&
+        typeof row.suspendedRate === 'number' &&
+        typeof row.pendingActivationRate === 'number'
+    );
+
+    if (
+      !hasDetailedRows ||
+      typeof activity.grandSuspended !== 'number' ||
+      typeof activity.grandPendingActivation !== 'number' ||
+      typeof activity.globalSuspendedRate !== 'number' ||
+      typeof activity.globalPendingActivationRate !== 'number'
+    ) {
+      return fallback;
+    }
+
+    return activity;
+  }
+
+  private buildUserActivity(users: ReadonlyArray<AdminUserSummary>): BiUserActivity {
     const roles: ReadonlyArray<{ role: UserRole; label: string }> = [
       { role: 'pharmacien', label: 'Pharmaciens' },
-      { role: 'assistant',  label: 'Assistants' },
-      { role: 'patient',    label: 'Patients' },
-      { role: 'admin',      label: 'Administrateurs' }
+      { role: 'assistant', label: 'Assistants' },
+      { role: 'patient', label: 'Patients' },
+      { role: 'admin', label: 'Administrateurs' }
     ];
 
     const rows: BiUserActivityRow[] = roles.map((entry) => {
-      const subset = users.filter((u) => u.role === entry.role);
+      const subset = users.filter((u) => this.toStatisticsRole(u.role) === entry.role);
       const total = subset.length;
-      const active = subset.filter((u) => u.isActive).length;
+      const active = subset.filter((u) => this.userStatusKey(u) === 'active').length;
+      const suspended = subset.filter((u) => this.userStatusKey(u) === 'suspended').length;
+      const pendingActivation = subset.filter((u) => this.userStatusKey(u) === 'pendingActivation').length;
       return {
         role: entry.role,
         label: entry.label,
         total,
         active,
-        inactive: total - active,
-        activeRate: this.percent(active, total)
+        suspended,
+        pendingActivation,
+        inactive: suspended + pendingActivation,
+        activeRate: this.percent(active, total),
+        suspendedRate: this.percent(suspended, total),
+        pendingActivationRate: this.percent(pendingActivation, total)
       };
     });
 
     const grandTotal = users.length;
-    const grandActive = users.filter((u) => u.isActive).length;
+    const grandActive = users.filter((u) => this.userStatusKey(u) === 'active').length;
+    const grandSuspended = users.filter((u) => this.userStatusKey(u) === 'suspended').length;
+    const grandPendingActivation = users.filter((u) => this.userStatusKey(u) === 'pendingActivation').length;
 
     return {
       rows,
       grandTotal,
       grandActive,
-      globalActiveRate: this.percent(grandActive, grandTotal)
+      grandSuspended,
+      grandPendingActivation,
+      globalActiveRate: this.percent(grandActive, grandTotal),
+      globalSuspendedRate: this.percent(grandSuspended, grandTotal),
+      globalPendingActivationRate: this.percent(grandPendingActivation, grandTotal),
+      statusBreakdown: [
+        {
+          key: 'active',
+          label: 'Actifs',
+          count: grandActive,
+          rate: this.percent(grandActive, grandTotal)
+        },
+        {
+          key: 'suspended',
+          label: 'Suspendus',
+          count: grandSuspended,
+          rate: this.percent(grandSuspended, grandTotal)
+        },
+        {
+          key: 'pendingActivation',
+          label: 'En attente d activation',
+          count: grandPendingActivation,
+          rate: this.percent(grandPendingActivation, grandTotal)
+        }
+      ]
     };
   }
 
-  // ─── Helpers ───────────────────────────────────────────────────────────────
+  private toStatisticsRole(role: AdminUserSummary['role']): UserRole {
+    switch (role) {
+      case 'ADMIN':
+        return 'admin';
+      case 'PATIENT':
+        return 'patient';
+      case 'PHARMACIEN':
+        return 'pharmacien';
+      case 'ASSISTANT':
+      default:
+        return 'assistant';
+    }
+  }
+
+  private userStatusKey(user: AdminUserSummary): BiUserActivityStatusKey {
+    const status = resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
+
+    switch (status) {
+      case 'SUSPENDU':
+        return 'suspended';
+      case 'EN_ATTENTE_ACTIVATION':
+        return 'pendingActivation';
+      case 'ACTIF':
+      default:
+        return 'active';
+    }
+  }
+
   private percent(num: number, denom: number): number {
     if (denom === 0) return 0;
     return Math.round((num / denom) * 100);
@@ -348,8 +489,12 @@ export class StatisticsService {
   private emptyData(): BiStatisticsData {
     return {
       headerKpis: {
-        networkSize: 0, networkTotal: 0, activationRate: 0,
-        totalReservations: 0, confirmationRate: 0, expirationRate: 0,
+        networkSize: 0,
+        networkTotal: 0,
+        activationRate: 0,
+        totalReservations: 0,
+        confirmationRate: 0,
+        expirationRate: 0,
         avgConfirmationMinutes: 0
       },
       pharmacyFunnel: {
@@ -357,17 +502,40 @@ export class StatisticsService {
         signals: { invitationsExpirees: 0, approuveesNonActives: 0, attenteEnRetard: 0, maxWaitingDays: 0 }
       },
       reservationFlow: {
-        bars: [], total: 0, confirmationRate: 0, completionRate: 0,
-        expirationRate: 0, refusalRate: 0, cancellationRate: 0, avgConfirmationMinutes: 0
+        bars: [],
+        total: 0,
+        confirmationRate: 0,
+        completionRate: 0,
+        expirationRate: 0,
+        refusalRate: 0,
+        cancellationRate: 0,
+        avgConfirmationMinutes: 0
       },
       reclamationOverview: {
-        total: 0, active: 0, resolved: 0, resolutionRate: 0, avgResponseHours: 0,
-        statusTotals: [], matrix: [], topTypes: []
+        total: 0,
+        active: 0,
+        resolved: 0,
+        resolutionRate: 0,
+        avgResponseHours: 0,
+        statusTotals: [],
+        matrix: [],
+        topTypes: []
       },
       territorialCoverage: { cities: [], maxReservations: 0, cityCount: 0, underTension: 0 },
       topMedications: [],
-      userActivity: { rows: [], grandTotal: 0, grandActive: 0, globalActiveRate: 0 },
+      userActivity: {
+        rows: [],
+        grandTotal: 0,
+        grandActive: 0,
+        grandSuspended: 0,
+        grandPendingActivation: 0,
+        globalActiveRate: 0,
+        globalSuspendedRate: 0,
+        globalPendingActivationRate: 0,
+        statusBreakdown: []
+      },
       generatedAt: new Date().toISOString()
     };
   }
 }
+

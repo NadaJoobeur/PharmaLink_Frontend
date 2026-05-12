@@ -1,207 +1,503 @@
-// ─── Base carte ───────────────────────────────────────────────────────────────
-:host { display: block; height: 100%; }
+:host {
+  display: block;
+  height: 100%;
+}
+
+// ── Card shell ────────────────────────────────────────────────────────────────
 
 .bi-card {
   height: 100%;
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid rgba(30, 41, 59, 0.09);
+  border-radius: 14px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
   box-shadow: 0 1px 4px rgba(30, 41, 59, 0.04);
   overflow: hidden;
 }
 
 .bi-card__header {
-  padding: 14px 20px 12px;
+  padding: 13px 18px 11px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
   flex-shrink: 0;
 }
 
-.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
+.bi-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.bi-card__sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 3px 0 0;
+}
 
 .bi-card__body {
   flex: 1;
-  padding: 16px 20px 18px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 11px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-// ─── Compteurs par statut ─────────────────────────────────────────────────────
-.bi-rec__statuses {
+// ── Rangée KPIs ───────────────────────────────────────────────────────────────
+
+.bi-rec__kpi-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: 1fr repeat(3, minmax(0, 1.1fr));
+  gap: 7px;
+  flex-shrink: 0;
 }
 
-.bi-rec__status-item {
-  text-align: center;
-  padding: 10px 8px;
+// ─ Carte délai moyen (non cliquable)
+
+.bi-rec__delay-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  background: #fafafa;
+}
+
+.bi-rec__delay-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid rgba(30, 41, 59, 0.07);
+  background: rgba(14, 165, 164, 0.08);
+  color: #0EA5A4;
+  margin-bottom: 4px;
 
-  strong {
-    display: block;
-    font-size: 20px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    color: #0f172a;
-    line-height: 1;
-    margin-bottom: 4px;
+  svg {
+    width: 15px;
+    height: 15px;
   }
-
-  span {
-    font-size: 10px;
-    font-weight: 500;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  &--nouvelle strong { color: #dc2626; }
-  &--en_cours strong { color: #d97706; }
-  &--traitee  strong { color: #0d6f6a; }
 }
 
-// ─── Jauge résolution ─────────────────────────────────────────────────────────
-.bi-rec__gauge-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 6px;
-}
-
-.bi-rec__gauge-label {
-  font-size: 11.5px;
+.bi-rec__delay-label {
+  font-size: 9.5px;
   font-weight: 600;
-  color: #334155;
+  color: #94a3b8;
+  line-height: 1.3;
 }
 
-.bi-rec__gauge-pct {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0d6f6a;
-  font-variant-numeric: tabular-nums;
-}
-
-.bi-rec__gauge-track {
-  height: 6px;
-  background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.bi-rec__gauge-fill {
-  height: 100%;
-  background: #0d9488;
-  border-radius: 3px;
-  max-width: 100%;
-  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-// ─── Délai moyen ──────────────────────────────────────────────────────────────
-.bi-rec__metric {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 10px 12px;
-  background: #f8fafc;
-  border-radius: 7px;
-  border: 1px solid rgba(30, 41, 59, 0.06);
-}
-
-.bi-rec__metric-label {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #64748b;
-}
-
-.bi-rec__metric-value {
-  font-size: 17px;
-  font-weight: 700;
+.bi-rec__delay-value {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  margin-top: 2px;
 }
 
-.bi-rec__metric-unit {
-  font-size: 12px;
-  font-weight: 500;
-  color: #94a3b8;
-  margin-left: 1px;
+// ─ Statut tabs (cliquables)
+
+.bi-rec__tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 11px 11px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 41, 59, 0.08);
+  background: #fafafa;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover:not(.is-active) {
+    background: #f0fdfa;
+    border-color: rgba(14, 165, 164, 0.2);
+  }
 }
 
-// ─── Top motifs ───────────────────────────────────────────────────────────────
-.bi-rec__types { flex: 1; }
+.bi-rec__tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.05);
+  color: #6B7280;
+  margin-bottom: 4px;
+  transition: background 0.18s ease, color 0.18s ease;
 
-.bi-rec__types-heading {
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.bi-rec__tab-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+  transition: color 0.18s ease;
+}
+
+.bi-rec__tab-count {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.18s ease;
+}
+
+.bi-rec__tab-pct {
   font-size: 9.5px;
-  font-weight: 700;
   color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
 }
 
-.bi-rec__types-list {
+.bi-rec__tab-arrow {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #cbd5e1;
+  transition: color 0.18s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// ─ Active states sémantiques
+
+.bi-rec__tab.is-active {
+  box-shadow: 0 2px 8px rgba(14, 165, 164, 0.08);
+
+  .bi-rec__tab-arrow { color: rgba(14, 165, 164, 0.4); }
+
+  &[data-status='nouvelle'] {
+    background: rgba(14, 165, 164, 0.07);
+    border-color: rgba(14, 165, 164, 0.35);
+
+    .bi-rec__tab-icon { background: rgba(14, 165, 164, 0.12); color: #0B8C8B; }
+    .bi-rec__tab-label { color: #0B8C8B; }
+    .bi-rec__tab-count { color: #0B8C8B; }
+  }
+
+  &[data-status='en_cours'] {
+    background: #fffbeb;
+    border-color: rgba(217, 119, 6, 0.35);
+
+    .bi-rec__tab-icon { background: rgba(217, 119, 6, 0.1); color: #b45309; }
+    .bi-rec__tab-label { color: #92400e; }
+    .bi-rec__tab-count { color: #92400e; }
+    .bi-rec__tab-arrow { color: rgba(217, 119, 6, 0.4); }
+  }
+
+  &[data-status='traitee'] {
+    background: #f0fdfa;
+    border-color: rgba(17, 94, 89, 0.25);
+
+    .bi-rec__tab-icon { background: rgba(17, 94, 89, 0.08); color: #115e59; }
+    .bi-rec__tab-label { color: #115e59; }
+    .bi-rec__tab-count { color: #115e59; }
+    .bi-rec__tab-arrow { color: rgba(17, 94, 89, 0.35); }
+  }
+}
+
+// ── Panneau répartition par profil ────────────────────────────────────────────
+
+.bi-rec__profile-panel {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity    0.28s ease;
+  flex-shrink: 0;
+
+  &.is-open {
+    max-height: 220px;
+    opacity: 1;
+  }
+}
+
+.bi-rec__profile-inner {
+  padding: 11px 13px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 165, 164, 0.12);
+  background: #f8fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bi-rec__profile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bi-rec__profile-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bi-rec__filter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 165, 164, 0.08);
+  border: 1px solid rgba(14, 165, 164, 0.22);
+  font-size: 10px;
+  color: #64748b;
+
+  strong {
+    color: #0B8C8B;
+    font-weight: 600;
+  }
+}
+
+.bi-rec__profile-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+// ─ Donut SVG
+
+.bi-rec__donut-wrap {
+  flex-shrink: 0;
+}
+
+.bi-rec__donut-svg {
+  width: 112px;
+  height: 112px;
+  display: block;
+}
+
+.bi-rec__donut-track {
+  fill: none;
+  stroke: #e9f0f0;
+  stroke-width: 16;
+}
+
+.bi-rec__donut-seg {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: butt;
+  // rotate -90° depuis le centre du viewBox (70, 70)
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  // morphing animé quand les données changent
+  transition: stroke-dasharray  0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              stroke            0.3s ease;
+}
+
+.bi-rec__donut-num {
+  font-size: 20px;
+  font-weight: 800;
+  fill: #0f172a;
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: auto;
+}
+
+.bi-rec__donut-sub {
+  font-size: 10px;
+  fill: #94a3b8;
+  font-weight: 500;
+  dominant-baseline: auto;
+}
+
+// ─ Légende rôles
+
+.bi-rec__legend {
+  flex: 1;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.bi-rec__type-row {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  font-size: 11.5px;
 }
 
-.bi-rec__type-name {
-  width: 140px;
-  flex-shrink: 0;
-  font-weight: 500;
-  color: #334155;
-  text-transform: capitalize;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bi-rec__type-bar-wrap {
-  flex: 1;
-  display: flex;
+.bi-rec__legend-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 8px;
 }
 
-.bi-rec__type-track {
-  flex: 1;
-  height: 5px;
-  background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
-  overflow: hidden;
+.bi-rec__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
-.bi-rec__type-fill {
-  height: 100%;
-  background: #94a3b8;
-  border-radius: 3px;
-  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+.bi-rec__legend-label {
+  font-size: 11px;
+  color: #374151;
+  font-weight: 500;
 }
 
-.bi-rec__type-n {
-  font-size: 11.5px;
-  font-weight: 700;
+.bi-rec__legend-count {
+  font-size: 14px;
+  font-weight: 800;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
-  min-width: 20px;
   text-align: right;
+}
+
+.bi-rec__legend-pct {
+  font-size: 10px;
+  color: #0EA5A4;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  text-align: right;
+
+  &.is-zero {
+    color: #94a3b8;
+  }
+}
+
+// ── Motifs fréquents ──────────────────────────────────────────────────────────
+
+.bi-rec__motifs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bi-rec__motifs-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bi-rec__motif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bi-rec__motif-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.05);
+  transition: background 0.15s ease;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.bi-rec__motif-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(14, 165, 164, 0.08);
+  color: #0EA5A4;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bi-rec__motif-text {
+  font-size: 11px;
+  color: #334155;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.bi-rec__motif-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(14, 165, 164, 0.1);
+  color: #0B8C8B;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bi-rec__motif-chevron {
+  color: #d1d5db;
+  flex-shrink: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────────
+
+@media (max-width: 780px) {
+  .bi-rec__kpi-row {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .bi-rec__delay-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .bi-rec__delay-icon {
+    margin-bottom: 0;
+  }
+
+  .bi-rec__profile-panel.is-open {
+    max-height: 280px;
+  }
+
+  .bi-rec__profile-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .bi-rec__donut-svg {
+    width: 96px;
+    height: 96px;
+  }
 }

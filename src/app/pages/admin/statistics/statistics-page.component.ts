@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 
 import { StatisticsFacade } from '../../../../core/admin/facades/statistics.facade';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
-import { BiKpiBandComponent } from './components/bi-kpi-band.component';
 import { BiPharmacyFunnelComponent } from './components/bi-pharmacy-funnel.component';
 import { BiReservationFlowComponent } from './components/bi-reservation-flow.component';
 import { BiReclamationMatrixComponent } from './components/bi-reclamation-matrix.component';
@@ -15,7 +14,6 @@ import { BiUserActivityComponent } from './components/bi-user-activity.component
   standalone: true,
   imports: [
     AdminPageHeaderComponent,
-    BiKpiBandComponent,
     BiPharmacyFunnelComponent,
     BiReservationFlowComponent,
     BiReclamationMatrixComponent,

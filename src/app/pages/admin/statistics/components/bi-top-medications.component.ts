@@ -13,10 +13,10 @@ import { BiTopMedication } from '../../../../../core/admin/models/bi-statistics.
 export class BiTopMedicationsComponent {
   readonly medications = input.required<ReadonlyArray<BiTopMedication>>();
 
-  readonly topMeds = computed(() => this.medications().slice(0, 7));
+  readonly topMeds = computed(() => this.medications());
 
   readonly maxDemand = computed(() =>
-    Math.max(1, ...this.topMeds().map(m => m.demandCount))
+    Math.max(1, ...this.topMeds().map((med) => med.demandCount))
   );
 
   barWidth(demand: number): string {

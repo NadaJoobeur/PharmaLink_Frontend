@@ -27,10 +27,6 @@
         </p>
       }
 
-      @if (facade.headerKpis(); as kpis) {
-        <app-bi-kpi-band [kpis]="kpis" />
-      }
-
       <div class="bi-page__row">
         @if (facade.pharmacyFunnel(); as funnel) {
           <app-bi-pharmacy-funnel [funnel]="funnel" />

@@ -1,4 +1,3 @@
-// ─── Base carte ───────────────────────────────────────────────────────────────
 :host { display: block; height: 100%; }
 
 .bi-card {
@@ -13,43 +12,42 @@
 }
 
 .bi-card__header {
-  padding: 14px 20px 12px;
+  padding: 12px 16px 10px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
   flex-shrink: 0;
 }
 
 .bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 2px 0 0; }
 
 .bi-card__body {
   flex: 1;
-  padding: 16px 20px 18px;
+  padding: 12px 16px 14px;
   display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 14px;
   align-content: start;
 
   @media (max-width: 860px) { grid-template-columns: 1fr; }
 }
 
-// ─── Funnel steps ─────────────────────────────────────────────────────────────
 .bi-funnel__left {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .bi-funnel__step-header {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 5px;
+  gap: 6px;
+  margin-bottom: 4px;
 }
 
 .bi-funnel__step-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -61,37 +59,37 @@
 .bi-funnel__step--SUSPENDUE  .bi-funnel__step-dot { background: #94a3b8; }
 
 .bi-funnel__step-label {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #334155;
   flex: 1;
 }
 
 .bi-funnel__step-count {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
 }
 
 .bi-funnel__step-share {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #94a3b8;
   font-variant-numeric: tabular-nums;
-  min-width: 32px;
+  min-width: 30px;
   text-align: right;
 }
 
 .bi-funnel__track {
-  height: 6px;
+  height: 5px;
   background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .bi-funnel__fill {
   height: 100%;
-  border-radius: 3px;
+  border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -101,27 +99,26 @@
 .bi-funnel__step--REFUSEE    .bi-funnel__fill { background: #dc2626; }
 .bi-funnel__step--SUSPENDUE  .bi-funnel__fill { background: #94a3b8; }
 
-// ─── Signals ──────────────────────────────────────────────────────────────────
 .bi-funnel__signals {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .bi-funnel__signals-label {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   color: #94a3b8;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  margin: 0 0 4px;
+  letter-spacing: 0.08em;
+  margin: 0 0 2px;
 }
 
 .bi-funnel__signal {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 7px;
+  padding: 7px 9px;
   border-radius: 7px;
   background: #f8fafc;
   border: 1px solid rgba(30, 41, 59, 0.06);
@@ -132,11 +129,10 @@
 }
 
 .bi-funnel__signal-n {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
   line-height: 1;
 
   .bi-funnel__signal--alert & { color: #b91c1c; }
@@ -144,14 +140,14 @@
 }
 
 .bi-funnel__signal-unit {
-  font-size: 11px;
+  font-size: 10px;
   color: #94a3b8;
   font-weight: 500;
 }
 
 .bi-funnel__signal-text {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #64748b;
   flex: 1;
-  line-height: 1.35;
+  line-height: 1.25;
 }

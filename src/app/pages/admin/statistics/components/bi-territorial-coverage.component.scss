@@ -1,5 +1,7 @@
-// ─── Base carte ───────────────────────────────────────────────────────────────
-:host { display: block; height: 100%; }
+﻿:host {
+  display: block;
+  height: 100%;
+}
 
 .bi-card {
   height: 100%;
@@ -13,24 +15,37 @@
 }
 
 .bi-card__header {
-  padding: 14px 20px 12px;
+  padding: 12px 16px 10px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
   flex-shrink: 0;
 }
 
-.bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
+.bi-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
 
-.bi-geo__tension { color: #d97706; font-weight: 600; }
+.bi-card__sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 3px 0 0;
+}
+
+.bi-geo__tension {
+  color: #d97706;
+  font-weight: 600;
+}
 
 .bi-card__body {
   flex: 1;
-  padding: 12px 20px 16px;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  overflow: hidden;
+  gap: 10px;
+  min-height: 0;
 }
 
 .bi-geo__empty {
@@ -40,105 +55,234 @@
   color: #cbd5e1;
 }
 
-// ─── Légende ──────────────────────────────────────────────────────────────────
-.bi-geo__legend {
-  display: grid;
-  grid-template-columns: 160px 1fr 52px;
-  gap: 8px;
-  padding: 0 0 7px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.06);
-  margin-bottom: 4px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.bi-geo__map-shell {
+  border: 1px solid rgba(14, 165, 164, 0.12);
+  border-radius: 12px;
+  background: #f4fbfa;
+  overflow: hidden;
 }
 
-.bi-geo__legend-rate { text-align: right; }
-
-// ─── Graphique ────────────────────────────────────────────────────────────────
-.bi-geo__chart {
-  flex: 1;
+.bi-geo__map-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 0;
-}
-
-.bi-geo__row {
-  display: grid;
-  grid-template-columns: 160px 1fr 52px;
   gap: 8px;
-  align-items: center;
-  padding: 7px 0;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.04);
-
-  &:last-child { border-bottom: none; }
+  padding: 9px 11px 8px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
 }
 
-// ─── Nom de ville ─────────────────────────────────────────────────────────────
-.bi-geo__city-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #0f172a;
+.bi-geo__map-tag,
+.bi-geo__map-focus {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
 }
 
-.bi-geo__city-meta {
-  font-size: 9.5px;
-  font-weight: 400;
-  color: #94a3b8;
+// "réseau actif" — identique à status-success dans les tables admin
+.bi-geo__map-tag--dense,
+.bi-geo__map-tag--balanced,
+.bi-geo__map-tag--light {
+  color: #115e59;
+  background: #f0fdfa;
 }
 
-// ─── Barre ────────────────────────────────────────────────────────────────────
-.bi-geo__bar-area {
+.bi-geo__map-focus {
+  color: #475569;
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.bi-geo__leaflet-container {
+  height: 220px;
+  background: #eef7f5;
+}
+
+.bi-geo__map-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 7px 10px 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
 }
 
-.bi-geo__bar-track {
-  flex: 1;
-  height: 6px;
-  background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
-  overflow: hidden;
+.bi-geo__legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(14, 165, 164, 0.07);
+  }
+
+  &.is-active {
+    background: rgba(14, 165, 164, 0.1);
+    border-color: rgba(14, 165, 164, 0.28);
+
+    .bi-geo__legend-label {
+      color: #0B8C8B;
+      font-weight: 600;
+    }
+  }
 }
 
-.bi-geo__bar-fill {
-  height: 100%;
-  background: #0d9488;
-  border-radius: 3px;
-  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+.bi-geo__legend-reset {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(107, 114, 128, 0.25);
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 9px;
+  color: #6B7280;
+  margin-left: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
 
-  &--tension { background: #d97706; }
+  &:hover {
+    background: rgba(107, 114, 128, 0.08);
+    color: #374151;
+  }
 }
 
-.bi-geo__bar-n {
-  font-size: 11px;
-  font-weight: 600;
-  color: #334155;
-  font-variant-numeric: tabular-nums;
-  min-width: 28px;
-  text-align: right;
+.bi-geo__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
-// ─── Taux de récupération ─────────────────────────────────────────────────────
-.bi-geo__rate {
+.bi-geo__legend-dot--strong {
+  background: #0EA5A4;
+}
+
+.bi-geo__legend-dot--medium {
+  background: #5BBFBE;
+}
+
+.bi-geo__legend-dot--weak {
+  background: #9CA3AF;
+}
+
+.bi-geo__legend-label {
+  font-size: 9.5px;
+  color: #6B7280;
+  transition: color 0.15s ease;
+}
+
+.bi-geo__regions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bi-geo__region {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(14, 165, 164, 0.13);
+  border-left: 3px solid #0EA5A4;
+  background: #ffffff;
+}
+
+.bi-geo__region--north {
+  border-left-color: #0EA5A4;
+}
+
+.bi-geo__region--center {
+  border-left-color: #0B8C8B;
+}
+
+.bi-geo__region--south {
+  border-left-color: #219ca3;
+}
+
+.bi-geo__region-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bi-geo__region-title {
+  margin: 0;
   font-size: 11px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+  color: #0f172a;
+}
 
-  &--ok   { color: #0d6f6a; }
-  &--mid  { color: #334155; }
-  &--low  { color: #dc2626; }
-  &--none { color: #cbd5e1; }
+.bi-geo__region-sub {
+  margin: 2px 0 0;
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+.bi-geo__region-kpi {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+  color: #0EA5A4;
+}
+
+.bi-geo__region-meta {
+  margin: 8px 0 0;
+  font-size: 9.5px;
+  color: #64748b;
+}
+
+.bi-geo__note {
+  margin: 0;
+  font-size: 9.5px;
+  color: #64748b;
+}
+
+:host ::ng-deep .bi-geo__leaflet-container .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+
+:host ::ng-deep .bi-geo__leaflet-container .leaflet-control-container {
+  display: none;
+}
+
+:host ::ng-deep .bi-geo__leaflet-container .leaflet-pane.leaflet-tile-pane {
+  filter: brightness(1.01) contrast(0.97);
+}
+
+:host ::ng-deep .leaflet-tooltip {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  padding: 8px 10px;
+  color: #0f172a;
+  font-size: 10px;
+}
+
+@media (max-width: 720px) {
+  .bi-card__body {
+    padding: 12px;
+  }
+
+  .bi-geo__leaflet-container {
+    height: 210px;
+  }
+
+  .bi-geo__regions {
+    grid-template-columns: 1fr;
+  }
+
+  .bi-geo__map-head {
+    flex-wrap: wrap;
+  }
 }

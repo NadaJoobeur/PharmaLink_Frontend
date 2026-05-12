@@ -2,7 +2,7 @@
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Cycle de vie du réseau</h3>
-      <p class="bi-card__sub">{{ totalPharmacies() }} pharmacies enregistrées — de la demande à l'activation</p>
+      <p class="bi-card__sub">{{ totalPharmacies() }} pharmacies enregistrées</p>
     </div>
   </header>
 
@@ -24,26 +24,28 @@
     </div>
 
     <div class="bi-funnel__signals">
-      <p class="bi-funnel__signals-label">Vigilance</p>
+      <p class="bi-funnel__signals-label">Alertes</p>
 
       <div class="bi-funnel__signal" [class.bi-funnel__signal--alert]="funnel().signals.attenteEnRetard > 0">
         <span class="bi-funnel__signal-n">{{ funnel().signals.attenteEnRetard }}</span>
-        <span class="bi-funnel__signal-text">demandes sans réponse &gt; 7 j</span>
+        <span class="bi-funnel__signal-text">en attente &gt; 7 j</span>
       </div>
 
       <div class="bi-funnel__signal" [class.bi-funnel__signal--alert]="funnel().signals.invitationsExpirees > 0">
         <span class="bi-funnel__signal-n">{{ funnel().signals.invitationsExpirees }}</span>
-        <span class="bi-funnel__signal-text">liens d'activation expirés</span>
+        <span class="bi-funnel__signal-text">activations expirées</span>
       </div>
 
       <div class="bi-funnel__signal" [class.bi-funnel__signal--warn]="funnel().signals.approuveesNonActives > 0">
         <span class="bi-funnel__signal-n">{{ funnel().signals.approuveesNonActives }}</span>
-        <span class="bi-funnel__signal-text">approuvées non encore actives</span>
+        <span class="bi-funnel__signal-text">approuvées non actives</span>
       </div>
 
       <div class="bi-funnel__signal">
-        <span class="bi-funnel__signal-n">{{ funnel().signals.maxWaitingDays }}<span class="bi-funnel__signal-unit">j</span></span>
-        <span class="bi-funnel__signal-text">attente max en cours</span>
+        <span class="bi-funnel__signal-n">
+          {{ funnel().signals.maxWaitingDays }}<span class="bi-funnel__signal-unit">j</span>
+        </span>
+        <span class="bi-funnel__signal-text">attente max</span>
       </div>
     </div>
   </div>

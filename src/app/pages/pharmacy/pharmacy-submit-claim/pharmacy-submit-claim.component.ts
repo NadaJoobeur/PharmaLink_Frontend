@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -32,7 +32,7 @@ import {
   toAdminReclamationFromApi
 } from '../../../../core/reclamation/models/pharmacy-reclamation-stream.model';
 import { AdminStatusBadgeComponent } from '../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 
 interface BadgeStyle {
   readonly bgClass: string;
@@ -502,3 +502,4 @@ private bindStreamReconnectSync(): void {
     }
   }
 }
+

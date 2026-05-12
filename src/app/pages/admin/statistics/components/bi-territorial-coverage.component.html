@@ -1,49 +1,99 @@
-<section class="bi-card bi-geo">
+﻿<section class="bi-card bi-geo">
   <header class="bi-card__header">
     <div>
       <h3 class="bi-card__title">Couverture territoriale</h3>
       <p class="bi-card__sub">
-        {{ coverage().cityCount }} villes couvertes
-        @if (coverage().underTension > 0) {
-          · <span class="bi-geo__tension">{{ coverage().underTension }} sous tension</span>
-        }
+        {{ totalActivePharmacies() }} pharmacies actives
+        · {{ mappedCities().length }} villes localisees
       </p>
     </div>
   </header>
 
   <div class="bi-card__body">
-    @if (coverage().cities.length === 0) {
-      <p class="bi-geo__empty">Aucune donnée territoriale disponible.</p>
+    @if (totalActivePharmacies() === 0) {
+      <p class="bi-geo__empty">Aucune donnee territoriale disponible.</p>
     } @else {
-      <div class="bi-geo__legend">
-        <span class="bi-geo__legend-city">Ville</span>
-        <span class="bi-geo__legend-bar">Volume réservations</span>
-        <span class="bi-geo__legend-rate">Récup.</span>
+      <div class="bi-geo__map-shell">
+        <div class="bi-geo__map-head">
+          <span class="bi-geo__map-tag bi-geo__map-tag--{{ coverageIntensity() }}">
+            reseau actif
+          </span>
+          @if (strongestRegion(); as leader) {
+            <span class="bi-geo__map-focus">{{ leader.label }} le plus couvert</span>
+          }
+        </div>
+
+        <div
+          #mapContainer
+          class="bi-geo__leaflet-container"
+          aria-label="Carte de Tunisie des pharmacies actives"
+        ></div>
+
+        <div class="bi-geo__map-foot">
+          <button
+            class="bi-geo__legend-btn"
+            [class.is-active]="activeFilter() === 'strong'"
+            (click)="setFilter('strong')"
+            type="button"
+            aria-label="Filtrer : forte présence"
+          >
+            <span class="bi-geo__legend-dot bi-geo__legend-dot--strong"></span>
+            <span class="bi-geo__legend-label">forte présence</span>
+          </button>
+
+          <button
+            class="bi-geo__legend-btn"
+            [class.is-active]="activeFilter() === 'medium'"
+            (click)="setFilter('medium')"
+            type="button"
+            aria-label="Filtrer : présence moyenne"
+          >
+            <span class="bi-geo__legend-dot bi-geo__legend-dot--medium"></span>
+            <span class="bi-geo__legend-label">présence moyenne</span>
+          </button>
+
+          <button
+            class="bi-geo__legend-btn"
+            [class.is-active]="activeFilter() === 'weak'"
+            (click)="setFilter('weak')"
+            type="button"
+            aria-label="Filtrer : présence légère"
+          >
+            <span class="bi-geo__legend-dot bi-geo__legend-dot--weak"></span>
+            <span class="bi-geo__legend-label">présence légère</span>
+          </button>
+
+          @if (activeFilter() !== 'all') {
+            <button
+              class="bi-geo__legend-reset"
+              (click)="resetFilter()"
+              type="button"
+              aria-label="Réinitialiser le filtre"
+            >
+              tout afficher
+            </button>
+          }
+        </div>
       </div>
 
-      <div class="bi-geo__chart">
-        @for (city of topCities(); track city.city) {
-          <div class="bi-geo__row">
-            <span class="bi-geo__city-name">
-              {{ city.city }}
-              <span class="bi-geo__city-meta">{{ city.pharmacyActive }}/{{ city.pharmacyTotal }}</span>
-            </span>
-            <div class="bi-geo__bar-area">
-              <div class="bi-geo__bar-track">
-                <div
-                  class="bi-geo__bar-fill"
-                  [class.bi-geo__bar-fill--tension]="city.reservationCount > 0 && city.completionRate < 50"
-                  [style.width]="barWidth(city.reservationCount, coverage().maxReservations)"
-                ></div>
+      <div class="bi-geo__regions">
+        @for (region of regionSummaries(); track region.key) {
+          <article class="bi-geo__region bi-geo__region--{{ region.key }}">
+            <div class="bi-geo__region-top">
+              <div>
+                <h4 class="bi-geo__region-title">{{ region.label }}</h4>
+                <p class="bi-geo__region-sub">{{ region.cityCount }} villes</p>
               </div>
-              <span class="bi-geo__bar-n">{{ city.reservationCount }}</span>
+              <strong class="bi-geo__region-kpi">{{ region.activePharmacies }}</strong>
             </div>
-            <span class="bi-geo__rate bi-geo__rate--{{ completionTone(city.completionRate, city.reservationCount) }}">
-              @if (city.reservationCount > 0) { {{ city.completionRate }}% } @else { — }
-            </span>
-          </div>
+            <p class="bi-geo__region-meta">pharmacies actives localisees</p>
+          </article>
         }
       </div>
+
+      @if (unmappedCityCount() > 0) {
+        <p class="bi-geo__note">{{ unmappedCityCount() }} ville(s) non positionnee(s) sur la carte.</p>
+      }
     }
   </div>
 </section>

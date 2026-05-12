@@ -6,7 +6,6 @@
 }
 
 // ─── Hôtes des composants ─────────────────────────────────────────────────────
-app-bi-kpi-band,
 app-bi-pharmacy-funnel,
 app-bi-reservation-flow,
 app-bi-reclamation-matrix,
@@ -104,7 +103,6 @@ app-bi-user-activity {
   }
 
   .bi-page > .bi-page__stamp     { animation-delay: 40ms; }
-  .bi-page > app-bi-kpi-band     { animation-delay: 70ms; }
   .bi-page > .bi-page__row:nth-child(3) { animation-delay: 110ms; }
   .bi-page > .bi-page__row:nth-child(4) { animation-delay: 160ms; }
   .bi-page > .bi-page__row:nth-child(5) { animation-delay: 210ms; }

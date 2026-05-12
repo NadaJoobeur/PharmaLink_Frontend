@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { PageTitleService } from '../../../../services/page-title.service';
+﻿import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { PharmacyReservationService } from '../../../../core/pharmacy/reservations/services/pharmacy-reservation.service';
 import {
   FiltreStatutReservation,
@@ -131,3 +131,4 @@ export class PharmacyReservationsComponent implements OnInit {
     });
   }
 }
+

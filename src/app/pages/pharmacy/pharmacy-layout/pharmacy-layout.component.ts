@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../../../components/pharmacy-components/pharmacy-layout/sidebar/sidebar.component';
 import { TopbarComponent } from '../../../components/pharmacy-components/pharmacy-layout/topbar/topbar.component';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
 import { PushSubscriptionService } from '../../../../core/utils/services/push-subscription.service';
 import { PushActivationBannerComponent } from '../../../shared/components/push-activation-banner/push-activation-banner.component';
@@ -61,3 +61,4 @@ export class PharmacyLayoutComponent implements OnInit {
     return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
   }
 }
+

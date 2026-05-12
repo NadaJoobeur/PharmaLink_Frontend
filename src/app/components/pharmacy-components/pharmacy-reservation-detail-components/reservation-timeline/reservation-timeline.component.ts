@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { TimelineEvent, TimelineEventType } from '../../../../../models/timeline-event.model';
+﻿import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TimelineEvent, TimelineEventType } from '../../../../../core/shared/models/timeline-event.model';
 
 @Component({
   selector: 'app-reservation-timeline',
@@ -11,7 +11,7 @@ import { TimelineEvent, TimelineEventType } from '../../../../../models/timeline
 export class ReservationTimelineComponent {
   readonly events = input.required<TimelineEvent[]>();
 
-  // Couleurs alignées sur la palette admin-status-badge pour homogénéité.
+  // Couleurs alignÃ©es sur la palette admin-status-badge pour homogÃ©nÃ©itÃ©.
   getConfig(type: TimelineEventType): { color: string; light: string } {
     const map: Record<TimelineEventType, { color: string; light: string }> = {
       cree:           { color: '#4b5563', light: 'rgba(75,85,99,0.15)'    },  // neutral

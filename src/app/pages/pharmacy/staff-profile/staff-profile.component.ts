@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -18,7 +18,7 @@ import { passwordStrengthValidator } from '../../../shared/validators/password-s
 import { StaffProfileSummaryCardComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-profile-summary-card/staff-profile-summary-card.component';
 import { StaffPersonalInfoFormComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-personal-info-form/staff-personal-info-form.component';
 import { StaffPasswordFormComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-password-form/staff-password-form.component';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import {
   ChangeMyPasswordCommand,
   UpdateMyProfileCommand,
@@ -250,3 +250,4 @@ export class StaffProfileComponent {
     };
   }
 }
+

@@ -2,23 +2,17 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, combineLatest, map, of } from 'rxjs';
 
 import { AdminDashboardRepository } from '../repositories/admin-dashboard.repository';
-import { MonthlyStatPoint, TopMedication } from '../models/statistics.model';
 import { Pharmacy } from '../models/pharmacy.model';
 import { AdminReclamation } from '../models/reclamation-management.model';
 import {
   DashboardBlockedReservation,
   DashboardCriticalAlert,
-  DashboardStats,
   DashboardUrgencyLevel,
   DashboardUrgentPharmacy,
   DashboardUrgentReclamation
 } from '../models/admin-dashboard.model';
 
 export interface DashboardData {
-  readonly stats: DashboardStats;
-  readonly monthlyStats: ReadonlyArray<MonthlyStatPoint>;
-  readonly topMedications: ReadonlyArray<TopMedication>;
-  readonly pendingPharmacies: ReadonlyArray<Pharmacy>;
   readonly urgentPharmacies: ReadonlyArray<DashboardUrgentPharmacy>;
   readonly blockedReservations: ReadonlyArray<DashboardBlockedReservation>;
   readonly urgentReclamations: ReadonlyArray<DashboardUrgentReclamation>;
@@ -31,25 +25,12 @@ export class AdminDashboardService {
 
   getDashboardData(): Observable<DashboardData> {
     return combineLatest([
-      this.repository.getMonthlyStats(),
-      this.repository.getTopMedications(),
       this.repository.getPharmacies(),
-      this.repository.getUsers(),
       this.repository.getActiveReclamations()
     ]).pipe(
-      map(([monthlyStats, topMedications, pharmacies, users, reclamations]) => {
+      map(([pharmacies, reclamations]) => {
         const now = Date.now();
         const pendingPharmacies = pharmacies.filter((pharmacy) => pharmacy.status === 'EN_ATTENTE');
-
-        const stats: DashboardStats = {
-          activePharmacies: pharmacies.filter((pharmacy) => pharmacy.status === 'ACTIVE').length,
-          pendingPharmacies: pendingPharmacies.length,
-          totalPatients: users.filter((user) => user.role === 'patient').length,
-          totalPharmaciens: users.filter((user) => user.role === 'pharmacien').length,
-          totalAssistants: users.filter((user) => user.role === 'assistant').length,
-          totalReservations: 1248,
-          confirmationRate: 78
-        };
 
         const urgentPharmacies = this.buildUrgentPharmacies(pendingPharmacies, now);
         const blockedReservations = this.buildBlockedReservations(reclamations, now);
@@ -61,10 +42,6 @@ export class AdminDashboardService {
         );
 
         return {
-          stats,
-          monthlyStats,
-          topMedications,
-          pendingPharmacies,
           urgentPharmacies,
           blockedReservations,
           urgentReclamations,
@@ -167,7 +144,7 @@ export class AdminDashboardService {
         type: 'blocked_reservations',
         count: reservations.length,
         maxAgeLabel: this.formatAge(reservations[0].hoursWaiting),
-        routerLink: '/admin/reservations'
+        routerLink: '/admin/reclamations'
       });
     }
 
@@ -227,18 +204,6 @@ export class AdminDashboardService {
 
   private emptyDashboard(): DashboardData {
     return {
-      stats: {
-        activePharmacies: 0,
-        pendingPharmacies: 0,
-        totalPatients: 0,
-        totalPharmaciens: 0,
-        totalAssistants: 0,
-        totalReservations: 0,
-        confirmationRate: 0
-      },
-      monthlyStats: [],
-      topMedications: [],
-      pendingPharmacies: [],
       urgentPharmacies: [],
       blockedReservations: [],
       urgentReclamations: [],

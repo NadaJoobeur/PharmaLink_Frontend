@@ -1,4 +1,3 @@
-// ─── Base carte ───────────────────────────────────────────────────────────────
 :host { display: block; height: 100%; }
 
 .bi-card {
@@ -13,59 +12,39 @@
 }
 
 .bi-card__header {
-  padding: 14px 20px 12px;
+  padding: 12px 16px 10px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.06);
   background: #fafcfc;
   flex-shrink: 0;
 }
 
 .bi-card__title { font-size: 13px; font-weight: 600; color: #0f172a; margin: 0; }
-.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 3px 0 0; }
+.bi-card__sub   { font-size: 11px; color: #94a3b8; margin: 2px 0 0; }
 
 .bi-card__body {
   flex: 1;
-  padding: 16px 20px 18px;
-  display: grid;
-  grid-template-columns: 1fr 160px;
-  gap: 20px;
-  align-content: start;
-
-  @media (max-width: 860px) { grid-template-columns: 1fr; }
-}
-
-// ─── Barre empilée ─────────────────────────────────────────────────────────────
-.bi-flow__stack {
+  padding: 12px 16px 14px;
   display: flex;
-  height: 4px;
-  flex-shrink: 0;
-  gap: 1px;
-  background: rgba(30, 41, 59, 0.04);
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
-.bi-flow__stack-seg {
-  height: 100%;
-  &--positive { background: #0d9488; }
-  &--neutral  { background: #94a3b8; }
-  &--warning  { background: #d97706; }
-  &--negative { background: #dc2626; }
-}
-
-// ─── Barres de statut ─────────────────────────────────────────────────────────
 .bi-flow__bars {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 
 .bi-flow__bar-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+  gap: 10px;
 }
 
 .bi-flow__bar-label {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #334155;
 }
@@ -90,59 +69,19 @@
 }
 
 .bi-flow__bar-track {
-  height: 6px;
+  height: 5px;
   background: rgba(30, 41, 59, 0.06);
-  border-radius: 3px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .bi-flow__bar-fill {
   height: 100%;
-  border-radius: 3px;
+  border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 
   &--positive { background: #0d9488; }
   &--neutral  { background: #94a3b8; }
   &--warning  { background: #d97706; }
   &--negative { background: #dc2626; }
-}
-
-// ─── Métriques secondaires ────────────────────────────────────────────────────
-.bi-flow__rates {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bi-flow__rate {
-  padding: 9px 11px;
-  border-radius: 7px;
-  background: #f8fafc;
-  border: 1px solid rgba(30, 41, 59, 0.06);
-  border-left: 2px solid #e2e8f0;
-
-  &--positive { border-left-color: #0d9488; }
-  &--warning  { border-left-color: #d97706; }
-  &--negative { border-left-color: #dc2626; }
-  &--neutral  { border-left-color: #94a3b8; }
-}
-
-.bi-flow__rate-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0 0 2px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-
-  .bi-flow__rate--positive & { color: #0d6f6a; }
-  .bi-flow__rate--warning  & { color: #92400e; }
-  .bi-flow__rate--negative & { color: #b91c1c; }
-}
-
-.bi-flow__rate-label {
-  font-size: 10px;
-  color: #64748b;
-  margin: 0;
 }

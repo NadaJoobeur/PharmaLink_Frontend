@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { AssistantsFacade } from './assistants.facade';
 import { AssistantTableComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/assistant-table/assistant-table.component';
 import { AssistantFormModalComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/assistant-form-modal/assistant-form-modal.component';
 import { DeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-assistants-components/delete-confirm-modal/delete-confirm-modal.component';
 import { Assistant } from '../../../../core/pharmacy/assistants/models/assistant.model';
 import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
-import { PageTitleService } from '../../../../services/page-title.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 
 @Component({
   selector: 'app-pharmacy-assistants',

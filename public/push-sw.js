@@ -81,6 +81,11 @@ function buildFallbackTargetUrl(payload) {
       return `/patient/reservation/${referenceId}`;
     }
 
+    // ALERT = reclamation status update from admin — navigate to notifications page.
+    if (type === 'ALERT') {
+      return '/patient/notifications';
+    }
+
     return '/patient/notifications';
   }
 
@@ -97,6 +102,11 @@ function buildFallbackTargetUrl(payload) {
 
     if (type === 'STOCK_FAIBLE' || type === 'STOCK_RUPTURE') {
       return '/pharmacy/stock';
+    }
+
+    // RECLAMATION — pharmacy staff navigates to notifications page.
+    if (type === 'RECLAMATION') {
+      return '/pharmacy/notifications';
     }
 
     return '/pharmacy/notifications';

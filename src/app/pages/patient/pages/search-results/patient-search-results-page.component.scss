@@ -13,6 +13,12 @@
         z-index: 10;
       }
 
+      .patient-results__filters-section {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 0 16px 16px;
+      }
+
       .patient-results__top-row {
         display: flex;
         align-items: center;
@@ -64,7 +70,6 @@
       }
 
       .patient-results__filters {
-        margin-top: 10px;
         display: grid;
         gap: 12px;
       }

@@ -6,7 +6,6 @@ import { Medication } from '../models/medication.model';
 import { PatientNotification } from '../models/notification.model';
 import { Pharmacy } from '../models/pharmacy.model';
 import { Reservation, ReservationMedication, ReservationStatus } from '../models/reservation.model';
-import { ScanResult } from '../models/scan.model';
 import {
   CreateReservationPayload,
   PatientProfile,
@@ -17,8 +16,11 @@ import { PatientDataService } from '../services/patient-data.service';
 
 const DEFAULT_PATIENT_LATITUDE = 36.8065;
 const DEFAULT_PATIENT_LONGITUDE = 10.1815;
+const DEFAULT_SEARCH_RADIUS_KM = 10;
 const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
+const SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY = 'patient.selectedMedicationQuantities';
 const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
+
 @Injectable({ providedIn: 'root' })
 export class PatientAppFacade {
   private readonly repository = inject(PatientRepository);
@@ -33,6 +35,9 @@ export class PatientAppFacade {
   private readonly notificationsState = signal<ReadonlyArray<PatientNotification>>([]);
 
   private readonly selectedMedicationsState = signal<ReadonlyArray<string>>(this.readSelectedMedications());
+  private readonly selectedMedicationQuantitiesState = signal<ReadonlyArray<ReservationMedication>>(
+    this.readSelectedMedicationQuantities()
+  );
   private readonly searchQueryState = signal<string>(this.readSearchQuery());
   private readonly scannedOrdonnanceState = signal<{ readonly hasScanned: boolean; readonly imageUrl: string | null }>(
     {
@@ -52,6 +57,7 @@ export class PatientAppFacade {
   readonly reservations = computed(() => this.reservationsState());
   readonly notifications = computed(() => this.notificationsState());
   readonly selectedMedications = computed(() => this.selectedMedicationsState());
+  readonly selectedMedicationQuantities = computed(() => this.selectedMedicationQuantitiesState());
   readonly searchQuery = computed(() => this.searchQueryState());
   readonly hasScannedOrdonnance = computed(() => this.scannedOrdonnanceState().hasScanned);
   readonly unreadCount = computed(() => this.notificationsState().filter((notification) => !notification.read).length);
@@ -128,7 +134,7 @@ export class PatientAppFacade {
             medications: this.repository.searchMedications().pipe(catchError(() => of([]))),
             pharmacies: this.repository
               .searchPharmacies({
-                radiusKm: 10,
+                radiusKm: DEFAULT_SEARCH_RADIUS_KM,
                 onlyOpen: false,
                 patientLatitude: latitude,
                 patientLongitude: longitude
@@ -166,6 +172,7 @@ export class PatientAppFacade {
     this.reservationsState.set([]);
     this.notificationsState.set([]);
     this.selectedMedicationsState.set([]);
+    this.selectedMedicationQuantitiesState.set([]);
     this.searchQueryState.set('');
     this.scannedOrdonnanceState.set({
       hasScanned: false,
@@ -175,23 +182,41 @@ export class PatientAppFacade {
     this.isInitializedState.set(false);
     this.loadErrorState.set(null);
     sessionStorage.removeItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+    sessionStorage.removeItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
     sessionStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
   }
 
-  // Cette methode memorise les medicaments selectionnes pour survivre au refresh.
-setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
-  const normalized = [...medicationIds];
-  this.selectedMedicationsState.set(normalized);
-  sessionStorage.setItem(SELECTED_MEDICATIONS_STORAGE_KEY, JSON.stringify(normalized));
-}
+  setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
+    const normalized = this.normalizeSelectedMedicationIds(medicationIds);
+    const previousQuantities = new Map(
+      this.selectedMedicationQuantitiesState().map((medication) => [medication.medicationId, medication.quantity])
+    );
+    const normalizedQuantities = normalized.map((medicationId) => ({
+      medicationId,
+      quantity: previousQuantities.get(medicationId) ?? 1
+    }));
 
+    this.writeSelectedMedicationState(normalized, normalizedQuantities);
+  }
 
-  // Cette methode memorise la requete de recherche pour survivre au refresh.
+  setSelectedMedicationQuantities(medications: ReadonlyArray<ReservationMedication>): void {
+    const normalizedQuantities = this.normalizeSelectedMedicationQuantities(medications);
+    const normalizedIds = normalizedQuantities.map((medication) => medication.medicationId);
+
+    this.writeSelectedMedicationState(normalizedIds, normalizedQuantities);
+  }
+
+  getSelectedMedicationQuantity(medicationId: string): number {
+    return (
+      this.selectedMedicationQuantitiesState().find((medication) => medication.medicationId === medicationId)
+        ?.quantity ?? 1
+    );
+  }
+
   setSearchQuery(query: string): void {
     this.searchQueryState.set(query);
     sessionStorage.setItem(SEARCH_QUERY_STORAGE_KEY, query);
-  }   
-
+  }
 
   setHasScannedOrdonnance(value: boolean, ordonnanceImageUrl: string | null = null): void {
     this.scannedOrdonnanceState.set({
@@ -326,7 +351,6 @@ setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
     );
   }
 
-  // Cette méthode appelle l’API de recherche médicament et enrichit le cache local.
   searchMedications(query: string, selectedForm: string, dosageAmount: string, dosageUnit: string) {
     return this.repository
       .searchMedications({
@@ -341,7 +365,6 @@ setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
       );
   }
 
-  // Cette méthode charge les pharmacies liées aux IDs médicaments sélectionnés.
   loadSearchResultPharmacies(radiusKm: number, onlyOpen: boolean): void {
     const { latitude, longitude } = this.resolveCoordinates();
 
@@ -365,14 +388,12 @@ setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
     return this.medicationsState().find((medication) => medication.id === id);
   }
 
-  // Cette methode cherche d abord la pharmacie dans les resultats de recherche puis dans la liste generale.
   getPharmacyById(id: string) {
     return (
       this.searchResultPharmaciesState().find((pharmacy) => pharmacy.id === id) ??
       this.pharmaciesState().find((pharmacy) => pharmacy.id === id)
     );
   }
-
 
   getReservationById(reservationId: string): Reservation | undefined {
     return this.reservationsState().find((reservation) => reservation.id === reservationId);
@@ -412,7 +433,7 @@ setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
   private refreshPharmacies(latitude: number, longitude: number): void {
     this.repository
       .searchPharmacies({
-        radiusKm: 10,
+        radiusKm: DEFAULT_SEARCH_RADIUS_KM,
         onlyOpen: false,
         patientLatitude: latitude,
         patientLongitude: longitude
@@ -429,32 +450,90 @@ setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
       longitude: profile?.longitude ?? DEFAULT_PATIENT_LONGITUDE
     };
   }
-  // Cette methode relit les IDs de medicaments selectionnes depuis le stockage session.
-private readSelectedMedications(): ReadonlyArray<string> {
-  const raw = sessionStorage.getItem(SELECTED_MEDICATIONS_STORAGE_KEY);
 
-  if (!raw) {
-    return [];
+  private readSelectedMedications(): ReadonlyArray<string> {
+    const raw = sessionStorage.getItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+    } catch {
+      return [];
+    }
   }
 
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
-  } catch {
-    return [];
-  }
-}
+  private readSelectedMedicationQuantities(): ReadonlyArray<ReservationMedication> {
+    const raw = sessionStorage.getItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
 
-// Cette methode relit la derniere requete de recherche depuis le stockage session.
-private readSearchQuery(): string {
-  return sessionStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? '';
-}
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? this.normalizeSelectedMedicationQuantities(parsed) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private normalizeSelectedMedicationIds(medicationIds: ReadonlyArray<string>): ReadonlyArray<string> {
+    return [
+      ...new Set(
+        medicationIds
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0)
+      )
+    ];
+  }
+
+  private normalizeSelectedMedicationQuantities(
+    medications: ReadonlyArray<ReservationMedication>
+  ): ReadonlyArray<ReservationMedication> {
+    const normalizedById = new Map<string, ReservationMedication>();
+
+    for (const medication of medications) {
+      const medicationId = medication.medicationId.trim();
+      const quantity = Math.floor(Number(medication.quantity));
+
+      if (!medicationId || !Number.isFinite(quantity) || quantity <= 0) {
+        continue;
+      }
+
+      if (!normalizedById.has(medicationId)) {
+        normalizedById.set(medicationId, {
+          medicationId,
+          quantity
+        });
+      }
+    }
+
+    return [...normalizedById.values()];
+  }
+
+  private writeSelectedMedicationState(
+    medicationIds: ReadonlyArray<string>,
+    medications: ReadonlyArray<ReservationMedication>
+  ): void {
+    this.selectedMedicationsState.set(medicationIds);
+    this.selectedMedicationQuantitiesState.set(medications);
+    sessionStorage.setItem(SELECTED_MEDICATIONS_STORAGE_KEY, JSON.stringify(medicationIds));
+    sessionStorage.setItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY, JSON.stringify(medications));
+  }
+
+  private readSearchQuery(): string {
+    return sessionStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? '';
+  }
 
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim()) {
       return error.message;
     }
 
-    return 'Impossible de charger les donnÃ©es du patient.';
+    return 'Impossible de charger les donnees du patient.';
   }
 }

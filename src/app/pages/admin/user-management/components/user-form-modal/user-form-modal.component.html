@@ -1,4 +1,4 @@
-@if (visible()) {
+﻿@if (visible()) {
   <div class="user-form-modal__backdrop" role="dialog" aria-modal="true" aria-labelledby="user-form-modal-title">
     <section class="user-form-modal__panel">
       <header class="user-form-modal__header">
@@ -65,7 +65,7 @@
                 placeholder="Mot de passe securise"
               />
               @if (!isManualPassword()) {
-                <button type="button" class="user-form-modal__regenerate-btn" (click)="useGeneratedPassword()">Regenerer</button>
+                <button type="button" class="user-form-modal__regenerate-btn" (click)="useGeneratedPassword()">Régénérer</button>
               }
             </div>
 
@@ -96,3 +96,4 @@
     </section>
   </div>
 }
+

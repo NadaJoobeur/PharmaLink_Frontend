@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -98,7 +98,7 @@ export class AdminUserAssistantCreateFormComponent {
   {
     value: 'RECLAMATIONS',
     label: 'Reclamations',
-    description: 'Soumission et suivi des reclamations.',
+    description: 'Soumission et suivi des réclamations.',
     controlName: 'permissionReclamations',
   },
 ];
@@ -239,3 +239,4 @@ export class AdminUserAssistantCreateFormComponent {
 }
 
 }
+

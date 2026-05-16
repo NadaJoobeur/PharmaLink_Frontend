@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { Notification, NotificationType } from '../../../../../core/pharmacy/notifications/models/pharmacy-notification.model';
 import { timeAgo } from '../../../../utils/reservation.utils';
 
@@ -23,7 +23,7 @@ export class NotificationListItemComponent {
     const map: Record<NotificationType, string> = {
       reservation: 'Reservations',
       stock: 'Stock',
-      reclamation: 'Reclamations',
+      reclamation: 'Réclamations',
     };
 
     return map[type] ?? 'Notifications';
@@ -71,3 +71,4 @@ export class NotificationListItemComponent {
     this.delete.emit(this.notification().id);
   }
 }
+

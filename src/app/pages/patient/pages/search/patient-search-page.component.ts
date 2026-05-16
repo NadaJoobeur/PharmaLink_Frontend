@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   ArrowLeft,
+  Check,
   ChevronDown,
   ChevronRight,
   Info,
   LucideAngularModule,
   Pill,
+  Plus,
   ScanLine,
   Search,
   SlidersHorizontal,
@@ -19,6 +21,10 @@ import { PatientAppFacade } from '../../../../../core/patient/facades/patient-ap
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { Medication } from '../../../../../core/patient/models/medication.model';
+
+interface SelectedMedicationItem {
+  readonly medication: Medication;
+}
 
 @Component({
   selector: 'app-patient-search-page',
@@ -34,6 +40,7 @@ export class PatientSearchPageComponent {
   readonly selectedForm = signal('');
   readonly dosageAmount = signal('');
   readonly dosageUnit = signal('mg');
+  readonly selectedMedications = signal<ReadonlyArray<SelectedMedicationItem>>([]);
 
   readonly facade = inject(PatientAppFacade);
   private readonly location = inject(Location);
@@ -89,11 +96,15 @@ export class PatientSearchPageComponent {
   readonly results = computed(() => this.searchResultsState());
   readonly suggestions = computed(() => this.facade.searchSuggestions(this.query()));
   readonly hasResults = computed(() => this.query().trim() !== '' || this.hasActiveFilters());
+  readonly selectedMedicationCount = computed(() => this.selectedMedications().length);
+  readonly completion = computed(() => this.resolveCompletion(this.query(), this.suggestions()));
 
   protected readonly searchIcon = Search;
   protected readonly arrowLeftIcon = ArrowLeft;
   protected readonly scanIcon = ScanLine;
   protected readonly xIcon = X;
+  protected readonly plusIcon = Plus;
+  protected readonly checkIcon = Check;
   protected readonly slidersIcon = SlidersHorizontal;
   protected readonly chevronDownIcon = ChevronDown;
   protected readonly infoIcon = Info;
@@ -122,37 +133,120 @@ export class PatientSearchPageComponent {
 
   onSearchSubmit(): void {
     const matchedResults = this.results();
+    const exactMatch = matchedResults.find((medication) =>
+      [medication.name, medication.dci].some((value) => this.normalizeForMatch(value) === this.normalizeForMatch(this.query()))
+    );
 
-    if (matchedResults.length === 1) {
-      this.selectMedication(matchedResults[0]);
+    if (exactMatch) {
+      this.selectMedication(exactMatch);
       return;
     }
 
-    this.searchAll();
+    if (matchedResults.length === 1) {
+      this.selectMedication(matchedResults[0]);
+    }
   }
 
-  // Cette methode ouvre les pharmacies pour une seule carte medicament.
+  // Cette methode ajoute une carte medicament a la liste de recherche.
   selectMedication(medication: Medication): void {
-    const ids = medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
-    this.facade.setSelectedMedications(ids);
-    this.facade.setSearchQuery(this.query());
-    void this.router.navigateByUrl('/patient/search-results');
+    this.selectedMedications.update((current) => {
+      const existingIndex = current.findIndex((item) => this.isSameMedication(item.medication, medication));
+
+      if (existingIndex === -1) {
+        return [...current, { medication }];
+      }
+
+      return current;
+    });
   }
 
-  // Cette methode ouvre les pharmacies pour toutes les cartes visibles.
-  searchAll(): void {
-    const medicationIds = [...new Set(
-      this.results().flatMap((medication) =>
-        medication.equivalentIds?.length ? medication.equivalentIds : [medication.id]
-      )
-    )];
+  // Cette methode ajoute toutes les cartes visibles a la liste de recherche.
+  addAllResults(): void {
+    for (const medication of this.results()) {
+      this.selectMedication(medication);
+    }
+  }
+
+  removeSelectedMedication(medicationId: string): void {
+    this.selectedMedications.update((current) => current.filter((item) => item.medication.id !== medicationId));
+  }
+
+  isMedicationSelected(medication: Medication): boolean {
+    return this.selectedMedications().some((item) => this.isSameMedication(item.medication, medication));
+  }
+
+  // Cette methode lance la recherche pharmacie pour la liste selectionnee.
+  searchSelectedMedications(): void {
+    const selectedItems = this.selectedMedications();
+    const medicationsWithQuantities = selectedItems.flatMap((item) =>
+      this.equivalentIds(item.medication).map((medicationId) => ({
+        medicationId,
+        quantity: 1
+      }))
+    );
+    const medicationIds = medicationsWithQuantities.map((item) => item.medicationId);
 
     if (medicationIds.length === 0) {
       return;
     }
 
-    this.facade.setSelectedMedications(medicationIds);
-    this.facade.setSearchQuery(this.query());
+    this.facade.setSelectedMedicationQuantities(medicationsWithQuantities);
+    this.facade.setSearchQuery(selectedItems.map((item) => item.medication.name).join(', '));
+    this.facade.setHasScannedOrdonnance(false, null);
     void this.router.navigateByUrl('/patient/search-results');
+  }
+
+  private equivalentIds(medication: Medication): ReadonlyArray<string> {
+    return medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
+  }
+
+  private isSameMedication(left: Medication, right: Medication): boolean {
+    const rightIds = new Set(this.equivalentIds(right));
+    return this.equivalentIds(left).some((id) => rightIds.has(id));
+  }
+
+  private resolveCompletion(
+    query: string,
+    suggestions: ReadonlyArray<string>
+  ): { readonly value: string; readonly tail: string } | null {
+    const rawQuery = query.trim();
+
+    if (rawQuery.length < 2) {
+      return null;
+    }
+
+    const normalizedQuery = rawQuery.toLocaleLowerCase('fr');
+    const value = suggestions.find((suggestion) =>
+      suggestion.toLocaleLowerCase('fr').startsWith(normalizedQuery)
+    );
+
+    if (!value || value.toLocaleLowerCase('fr') === normalizedQuery) {
+      return null;
+    }
+
+    return {
+      value,
+      tail: this.matchTypedCasing(value.slice(rawQuery.length), rawQuery)
+    };
+  }
+
+  private matchTypedCasing(tail: string, typedValue: string): string {
+    if (!tail) {
+      return tail;
+    }
+
+    if (typedValue === typedValue.toUpperCase()) {
+      return tail.toUpperCase();
+    }
+
+    return tail.toLowerCase();
+  }
+
+  private normalizeForMatch(value: string): string {
+    return value
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 }

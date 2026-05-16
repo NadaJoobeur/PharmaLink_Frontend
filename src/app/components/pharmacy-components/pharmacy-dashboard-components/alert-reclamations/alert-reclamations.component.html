@@ -1,4 +1,4 @@
-<section class="claim-alerts">
+﻿<section class="claim-alerts">
   <div class="claim-alerts__header">
     <div class="claim-alerts__header-left">
       <h3 class="claim-alerts__title">Reponses admin</h3>
@@ -9,7 +9,7 @@
     </div>
 
     <button class="claim-alerts__view-all" type="button" (click)="openAll()">
-      Mes reclamations
+      Mes réclamations
       <svg
         width="14"
         height="14"
@@ -47,7 +47,7 @@
             (click)="openItem(item)"
             (keydown.enter)="openItem(item)"
             (keydown.space)="openItem(item); $event.preventDefault()"
-            [attr.aria-label]="'Ouvrir la reponse admin a la reclamation ' + (item.reclamationId ?? '')"
+            [attr.aria-label]="'Ouvrir la réponse admin à la réclamation ' + (item.reclamationId ?? '')"
           >
             <div class="claim-alerts__mail-line">
               <span class="claim-alerts__sender">{{ senderLabel }}</span>
@@ -129,9 +129,10 @@
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
         </div>
-        <p class="claim-alerts__empty-title">Aucune nouvelle reponse admin</p>
+        <p class="claim-alerts__empty-title">Aucune nouvelle réponse admin</p>
         <p class="claim-alerts__empty-sub">Les reponses traitees apparaitront ici.</p>
       </div>
     }
   </div>
 </section>
+

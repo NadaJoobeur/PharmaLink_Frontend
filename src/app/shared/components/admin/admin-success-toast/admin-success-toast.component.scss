@@ -1,11 +1,11 @@
-.admin-success-toast {
+﻿.admin-success-toast {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 16px;
+  padding: 24px 16px 16px;
   pointer-events: none;
 }
 
@@ -66,3 +66,4 @@
 .admin-success-toast__close:hover {
   color: #115e59;
 }
+

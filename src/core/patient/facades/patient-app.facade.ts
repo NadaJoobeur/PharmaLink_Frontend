@@ -6,30 +6,30 @@ import { AuthStorageService } from '../../auth/services/auth-storage.service';
 import {
   AuthenticatedSseClientService,
   AuthenticatedSseEvent,
-  AuthenticatedSseSubscription
+  AuthenticatedSseSubscription,
 } from '../../auth/services/authenticated-sse-client.service';
 import { AppVisibilityService } from '../../utils/services/app-visibility.service';
 import { Medication } from '../models/medication.model';
 import {
   PatientNotification,
   PatientNotificationStreamPayload,
-  toPatientNotificationFromApi
+  toPatientNotificationFromApi,
 } from '../models/notification.model';
 import { Pharmacy } from '../models/pharmacy.model';
 import {
   DEFAULT_PATIENT_SYSTEM_RULES,
-  PatientSystemRules
+  PatientSystemRules,
 } from '../models/patient-system-rules.model';
 import {
   Reservation,
   ReservationMedication,
-  ReservationStatus
+  ReservationStatus,
 } from '../models/reservation.model';
 import {
   CreateReservationPayload,
   PatientProfile,
   PatientRepository,
-  UpdatePatientProfilePayload
+  UpdatePatientProfilePayload,
 } from '../repositories/patient.repository';
 import { PatientSystemRulesRepository } from '../repositories/patient-system-rules.repository';
 import { PatientDataService } from '../services/patient-data.service';
@@ -38,6 +38,8 @@ const DEFAULT_PATIENT_LATITUDE = 36.8065;
 const DEFAULT_PATIENT_LONGITUDE = 10.1815;
 const DEFAULT_PATIENT_RADIUS_KM = 5;
 const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
+const SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY =
+  'patient.selectedMedicationQuantities';
 const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
 
 @Injectable({ providedIn: 'root' })
@@ -52,25 +54,38 @@ export class PatientAppFacade {
   private readonly profileState = signal<PatientProfile | null>(null);
   private readonly medicationsState = signal<ReadonlyArray<Medication>>([]);
   private readonly pharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
-  private readonly searchResultPharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
-  private readonly reservationsState = signal<ReadonlyArray<Reservation>>([]);
-  private readonly notificationsState = signal<ReadonlyArray<PatientNotification>>([]);
-  private readonly systemRulesState = signal<PatientSystemRules>(DEFAULT_PATIENT_SYSTEM_RULES);
-
-  private readonly selectedMedicationsState = signal<ReadonlyArray<string>>(this.readSelectedMedications());
-  private readonly searchQueryState = signal<string>(this.readSearchQuery());
-  private readonly scannedOrdonnanceState = signal<{ readonly hasScanned: boolean; readonly imageUrl: string | null }>(
-    {
-      hasScanned: false,
-      imageUrl: null
-    }
+  private readonly searchResultPharmaciesState = signal<ReadonlyArray<Pharmacy>>(
+    []
   );
+  private readonly reservationsState = signal<ReadonlyArray<Reservation>>([]);
+  private readonly notificationsState = signal<ReadonlyArray<PatientNotification>>(
+    []
+  );
+  private readonly systemRulesState = signal<PatientSystemRules>(
+    DEFAULT_PATIENT_SYSTEM_RULES
+  );
+
+  private readonly selectedMedicationsState = signal<ReadonlyArray<string>>(
+    this.readSelectedMedications()
+  );
+  private readonly selectedMedicationQuantitiesState = signal<
+    ReadonlyArray<ReservationMedication>
+  >(this.readSelectedMedicationQuantities());
+  private readonly searchQueryState = signal<string>(this.readSearchQuery());
+  private readonly scannedOrdonnanceState = signal<{
+    readonly hasScanned: boolean;
+    readonly imageUrl: string | null;
+  }>({
+    hasScanned: false,
+    imageUrl: null,
+  });
 
   private readonly isInitializingState = signal(false);
   private readonly isInitializedState = signal(false);
   private readonly loadErrorState = signal<string | null>(null);
 
-  private notificationStreamSubscription: AuthenticatedSseSubscription | null = null;
+  private notificationStreamSubscription: AuthenticatedSseSubscription | null =
+    null;
   private readonly notificationsStreamUrl = `${environment.apiBaseUrl}/api/notifications/stream`;
 
   readonly formFilters = this.dataService.formFilters;
@@ -80,9 +95,18 @@ export class PatientAppFacade {
   readonly reservations = computed(() => this.reservationsState());
   readonly notifications = computed(() => this.notificationsState());
   readonly selectedMedications = computed(() => this.selectedMedicationsState());
+  readonly selectedMedicationQuantities = computed(() =>
+    this.selectedMedicationQuantitiesState()
+  );
   readonly searchQuery = computed(() => this.searchQueryState());
-  readonly hasScannedOrdonnance = computed(() => this.scannedOrdonnanceState().hasScanned);
-  readonly unreadCount = computed(() => this.notificationsState().filter((notification) => !notification.read).length);
+  readonly hasScannedOrdonnance = computed(
+    () => this.scannedOrdonnanceState().hasScanned
+  );
+  readonly unreadCount = computed(
+    () =>
+      this.notificationsState().filter((notification) => !notification.read)
+        .length
+  );
   readonly isInitializing = computed(() => this.isInitializingState());
   readonly isInitialized = computed(() => this.isInitializedState());
   readonly loadError = computed(() => this.loadErrorState());
@@ -92,7 +116,8 @@ export class PatientAppFacade {
 
   readonly activeReservations = computed(() =>
     this.reservationsState().filter(
-      (reservation) => reservation.status === 'pending' || reservation.status === 'confirmed'
+      (reservation) =>
+        reservation.status === 'pending' || reservation.status === 'confirmed'
     )
   );
 
@@ -112,7 +137,9 @@ export class PatientAppFacade {
   }
 
   get userEmail(): string {
-    return this.profileState()?.email ?? this.authStorage.getCurrentUser()?.email ?? '';
+    return (
+      this.profileState()?.email ?? this.authStorage.getCurrentUser()?.email ?? ''
+    );
   }
 
   get medications(): ReadonlyArray<Medication> {
@@ -135,11 +162,15 @@ export class PatientAppFacade {
     return this.normalizeRequestedRadius(radiusKm, this.systemRulesState());
   }
 
-  // Charge l'etat patient principal.
   initialize(forceReload = false): void {
-    const connectedEmail = this.authStorage.getCurrentUser()?.email?.trim().toLowerCase() ?? '';
-    const loadedProfileEmail = this.profileState()?.email?.trim().toLowerCase() ?? '';
-    const userChanged = Boolean(connectedEmail) && Boolean(loadedProfileEmail) && connectedEmail !== loadedProfileEmail;
+    const connectedEmail =
+      this.authStorage.getCurrentUser()?.email?.trim().toLowerCase() ?? '';
+    const loadedProfileEmail =
+      this.profileState()?.email?.trim().toLowerCase() ?? '';
+    const userChanged =
+      Boolean(connectedEmail) &&
+      Boolean(loadedProfileEmail) &&
+      connectedEmail !== loadedProfileEmail;
 
     if (this.isInitializingState()) {
       return;
@@ -170,20 +201,25 @@ export class PatientAppFacade {
 
               const latitude = profile.latitude ?? DEFAULT_PATIENT_LATITUDE;
               const longitude = profile.longitude ?? DEFAULT_PATIENT_LONGITUDE;
-              const maxRadiusKm = this.maxSearchRadius(systemRules);
 
               return forkJoin({
-                medications: this.repository.searchMedications().pipe(catchError(() => of([]))),
+                medications: this.repository
+                  .searchMedications()
+                  .pipe(catchError(() => of([]))),
                 pharmacies: this.repository
                   .searchPharmacies({
-                    radiusKm: maxRadiusKm,
+                    radiusKm: this.maxSearchRadius(systemRules),
                     onlyOpen: false,
                     patientLatitude: latitude,
-                    patientLongitude: longitude
+                    patientLongitude: longitude,
                   })
                   .pipe(catchError(() => of([]))),
-                reservations: this.repository.getReservations().pipe(catchError(() => of([]))),
-                notifications: this.repository.getNotifications().pipe(catchError(() => of([])))
+                reservations: this.repository
+                  .getReservations()
+                  .pipe(catchError(() => of([]))),
+                notifications: this.repository
+                  .getNotifications()
+                  .pipe(catchError(() => of([]))),
               });
             })
           )
@@ -194,7 +230,7 @@ export class PatientAppFacade {
             medications: [] as ReadonlyArray<Medication>,
             pharmacies: [] as ReadonlyArray<Pharmacy>,
             reservations: [] as ReadonlyArray<Reservation>,
-            notifications: [] as ReadonlyArray<PatientNotification>
+            notifications: [] as ReadonlyArray<PatientNotification>,
           });
         })
       )
@@ -209,7 +245,6 @@ export class PatientAppFacade {
       });
   }
 
-  // Vide l'etat local patient.
   resetState(): void {
     this.disconnectNotificationStream();
     this.profileState.set(null);
@@ -220,45 +255,75 @@ export class PatientAppFacade {
     this.notificationsState.set([]);
     this.systemRulesState.set(DEFAULT_PATIENT_SYSTEM_RULES);
     this.selectedMedicationsState.set([]);
+    this.selectedMedicationQuantitiesState.set([]);
     this.searchQueryState.set('');
     this.scannedOrdonnanceState.set({
       hasScanned: false,
-      imageUrl: null
+      imageUrl: null,
     });
     this.isInitializingState.set(false);
     this.isInitializedState.set(false);
     this.loadErrorState.set(null);
     sessionStorage.removeItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+    sessionStorage.removeItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
     sessionStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
   }
 
-  // Memorise les medicaments selectionnes.
   setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
-    const normalized = [...medicationIds];
-    this.selectedMedicationsState.set(normalized);
-    sessionStorage.setItem(SELECTED_MEDICATIONS_STORAGE_KEY, JSON.stringify(normalized));
+    const normalized = this.normalizeSelectedMedicationIds(medicationIds);
+    const previousQuantities = new Map(
+      this.selectedMedicationQuantitiesState().map((medication) => [
+        medication.medicationId,
+        medication.quantity,
+      ])
+    );
+    const normalizedQuantities = normalized.map((medicationId) => ({
+      medicationId,
+      quantity: previousQuantities.get(medicationId) ?? 1,
+    }));
+
+    this.writeSelectedMedicationState(normalized, normalizedQuantities);
   }
 
-  // Memorise la requete de recherche.
+  setSelectedMedicationQuantities(
+    medications: ReadonlyArray<ReservationMedication>
+  ): void {
+    const normalizedQuantities =
+      this.normalizeSelectedMedicationQuantities(medications);
+    const normalizedIds = normalizedQuantities.map(
+      (medication) => medication.medicationId
+    );
+
+    this.writeSelectedMedicationState(normalizedIds, normalizedQuantities);
+  }
+
+  getSelectedMedicationQuantity(medicationId: string): number {
+    return (
+      this.selectedMedicationQuantitiesState().find(
+        (medication) => medication.medicationId === medicationId
+      )?.quantity ?? 1
+    );
+  }
+
   setSearchQuery(query: string): void {
     this.searchQueryState.set(query);
     sessionStorage.setItem(SEARCH_QUERY_STORAGE_KEY, query);
   }
 
-  // Met a jour le contexte ordonnance.
-  setHasScannedOrdonnance(value: boolean, ordonnanceImageUrl: string | null = null): void {
+  setHasScannedOrdonnance(
+    value: boolean,
+    ordonnanceImageUrl: string | null = null
+  ): void {
     this.scannedOrdonnanceState.set({
       hasScanned: value,
-      imageUrl: value ? ordonnanceImageUrl : null
+      imageUrl: value ? ordonnanceImageUrl : null,
     });
   }
 
-  // Extrait une ordonnance depuis un fichier.
   extractOrdonnanceFromFile(file: File) {
     return this.repository.extractOrdonnanceFromFile(file);
   }
 
-  // Cree une reservation patient.
   createReservation(
     pharmacyId: string,
     medications: ReadonlyArray<ReservationMedication>
@@ -271,9 +336,12 @@ export class PatientAppFacade {
 
     const payload: CreateReservationPayload = {
       pharmacyId,
-      hasOrdonnance: ordonnanceContext.hasScanned && Boolean(ordonnanceContext.imageUrl),
-      ordonnanceImageUrl: ordonnanceContext.hasScanned ? ordonnanceContext.imageUrl : null,
-      medicaments: medications
+      hasOrdonnance:
+        ordonnanceContext.hasScanned && Boolean(ordonnanceContext.imageUrl),
+      ordonnanceImageUrl: ordonnanceContext.hasScanned
+        ? ordonnanceContext.imageUrl
+        : null,
+      medicaments: medications,
     };
 
     return this.repository.createReservation(payload).pipe(
@@ -287,8 +355,10 @@ export class PatientAppFacade {
     );
   }
 
-  // Met a jour le statut d'une reservation.
-  updateReservationStatus(reservationId: string, status: ReservationStatus): void {
+  updateReservationStatus(
+    reservationId: string,
+    status: ReservationStatus
+  ): void {
     this.repository
       .updateReservationStatus(reservationId, status)
       .pipe(catchError(() => of(null)))
@@ -298,17 +368,20 @@ export class PatientAppFacade {
         }
 
         this.reservationsState.update((current) =>
-          current.map((item) => (item.id === reservation.id ? reservation : item))
+          current.map((item) =>
+            item.id === reservation.id ? reservation : item
+          )
         );
         this.refreshNotifications();
       });
   }
 
-  // Marque une notification comme lue.
   markNotificationRead(notificationId: string): void {
     this.notificationsState.update((current) =>
       current.map((notification) =>
-        notification.id === notificationId ? { ...notification, read: true } : notification
+        notification.id === notificationId
+          ? { ...notification, read: true }
+          : notification
       )
     );
 
@@ -321,12 +394,13 @@ export class PatientAppFacade {
         }
 
         this.notificationsState.update((current) =>
-          current.map((item) => (item.id === notification.id ? notification : item))
+          current.map((item) =>
+            item.id === notification.id ? notification : item
+          )
         );
       });
   }
 
-  // Marque toutes les notifications comme lues.
   markAllNotificationsRead(): void {
     const previous = this.notificationsState();
     this.notificationsState.update((current) =>
@@ -346,7 +420,6 @@ export class PatientAppFacade {
       });
   }
 
-  // Supprime une notification.
   deleteNotification(notificationId: string): void {
     const previous = this.notificationsState();
     this.notificationsState.update((current) =>
@@ -366,7 +439,6 @@ export class PatientAppFacade {
       });
   }
 
-  // Sauvegarde le profil patient.
   saveProfile(payload: UpdatePatientProfilePayload) {
     return this.repository.updateProfile(payload).pipe(
       tap((profile) => this.profileState.set(profile)),
@@ -375,26 +447,32 @@ export class PatientAppFacade {
     );
   }
 
-  // Met a jour la localisation patient.
   updateLocation(latitude: number, longitude: number) {
     return this.repository.updateLocation(latitude, longitude).pipe(
       tap((profile) => {
         this.profileState.set(profile);
-        this.refreshPharmacies(profile.latitude ?? latitude, profile.longitude ?? longitude);
+        this.refreshPharmacies(
+          profile.latitude ?? latitude,
+          profile.longitude ?? longitude
+        );
       }),
       map(() => true),
       catchError(() => of(false))
     );
   }
 
-  // Cherche les medicaments et enrichit le cache local.
-  searchMedications(query: string, selectedForm: string, dosageAmount: string, dosageUnit: string) {
+  searchMedications(
+    query: string,
+    selectedForm: string,
+    dosageAmount: string,
+    dosageUnit: string
+  ) {
     return this.repository
       .searchMedications({
         text: query,
         form: selectedForm || undefined,
         dosageAmount,
-        dosageUnit: dosageAmount.trim() ? dosageUnit : undefined
+        dosageUnit: dosageAmount.trim() ? dosageUnit : undefined,
       })
       .pipe(
         tap((medications) => this.mergeMedications(medications)),
@@ -402,10 +480,12 @@ export class PatientAppFacade {
       );
   }
 
-  // Charge les pharmacies liees aux medicaments selectionnes.
   loadSearchResultPharmacies(radiusKm: number, onlyOpen: boolean): void {
     const { latitude, longitude } = this.resolveCoordinates();
-    const effectiveRadiusKm = this.normalizeRequestedRadius(radiusKm, this.systemRulesState());
+    const effectiveRadiusKm = this.normalizeRequestedRadius(
+      radiusKm,
+      this.systemRulesState()
+    );
 
     this.repository
       .searchPharmacies({
@@ -413,23 +493,20 @@ export class PatientAppFacade {
         onlyOpen,
         medicationIds: this.selectedMedicationsState(),
         patientLatitude: latitude,
-        patientLongitude: longitude
+        patientLongitude: longitude,
       })
       .pipe(catchError(() => of([])))
       .subscribe((pharmacies) => this.searchResultPharmaciesState.set(pharmacies));
   }
 
-  // Retourne les suggestions de recherche.
   searchSuggestions(query: string) {
     return this.dataService.searchSuggestions(this.medicationsState(), query);
   }
 
-  // Retourne un medicament du cache.
   getMedicationById(id: string) {
     return this.medicationsState().find((medication) => medication.id === id);
   }
 
-  // Retourne une pharmacie depuis les caches.
   getPharmacyById(id: string) {
     return (
       this.searchResultPharmaciesState().find((pharmacy) => pharmacy.id === id) ??
@@ -437,22 +514,27 @@ export class PatientAppFacade {
     );
   }
 
-  // Retourne une reservation du cache.
   getReservationById(reservationId: string): Reservation | undefined {
-    return this.reservationsState().find((reservation) => reservation.id === reservationId);
+    return this.reservationsState().find(
+      (reservation) => reservation.id === reservationId
+    );
   }
 
-  // Retourne le nom d'une pharmacie.
   getPharmacyNameById(pharmacyId: string): string {
-    return this.pharmaciesState().find((pharmacy) => pharmacy.id === pharmacyId)?.name ?? '';
+    return (
+      this.pharmaciesState().find((pharmacy) => pharmacy.id === pharmacyId)
+        ?.name ?? ''
+    );
   }
 
-  // Retourne le nom d'un medicament.
   getMedicationNameById(medicationId: string): string {
-    return this.medicationsState().find((medication) => medication.id === medicationId)?.name ?? '';
+    return (
+      this.medicationsState().find(
+        (medication) => medication.id === medicationId
+      )?.name ?? ''
+    );
   }
 
-  // Fusionne les medicaments dans le cache local.
   private mergeMedications(medications: ReadonlyArray<Medication>): void {
     if (medications.length === 0) {
       return;
@@ -469,33 +551,31 @@ export class PatientAppFacade {
     this.medicationsState.set([...medicationsById.values()]);
   }
 
-  // Ouvre le flux SSE des notifications patient.
   private connectNotificationStream(): void {
     if (this.notificationStreamSubscription || !this.authStorage.getToken()) {
       return;
     }
 
-    this.notificationStreamSubscription = this.sseClient.connect<PatientNotificationStreamPayload>(
-      this.notificationsStreamUrl,
-      {
-        onOpen: () => {
-          this.refreshNotifications();
-        },
-        onMessage: (event) => this.handleNotificationStreamEvent(event),
-        onError: () => {
-          // La reconnexion est geree par le client SSE.
+    this.notificationStreamSubscription =
+      this.sseClient.connect<PatientNotificationStreamPayload>(
+        this.notificationsStreamUrl,
+        {
+          onOpen: () => {
+            this.refreshNotifications();
+          },
+          onMessage: (event) => this.handleNotificationStreamEvent(event),
+          onError: () => {
+            // La reconnexion est geree par le client SSE.
+          },
         }
-      }
-    );
+      );
   }
 
-  // Ferme le flux SSE courant.
   private disconnectNotificationStream(): void {
     this.notificationStreamSubscription?.close();
     this.notificationStreamSubscription = null;
   }
 
-  // Traite un evenement SSE de notification.
   private handleNotificationStreamEvent(
     event: AuthenticatedSseEvent<PatientNotificationStreamPayload>
   ): void {
@@ -512,19 +592,21 @@ export class PatientAppFacade {
     this.upsertNotification(toPatientNotificationFromApi(payload.notification));
   }
 
-  // Insere ou remplace une notification dans le store local.
   private upsertNotification(notification: PatientNotification): void {
     this.notificationsState.update((current) => {
-      const next = [notification, ...current.filter((item) => item.id !== notification.id)];
+      const next = [
+        notification,
+        ...current.filter((item) => item.id !== notification.id),
+      ];
 
       return [...next].sort(
         (left, right) =>
-          new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+          new Date(right.createdAt).getTime() -
+          new Date(left.createdAt).getTime()
       );
     });
   }
 
-  // Recharge les notifications depuis l'API.
   private refreshNotifications(): void {
     this.repository
       .getNotifications()
@@ -532,41 +614,39 @@ export class PatientAppFacade {
       .subscribe((notifications) => this.notificationsState.set(notifications));
   }
 
-  // Recharge les pharmacies autour du patient.
   private refreshPharmacies(latitude: number, longitude: number): void {
     this.repository
       .searchPharmacies({
         radiusKm: this.maxSearchRadius(this.systemRulesState()),
         onlyOpen: false,
         patientLatitude: latitude,
-        patientLongitude: longitude
+        patientLongitude: longitude,
       })
       .pipe(catchError(() => of([])))
       .subscribe((pharmacies) => this.pharmaciesState.set(pharmacies));
   }
 
-  // Retourne les coordonnees courantes.
   private resolveCoordinates(): { latitude: number; longitude: number } {
     const profile = this.profileState();
 
     return {
       latitude: profile?.latitude ?? DEFAULT_PATIENT_LATITUDE,
-      longitude: profile?.longitude ?? DEFAULT_PATIENT_LONGITUDE
+      longitude: profile?.longitude ?? DEFAULT_PATIENT_LONGITUDE,
     };
   }
 
-  // Retourne le rayon par defaut borne par les regles.
   private defaultSearchRadius(systemRules: PatientSystemRules): number {
     return this.clampRadiusValue(DEFAULT_PATIENT_RADIUS_KM, systemRules);
   }
 
-  // Retourne le rayon max borne des regles.
   private maxSearchRadius(systemRules: PatientSystemRules): number {
     return this.clampRadiusValue(systemRules.maxRayonKm, systemRules);
   }
 
-  // Borne le rayon recu entre le min et le max autorises.
-  private normalizeRequestedRadius(radiusKm: number, systemRules: PatientSystemRules): number {
+  private normalizeRequestedRadius(
+    radiusKm: number,
+    systemRules: PatientSystemRules
+  ): number {
     if (!Number.isFinite(radiusKm)) {
       return this.defaultSearchRadius(systemRules);
     }
@@ -574,15 +654,16 @@ export class PatientAppFacade {
     return this.clampRadiusValue(radiusKm, systemRules);
   }
 
-  // Applique la borne min/max des regles systeme.
-  private clampRadiusValue(radiusKm: number, systemRules: PatientSystemRules): number {
+  private clampRadiusValue(
+    radiusKm: number,
+    systemRules: PatientSystemRules
+  ): number {
     const min = systemRules.minRayonKm;
     const max = Math.max(systemRules.minRayonKm, systemRules.maxRayonKm);
 
     return Math.max(min, Math.min(max, radiusKm));
   }
 
-  // Relit les medicaments selectionnes depuis la session.
   private readSelectedMedications(): ReadonlyArray<string> {
     const raw = sessionStorage.getItem(SELECTED_MEDICATIONS_STORAGE_KEY);
 
@@ -592,18 +673,87 @@ export class PatientAppFacade {
 
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === 'string')
+        : [];
     } catch {
       return [];
     }
   }
 
-  // Relit la derniere requete de recherche.
+  private readSelectedMedicationQuantities(): ReadonlyArray<ReservationMedication> {
+    const raw = sessionStorage.getItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
+
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? this.normalizeSelectedMedicationQuantities(parsed)
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private normalizeSelectedMedicationIds(
+    medicationIds: ReadonlyArray<string>
+  ): ReadonlyArray<string> {
+    return [
+      ...new Set(
+        medicationIds
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0)
+      ),
+    ];
+  }
+
+  private normalizeSelectedMedicationQuantities(
+    medications: ReadonlyArray<ReservationMedication>
+  ): ReadonlyArray<ReservationMedication> {
+    const normalizedById = new Map<string, ReservationMedication>();
+
+    for (const medication of medications) {
+      const medicationId = medication.medicationId.trim();
+      const quantity = Math.floor(Number(medication.quantity));
+
+      if (!medicationId || !Number.isFinite(quantity) || quantity <= 0) {
+        continue;
+      }
+
+      if (!normalizedById.has(medicationId)) {
+        normalizedById.set(medicationId, {
+          medicationId,
+          quantity,
+        });
+      }
+    }
+
+    return [...normalizedById.values()];
+  }
+
+  private writeSelectedMedicationState(
+    medicationIds: ReadonlyArray<string>,
+    medications: ReadonlyArray<ReservationMedication>
+  ): void {
+    this.selectedMedicationsState.set(medicationIds);
+    this.selectedMedicationQuantitiesState.set(medications);
+    sessionStorage.setItem(
+      SELECTED_MEDICATIONS_STORAGE_KEY,
+      JSON.stringify(medicationIds)
+    );
+    sessionStorage.setItem(
+      SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY,
+      JSON.stringify(medications)
+    );
+  }
+
   private readSearchQuery(): string {
     return sessionStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? '';
   }
 
-  // Resolve un message d'erreur lisible.
   private resolveErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim()) {
       return error.message;

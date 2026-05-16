@@ -227,11 +227,11 @@ export class PharmacyValidationFacade {
           this.selectedPharmacyState.set(updatedPharmacy);
           this.editModeState.set(false);
           this.loadingState.set(false);
-          this.setActionMessage(`Le statut de ${updatedPharmacy.name} a ete mis a jour avec succes.`);
+          this.setActionMessage(`Le statut de ${updatedPharmacy.name} a été mis à jour avec succès.`);
         },
         error: () => {
           this.loadingState.set(false);
-          this.errorState.set('Erreur lors de la mise a jour du statut de la pharmacie.');
+          this.errorState.set('Erreur lors de la mise à jour du statut de la pharmacie.');
         }
       });
   }
@@ -384,7 +384,7 @@ export class PharmacyValidationFacade {
         this.markAllDocsRead(id);
         this.closeAllModals();
         this.loadingState.set(false);
-        this.setActionMessage(`${selectedName} a ete approuvee avec succes`);
+        this.setActionMessage(`${selectedName} a été approuvée avec succès.`);
       },
       error: (error: Error) => {
         this.loadingState.set(false);
@@ -425,7 +425,7 @@ export class PharmacyValidationFacade {
           this.markAllDocsRead(id);
           this.closeAllModals();
           this.loadingState.set(false);
-          this.setActionMessage(`${selectedName} a ete rejetee`);
+          this.setActionMessage(`${selectedName} a été rejetée.`);
         },
         error: () => {
           this.loadingState.set(false);

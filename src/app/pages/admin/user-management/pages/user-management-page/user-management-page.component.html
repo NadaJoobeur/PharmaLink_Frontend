@@ -1,4 +1,4 @@
-<div class="users-page">
+﻿<div class="users-page">
   <app-admin-success-toast
     [visible]="!!success()"
     [message]="success() ?? ''"
@@ -9,7 +9,7 @@
   <div class="users-page__topbar">
     <app-admin-page-header
       title="Gestion des utilisateurs"
-      subtitle="Consultez les comptes utilisateurs et accedez a leurs actions de detail, modification et suppression"
+      subtitle="Consultez les comptes utilisateurs et accédez à leurs actions de détail, modification et suppression"
     />
 
     <button
@@ -74,7 +74,7 @@
   title="Supprimer cet utilisateur"
   [message]="
     pendingDeletion()
-      ? 'Voulez-vous vraiment supprimer ' + pendingDeletion()!.prenom + ' ' + pendingDeletion()!.nom + ' ? Cette action est definitive.'
+      ? 'Voulez-vous vraiment supprimer ' + pendingDeletion()!.prenom + ' ' + pendingDeletion()!.nom + ' ? Cette action est définitive.'
       : 'Voulez-vous vraiment supprimer cet utilisateur ?'
   "
   icon="warning"
@@ -84,3 +84,4 @@
   (cancel)="closeDeleteConfirm()"
   (confirm)="confirmDelete()"
 />
+

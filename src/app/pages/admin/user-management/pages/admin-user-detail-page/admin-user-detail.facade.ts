@@ -97,7 +97,7 @@ export class AdminUserDetailFacade {
   }
 
   showUpdatedSuccess(): void {
-    this.successState.set('Utilisateur mis a jour avec succes.');
+    this.successState.set('Utilisateur mis à jour avec succès.');
   }
 
   clearSuccess(): void {
@@ -132,3 +132,4 @@ export class AdminUserDetailFacade {
     }
   }
 }
+

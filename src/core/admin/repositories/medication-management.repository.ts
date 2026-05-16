@@ -32,7 +32,7 @@ export class MedicationManagementRepository {
       .pipe(
         map((items) => items.map((item) => this.mapMedication(item))),
         catchError((error: HttpErrorResponse) =>
-          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger les medicaments admin.')))
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de charger les médicaments admin.')))
         )
       );
   }
@@ -56,7 +56,7 @@ export class MedicationManagementRepository {
     const pharmacyId = Number(payload.pharmacyId);
 
     if (!Number.isFinite(pharmacyId) || pharmacyId <= 0) {
-      return throwError(() => new Error('Pharmacie invalide pour la creation du medicament.'));
+      return throwError(() => new Error('Pharmacie invalide pour la création du médicament.'));
     }
 
     return this.http
@@ -67,7 +67,7 @@ export class MedicationManagementRepository {
       .pipe(
         map((response) => this.mapStockResponse(response, String(pharmacyId))),
         catchError((error: HttpErrorResponse) =>
-          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de creer le medicament.')))
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de créer le médicament.')))
         )
       );
   }
@@ -76,7 +76,7 @@ export class MedicationManagementRepository {
     const pharmacyId = Number(payload.pharmacyId);
 
     if (!Number.isFinite(pharmacyId) || pharmacyId <= 0) {
-      return throwError(() => new Error('Pharmacie invalide pour la modification du medicament.'));
+      return throwError(() => new Error('Pharmacie invalide pour la modification du médicament.'));
     }
 
     return this.http
@@ -87,7 +87,7 @@ export class MedicationManagementRepository {
       .pipe(
         map((response) => this.mapStockResponse(response, String(pharmacyId))),
         catchError((error: HttpErrorResponse) =>
-          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de modifier le medicament.')))
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de modifier le médicament.')))
         )
       );
   }
@@ -96,14 +96,14 @@ export class MedicationManagementRepository {
     const normalizedPharmacyId = Number(pharmacyId);
 
     if (!Number.isFinite(normalizedPharmacyId) || normalizedPharmacyId <= 0) {
-      return throwError(() => new Error('Pharmacie invalide pour la suppression du medicament.'));
+      return throwError(() => new Error('Pharmacie invalide pour la suppression du médicament.'));
     }
 
     return this.http
       .delete<void>(`${this.stocksBaseUrl}/${normalizedPharmacyId}/stocks/${stockId}`)
       .pipe(
         catchError((error: HttpErrorResponse) =>
-          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le medicament.')))
+          throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le médicament.')))
         )
       );
   }
@@ -116,9 +116,11 @@ export class MedicationManagementRepository {
       pharmacyId: String(response.pharmacieId),
       pharmacyName: this.normalizeLabel(response.pharmacieNom, 'Pharmacie non renseignee'),
       pharmacyCity: this.normalizeLabel(response.pharmacieVille, 'Ville non renseignee'),
-      name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
+      name: this.normalizeLabel(response.nomCommercial, 'Médicament non renseigné'),
       dci: this.normalizeLabel(response.dci, '-'),
-      dosage: this.normalizeLabel(response.dosage, '-'),
+      dosage: this.formatDosage(response.dosage, response.dosageUnit),
+      dosageAmount: this.normalizeLabel(response.dosage, '-'),
+      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
@@ -142,9 +144,11 @@ export class MedicationManagementRepository {
       pharmacyId: String(response.pharmacieId),
       pharmacyName: pharmacy?.name ?? 'Pharmacie non renseignee',
       pharmacyCity: pharmacy?.city ?? 'Ville non renseignee',
-      name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
+      name: this.normalizeLabel(response.nomCommercial, 'Médicament non renseigné'),
       dci: this.normalizeLabel(response.dci, '-'),
-      dosage: this.normalizeLabel(response.dosage, '-'),
+      dosage: this.formatDosage(response.dosage, response.dosageUnit),
+      dosageAmount: this.normalizeLabel(response.dosage, '-'),
+      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
@@ -168,6 +172,7 @@ export class MedicationManagementRepository {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -181,6 +186,7 @@ export class MedicationManagementRepository {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -217,6 +223,33 @@ export class MedicationManagementRepository {
     }
 
     return 'disponible';
+  }
+
+  private formatDosage(dosage: string | null | undefined, dosageUnit: string | null | undefined): string {
+    const normalizedDosage = this.normalizeLabel(dosage, '');
+    const normalizedDosageUnit = this.normalizeLabel(dosageUnit, '');
+
+    if (!normalizedDosage) {
+      return '-';
+    }
+
+    return normalizedDosageUnit ? `${normalizedDosage} ${normalizedDosageUnit}` : normalizedDosage;
+  }
+
+  private normalizeDosageUnit(value: string | null | undefined): string {
+    const normalized = value?.trim() ?? '';
+
+    if (!normalized) {
+      throw new Error("L unite de dosage est obligatoire.");
+    }
+
+    const supportedUnits = new Set(['mg', 'ug', 'g', 'ml', 'UI', '%', 'mg/ml']);
+
+    if (!supportedUnits.has(normalized)) {
+      throw new Error("L unite de dosage saisie est invalide.");
+    }
+
+    return normalized;
   }
 
   private toBackendForme(value: string): BackendMedicationForme {

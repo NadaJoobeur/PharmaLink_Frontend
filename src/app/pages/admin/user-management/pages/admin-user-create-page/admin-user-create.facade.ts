@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+﻿import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
@@ -191,7 +191,7 @@ export class AdminUserCreateFacade {
       case 'email':
         return 'Email';
       case 'telephone':
-        return 'Telephone';
+        return 'Téléphone';
       case 'password':
         return 'Mot de passe';
       case 'passwordMode':
@@ -211,3 +211,4 @@ export class AdminUserCreateFacade {
   }
 
 }
+

@@ -113,7 +113,7 @@ export class PatientReservePageComponent {
 
         const initial = this.availablePassedMedicationIds().map((medicationId) => ({
           medicationId,
-          quantity: 1
+          quantity: this.facade.getSelectedMedicationQuantity(medicationId)
         }));
 
         if (initial.length === 0) {

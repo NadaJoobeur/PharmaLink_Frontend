@@ -1,4 +1,12 @@
-﻿import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -10,29 +18,29 @@ import {
   LucideAngularModule,
   MessageSquareWarning,
   RefreshCw,
-  Send
+  Send,
 } from 'lucide-angular';
 
 import {
   ADMIN_RECLAMATION_STATUS_LABELS,
   AdminReclamation,
   ReclamationStatus,
+  ReclamationTypeOption,
   STAFF_RECLAMATION_TYPE_OPTIONS,
-  ReclamationTypeOption
 } from '../../../../core/admin/models/reclamation-management.model';
 import {
-  AuthenticatedSseEvent
+  AuthenticatedSseEvent,
 } from '../../../../core/auth/services/authenticated-sse-client.service';
 import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
 import { PatientReclamationSubmissionFacade } from '../../../../core/patient/facades/patient-reclamation-submission.facade';
 import { PatientReclamationService } from '../../../../core/patient/services/patient-reclamation.service';
 import { PharmacyNotificationService } from '../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
+import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import {
   PharmacyReclamationStreamPayload,
-  toAdminReclamationFromApi
+  toAdminReclamationFromApi,
 } from '../../../../core/reclamation/models/pharmacy-reclamation-stream.model';
 import { AdminStatusBadgeComponent } from '../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
-import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 
 interface BadgeStyle {
   readonly bgClass: string;
@@ -56,7 +64,7 @@ interface ConnectedStaffUser {
 
 const STAFF_LABEL_BY_ROLE: Readonly<Record<StaffReclamationRole, string>> = {
   pharmacien: 'Pharmacien titulaire',
-  assistant: 'Assistant en pharmacie'
+  assistant: 'Assistant en pharmacie',
 };
 
 @Component({
@@ -66,7 +74,7 @@ const STAFF_LABEL_BY_ROLE: Readonly<Record<StaffReclamationRole, string>> = {
   providers: [PatientReclamationSubmissionFacade],
   templateUrl: './pharmacy-submit-claim.component.html',
   styleUrl: './pharmacy-submit-claim.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PharmacySubmitClaimComponent implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
@@ -89,7 +97,8 @@ export class PharmacySubmitClaimComponent implements OnInit {
   readonly expandedHistoryId = signal<string | null>(null);
   readonly highlightedHistoryId = signal<string | null>(null);
   readonly detectedRole = signal<StaffReclamationRole>('pharmacien');
-  readonly claimTypes: ReadonlyArray<ReclamationTypeOption> = STAFF_RECLAMATION_TYPE_OPTIONS;
+  readonly claimTypes: ReadonlyArray<ReclamationTypeOption> =
+    STAFF_RECLAMATION_TYPE_OPTIONS;
   readonly historySuccessMessage = signal<string | null>(null);
   readonly deletingHistoryId = signal<string | null>(null);
   readonly pendingDeleteHistoryItem = signal<AdminReclamation | null>(null);
@@ -98,27 +107,32 @@ export class PharmacySubmitClaimComponent implements OnInit {
     sourceRole: this.formBuilder.control<StaffReclamationRole>('pharmacien'),
     claimType: this.formBuilder.control(''),
     customClaimType: this.formBuilder.control(''),
-    claimText: this.formBuilder.control('')
+    claimText: this.formBuilder.control(''),
   });
 
   readonly claimTypeValue = toSignal(this.form.controls.claimType.valueChanges, {
-    initialValue: this.form.controls.claimType.value
+    initialValue: this.form.controls.claimType.value,
   });
 
   readonly claimTextValue = toSignal(this.form.controls.claimText.valueChanges, {
-    initialValue: this.form.controls.claimText.value
+    initialValue: this.form.controls.claimText.value,
   });
 
-  readonly selectedLabel = computed(() =>
-    this.claimTypes.find((type) => type.value === this.claimTypeValue())?.label ?? ''
+  readonly selectedLabel = computed(
+    () =>
+      this.claimTypes.find((type) => type.value === this.claimTypeValue())
+        ?.label ?? ''
   );
 
-  readonly isCustomClaimType = computed(() => this.claimTypeValue() === 'autre');
+  readonly isCustomClaimType = computed(
+    () => this.claimTypeValue() === 'autre'
+  );
   readonly textCount = computed(() => this.claimTextValue().length);
 
   readonly activeProfile = computed<StaffProfile>(() => {
     const role = this.detectedRole();
-    const fullName = `${this.connectedUser.firstName} ${this.connectedUser.lastName}`.trim();
+    const fullName =
+      `${this.connectedUser.firstName} ${this.connectedUser.lastName}`.trim();
 
     return {
       label: STAFF_LABEL_BY_ROLE[role],
@@ -130,7 +144,9 @@ export class PharmacySubmitClaimComponent implements OnInit {
             : 'Responsable Pharmacie Al Amal',
       email:
         this.connectedUser.email ||
-        (role === 'assistant' ? 'assistant@pharmalink-pharmacy.tn' : 'contact@pharmalink-pharmacy.tn')
+        (role === 'assistant'
+          ? 'assistant@pharmalink-pharmacy.tn'
+          : 'contact@pharmalink-pharmacy.tn'),
     };
   });
 
@@ -142,40 +158,29 @@ export class PharmacySubmitClaimComponent implements OnInit {
   protected readonly refreshIcon = RefreshCw;
   protected readonly sendIcon = Send;
 
- ngOnInit(): void {
-  const connectedRole = this.resolveConnectedRole();
-  this.detectedRole.set(connectedRole);
-  this.form.controls.sourceRole.setValue(connectedRole);
-  this.titleService.set('Reclamations');
+  ngOnInit(): void {
+    const connectedRole = this.resolveConnectedRole();
+    this.detectedRole.set(connectedRole);
+    this.form.controls.sourceRole.setValue(connectedRole);
+    this.titleService.set('Réclamations');
 
-  this.bindLiveReclamationEvents();
-  this.bindStreamReconnectSync();
+    this.bindLiveReclamationEvents();
+    this.bindStreamReconnectSync();
 
-  const queryParams = this.route.snapshot.queryParamMap;
-  const highlightId = queryParams.get('highlight');
-  const shouldOpenHistory = queryParams.get('history') === 'open' || !!highlightId;
+    const queryParams = this.route.snapshot.queryParamMap;
+    const highlightId = queryParams.get('highlight');
+    const shouldOpenHistory =
+      queryParams.get('history') === 'open' || !!highlightId;
 
-  if (highlightId) {
-    this.highlightedHistoryId.set(highlightId);
+    if (highlightId) {
+      this.highlightedHistoryId.set(highlightId);
+    }
+
+    if (shouldOpenHistory) {
+      this.historyOpen.set(true);
+      this.loadHistory();
+    }
   }
-
-  if (shouldOpenHistory) {
-    this.historyOpen.set(true);
-    this.loadHistory();
-  }
-}
-
-private bindStreamReconnectSync(): void {
-  this.notificationService
-    .getStreamOpenedEvents()
-    .pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe(() => {
-      if (this.historyOpen()) {
-        this.loadHistory();
-      }
-    });
-}
-
 
   requestDeleteHistoryItem(item: AdminReclamation, event: MouseEvent): void {
     event.stopPropagation();
@@ -204,14 +209,14 @@ private bindStreamReconnectSync(): void {
         this.deletingHistoryId.set(null);
 
         if (!success) {
-          this.historyError.set('Impossible de supprimer cette reclamation.');
+          this.historyError.set('Impossible de supprimer cette réclamation.');
           return;
         }
 
         this.removeHistoryItem(item.id);
         this.pendingDeleteHistoryItem.set(null);
         this.historySuccessMessage.set(
-          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
+          `La réclamation ${this.formatHistoryReference(item.id)} a été supprimée avec succès.`
         );
       });
   }
@@ -241,7 +246,9 @@ private bindStreamReconnectSync(): void {
       return;
     }
 
-    this.expandedHistoryId.update((current) => (current === item.id ? null : item.id));
+    this.expandedHistoryId.update((current) =>
+      current === item.id ? null : item.id
+    );
     this.highlightedHistoryId.set(item.id);
   }
 
@@ -280,7 +287,7 @@ private bindStreamReconnectSync(): void {
     return date.toLocaleDateString('fr-FR', {
       day: '2-digit',
       month: 'short',
-      year: 'numeric'
+      year: 'numeric',
     });
   }
 
@@ -305,13 +312,13 @@ private bindStreamReconnectSync(): void {
       {
         claimType: this.form.controls.claimType.value,
         customClaimType: this.form.controls.customClaimType.value,
-        claimText: this.form.controls.claimText.value
+        claimText: this.form.controls.claimText.value,
       },
       {
         sourceRole: role,
         senderName: profile.name,
         senderEmail: profile.email,
-        pharmacyName: this.resolvePharmacyName()
+        pharmacyName: this.resolvePharmacyName(),
       },
       this.claimTypes
     );
@@ -324,7 +331,7 @@ private bindStreamReconnectSync(): void {
       sourceRole: role,
       claimType: '',
       customClaimType: '',
-      claimText: ''
+      claimText: '',
     });
     this.selectOpen.set(false);
     this.submissionFacade.resetSubmissionState();
@@ -375,6 +382,17 @@ private bindStreamReconnectSync(): void {
       .subscribe((event) => this.handleLiveReclamationEvent(event));
   }
 
+  private bindStreamReconnectSync(): void {
+    this.notificationService
+      .getStreamOpenedEvents()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.historyOpen()) {
+          this.loadHistory();
+        }
+      });
+  }
+
   private handleLiveReclamationEvent(
     event: AuthenticatedSseEvent<PharmacyReclamationStreamPayload>
   ): void {
@@ -395,7 +413,10 @@ private bindStreamReconnectSync(): void {
     this.upsertHistoryItem(nextItem);
 
     if (event.event === 'reclamation-updated') {
-      if (this.highlightedHistoryId() === nextItem.id || this.expandedHistoryId() === nextItem.id) {
+      if (
+        this.highlightedHistoryId() === nextItem.id ||
+        this.expandedHistoryId() === nextItem.id
+      ) {
         this.expandedHistoryId.set(nextItem.id);
       }
     }
@@ -403,7 +424,10 @@ private bindStreamReconnectSync(): void {
 
   private upsertHistoryItem(item: AdminReclamation): void {
     this.historyItems.update((items) =>
-      this.sortHistoryItems([item, ...items.filter((entry) => entry.id !== item.id)])
+      this.sortHistoryItems([
+        item,
+        ...items.filter((entry) => entry.id !== item.id),
+      ])
     );
   }
 
@@ -419,9 +443,13 @@ private bindStreamReconnectSync(): void {
     }
   }
 
-  private sortHistoryItems(items: ReadonlyArray<AdminReclamation>): ReadonlyArray<AdminReclamation> {
+  private sortHistoryItems(
+    items: ReadonlyArray<AdminReclamation>
+  ): ReadonlyArray<AdminReclamation> {
     return [...items].sort(
-      (left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+      (left, right) =>
+        new Date(right.createdAt).getTime() -
+        new Date(left.createdAt).getTime()
     );
   }
 
@@ -445,7 +473,9 @@ private bindStreamReconnectSync(): void {
         return;
       }
 
-      const element = document.getElementById(`claim-history-item-${target.id}`);
+      const element = document.getElementById(
+        `claim-history-item-${target.id}`
+      );
       element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
@@ -464,7 +494,7 @@ private bindStreamReconnectSync(): void {
       firstName: '',
       lastName: '',
       email: '',
-      role: 'pharmacien'
+      role: 'pharmacien',
     };
 
     if (typeof localStorage === 'undefined') {
@@ -487,19 +517,25 @@ private bindStreamReconnectSync(): void {
       };
 
       return {
-        firstName: typeof parsedUser.prenom === 'string' ? parsedUser.prenom.trim() : '',
-        lastName: typeof parsedUser.nom === 'string' ? parsedUser.nom.trim() : '',
-        email: typeof parsedUser.email === 'string' ? parsedUser.email.trim().toLowerCase() : '',
+        firstName:
+          typeof parsedUser.prenom === 'string'
+            ? parsedUser.prenom.trim()
+            : '',
+        lastName:
+          typeof parsedUser.nom === 'string' ? parsedUser.nom.trim() : '',
+        email:
+          typeof parsedUser.email === 'string'
+            ? parsedUser.email.trim().toLowerCase()
+            : '',
         role:
           typeof parsedUser.role === 'string'
             ? parsedUser.role
             : typeof parsedUser.typeUtilisateur === 'string'
               ? parsedUser.typeUtilisateur
-              : 'pharmacien'
+              : 'pharmacien',
       };
     } catch {
       return fallback;
     }
   }
 }
-

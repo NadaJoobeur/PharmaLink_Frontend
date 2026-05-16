@@ -1,4 +1,4 @@
-<div class="medication-page">
+﻿<div class="medication-page">
   <app-admin-success-toast
     [visible]="!!success()"
     [message]="success() ?? ''"
@@ -8,15 +8,15 @@
 
   <app-admin-page-header
     title="Medicaments"
-    subtitle="Visualisez l inventaire global et effectuez des operations CRUD sur tous les medicaments."
+    subtitle="Visualisez l'inventaire global et effectuez des opérations CRUD sur tous les médicaments."
   />
 
   <div class="medication-page__toolbar">
-    <button type="button" class="medication-page__add-btn" (click)="openCreate()">+ Ajouter un medicament</button>
+    <button type="button" class="medication-page__add-btn" (click)="openCreate()">+ Ajouter un médicament</button>
   </div>
 
   <app-admin-search-filter-bar
-    placeholder="Rechercher par nom, DCI, pharmacie ou id medicament..."
+    placeholder="Rechercher par nom, DCI, pharmacie ou ID médicament..."
     [searchValue]="search()"
     [selectedFilter]="filter()"
     [filters]="filterOptions()"
@@ -30,9 +30,9 @@
 
   <section class="medication-page__table-card">
     @if (loading()) {
-      <div class="medication-page__loading">Chargement des medicaments...</div>
+      <div class="medication-page__loading">Chargement des médicaments...</div>
     } @else if (filteredMedications().length === 0) {
-      <app-admin-empty-state message="Aucun medicament trouve" />
+      <app-admin-empty-state message="Aucun médicament trouvé" />
     } @else {
       <app-medication-management-table
         [medications]="filteredMedications()"
@@ -53,8 +53,8 @@
 
   <app-admin-confirm-modal
     [visible]="deleteConfirm().open"
-    title="Supprimer le medicament"
-    message="Confirmez la suppression definitive de ce medicament."
+    title="Supprimer le médicament"
+    message="Confirmez la suppression définitive de ce médicament."
     icon="warning"
     confirmTone="danger"
     confirmLabel="Supprimer"
@@ -63,3 +63,4 @@
     (confirm)="confirmDelete()"
   />
 </div>
+

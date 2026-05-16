@@ -83,7 +83,7 @@ export class UserManagementService {
     return this.repository.updateUser(userId, payload).pipe(
       map((user) => ({ data: user, error: null, details: null })),
       catchError((error: HttpErrorResponse) =>
-        of(this.toFailureResult<AdminUserDetail>(error, 'Impossible de mettre a jour cet utilisateur.'))
+        of(this.toFailureResult<AdminUserDetail>(error, 'Impossible de mettre à jour cet utilisateur.'))
       )
     );
   }
@@ -104,7 +104,7 @@ export class UserManagementService {
   ): Observable<AdminUserRequestResult<AdminUserCreationResponse>> {
     return this.handleCreation(
       this.repository.createAdmin(payload),
-      'Impossible de creer cet administrateur.'
+      'Impossible de créer cet administrateur.'
     );
   }
 
@@ -113,7 +113,7 @@ export class UserManagementService {
   ): Observable<AdminUserRequestResult<AdminUserCreationResponse>> {
     return this.handleCreation(
       this.repository.createPatient(payload),
-      'Impossible de creer ce patient.'
+      'Impossible de créer ce patient.'
     );
   }
 
@@ -122,7 +122,7 @@ export class UserManagementService {
   ): Observable<AdminUserRequestResult<AdminUserCreationResponse>> {
     return this.handleCreation(
       this.repository.createAssistant(payload),
-      'Impossible de creer cet assistant.'
+      'Impossible de créer cet assistant.'
     );
   }
 
@@ -131,7 +131,7 @@ export class UserManagementService {
   ): Observable<AdminUserRequestResult<AdminUserCreationResponse>> {
     return this.handleCreation(
       this.repository.createPharmacienWithNewPharmacy(payload),
-      'Impossible de creer cette pharmacie et son pharmacien.'
+      'Impossible de créer cette pharmacie et son pharmacien.'
     );
   }
 

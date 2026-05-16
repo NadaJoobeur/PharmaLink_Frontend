@@ -66,7 +66,7 @@ getProfilePhoto(): Observable<string> {
             new Error(
               this.toErrorMessage(
                 error,
-                'Impossible de mettre a jour le profil personnel.'
+                'Impossible de mettre à jour le profil personnel.'
               )
             )
           )
@@ -106,7 +106,7 @@ getProfilePhoto(): Observable<string> {
             new Error(
               this.toErrorMessage(
                 error,
-                'Impossible de mettre a jour la photo de profil.'
+                'Impossible de mettre à jour la photo de profil.'
               )
             )
           )

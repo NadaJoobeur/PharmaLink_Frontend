@@ -166,7 +166,7 @@ export class MedicationManagementFacade {
             this.loadingState.set(false);
             this.medicationsState.update((medications) => [...medications, createdMedication]);
             this.closeFormModal();
-            this.successState.set('Medicament ajoute avec succes.');
+            this.successState.set('Médicament ajouté avec succès.');
           },
           error: (error: unknown) => {
             this.loadingState.set(false);
@@ -195,7 +195,7 @@ export class MedicationManagementFacade {
             medications.map((item) => (item.id === updatedMedication.id ? updatedMedication : item))
           );
           this.closeFormModal();
-          this.successState.set('Medicament modifie avec succes.');
+          this.successState.set('Médicament modifié avec succès.');
         },
         error: (error: unknown) => {
           this.loadingState.set(false);
@@ -233,7 +233,7 @@ export class MedicationManagementFacade {
             medications.filter((item) => item.id !== selectedMedication.id)
           );
           this.closeDeleteConfirm();
-          this.successState.set('Medicament supprime avec succes.');
+          this.successState.set('Médicament supprimé avec succès.');
         },
         error: (error: unknown) => {
           this.loadingState.set(false);

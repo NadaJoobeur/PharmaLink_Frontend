@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+﻿import { Injectable, computed, inject, signal } from '@angular/core';
 import { Assistant } from '../../../../core/pharmacy/assistants/models/assistant.model';
 import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
 import { AssistantService } from '../../../../core/pharmacy/assistants/services/assistant.service';
@@ -123,7 +123,7 @@ export class AssistantsFacade {
         },
         error: (err) => {
           this._isLoading.set(false);
-          this._error.set(err?.error?.message || 'Erreur lors de la creation de l assistant.');
+          this._error.set(err?.error?.message || "Erreur lors de la création de l'assistant.");
         },
       });
 
@@ -139,12 +139,18 @@ export class AssistantsFacade {
             assistant.id === updatedAssistant.id ? updatedAssistant : assistant
           )
         );
+        this._success.set(
+          updatedAssistant.status === 'ACTIF'
+            ? 'Assistant réactivé avec succès.'
+            : 'Assistant suspendu avec succès.'
+        );
         this._success.set('Assistant mis a jour avec succes.');
         this._isLoading.set(false);
         this.closeEdit();
       },
       error: (err) => {
         this._isLoading.set(false);
+        this._error.set(err?.error?.message || "Erreur lors de la mise à jour du statut de l'assistant.");
         this._error.set(err?.error?.message || 'Erreur lors de la mise a jour de l assistant.');
       },
     });
@@ -179,3 +185,4 @@ export class AssistantsFacade {
     });
   }
 }
+

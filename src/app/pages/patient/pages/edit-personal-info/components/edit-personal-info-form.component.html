@@ -1,4 +1,4 @@
-
+﻿
     <div class="edit-personal-info">
       @if (showProfileSuccessToast) {
         <div class="edit-personal-info__toast-backdrop" aria-hidden="true"></div>
@@ -98,11 +98,11 @@
             description="Votre domicile principal"
           />
           <div class="edit-personal-info__card">
-            <div class="edit-personal-info__geolocation" aria-label="Detection de localisation">
+            <div class="edit-personal-info__geolocation" aria-label="Détection de localisation">
               <div class="edit-personal-info__geolocation-head">
                 <p class="edit-personal-info__geolocation-title">Localisation exacte</p>
                 <p class="edit-personal-info__geolocation-subtitle">
-                  Utilisez votre GPS pour pre-remplir automatiquement votre adresse.
+                  Utilisez votre GPS pour pré-remplir automatiquement votre adresse.
                 </p>
               </div>
 
@@ -114,9 +114,9 @@
               >
                 <lucide-icon [img]="navigationIcon" [size]="16" />
                 @if (isGeolocationLoading()) {
-                  Detection en cours...
+                  Détection en cours...
                 } @else {
-                  Detecter ma localisation
+                  Détecter ma localisation
                 }
               </button>
 
@@ -252,3 +252,4 @@
       </form>
     </div>
   
+

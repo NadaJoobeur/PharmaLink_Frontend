@@ -1,4 +1,4 @@
-@if (hasAlerts()) {
+﻿@if (hasAlerts()) {
   <div class="stock-alert-banner">
     <svg
       class="stock-alert-banner__icon"
@@ -18,10 +18,11 @@
     </svg>
 
     <p class="stock-alert-banner__message">
-      <strong>{{ ruptureCount() }}</strong> medicament(s) en rupture
+      <strong>{{ ruptureCount() }}</strong> médicament(s) en rupture
       @if (faibleCount() > 0) {
         et <strong>{{ faibleCount() }}</strong> en stock faible
       }
     </p>
   </div>
 }
+

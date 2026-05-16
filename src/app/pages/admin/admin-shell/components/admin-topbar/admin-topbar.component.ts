@@ -6,7 +6,7 @@ import {
   output
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChevronDown, LucideAngularModule, User } from 'lucide-angular';
+import { ChevronDown, LucideAngularModule, Settings, User } from 'lucide-angular';
 
 import { AdminShellProfile } from '../../../../../../core/admin/models/admin-shell.model';
 
@@ -31,6 +31,7 @@ export class AdminTopbarComponent {
 
   readonly userIcon     = User;
   readonly chevronIcon  = ChevronDown;
+  readonly settingsIcon = Settings;
  
   readonly currentDate: string = this.formatDate();
 

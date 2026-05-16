@@ -1,4 +1,4 @@
-<header class="admin-topbar">
+﻿<header class="admin-topbar">
   <div class="admin-topbar__left">
     <button
       type="button"
@@ -84,6 +84,19 @@
         <div class="admin-topbar__dropdown-email">{{ profile().email }}</div>
       </div>
 
+          <div class="topbar-dropdown__section">
+            <a
+              routerLink="/admin/settings"
+              class="topbar-dropdown__item"
+              role="menuitem"
+              (click)="closeProfileMenu.emit()"
+            >
+              <span class="topbar-dropdown__item-icon">
+                <lucide-icon [img]="settingsIcon" [size]="15" />
+              </span>
+              Paramètres du compte
+            </a>
+          </div>
       <a
         routerLink="/admin/settings"
         class="admin-topbar__dropdown-item"
@@ -107,3 +120,4 @@
 
   </div>
 </header>
+

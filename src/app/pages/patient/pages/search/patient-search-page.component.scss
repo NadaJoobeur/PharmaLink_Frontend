@@ -33,21 +33,44 @@
       .patient-search__input-wrap {
         position: relative;
         flex: 1;
+        border-radius: 12px;
+        background: #f3f4f6;
       }
 
       .patient-search__input-wrap input {
+        position: relative;
+        z-index: 2;
         width: 100%;
         border: none;
         outline: none;
         border-radius: 12px;
-        background: #f3f4f6;
+        background: transparent;
         padding: 12px 52px 12px 36px;
         font-size: 15px;
         transition: box-shadow 0.2s ease;
       }
 
+      .patient-search__completion {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        overflow: hidden;
+        white-space: pre;
+        padding: 12px 52px 12px 36px;
+        color: transparent;
+        font-size: 15px;
+        font-family: inherit;
+      }
+
+      .patient-search__completion strong {
+        color: #9ca3af;
+        font-weight: 400;
+      }
+
       .patient-search__input-icon {
         position: absolute;
+        z-index: 3;
         left: 12px;
         top: 50%;
         transform: translateY(-50%);
@@ -56,6 +79,7 @@
 
       .patient-search__input-actions {
         position: absolute;
+        z-index: 3;
         right: 8px;
         top: 50%;
         transform: translateY(-50%);
@@ -198,29 +222,95 @@
         text-underline-offset: 2px;
       }
 
-      .patient-search__suggestions {
-        margin-bottom: 16px;
+      .patient-search__selection {
+        margin-bottom: 18px;
       }
 
-      .patient-search__suggestions p {
-        margin: 0 0 8px;
+      .patient-search__selection-head {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .patient-search__selection-head p {
+        margin: 0;
+        color: #111827;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .patient-search__selection-head span {
         color: #6b7280;
         font-size: 12px;
       }
 
-      .patient-search__suggestions div {
-        display: flex;
-        flex-wrap: wrap;
+      .patient-search__selection-head button {
+        border: none;
+        border-radius: 12px;
+        background: #0ea5a4;
+        color: #ffffff;
+        padding: 10px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        white-space: nowrap;
+        transition: background-color 0.2s ease;
+      }
+
+      .patient-search__selection-list {
+        display: grid;
         gap: 8px;
       }
 
-      .patient-search__suggestions button {
-        border: 1px solid rgba(217, 119, 6, 0.2);
-        border-radius: 999px;
-        background: #fef3c7;
-        color: #92400e;
-        padding: 6px 12px;
-        font-size: 13px;
+      .patient-search__selection-list article {
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        padding: 12px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .patient-search__selection-main {
+        min-width: 0;
+      }
+
+      .patient-search__selection-main p {
+        margin: 0;
+        color: #111827;
+        font-size: 14px;
+      }
+
+      .patient-search__selection-main small {
+        display: block;
+        margin-top: 2px;
+        color: #6b7280;
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .patient-search__remove {
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .patient-search__remove {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: transparent;
+        color: #9ca3af;
       }
 
       .patient-search__results-head {
@@ -262,6 +352,11 @@
         text-align: left;
         box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         transition: all 0.2s ease;
+      }
+
+      .patient-search__result--selected {
+        border-color: rgba(14, 165, 164, 0.35);
+        background: #f0fdfa;
       }
 
       .patient-search__pill {
@@ -311,8 +406,16 @@
         font-size: 12px;
       }
 
-      .patient-search__result-arrow {
-        color: #d1d5db;
+      .patient-search__result-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #f0fdfa;
+        color: #0ea5a4;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
 
       .patient-search__empty {
@@ -389,6 +492,15 @@
 
         .patient-search__info button:hover {
           color: #0f766e;
+        }
+
+        .patient-search__selection-head button:hover {
+          background: #0b8c8b;
+        }
+
+        .patient-search__remove:hover {
+          color: #dc2626;
+          background: #fee2e2;
         }
       }
 

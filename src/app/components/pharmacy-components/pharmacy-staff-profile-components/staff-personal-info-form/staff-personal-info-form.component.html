@@ -1,4 +1,4 @@
-<form
+﻿<form
   class="staff-personal-info-form"
   [formGroup]="form()"
   (ngSubmit)="onSubmit()"
@@ -83,7 +83,7 @@
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="telephone">Telephone</label>
+            <label class="form-label" for="telephone">Téléphone</label>
             <input
               id="telephone"
               class="form-input"
@@ -120,8 +120,8 @@
 
   @if (success()) {
     <app-action-success-banner
-      message="Informations personnelles mises a jour"
-      subMessage="Votre profil a ete enregistre avec succes."
+      message="Informations personnelles mises à jour"
+      subMessage="Votre profil a été enregistré avec succès."
     />
   }
 
@@ -131,3 +131,4 @@
     </div>
   }
 </form>
+

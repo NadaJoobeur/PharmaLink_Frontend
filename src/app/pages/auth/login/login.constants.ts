@@ -6,8 +6,8 @@ export const AUTH_LOGIN_ROUTE = '/auth/login';
 export const AUTH_LOGIN_OTP_ROUTE = '/auth/login-otp';
 
 export const LOGIN_INVALID_CREDENTIALS_ERROR = 'Email ou mot de passe incorrect';
-export const LOGIN_UNAVAILABLE_ERROR = 'Le service de connexion est indisponible. Veuillez reessayer.';
-export const LOGIN_TEMP_TOKEN_MISSING_ERROR = 'Reponse login invalide : tempToken manquant';
+export const LOGIN_UNAVAILABLE_ERROR = 'Le service de connexion est indisponible. Veuillez réessayer.';
+export const LOGIN_TEMP_TOKEN_MISSING_ERROR = 'Réponse de connexion invalide : tempToken manquant';
 
 export const ROLE_ROUTE_MAP: Readonly<Record<UserRole, string>> = {
   PATIENT: '/patient/dashboard',

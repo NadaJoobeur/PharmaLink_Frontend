@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+﻿import { Injectable, computed, inject, signal } from '@angular/core';
 import { StockFormValue } from '../../../../core/pharmacy/stock/models/stock-form.model';
 import {
   StockAlertItem,
@@ -78,7 +78,7 @@ export class StockFacade {
         this.loading.set(false);
       },
       error: (error: unknown) => {
-        this.error.set(this.toUiError(error, 'Impossible de charger les medicaments.'));
+        this.error.set(this.toUiError(error, 'Impossible de charger les médicaments.'));
         this.loading.set(false);
       }
     });
@@ -162,10 +162,10 @@ export class StockFacade {
           this.showFormModal.set(false);
           this.selectedMedication.set(createdItem);
           this.loading.set(false);
-          this.showFeedback('Le nouveau stock a ete enregistre avec succes.', 'success');
+          this.showFeedback('Le nouveau stock a été enregistré avec succès.', 'success');
         },
         error: (error: unknown) => {
-          this.error.set(this.toUiError(error, 'Impossible d ajouter le medicament.'));
+          this.error.set(this.toUiError(error, "Impossible d'ajouter le médicament."));
           this.loading.set(false);
         }
       });
@@ -176,7 +176,7 @@ export class StockFacade {
     const selected = this.selectedMedication();
 
     if (!selected) {
-      this.error.set('Aucun medicament selectionne pour la modification.');
+      this.error.set('Aucun médicament sélectionné pour la modification.');
       this.loading.set(false);
       return;
     }
@@ -189,7 +189,7 @@ export class StockFacade {
         this.selectedMedication.set(updatedItem);
         this.showFormModal.set(false);
         this.loading.set(false);
-        this.showFeedback(`Le stock de ${updatedItem.name} a ete modifie avec succes.`, 'success');
+        this.showFeedback(`Le stock de ${updatedItem.name} a été modifié avec succès.`, 'success');
       },
       error: (error: unknown) => {
         this.error.set(this.toUiError(error, 'Impossible de modifier le stock.'));
@@ -203,7 +203,7 @@ export class StockFacade {
     const selected = this.selectedMedication();
 
     if (!selected) {
-      this.error.set('Aucun medicament selectionne pour la suppression.');
+      this.error.set('Aucun médicament sélectionné pour la suppression.');
       return;
     }
 
@@ -223,7 +223,7 @@ export class StockFacade {
         this.showFormModal.set(false);
         this.showDeleteModal.set(false);
         this.loading.set(false);
-        this.showFeedback(`Le stock de ${deletedName} a ete supprime avec succes.`, 'danger');
+        this.showFeedback(`Le stock de ${deletedName} a été supprimé avec succès.`, 'danger');
       },
       error: (error: unknown) => {
         this.error.set(this.toUiError(error, 'Impossible de supprimer le stock.'));
@@ -260,3 +260,4 @@ export class StockFacade {
       : fallback;
   }
 }
+

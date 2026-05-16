@@ -7,6 +7,11 @@
 
       <div class="patient-search__input-wrap">
         <lucide-icon [img]="searchIcon" [size]="18" class="patient-search__input-icon" />
+        @if (completion(); as completionValue) {
+          <div class="patient-search__completion" aria-hidden="true">
+            <span>{{ query() }}</span><strong>{{ completionValue.tail }}</strong>
+          </div>
+        }
         <input
           type="text"
           [value]="query()"
@@ -90,22 +95,37 @@
             Vous pouvez rechercher par nom commercial (ex : Doliprane) ou par DCI
             (ex : Paracétamol). Utilisez les filtres pour affiner par forme et dosage.
           </span>
-          <button type="button" (click)="viewNearbyPharmacies()">
-            Voir les pharmacies proches
-          </button>
         </div>
       </article>
     }
 
-    @if (suggestions().length > 0) {
-      <article class="patient-search__suggestions">
-        <p>Suggestions du catalogue</p>
-        <div>
-          @for (suggestion of suggestions(); track suggestion) {
-            <button type="button" (click)="query.set(suggestion)">{{ suggestion }}</button>
+    @if (selectedMedicationCount() > 0) {
+      <section class="patient-search__selection">
+        <div class="patient-search__selection-head">
+          <div>
+            <p>Médicaments choisis</p>
+            <span>{{ selectedMedicationCount() }} médicament@if (selectedMedicationCount() > 1) {s}</span>
+          </div>
+          <button type="button" (click)="searchSelectedMedications()">
+            Rechercher <lucide-icon [img]="chevronRightIcon" [size]="15" />
+          </button>
+        </div>
+
+        <div class="patient-search__selection-list">
+          @for (item of selectedMedications(); track item.medication.id) {
+            <article>
+              <span class="patient-search__pill"><lucide-icon [img]="pillIcon" [size]="18" /></span>
+              <div class="patient-search__selection-main">
+                <p>{{ item.medication.name }}</p>
+                <small>{{ item.medication.dci }} - {{ item.medication.dosage }} - {{ item.medication.form }}</small>
+              </div>
+              <button type="button" class="patient-search__remove" (click)="removeSelectedMedication(item.medication.id)" aria-label="Retirer ce médicament">
+                <lucide-icon [img]="xIcon" [size]="16" />
+              </button>
+            </article>
           }
         </div>
-      </article>
+      </section>
     }
 
     @if (hasResults() && results().length > 0) {
@@ -113,15 +133,20 @@
         <div class="patient-search__results-head">
           <p>{{ results().length }} resultat@if (results().length > 1) {s}</p>
           @if (results().length > 1) {
-            <button type="button" (click)="searchAll()">
-              Voir pharmacies <lucide-icon [img]="chevronRightIcon" [size]="14" />
+            <button type="button" (click)="addAllResults()">
+              Ajouter tout <lucide-icon [img]="plusIcon" [size]="14" />
             </button>
           }
         </div>
 
         <div class="patient-search__results-grid">
           @for (medication of results(); track medication.id) {
-            <button type="button" class="patient-search__result" (click)="selectMedication(medication)">
+            <button
+              type="button"
+              class="patient-search__result"
+              [class.patient-search__result--selected]="isMedicationSelected(medication)"
+              (click)="selectMedication(medication)"
+            >
               <span class="patient-search__pill"><lucide-icon [img]="pillIcon" [size]="18" /></span>
               <span class="patient-search__result-main">
                 <span class="patient-search__result-title">
@@ -135,7 +160,13 @@
                   <span class="patient-search__result-note">Équivalent de {{ medication.genericOf }}</span>
                 }
               </span>
-              <lucide-icon [img]="chevronRightIcon" [size]="18" class="patient-search__result-arrow" />
+              <span class="patient-search__result-action">
+                @if (isMedicationSelected(medication)) {
+                  <lucide-icon [img]="checkIcon" [size]="16" />
+                } @else {
+                  <lucide-icon [img]="plusIcon" [size]="16" />
+                }
+              </span>
             </button>
           }
         </div>

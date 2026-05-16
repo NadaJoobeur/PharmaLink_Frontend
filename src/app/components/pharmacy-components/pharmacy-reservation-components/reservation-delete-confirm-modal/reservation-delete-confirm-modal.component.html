@@ -1,4 +1,4 @@
-@if (visible() && reservation(); as res) {
+﻿@if (visible() && reservation(); as res) {
   <div class="delete-confirm" (click)="cancelled.emit()">
     <div class="delete-confirm__dialog" (click)="$event.stopPropagation()">
       <div class="delete-confirm__icon-wrap">
@@ -14,7 +14,7 @@
       <h3 class="delete-confirm__title">Supprimer la reservation de {{ res.nomPatient }} ?</h3>
 
       <p class="delete-confirm__desc">
-        Cette action est irreversible. La reservation et ses notifications liees seront supprimees.
+        Cette action est irréversible. La réservation et ses notifications liées seront supprimées.
       </p>
 
       <div class="reservation-delete-summary">
@@ -59,3 +59,4 @@
     </div>
   </div>
 }
+

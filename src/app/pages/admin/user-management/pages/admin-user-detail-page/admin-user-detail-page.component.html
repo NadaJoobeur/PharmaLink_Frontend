@@ -1,4 +1,4 @@
-<div class="admin-user-detail-page">
+﻿<div class="admin-user-detail-page">
   <app-admin-success-toast
     [visible]="!!facade.success()"
     [message]="facade.success() ?? ''"
@@ -34,7 +34,7 @@
     <app-admin-confirm-modal
       [visible]="facade.deleteConfirmVisible()"
       title="Supprimer cet utilisateur"
-      [message]="'Voulez-vous vraiment supprimer ' + user.prenom + ' ' + user.nom + ' ? Cette action est definitive.'"
+      [message]="'Voulez-vous vraiment supprimer ' + user.prenom + ' ' + user.nom + ' ? Cette action est définitive.'"
       icon="warning"
       confirmTone="danger"
       cancelLabel="Annuler"
@@ -44,3 +44,4 @@
     />
   }
 </div>
+

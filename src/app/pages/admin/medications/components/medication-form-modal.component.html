@@ -41,6 +41,15 @@
           </label>
 
           <label>
+            Unite dosage
+            <select formControlName="dosageUnit" [class.is-invalid]="isInvalid('dosageUnit')">
+              @for (unit of dosageUnitOptions; track unit) {
+                <option [value]="unit">{{ unit }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
             Forme
             <select formControlName="forme" [class.is-invalid]="isInvalid('forme')">
               @for (forme of formeOptions; track forme) {

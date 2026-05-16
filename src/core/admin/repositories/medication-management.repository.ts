@@ -118,7 +118,9 @@ export class MedicationManagementRepository {
       pharmacyCity: this.normalizeLabel(response.pharmacieVille, 'Ville non renseignee'),
       name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
       dci: this.normalizeLabel(response.dci, '-'),
-      dosage: this.normalizeLabel(response.dosage, '-'),
+      dosage: this.formatDosage(response.dosage, response.dosageUnit),
+      dosageAmount: this.normalizeLabel(response.dosage, '-'),
+      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
@@ -144,7 +146,9 @@ export class MedicationManagementRepository {
       pharmacyCity: pharmacy?.city ?? 'Ville non renseignee',
       name: this.normalizeLabel(response.nomCommercial, 'Medicament non renseigne'),
       dci: this.normalizeLabel(response.dci, '-'),
-      dosage: this.normalizeLabel(response.dosage, '-'),
+      dosage: this.formatDosage(response.dosage, response.dosageUnit),
+      dosageAmount: this.normalizeLabel(response.dosage, '-'),
+      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
@@ -168,6 +172,7 @@ export class MedicationManagementRepository {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -181,6 +186,7 @@ export class MedicationManagementRepository {
       nomCommercial: payload.name.trim(),
       dci: payload.dci.trim(),
       dosage: payload.dosage.trim(),
+      dosageUnit: this.normalizeDosageUnit(payload.dosageUnit),
       forme: this.toBackendForme(payload.forme),
       laboratoire: payload.laboratoire.trim(),
       quantite: Math.max(0, Number(payload.quantity) || 0),
@@ -217,6 +223,33 @@ export class MedicationManagementRepository {
     }
 
     return 'disponible';
+  }
+
+  private formatDosage(dosage: string | null | undefined, dosageUnit: string | null | undefined): string {
+    const normalizedDosage = this.normalizeLabel(dosage, '');
+    const normalizedDosageUnit = this.normalizeLabel(dosageUnit, '');
+
+    if (!normalizedDosage) {
+      return '-';
+    }
+
+    return normalizedDosageUnit ? `${normalizedDosage} ${normalizedDosageUnit}` : normalizedDosage;
+  }
+
+  private normalizeDosageUnit(value: string | null | undefined): string {
+    const normalized = value?.trim() ?? '';
+
+    if (!normalized) {
+      throw new Error("L unite de dosage est obligatoire.");
+    }
+
+    const supportedUnits = new Set(['mg', 'ug', 'g', 'ml', 'UI', '%', 'mg/ml']);
+
+    if (!supportedUnits.has(normalized)) {
+      throw new Error("L unite de dosage saisie est invalide.");
+    }
+
+    return normalized;
   }
 
   private toBackendForme(value: string): BackendMedicationForme {

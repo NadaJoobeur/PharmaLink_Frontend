@@ -25,6 +25,7 @@ export interface BackendAdminMedicationResponse {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendMedicationForme;
   laboratoire: string;
   quantite: number;
@@ -41,6 +42,7 @@ export interface BackendStockResponseDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendMedicationForme;
   laboratoire: string;
   quantite: number;
@@ -53,6 +55,7 @@ export interface BackendStockCreateRequestDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendMedicationForme;
   laboratoire: string;
   quantite: number;
@@ -64,6 +67,7 @@ export interface BackendStockUpdateRequestDto {
   nomCommercial: string;
   dci: string;
   dosage: string;
+  dosageUnit: string;
   forme: BackendMedicationForme;
   laboratoire: string;
   quantite: number;
@@ -87,6 +91,8 @@ export interface AdminMedication {
   readonly name: string;
   readonly dci: string;
   readonly dosage: string;
+  readonly dosageAmount: string;
+  readonly dosageUnit: string;
   readonly forme: string;
   readonly laboratoire: string;
   readonly quantity: number;
@@ -101,6 +107,7 @@ export interface AdminMedicationPayload {
   readonly name: string;
   readonly dci: string;
   readonly dosage: string;
+  readonly dosageUnit: string;
   readonly forme: string;
   readonly laboratoire: string;
   readonly quantity: number;
@@ -136,6 +143,8 @@ export const ADMIN_MEDICATION_FORME_OPTIONS: ReadonlyArray<string> = [
   'Pommade',
   'Suppositoire'
 ];
+
+export const ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS = ['mg', 'ug', 'g', 'ml', 'UI', '%', 'mg/ml'] as const;
 
 export const ADMIN_MEDICATION_STOCK_LABELS: Readonly<Record<AdminMedicationStockLevel, string>> = {
   disponible: 'Disponible',

@@ -126,16 +126,16 @@ export class PharmacyGpsComponent implements OnInit {
 
           if (error.code === error.PERMISSION_DENIED) {
             this.locationError =
-              "Acces GPS refuse. Autorisez la localisation dans votre navigateur.";
+              "Accès GPS refusé. Autorisez la localisation dans votre navigateur.";
           } else if (error.code === error.POSITION_UNAVAILABLE) {
             this.locationError =
-              'Position indisponible. Verifiez votre GPS ou votre connexion.';
+              'Position indisponible. Vérifiez votre GPS ou votre connexion.';
           } else if (error.code === error.TIMEOUT) {
             this.locationError =
-              "La detection a expire. Veuillez reessayer.";
+              "La détection a expiré. Veuillez réessayer.";
           } else {
             this.locationError =
-              "Impossible d'obtenir votre position. Veuillez reessayer.";
+              "Impossible d'obtenir votre position. Veuillez réessayer.";
           }
 
           this.cdr.markForCheck();

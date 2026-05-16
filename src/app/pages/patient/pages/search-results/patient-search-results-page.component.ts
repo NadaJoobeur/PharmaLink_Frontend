@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -173,7 +173,7 @@ export class PatientSearchResultsPageComponent {
     return {
       available,
       total: selectedMedications.length,
-      label: `${available}/${selectedMedications.length} medicament${selectedMedications.length > 1 ? 's' : ''}`
+      label: `${available}/${selectedMedications.length} médicament${selectedMedications.length > 1 ? 's' : ''}`
     };
   }
 
@@ -250,3 +250,4 @@ export class PatientSearchResultsPageComponent {
     return medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
   }
 }
+

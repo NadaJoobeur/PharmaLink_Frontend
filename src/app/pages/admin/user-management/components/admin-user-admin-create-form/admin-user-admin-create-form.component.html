@@ -1,7 +1,7 @@
-<section class="admin-user-admin-create-form">
+﻿<section class="admin-user-admin-create-form">
   <div class="admin-user-admin-create-form__head">
     <h2>Administrateur</h2>
-    <p>Ce premier flux met en place la creation complete d un admin avec remise des acces.</p>
+    <p>Ce premier flux met en place la création complète d'un admin avec remise des accès.</p>
   </div>
 
   <form class="admin-user-admin-create-form__body" [formGroup]="form">
@@ -25,14 +25,14 @@
         </label>
 
         <label>
-          <span>Telephone</span>
+          <span>Téléphone</span>
           <input type="text" formControlName="telephone" />
         </label>
       </div>
     </section>
 
     <section class="admin-user-admin-create-form__card">
-      <h3>Acces initial</h3>
+      <h3>Accès initial</h3>
 
       <div class="admin-user-admin-create-form__mode-list">
         @for (option of passwordModeOptions; track option.value) {
@@ -59,7 +59,7 @@
         </div>
       } @else {
         <div class="admin-user-admin-create-form__info-box">
-          Le mot de passe sera genere par le backend puis renvoye dans le message de succes.
+          Le mot de passe sera généré par le backend puis renvoyé dans le message de succès.
         </div>
       }
     </section>
@@ -76,3 +76,5 @@
     </section>
   </form>
 </section>
+
+

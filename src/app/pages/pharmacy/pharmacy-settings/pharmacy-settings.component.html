@@ -1,7 +1,7 @@
-<section class="pharmacy-settings">
+﻿<section class="pharmacy-settings">
   <header class="pharmacy-settings__header">
     <div>
-      <h1 class="pharmacy-settings__title">Parametres pharmacie</h1>
+      <h1 class="pharmacy-settings__title">Paramètres pharmacie</h1>
       <p class="pharmacy-settings__subtitle">{{ facade.pageSubtitle() }}</p>
     </div>
   </header>
@@ -20,7 +20,7 @@
     <div class="pharmacy-settings__layout">
       <app-settings-section-card
         class="pharmacy-settings__section pharmacy-settings__section--general"
-        title="Informations generales"
+        title="Informations générales"
         icon="building"
       >
         <div class="form-grid form-grid--one">
@@ -48,7 +48,7 @@
       >
         <div class="form-grid form-grid--one">
           <div class="form-field">
-            <label class="form-label" for="phone">Telephone</label>
+            <label class="form-label" for="phone">Téléphone</label>
             <input
               id="phone"
               class="form-input"
@@ -66,12 +66,12 @@
 
       <app-settings-section-card
         class="pharmacy-settings__section pharmacy-settings__section--hours"
-        title="Horaires d ouverture"
+        title="Horaires d'ouverture"
         icon="clock"
       >
         <div class="form-grid form-grid--one">
           <div class="form-field">
-            <label class="form-label">Horaires d ouverture</label>
+            <label class="form-label">Horaires d'ouverture</label>
 
             <div class="time-range-row">
               <div class="time-field-wrap">
@@ -190,7 +190,7 @@
               formControlName="pays"
               placeholder="Ex : Tunisie"
             />
-            <p class="form-hint">Indiquez le pays ou la pharmacie est enregistree.</p>
+            <p class="form-hint">Indiquez le pays où la pharmacie est enregistrée.</p>
             @if (hasError('pays')) {
               <p class="form-error">Le pays est obligatoire.</p>
             }
@@ -199,7 +199,7 @@
           <div class="address-preview">
             <p class="address-preview__label">Adresse complete</p>
             <p class="address-preview__value">
-              {{ fullAddressPreview() || 'Apercu genere automatiquement a partir des champs de localisation.' }}
+              {{ fullAddressPreview() || 'Aperçu généré automatiquement à partir des champs de localisation.' }}
             </p>
           </div>
         </div>
@@ -270,11 +270,11 @@
       </div>
 
       <h3 id="save-modal-title" class="save-modal__title">
-        Modifications enregistrees
+        Modifications enregistrées
       </h3>
 
       <p class="save-modal__desc">
-        Les informations de la pharmacie ont ete mises a jour avec succes.
+        Les informations de la pharmacie ont été mises à jour avec succès.
       </p>
 
       <div class="save-modal__actions">
@@ -289,3 +289,5 @@
     </div>
   </div>
 }
+
+

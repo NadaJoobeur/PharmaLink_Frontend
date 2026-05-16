@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import {
   Calendar,
@@ -125,12 +125,12 @@ export class EditPersonalInfoFormComponent {
   detectCurrentLocation(): void {
     if (!navigator.geolocation) {
       this.geolocationStatusState.set('error');
-      this.geolocationMessageState.set('La geolocalisation est indisponible sur ce navigateur.');
+      this.geolocationMessageState.set('La géolocalisation est indisponible sur ce navigateur.');
       return;
     }
 
     this.geolocationStatusState.set('loading');
-    this.geolocationMessageState.set('Detection de votre position en cours...');
+    this.geolocationMessageState.set('Détection de votre position en cours...');
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
@@ -207,7 +207,7 @@ export class EditPersonalInfoFormComponent {
 
         this.geolocationStatusState.set('success');
         this.geolocationMessageState.set(
-          'Localisation detectée. Les champs adresse ont été mis a jour automatiquement.'
+          'Localisation détectée. Les champs adresse ont été mis à jour automatiquement.'
         );
       },
       (error) => {
@@ -215,19 +215,19 @@ export class EditPersonalInfoFormComponent {
 
         if (error.code === error.PERMISSION_DENIED) {
           this.geolocationMessageState.set(
-            'Acces refuse. Autorisez la localisation dans votre navigateur puis reessayez.'
+            'Accès refusé. Autorisez la localisation dans votre navigateur puis réessayez.'
           );
           return;
         }
 
         if (error.code === error.TIMEOUT) {
           this.geolocationMessageState.set(
-            'Delai depasse. Verifiez votre connexion GPS et reessayez.'
+            'Délai dépassé. Vérifiez votre connexion GPS et réessayez.'
           );
           return;
         }
 
-        this.geolocationMessageState.set('Impossible de detecter votre localisation pour le moment.');
+        this.geolocationMessageState.set('Impossible de détecter votre localisation pour le moment.');
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -266,4 +266,5 @@ export class EditPersonalInfoFormComponent {
       .replace(/[\u0300-\u036f]/g, '');
   }
 }
+
 

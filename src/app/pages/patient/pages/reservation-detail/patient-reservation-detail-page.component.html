@@ -1,4 +1,4 @@
-
+﻿
     @if (reservation(); as reservation) {
       <div class="patient-detail">
         <header>
@@ -98,7 +98,7 @@
                   <lucide-icon [img]="closeIcon" [size]="20" />
                 </button>
               </div>
-              <p>Cette action est irreversible. La pharmacie sera informee de l'annulation.</p>
+              <p>Cette action est irréversible. La pharmacie sera informée de l'annulation.</p>
               <div class="patient-detail__modal-actions">
                 <button type="button" (click)="showCancelModal.set(false)">Non, garder</button>
                 <button type="button" (click)="cancelReservation()">Oui, annuler</button>
@@ -113,3 +113,4 @@
       </div>
     }
   
+

@@ -62,7 +62,7 @@ export class UserManagementPageComponent implements OnInit {
     this.facade.loadUsers();
 
     if (this.route.snapshot.queryParamMap.get('deleted') === '1') {
-      this.facade.showSuccess('Utilisateur supprime avec succes.');
+      this.facade.showSuccess('Utilisateur supprimé avec succès.');
     }
   }
 
@@ -130,3 +130,4 @@ function isAdminUserRoleFilter(value: string): value is AdminUserRoleFilter {
     value === 'ASSISTANT'
   );
 }
+

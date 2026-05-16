@@ -26,7 +26,7 @@ export class PharmacyReservationService {
         map((reponses) => reponses.map((reponse) => this.versReservation(reponse))),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Impossible de charger les reservations.')
+            this.versMessageErreur(erreur, 'Impossible de charger les réservations.')
           ))
         )
       );
@@ -53,7 +53,7 @@ export class PharmacyReservationService {
       .pipe(
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Impossible de supprimer la reservation.')
+            this.versMessageErreur(erreur, 'Impossible de supprimer la réservation.')
           ))
         )
       );
@@ -67,7 +67,7 @@ export class PharmacyReservationService {
         map((reponse) => this.versReservation(reponse)),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Impossible de mettre a jour le statut.')
+            this.versMessageErreur(erreur, 'Impossible de mettre à jour le statut.')
           ))
         )
       );

@@ -1,10 +1,10 @@
-@if (visible()) {
+﻿@if (visible()) {
   <div class="medication-form-modal" (click)="onCancel()">
     <div class="medication-form-modal__dialog" (click)="$event.stopPropagation()">
       <header class="medication-form-modal__header">
         <div>
           <h3>{{ title() }}</h3>
-          <p>Renseignez les informations du medicament et du stock.</p>
+          <p>Renseignez les informations du médicament et du stock.</p>
         </div>
 
         <button type="button" class="medication-form-modal__close" (click)="onCancel()" aria-label="Fermer">
@@ -91,3 +91,4 @@
     </div>
   </div>
 }
+

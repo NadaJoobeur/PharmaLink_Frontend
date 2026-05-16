@@ -6,7 +6,7 @@ import {
   output,
 } from '@angular/core';
 
-// Affiche un toast de succes centre avec fermeture automatique.
+// Affiche un toast de succès en haut de l'écran avec fermeture automatique.
 @Component({
   selector: 'app-admin-success-toast',
   standalone: true,
@@ -16,7 +16,7 @@ import {
 })
 export class AdminSuccessToastComponent {
   readonly visible = input<boolean>(false);
-  readonly title = input<string>('Succes');
+  readonly title = input<string>('Succès');
   readonly message = input.required<string>();
   readonly details = input<ReadonlyArray<string>>([]);
   readonly durationMs = input<number>(3500);

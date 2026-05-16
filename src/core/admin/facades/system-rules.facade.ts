@@ -34,7 +34,7 @@ export class SystemRulesFacade {
       },
       error: () => {
         this.loadingState.set(false);
-        this.showErrorToast('Impossible de charger les regles systeme.');
+        this.showErrorToast('Impossible de charger les règles système.');
       }
     });
   }
@@ -49,11 +49,11 @@ export class SystemRulesFacade {
       next: (savedRules) => {
         this.rulesState.set(this.normalizeRules(savedRules));
         this.loadingState.set(false);
-        this.showSuccessToast('Parametres enregistres avec succes.');
+        this.showSuccessToast('Paramètres enregistrés avec succès.');
       },
       error: () => {
         this.loadingState.set(false);
-        this.showErrorToast('Impossible de sauvegarder les regles systeme.');
+        this.showErrorToast('Impossible de sauvegarder les règles système.');
       }
     });
   }

@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
 }
 
@@ -10,9 +10,9 @@
 
 .system-rules-page__toast-overlay {
   position: fixed;
-  top: 50%;
+  top: 24px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   width: min(460px, calc(100vw - 32px));
   z-index: 9999;
   pointer-events: none;
@@ -118,3 +118,4 @@
     padding: 20px;
   }
 }
+

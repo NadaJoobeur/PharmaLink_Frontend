@@ -1,4 +1,4 @@
-@import '../../../assets/styles/variables';
+﻿@import '../../../assets/styles/variables';
 @import '../../../assets/styles/mixins';
 
 .stock-page {
@@ -8,9 +8,9 @@
 
   &__toast {
     position: fixed;
-    top: 50%;
+    top: 24px;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     z-index: 1200;
     width: min(92vw, 440px);
   }
@@ -146,3 +146,4 @@
     transform: rotate(360deg);
   }
 }
+

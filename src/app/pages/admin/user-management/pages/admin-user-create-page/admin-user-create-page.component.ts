@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
@@ -59,10 +59,10 @@ export class AdminUserCreatePageComponent implements OnDestroy {
     const toastContext = this.successToastContext();
 
     if (toastContext?.fullName) {
-      return `L utilisateur ${toastContext.fullName} a ete cree avec succes.`;
+      return `L'utilisateur ${toastContext.fullName} a été créé avec succès.`;
     }
 
-    return 'Le compte a ete cree avec succes.';
+    return 'Le compte a été créé avec succès.';
   });
   private switchTimer: number | null = null;
 
@@ -112,11 +112,11 @@ export class AdminUserCreatePageComponent implements OnDestroy {
 
     if (success.emailSent) {
       return toastContext?.email
-        ? [`Une invitation a ete envoyee sur ${toastContext.email}.`]
-        : ['Une invitation a ete envoyee par email.'];
+        ? [`Une invitation a été envoyée à ${toastContext.email}.`]
+        : ['Une invitation a été envoyée par e-mail.'];
     }
 
-    return ['Le compte a ete cree, mais l invitation par email n a pas pu etre envoyee.'];
+    return ["Le compte a été créé, mais l'invitation par e-mail n'a pas pu être envoyée."];
   }
 
   protected clearSuccessToast(): void {
@@ -161,3 +161,4 @@ export class AdminUserCreatePageComponent implements OnDestroy {
     return [prenom.trim(), nom.trim()].filter(Boolean).join(' ');
   }
 }
+

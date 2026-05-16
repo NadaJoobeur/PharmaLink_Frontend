@@ -108,7 +108,7 @@ export class PharmacyReservationsComponent implements OnInit {
         this.chargerReservations();
       },
       error: (error: Error) => {
-        this.erreurSuppression.set(error.message?.trim() || 'Impossible de supprimer la reservation.');
+        this.erreurSuppression.set(error.message?.trim() || 'Impossible de supprimer la réservation.');
         this.suppressionEnCours.set(false);
       }
     });
@@ -125,7 +125,7 @@ export class PharmacyReservationsComponent implements OnInit {
         this.chargement.set(false);
       },
       error: (error: Error) => {
-        this.erreurChargement.set(error.message?.trim() || 'Impossible de charger les reservations.');
+        this.erreurChargement.set(error.message?.trim() || 'Impossible de charger les réservations.');
         this.chargement.set(false);
       },
     });

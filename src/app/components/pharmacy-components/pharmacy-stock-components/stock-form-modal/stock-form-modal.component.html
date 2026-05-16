@@ -1,4 +1,4 @@
-@if (visible()) {
+﻿@if (visible()) {
   <div class="form-modal" (click)="onOverlayClick()">
     <div class="form-modal__dialog" (click)="$event.stopPropagation()">
       <div class="form-modal__header">
@@ -20,7 +20,7 @@
         <div class="form-modal__fields">
           <div class="form-modal__field form-modal__field--full">
             <label class="form-modal__label" for="name">
-              Nom du medicament <span class="form-modal__required">*</span>
+              Nom du médicament <span class="form-modal__required">*</span>
             </label>
             <input id="name" type="text" class="form-modal__input"
                    [class.is-invalid]="isInvalid('name')"
@@ -109,3 +109,4 @@
     </div>
   </div>
 }
+

@@ -1,4 +1,4 @@
-import {
+﻿import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
@@ -94,7 +94,7 @@ export class WeeklyActivityChartComponent implements AfterViewInit, OnChanges {
         labels: this.stats().map((day) => day.day),
         datasets: [
           {
-            label: 'Recuperees',
+            label: 'Récupérées',
             data: this.stats().map((day) => day.recuperees),
             backgroundColor: '#10B981',
             borderSkipped: false,
@@ -102,7 +102,7 @@ export class WeeklyActivityChartComponent implements AfterViewInit, OnChanges {
             stack: 'weekly'
           },
           {
-            label: 'Expirees + annulees',
+            label: 'Expirées + annulées',
             data: this.stats().map((day) => day.expireesAnnulees),
             backgroundColor: '#F87171',
             borderSkipped: false,
@@ -176,3 +176,4 @@ export class WeeklyActivityChartComponent implements AfterViewInit, OnChanges {
     this.chart.update();
   }
 }
+

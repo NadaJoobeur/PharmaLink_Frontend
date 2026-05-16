@@ -1,4 +1,4 @@
-<div class="dashboard">
+﻿<div class="dashboard">
   <app-dashboard-header />
 
   <div class="dashboard__top-grid">
@@ -7,8 +7,8 @@
     <app-reservation-lifecycle-card
       [slices]="dailyLifecycleSlices()"
       [total]="dailyLifecycleTotal()"
-      [title]="'Activite de la journee'"
-      [subtitle]="'Repartition des statuts sur la date selectionnee'"
+      [title]="'Activité de la journée'"
+      [subtitle]="'Répartition des statuts sur la date sélectionnée'"
       [periodLabel]="dailyLifecycleLabel()"
       [dateInputValue]="dailyLifecycleDateValue()"
       [centerLabel]="'mouvements'"
@@ -26,3 +26,4 @@
     <app-notif-panel />
   </div>
 </div>
+

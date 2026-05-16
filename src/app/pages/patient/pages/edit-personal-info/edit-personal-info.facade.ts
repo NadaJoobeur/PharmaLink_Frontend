@@ -350,7 +350,7 @@ export class EditPersonalInfoFacade {
       .subscribe((profile) => {
         if (!profile) {
           this.saveState.set('error');
-          this.passwordError.set('Impossible de mettre a jour le profil. Veuillez reessayer.');
+          this.passwordError.set('Impossible de mettre à jour le profil. Veuillez réessayer.');
           return;
         }
 
@@ -376,7 +376,7 @@ export class EditPersonalInfoFacade {
 
     if (!profile) {
       this.saveState.set('error');
-      this.passwordError.set('Impossible de charger votre profil. Veuillez reessayer.');
+      this.passwordError.set('Impossible de charger votre profil. Veuillez réessayer.');
       return;
     }
 
@@ -402,7 +402,7 @@ export class EditPersonalInfoFacade {
       .subscribe((updatedProfile) => {
         if (!updatedProfile) {
           this.saveState.set('error');
-          this.passwordError.set('Impossible de modifier le mot de passe. Veuillez reessayer.');
+          this.passwordError.set('Impossible de modifier le mot de passe. Veuillez réessayer.');
           return;
         }
 

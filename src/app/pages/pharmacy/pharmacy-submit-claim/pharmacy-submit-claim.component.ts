@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -118,7 +118,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
         this.deletingHistoryId.set(null);
 
         if (!success) {
-          this.historyError.set('Impossible de supprimer cette reclamation.');
+          this.historyError.set('Impossible de supprimer cette réclamation.');
           return;
         }
 
@@ -134,7 +134,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
 
         this.pendingDeleteHistoryItem.set(null);
         this.historySuccessMessage.set(
-          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
+          `La réclamation ${this.formatHistoryReference(item.id)} a été supprimée avec succès.`
         );
       });
   }
@@ -183,7 +183,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
     const connectedRole = this.resolveConnectedRole();
     this.detectedRole.set(connectedRole);
     this.form.controls.sourceRole.setValue(connectedRole);
-    this.titleService.set('Reclamations');
+    this.titleService.set('Réclamations');
 
     const queryParams = this.route.snapshot.queryParamMap;
     const highlightId = queryParams.get('highlight');
@@ -446,7 +446,7 @@ export class PharmacySubmitClaimComponent implements OnInit {
         this.deletingHistoryId.set(null);
 
         if (!success) {
-          this.historyError.set('Impossible de supprimer cette reclamation.');
+          this.historyError.set('Impossible de supprimer cette réclamation.');
           return;
         }
 
@@ -461,9 +461,10 @@ export class PharmacySubmitClaimComponent implements OnInit {
         }
 
         this.historySuccessMessage.set(
-          `La reclamation ${this.formatHistoryReference(item.id)} a ete supprimee avec succes.`
+          `La réclamation ${this.formatHistoryReference(item.id)} a été supprimée avec succès.`
         );
       });
   }
 
 }
+

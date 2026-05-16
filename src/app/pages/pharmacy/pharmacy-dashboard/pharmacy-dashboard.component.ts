@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
@@ -125,9 +125,9 @@ export class PharmacyDashboardComponent implements OnInit {
     return [
       { name: 'En attente', value: counts.pending, color: '#F59E0B' },
       { name: 'Confirmees', value: counts.confirmed, color: '#3B82F6' },
-      { name: 'Recuperees', value: counts.retrieved, color: '#10B981' },
+      { name: 'Récupérées', value: counts.retrieved, color: '#10B981' },
             { name: 'Refusees', value: counts.refused, color: '#DC2626' },
-      { name: 'Expirees', value: counts.expired, color: '#F87171' },
+      { name: 'Expirées', value: counts.expired, color: '#F87171' },
       { name: 'Annulees', value: counts.cancelled, color: '#CBD5E1' }
     ];
   });
@@ -323,3 +323,4 @@ export class PharmacyDashboardComponent implements OnInit {
     return normalized;
   }
 }
+

@@ -1,4 +1,4 @@
-<div class="medication-management-table">
+﻿<div class="medication-management-table">
   <table>
     <thead>
       <tr>
@@ -50,7 +50,7 @@
               <button
                 type="button"
                 class="medication-management-table__btn medication-management-table__btn--edit"
-                aria-label="Modifier le medicament"
+                aria-label="Modifier le médicament"
                 (click)="edit.emit(medication.id)"
               >
                 <lucide-icon [img]="editIcon" [size]="15" />
@@ -58,7 +58,7 @@
               <button
                 type="button"
                 class="medication-management-table__btn medication-management-table__btn--delete"
-                aria-label="Supprimer le medicament"
+                aria-label="Supprimer le médicament"
                 (click)="delete.emit(medication.id)"
               >
                 <lucide-icon [img]="deleteIcon" [size]="15" />
@@ -70,3 +70,4 @@
     </tbody>
   </table>
 </div>
+

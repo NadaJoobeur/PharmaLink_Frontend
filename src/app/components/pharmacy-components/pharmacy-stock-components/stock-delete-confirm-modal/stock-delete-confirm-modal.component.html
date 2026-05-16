@@ -1,4 +1,4 @@
-@if (visible() && medication(); as med) {
+﻿@if (visible() && medication(); as med) {
   <div class="delete-confirm" (click)="cancelled.emit()">
     <div class="delete-confirm__dialog" (click)="$event.stopPropagation()">
       <div class="delete-confirm__icon-wrap">
@@ -13,7 +13,7 @@
       <h3 class="delete-confirm__title">Supprimer le stock de {{ med.name }} ?</h3>
 
       <p class="delete-confirm__desc">
-        Cette action est irreversible. Seule la ligne de stock de ce medicament sera supprimee pour votre pharmacie.
+        Cette action est irréversible. Seule la ligne de stock de ce médicament sera supprimée pour votre pharmacie.
       </p>
 
       <div class="stock-delete-summary">
@@ -55,3 +55,4 @@
     </div>
   </div>
 }
+

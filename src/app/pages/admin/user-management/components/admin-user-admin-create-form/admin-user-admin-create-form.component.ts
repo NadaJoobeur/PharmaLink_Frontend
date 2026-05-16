@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import {
@@ -34,7 +34,7 @@ export class AdminUserAdminCreateFormComponent {
     {
       value: 'GENERATED',
       label: 'Mot de passe genere',
-      helper: 'Le backend genere le mot de passe et le renvoie dans le message de succes.'
+      helper: 'Le backend génère le mot de passe et le renvoie dans le message de succès.'
     }
   ];
 
@@ -98,3 +98,4 @@ export class AdminUserAdminCreateFormComponent {
     });
   }
 }
+

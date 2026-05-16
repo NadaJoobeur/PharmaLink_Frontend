@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { PatientLocationOnboardingFlowComponent } from '../../../../../components/patient-components/patient-location-onboarding-flow/patient-location-onboarding-flow.component';
@@ -68,7 +68,7 @@ export class PatientOnboardingLocationPageComponent {
 
   confirmAndSave(): void {
     if (this.latitude === null || this.longitude === null) {
-      this.saveError.set('Impossible d enregistrer la position detectee.');
+      this.saveError.set("Impossible d'enregistrer la position détectée.");
       return;
     }
 
@@ -84,8 +84,9 @@ export class PatientOnboardingLocationPageComponent {
       },
       error: () => {
         this.isSaving.set(false);
-        this.saveError.set('Impossible d enregistrer votre position pour le moment.');
+        this.saveError.set("Impossible d'enregistrer votre position pour le moment.");
       }
     });
   }
 }
+

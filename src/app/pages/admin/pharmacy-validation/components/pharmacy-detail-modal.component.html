@@ -1,4 +1,4 @@
-<!-- Ce template affiche le detail complet d'une pharmacie dans un modal. -->
+﻿<!-- Ce template affiche le detail complet d'une pharmacie dans un modal. -->
 @if (pharmacy(); as selected) {
   <section class="pharmacy-detail-modal" role="dialog" aria-modal="true">
     @if (!blockBackdrop()) {
@@ -67,7 +67,7 @@
         <article>
           <small>
             <lucide-icon [img]="phoneIcon" [size]="14" />
-            Telephone
+            Téléphone
           </small>
           <p>{{ selected.phone }}</p>
         </article>
@@ -243,3 +243,4 @@
     </div>
   </section>
 }
+

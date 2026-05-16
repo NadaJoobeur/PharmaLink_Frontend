@@ -25,7 +25,7 @@
 
       <h3>Activer la localisation</h3>
       <p class="patient-default-address__lead">
-        PharmaLink a besoin d'acceder a votre position pour definir votre adresse par defaut et trouver les pharmacies proches de vous.
+        PharmaLink a besoin d'accéder à votre position pour définir votre adresse par défaut et trouver les pharmacies proches de vous.
       </p>
 
       <div class="patient-default-address__note patient-default-address__note--teal">
@@ -60,9 +60,9 @@
         <lucide-icon [img]="checkCircleIcon" [size]="52" />
       </div>
 
-      <h3>Position detectee</h3>
+      <h3>Position détectée</h3>
       <p class="patient-default-address__lead">
-        Votre adresse par defaut a ete detectee avec succes.
+        Votre adresse par défaut a été détectée avec succès.
       </p>
 
       <div class="patient-default-address__card">
@@ -70,7 +70,7 @@
           <lucide-icon [img]="mapPinIcon" [size]="16" />
         </div>
         <div>
-          <p class="patient-default-address__card-title">Adresse detectee</p>
+          <p class="patient-default-address__card-title">Adresse détectée</p>
           <p class="patient-default-address__card-value">{{ address() }}</p>
         </div>
       </div>
@@ -102,7 +102,7 @@
       </div>
 
       <button type="button" class="patient-default-address__primary" (click)="retry.emit()">
-        Reessayer
+        Réessayer
       </button>
 
       @if (showBackToProfile()) {

@@ -4,7 +4,7 @@ import { StockAlertItem } from '../../../../../core/pharmacy/stock/models/stock.
 import { StockTableRowComponent } from '../stock-table-row/stock-table-row.component';
 import { StockEmptyStateComponent } from '../stock-empty-state/stock-empty-state.component';
 
-// Tableau principal affichant les medicaments du stock.
+// Tableau principal affichant les médicaments du stock.
 @Component({
   selector: 'app-stock-table',
   standalone: true,

@@ -99,7 +99,7 @@
           @if (notificationKind() === 'reservation') {
             <div class="patient-notif-detail__rows">
               @if (reservationState().loading) {
-                <p class="patient-notif-detail__state">Chargement de la reservation...</p>
+                <p class="patient-notif-detail__state">Chargement de la réservation...</p>
               } @else {
                 @if (reservationState().data; as reservation) {
                   <div class="patient-notif-detail__row">
@@ -147,7 +147,7 @@
                   </div>
                 } @else {
                   <p class="patient-notif-detail__state">
-                    Impossible de charger les details de la reservation.
+                    Impossible de charger les details de la réservation.
                   </p>
                 }
               }
@@ -171,7 +171,7 @@
             class="patient-notif-detail__link-btn patient-notif-detail__link-btn--reservation"
             (click)="goToReservation()"
           >
-            Voir la reservation
+            Voir la réservation
           </button>
         }
 

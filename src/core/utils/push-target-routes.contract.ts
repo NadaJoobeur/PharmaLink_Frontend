@@ -20,7 +20,7 @@ export const PUSH_TARGET_FALLBACKS = {
   pharmacyStock: '/pharmacy/stock'
 } as const;
 
-// Construit la cible push d une reservation patient.
+// Construit la cible push d une réservation patient.
 export function buildPatientReservationPushTarget(
   reservationId: string | number | null | undefined
 ): string {
@@ -29,7 +29,7 @@ export function buildPatientReservationPushTarget(
     : PUSH_TARGET_FALLBACKS.patientNotifications;
 }
 
-// Construit la cible push d une reservation pharmacie.
+// Construit la cible push d une réservation pharmacie.
 export function buildPharmacyReservationPushTarget(
   reservationId: string | number | null | undefined
 ): string {

@@ -22,7 +22,7 @@
               role="button"
               (keydown.enter)="naviguerVersDetail(reservation.id)"
               (keydown.space)="naviguerVersDetail(reservation.id); $event.preventDefault()"
-              [attr.aria-label]="'Ouvrir la reservation de ' + reservation.nomPatient"
+              [attr.aria-label]="'Ouvrir la réservation de ' + reservation.nomPatient"
             >
               <td class="reservation-table__patient-cell">
                 <div class="reservation-patient">
@@ -150,7 +150,7 @@
         </svg>
       </div>
 
-      <p class="reservation-list__empty-title">Aucune reservation trouvee</p>
+      <p class="reservation-list__empty-title">Aucune réservation trouvee</p>
       <p class="reservation-list__empty-subtitle">Essayez de modifier vos filtres de recherche</p>
     </div>
   }

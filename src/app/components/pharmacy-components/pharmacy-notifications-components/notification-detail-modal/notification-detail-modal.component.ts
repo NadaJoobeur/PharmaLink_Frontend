@@ -36,6 +36,14 @@ export class NotificationDetailModalComponent {
   readonly closed       = output<void>();
   readonly deleted      = output<string>();
 
+  normalizeNotificationText(text: string): string {
+    return text.replace(/\s*\u2014\s*/g, ': ').trim();
+  }
+
+  formatNotificationText(text: string): string {
+    return text.replace(/\s*—\s*/g, ': ').trim();
+  }
+
   // ── Pipeline réservation ────────────────────────────────────────────────────
 
   private readonly _reservationRefId = computed(() => {

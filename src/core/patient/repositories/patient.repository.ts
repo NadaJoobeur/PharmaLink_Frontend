@@ -228,7 +228,7 @@ export class PatientRepository {
       .pipe(map((profile) => this.toProfile(profile)));
   }
 
-  // Cherche les medicaments patient.
+  // Cherche les médicaments patient.
   searchMedications(query?: {
     readonly text?: string;
     readonly form?: string;
@@ -284,14 +284,14 @@ export class PatientRepository {
       .pipe(map((response) => this.unwrapArray(response).map((item) => this.toReservation(item))));
   }
 
-  // Charge une reservation par id.
+  // Charge une réservation par id.
   getReservationById(reservationId: string): Observable<Reservation> {
     return this.http
       .get<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}`)
       .pipe(map((item) => this.toReservation(item)));
   }
 
-  // Cree une reservation patient.
+  // Cree une réservation patient.
   createReservation(payload: CreateReservationPayload): Observable<Reservation> {
     return this.http
       .post<ReservationApi>(`${this.baseUrl}/api/reservations`, {
@@ -306,7 +306,7 @@ export class PatientRepository {
       .pipe(map((item) => this.toReservation(item)));
   }
 
-  // Met a jour le statut d'une reservation.
+  // Met a jour le statut d'une réservation.
   updateReservationStatus(reservationId: string, status: ReservationStatus): Observable<Reservation> {
     return this.http
       .patch<ReservationApi>(`${this.baseUrl}/api/reservations/${reservationId}/status`, { status })
@@ -364,6 +364,16 @@ export class PatientRepository {
     );
   }
 
+  // Envoie une image d'ordonnance sans lancer l'extraction OCR.
+  uploadOrdonnanceImage(file: File): Observable<string | null> {
+    const formData = new FormData();
+    formData.append('imageFile', file);
+
+    return this.http
+      .post<OrdonnanceApi>(`${this.baseUrl}/api/patient/ordonnances`, formData)
+      .pipe(map((createdOrdonnance) => createdOrdonnance.imageUrl ?? null));
+  }
+
   // Charge les reclamations du patient.
   getReclamations(): Observable<ReadonlyArray<AdminReclamation>> {
     return this.http
@@ -403,7 +413,7 @@ export class PatientRepository {
     };
   }
 
-  // Mappe les medicaments renvoyes par l'API.
+  // Mappe les médicaments renvoyes par l'API.
   private toMedications(payload: MedicationApi[] | ApiArrayWrapper<MedicationApi>): ReadonlyArray<Medication> {
     const medications = this.unwrapArray(payload).map((medication) => ({
       id: String(medication.id),
@@ -460,7 +470,7 @@ export class PatientRepository {
     return 'high';
   }
 
-  // Mappe une reservation API vers le modele UI.
+  // Mappe une réservation API vers le modele UI.
   private toReservation(reservation: ReservationApi): Reservation {
     const status = this.toReservationStatus(reservation.status);
     const statusHistory = this.toReservationHistory(status, reservation.createdAt, reservation.statusHistory);
@@ -480,7 +490,7 @@ export class PatientRepository {
     };
   }
 
-  // Construit l'historique d'une reservation.
+  // Construit l'historique d'une réservation.
   private toReservationHistory(
     status: ReservationStatus,
     createdAt: string,

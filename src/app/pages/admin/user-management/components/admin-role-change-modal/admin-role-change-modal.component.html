@@ -87,7 +87,7 @@
             </select>
           } @else {
             <select formControlName="pharmacieId">
-              <option value="">Selectionner une pharmacie</option>
+              <option value="">Sélectionner une pharmacie</option>
               @for (pharmacy of pharmacies(); track pharmacy.id) {
                 <option [value]="pharmacy.id">
                   {{ pharmacy.name }}{{ pharmacy.city ? ' — ' + pharmacy.city : '' }}

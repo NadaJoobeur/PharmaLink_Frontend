@@ -49,7 +49,7 @@
             }
           </div>
           <div>
-            <p class="notif-modal__notif-title">{{ notif.title }}</p>
+            <p class="notif-modal__notif-title">{{ normalizeNotificationText(notif.title) }}</p>
             <span class="notif-modal__type-badge"
                   [class]="'notif-modal__type-badge ' + getAvatarClass(notif.type)">
               {{ getTypeLabel(notif.type) }}
@@ -155,7 +155,7 @@
           <!-- Fallback si fetch échoué ou referenceId absent -->
           @if (!stockState.loading && !stockState.data) {
             <div class="notif-modal__detail-card">
-              <p class="notif-modal__message">{{ notif.message }}</p>
+              <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
             </div>
             <button type="button" class="notif-modal__link-btn" (click)="goToStock()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -194,7 +194,7 @@
             <div class="notif-modal__detail-card">
 
               <!-- Message résumé de la notification -->
-              <p class="notif-modal__message">{{ notif.message }}</p>
+              <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
 
               <div class="notif-modal__divider"></div>
 
@@ -286,7 +286,7 @@
           <!-- Fallback si chargement échoué ou referenceId absent -->
           @if (!resaState.loading && !resaState.data) {
             <div class="notif-modal__detail-card">
-              <p class="notif-modal__message">{{ notif.message }}</p>
+              <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
               @if (notif.referenceId) {
                 <div class="notif-modal__divider"></div>
                 <div class="notif-modal__rows">
@@ -399,7 +399,7 @@
           <!-- Fallback si referenceId absent ou fetch échoué -->
           @if (!reclState.loading && !reclState.data) {
             <div class="notif-modal__detail-card">
-              <p class="notif-modal__message">{{ notif.message }}</p>
+              <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
             </div>
             <button type="button" class="notif-modal__link-btn notif-modal__link-btn--reclamation"
                     (click)="goToReclamation()">

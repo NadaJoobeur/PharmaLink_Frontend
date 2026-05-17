@@ -215,7 +215,7 @@ export class PatientSearchResultsPageComponent {
     );
   }
 
-  // Cette methode retourne les IDs techniques disponibles pour la reservation.
+  // Cette methode retourne les IDs techniques disponibles pour la réservation.
   availableMedIds(pharmacy: Pharmacy): ReadonlyArray<string> {
     const availableIds = new Set<string>();
 
@@ -251,7 +251,7 @@ export class PatientSearchResultsPageComponent {
     this.openReserve(pharmacy.id, medicationIds);
   }
 
-  // Cette methode ouvre la reservation depuis la map seulement si un medicament est reservable.
+  // Cette methode ouvre la réservation depuis la map seulement si un medicament est reservable.
   onMapPharmacySelected(pharmacyId: string, availableMedicationIds: ReadonlyArray<string>): void {
     this.selectedMapPharmacyId.set(pharmacyId);
 

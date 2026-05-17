@@ -9,7 +9,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
@@ -21,13 +20,15 @@ import {
   Minus,
   Pill,
   Plus,
+  Upload,
   XCircle
 } from 'lucide-angular';
-import { map } from 'rxjs';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { ReservationMedication } from '../../../../../core/patient/models/reservation.model';
+
+const MAX_ORDONNANCE_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-patient-reserve-page',
@@ -50,10 +51,17 @@ export class PatientReservePageComponent {
   readonly showConfirm = signal(false);
   readonly isSubmitting = signal(false);
   readonly isSuccess = signal(false);
+  readonly isUploadingOrdonnance = signal(false);
+  readonly ordonnanceUploadError = signal<string | null>(null);
+  readonly uploadedOrdonnanceName = signal<string | null>(null);
+  readonly submittedOrdonnanceSource = signal<'scanned' | 'uploaded' | null>(null);
   readonly selectedMeds = signal<ReadonlyArray<ReservationMedication>>([]);
   readonly passedMedicationIds = signal<ReadonlyArray<string>>(this.readMedicationIdsFromState());
 
   readonly pharmacy = computed(() => this.facade.getPharmacyById(this.pharmacyId()));
+  readonly hasScannedOrdonnance = computed(() => this.facade.hasScannedOrdonnance());
+  readonly hasUploadedOrdonnance = computed(() => this.facade.hasUploadedOrdonnance());
+  readonly canUploadOrdonnance = computed(() => !this.hasScannedOrdonnance());
   readonly deadlineIso = computed(() => {
     const deadline = new Date();
     deadline.setDate(deadline.getDate() + 1);
@@ -101,10 +109,10 @@ export class PatientReservePageComponent {
   protected readonly minusIcon = Minus;
   protected readonly plusIcon = Plus;
   protected readonly infoIcon = Info;
-  protected readonly warningIcon = AlertTriangle;
   protected readonly chevronRightIcon = ChevronRight;
+  protected readonly uploadIcon = Upload;
 
-    constructor() {
+  constructor() {
     effect(
       () => {
         if (this.selectedMeds().length > 0) {
@@ -125,7 +133,6 @@ export class PatientReservePageComponent {
       { allowSignalWrites: true }
     );
   }
-
 
   goBack(): void {
     history.back();
@@ -165,6 +172,59 @@ export class PatientReservePageComponent {
     this.selectedMeds.update((current) => [...current, { medicationId, quantity: 1 }]);
   }
 
+  openOrdonnancePicker(input: HTMLInputElement): void {
+    if (this.isUploadingOrdonnance() || this.isSubmitting()) {
+      return;
+    }
+
+    input.click();
+  }
+
+  async onOrdonnanceSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.item(0);
+    input.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.ordonnanceUploadError.set('Veuillez Sélectionner une image valide.');
+      return;
+    }
+
+    if (file.size > MAX_ORDONNANCE_FILE_SIZE_BYTES) {
+      this.ordonnanceUploadError.set("L'image doit faire moins de 5 Mo.");
+      return;
+    }
+
+    this.isUploadingOrdonnance.set(true);
+    this.ordonnanceUploadError.set(null);
+
+    try {
+      const ordonnanceImageUrl = await firstValueFrom(this.facade.uploadOrdonnanceImage(file));
+
+      if (!ordonnanceImageUrl) {
+        this.ordonnanceUploadError.set("Impossible de joindre l'ordonnance pour le moment.");
+        return;
+      }
+
+      this.facade.setUploadedOrdonnance(ordonnanceImageUrl);
+      this.uploadedOrdonnanceName.set(file.name);
+    } catch {
+      this.ordonnanceUploadError.set("Impossible de joindre l'ordonnance pour le moment.");
+    } finally {
+      this.isUploadingOrdonnance.set(false);
+    }
+  }
+
+  removeUploadedOrdonnance(): void {
+    this.facade.clearOrdonnanceAttachment();
+    this.uploadedOrdonnanceName.set(null);
+    this.ordonnanceUploadError.set(null);
+  }
+
   async submit(): Promise<void> {
     const pharmacy = this.pharmacy();
     if (!pharmacy || this.selectedMeds().length === 0 || this.isSubmitting()) {
@@ -172,12 +232,19 @@ export class PatientReservePageComponent {
     }
 
     this.isSubmitting.set(true);
+    const ordonnanceSource = this.facade.ordonnanceAttachmentSource();
     const createdReservation = await firstValueFrom(
       this.facade.createReservation(pharmacy.id, this.selectedMeds())
     );
 
     this.isSubmitting.set(false);
-    this.isSuccess.set(Boolean(createdReservation));
+
+    if (!createdReservation) {
+      return;
+    }
+
+    this.submittedOrdonnanceSource.set(ordonnanceSource);
+    this.isSuccess.set(true);
   }
 
   formatDeadlineWithHour(deadline: string): string {

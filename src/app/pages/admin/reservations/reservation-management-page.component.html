@@ -21,7 +21,7 @@
     @if (loading()) {
       <div class="reservations-page__loading">Chargement des reservations...</div>
     } @else if (filteredReservations().length === 0) {
-      <app-admin-empty-state message="Aucune reservation trouvee" />
+      <app-admin-empty-state message="Aucune réservation trouvee" />
     } @else {
       <app-reservation-management-table
         [reservations]="filteredReservations()"

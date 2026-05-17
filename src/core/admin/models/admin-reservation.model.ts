@@ -3,7 +3,7 @@ import {
   StatutReservation,
 } from '../../pharmacy/reservations/models/pharmacy-reservation.model';
 
-// Modele UI pour une reservation vue par l admin — inclut les infos pharmacie absentes du modele pharmacien.
+// Modele UI pour une réservation vue par l admin — inclut les infos pharmacie absentes du modele pharmacien.
 export interface AdminReservation {
   readonly id:               string;
   readonly pharmacyId:       string;
@@ -23,7 +23,7 @@ export interface AdminReservation {
   readonly motifRefus:       string | null;
 }
 
-// Reponse brute du backend pour une reservation — miroir de ReservationResponse Java.
+// Reponse brute du backend pour une réservation — miroir de ReservationResponse Java.
 export interface AdminReservationApiReponse {
   readonly reservationId:    number;
   readonly pharmacyId:       number;

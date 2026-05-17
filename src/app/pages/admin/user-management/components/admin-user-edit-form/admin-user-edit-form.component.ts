@@ -211,7 +211,7 @@ export class AdminUserEditFormComponent {
     return resolveAdminUserDisplayStatus(user.displayStatus, user.statut);
   }
 
-  // Aligne le select d edition sur le statut reel visible dans l interface.
+  // Aligne le select d edition sur le statut réel visible dans l interface.
   private getEditableStatus(user: AdminUserDetail): EditableAdminUserStatus {
     return this.getResolvedStatus(user) === 'SUSPENDU' ? 'SUSPENDED' : 'ACTIF';
   }

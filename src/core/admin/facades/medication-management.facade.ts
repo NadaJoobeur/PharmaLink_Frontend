@@ -170,7 +170,7 @@ export class MedicationManagementFacade {
           },
           error: (error: unknown) => {
             this.loadingState.set(false);
-            this.errorState.set(this.toActionErrorMessage(error, 'Impossible de creer le medicament.'));
+            this.errorState.set(this.toActionErrorMessage(error, 'Impossible de creer le médicament.'));
           }
         });
 
@@ -199,7 +199,7 @@ export class MedicationManagementFacade {
         },
         error: (error: unknown) => {
           this.loadingState.set(false);
-          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de modifier le medicament.'));
+          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de modifier le médicament.'));
         }
       });
   }
@@ -237,7 +237,7 @@ export class MedicationManagementFacade {
         },
         error: (error: unknown) => {
           this.loadingState.set(false);
-          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de supprimer le medicament.'));
+          this.errorState.set(this.toActionErrorMessage(error, 'Impossible de supprimer le médicament.'));
         }
       });
   }
@@ -251,7 +251,7 @@ export class MedicationManagementFacade {
       return error.message;
     }
 
-    return 'Impossible de charger les medicaments admin.';
+    return 'Impossible de charger les médicaments admin.';
   }
 
   private toActionErrorMessage(error: unknown, fallback: string): string {

@@ -1,186 +1,250 @@
+@if (isSuccess()) {
+  <section class="patient-reserve-success">
+    <div class="patient-reserve-success__badge">
+      <lucide-icon [img]="checkCircleIcon" [size]="40" />
+    </div>
+    <h2>Reservation envoyee</h2>
+    <p>En attente de validation par la pharmacie</p>
+    <small>sous réseve de validation par la pharmacie.</small>
 
-    @if (isSuccess()) {
-      <section class="patient-reserve-success">
-        <div class="patient-reserve-success__badge">
-          <lucide-icon [img]="checkCircleIcon" [size]="40" />
+    @if (pharmacy(); as pharmacy) {
+      <article class="patient-reserve-success__card">
+        <div>
+          <lucide-icon [img]="mapPinIcon" [size]="14" />
+          <span>{{ pharmacy.name }}</span>
         </div>
-        <h2>Réservation envoyée</h2>
-        <p>En attente de validation par la pharmacie</p>
-        <small>Sous réserve de validation par la pharmacie.</small>
-
-        @if (pharmacy(); as pharmacy) {
-          <article class="patient-reserve-success__card">
-            <div>
-              <lucide-icon [img]="mapPinIcon" [size]="14" />
-              <span>{{ pharmacy.name }}</span>
-            </div>
-            <div>
-              <lucide-icon [img]="clockIcon" [size]="13" />
-              <span>Retrait avant le {{ formatDeadlineWithHour(deadlineIso()) }}</span>
-            </div>
-            @if (facade.hasScannedOrdonnance()) {
-              <div>
-                <lucide-icon [img]="fileTextIcon" [size]="13" />
-                <span>Ordonnance jointe automatiquement</span>
-              </div>
-            }
-          </article>
+        <div>
+          <lucide-icon [img]="clockIcon" [size]="13" />
+          <span>Retrait avant le {{ formatDeadlineWithHour(deadlineIso()) }}</span>
+        </div>
+        @if (submittedOrdonnanceSource()) {
+          <div>
+            <lucide-icon [img]="fileTextIcon" [size]="13" />
+            <span>
+              {{
+                submittedOrdonnanceSource() === 'scanned'
+                  ? 'Ordonnance jointe automatiquement'
+                  : 'Ordonnance jointe'
+              }}
+            </span>
+          </div>
         }
+      </article>
+    }
 
-        <button type="button" class="patient-reserve-success__primary" (click)="goTo('/patient/history')">
-          Voir mes réservations
-        </button>
-        <button type="button" class="patient-reserve-success__ghost" (click)="goTo('/patient/home')">
-          Retour à l'accueil
-        </button>
-      </section>
-    } @else {
-      @if (pharmacy(); as pharmacy) {
-        <div class="patient-reserve">
-          <header>
+    <button type="button" class="patient-reserve-success__primary" (click)="goTo('/patient/history')">
+      Voir mes reservations
+    </button>
+    <button type="button" class="patient-reserve-success__ghost" (click)="goTo('/patient/home')">
+      Retour a l'accueil
+    </button>
+  </section>
+} @else {
+  @if (pharmacy(); as pharmacy) {
+    <div class="patient-reserve">
+      <header>
+        <div>
+          <button type="button" (click)="goBack()" aria-label="Retour">
+            <lucide-icon [img]="arrowLeftIcon" [size]="22" />
+          </button>
+          <div>
+            <h3>Créer une réservation</h3>
+            <p>{{ pharmacy.name }}</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="patient-reserve__content">
+        <article class="patient-reserve__pharmacy-card">
+          <div>
+            <span><lucide-icon [img]="mapPinIcon" [size]="18" /></span>
             <div>
-              <button type="button" (click)="goBack()" aria-label="Retour">
-                <lucide-icon [img]="arrowLeftIcon" [size]="22" />
-              </button>
-              <div>
-                <h3>Créer une réservation</h3>
-                <p>{{ pharmacy.name }}</p>
-              </div>
+              <h4>{{ pharmacy.name }}</h4>
+              <p>{{ pharmacy.address }}</p>
+              <small [class.patient-reserve__hours--open]="pharmacy.openNow">
+                <lucide-icon [img]="clockIcon" [size]="12" />
+                {{ pharmacy.openNow ? 'Ouvert' : 'Ferme' }} - {{ pharmacy.hours }}
+              </small>
             </div>
-          </header>
+          </div>
+        </article>
 
-          <section class="patient-reserve__content">
-            <article class="patient-reserve__pharmacy-card">
+        <aside class="patient-reserve__sidebar">
+
+          @if (hasScannedOrdonnance()) {
+            <article class="patient-reserve__ordonnance">
+              <lucide-icon [img]="fileTextIcon" [size]="18" />
               <div>
-                <span><lucide-icon [img]="mapPinIcon" [size]="18" /></span>
+                <p>Ordonnance jointe</p>
+                <small>L'ordonnance scannee sera automatiquement jointe a cette reservation.</small>
+              </div>
+            </article>
+          } @else {
+            <article class="patient-reserve__ordonnance-upload">
+              <div class="patient-reserve__ordonnance-upload-head">
                 <div>
-                  <h4>{{ pharmacy.name }}</h4>
-                  <p>{{ pharmacy.address }}</p>
-                  <small [class.patient-reserve__hours--open]="pharmacy.openNow">
-                    <lucide-icon [img]="clockIcon" [size]="12" />
-                    {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }} - {{ pharmacy.hours }}
+                  <p>Ordonnance</p>
+                  <small>
+                    Ajoutez une image depuis votre appareil si vous souhaitez la transmettre a la pharmacie.
                   </small>
                 </div>
+                <span>Optionnel</span>
               </div>
-            </article>
 
-            @if (facade.hasScannedOrdonnance()) {
-              <article class="patient-reserve__ordonnance">
-                <lucide-icon [img]="fileTextIcon" [size]="18" />
-                <div>
-                  <p>Ordonnance jointe</p>
-                  <small>L'ordonnance scannée sera automatiquement jointe à cette réservation.</small>
+              @if (hasUploadedOrdonnance()) {
+                <div class="patient-reserve__ordonnance-upload-state">
+                  <div>
+                    <strong>{{ uploadedOrdonnanceName() || "Image d'ordonnance jointe" }}</strong>
+                    <small>L'image sera visible dans le detail de la réservation cote pharmacie.</small>
+                  </div>
+                  <div class="patient-reserve__ordonnance-upload-actions">
+                    <button type="button" (click)="openOrdonnancePicker(ordonnanceInput)">
+                      Remplacer
+                    </button>
+                    <button
+                      type="button"
+                      class="patient-reserve__ordonnance-upload-remove"
+                      (click)="removeUploadedOrdonnance()"
+                    >
+                      Retirer
+                    </button>
+                  </div>
                 </div>
-              </article>
-            }
-
-            <h4 class="patient-reserve__section">Médicaments sélectionnés</h4>
-
-            @if (selectedMeds().length === 0) {
-              <div class="patient-reserve__empty">
-                <lucide-icon [img]="pillIcon" [size]="24" />
-                  <p>Aucun médicament sélectionné</p>
-              </div>
-            } @else {
-              <div class="patient-reserve__meds">
-                @for (selected of selectedMeds(); track selected.medicationId) {
-                  @if (facade.getMedicationById(selected.medicationId); as medication) {
-                    <article>
-                      <div class="patient-reserve__meds-top">
-                        <div>
-                          <p>{{ medication.name }}</p>
-                          <small>{{ medication.dci }} - {{ medication.dosage }}</small>
-                        </div>
-                        @if (stockInfo(selected.medicationId).available) {
-                          <span class="patient-reserve__stock patient-reserve__stock--ok">
-                            <lucide-icon [img]="checkCircleIcon" [size]="11" /> Disponible
-                          </span>
-                        } @else {
-                          <span class="patient-reserve__stock patient-reserve__stock--ko">
-                            <lucide-icon [img]="xCircleIcon" [size]="11" /> Non disponible
-                          </span>
-                        }
-                      </div>
-
-                      <div class="patient-reserve__quantity">
-                        <span>Quantité</span>
-                        <div>
-                          <button type="button" (click)="updateQuantity(selected.medicationId, -1)">
-                            <lucide-icon [img]="minusIcon" [size]="14" />
-                          </button>
-                          <strong>{{ selected.quantity }}</strong>
-                          <button type="button" (click)="updateQuantity(selected.medicationId, 1)">
-                            <lucide-icon [img]="plusIcon" [size]="14" />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
+              } @else {
+                <button
+                  type="button"
+                  class="patient-reserve__ordonnance-upload-btn"
+                  [disabled]="isUploadingOrdonnance() || !canUploadOrdonnance()"
+                  (click)="openOrdonnancePicker(ordonnanceInput)"
+                >
+                  <lucide-icon [img]="uploadIcon" [size]="16" />
+                  @if (isUploadingOrdonnance()) {
+                    <span>Ajout en cours...</span>
+                  } @else {
+                    <span>Joindre une image</span>
                   }
+                </button>
+              }
+
+              @if (ordonnanceUploadError()) {
+                <p class="patient-reserve__ordonnance-upload-error">{{ ordonnanceUploadError() }}</p>
+              }
+
+              <input
+                #ordonnanceInput
+                type="file"
+                accept="image/*"
+                hidden
+                (change)="onOrdonnanceSelected($event)"
+              />
+            </article>
+          }
+
+          <article class="patient-reserve__deadline">
+            <lucide-icon [img]="infoIcon" [size]="18" />
+            <div>
+              <p>Delai de récupération</p>
+              <small>
+                Retrait avant le <strong>{{ formatDeadlineDay(deadlineIso()) }} a 18h00</strong>
+              </small>
+            </div>
+          </article>
+        </aside>
+
+        <div class="patient-reserve__main">
+          <h4 class="patient-reserve__section">Médicaments sélectionnés</h4>
+
+          @if (selectedMeds().length === 0) {
+            <div class="patient-reserve__empty">
+              <lucide-icon [img]="pillIcon" [size]="24" />
+              <p>Aucun medicament selectionne</p>
+            </div>
+          } @else {
+            <div class="patient-reserve__meds">
+              @for (selected of selectedMeds(); track selected.medicationId) {
+                @if (facade.getMedicationById(selected.medicationId); as medication) {
+                  <article>
+                    <div class="patient-reserve__meds-top">
+                      <div>
+                        <p>{{ medication.name }}</p>
+                        <small>{{ medication.dci }} - {{ medication.dosage }}</small>
+                      </div>
+                      @if (stockInfo(selected.medicationId).available) {
+                        <span class="patient-reserve__stock patient-reserve__stock--ok">
+                          <lucide-icon [img]="checkCircleIcon" [size]="11" /> Disponible
+                        </span>
+                      } @else {
+                        <span class="patient-reserve__stock patient-reserve__stock--ko">
+                          <lucide-icon [img]="xCircleIcon" [size]="11" /> Non disponible
+                        </span>
+                      }
+                    </div>
+
+                    <div class="patient-reserve__quantity">
+                      <span>Quantite</span>
+                      <div>
+                        <button type="button" (click)="updateQuantity(selected.medicationId, -1)">
+                          <lucide-icon [img]="minusIcon" [size]="14" />
+                        </button>
+                        <strong>{{ selected.quantity }}</strong>
+                        <button type="button" (click)="updateQuantity(selected.medicationId, 1)">
+                          <lucide-icon [img]="plusIcon" [size]="14" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                }
+              }
+            </div>
+          }
+
+          @if (availableMeds().length > 0) {
+            <div class="patient-reserve__add-wrap">
+              <p>Ajouter un medicament disponible</p>
+              <div>
+                @for (medication of availableMeds().slice(0, 5); track medication.id) {
+                  <button type="button" (click)="addMedication(medication.id)">
+                    <lucide-icon [img]="plusIcon" [size]="12" /> {{ medication.name }}
+                  </button>
                 }
               </div>
-            }
-
-            @if (availableMeds().length > 0) {
-              <div class="patient-reserve__add-wrap">
-                <p>Ajouter un médicament disponible</p>
-                <div>
-                  @for (medication of availableMeds().slice(0, 5); track medication.id) {
-                    <button type="button" (click)="addMedication(medication.id)">
-                      <lucide-icon [img]="plusIcon" [size]="12" /> {{ medication.name }}
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-
-            <article class="patient-reserve__deadline">
-              <lucide-icon [img]="infoIcon" [size]="18" />
-              <div>
-                <p>Délai de récupération</p>
-                <small>
-                  Retrait avant le <strong>{{ formatDeadlineDay(deadlineIso()) }} à 18h00</strong>
-                </small>
-              </div>
-            </article>
-
-            <article class="patient-reserve__warning">
-              <lucide-icon [img]="warningIcon" [size]="18" />
-              <p>
-                  Sous réserve de validation par la pharmacie. La réservation ne constitue pas
-                un achat garanti.
-              </p>
-            </article>
-          </section>
-
-          <footer>
-            @if (showConfirm()) {
-              <div>
-                <button type="button" class="patient-reserve__cancel" (click)="showConfirm.set(false)">
-                  Annuler
-                </button>
-                <button type="button" class="patient-reserve__confirm" [disabled]="isSubmitting()" (click)="submit()">
-                  @if (isSubmitting()) {
-                    <span class="patient-reserve__spinner"></span>
-                  } @else {
-                    Confirmer
-                  }
-                </button>
-              </div>
-            } @else {
-              <button
-                type="button"
-                class="patient-reserve__send"
-                [disabled]="selectedMeds().length === 0"
-                (click)="showConfirm.set(true)"
-              >
-                  Envoyer la réservation
-                <lucide-icon [img]="chevronRightIcon" [size]="18" />
-              </button>
-            }
-          </footer>
+            </div>
+          }
         </div>
-      } @else {
-        <div class="patient-reserve-empty">Pharmacie introuvable</div>
-      }
-    }
-  
+
+        <div class="patient-reserve__actions-wrap">
+          @if (showConfirm()) {
+            <div class="patient-reserve__actions patient-reserve__actions--split">
+              <button type="button" class="patient-reserve__cancel" (click)="showConfirm.set(false)">
+                Annuler
+              </button>
+              <button type="button" class="patient-reserve__confirm" [disabled]="isSubmitting()" (click)="submit()">
+                @if (isSubmitting()) {
+                  <span class="patient-reserve__spinner"></span>
+                } @else {
+                  Confirmer
+                }
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="patient-reserve__send"
+              [disabled]="selectedMeds().length === 0"
+              (click)="showConfirm.set(true)"
+            >
+              Envoyer la réservation
+              <lucide-icon [img]="chevronRightIcon" [size]="18" />
+            </button>
+          }
+        </div>
+
+        <p class="patient-reserve__fine-print">
+          sous réseve de validation par la pharmacie. La réservation ne constitue pas un achat garanti.
+        </p>
+      </section>
+    </div>
+  } @else {
+    <div class="patient-reserve-empty">Pharmacie introuvable</div>
+  }
+}

@@ -27,7 +27,7 @@ export class StockDetailModalComponent {
     this.closed.emit();
   }
 
-  // Ouvre le formulaire d edition pour le medicament courant.
+  // Ouvre le formulaire d edition pour le médicament courant.
   onEdit(): void {
     const item = this.medication();
 

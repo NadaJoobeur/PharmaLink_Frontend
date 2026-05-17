@@ -30,7 +30,7 @@ import { PageTitleService } from '../../../../core/pharmacy/services/page-title.
 export class PharmacyStockComponent implements OnInit {
   readonly facade = inject(StockFacade);
   private readonly titleService = inject(PageTitleService);
-  // Route injectee pour lire le parametre ?search= transmis depuis la reservation.
+  // Route injectee pour lire le parametre ?search= transmis depuis la réservation.
   private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {

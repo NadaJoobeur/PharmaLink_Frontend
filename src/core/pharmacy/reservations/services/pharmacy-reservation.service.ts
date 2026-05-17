@@ -32,7 +32,7 @@ export class PharmacyReservationService {
       );
   }
 
-  // Charge une reservation par son identifiant.
+  // Charge une réservation par son identifiant.
   getById(id: string): Observable<Reservation> {
     return this.http
       .get<ReservationApiReponse>(`${this.baseUrl}/${id}`)
@@ -46,7 +46,7 @@ export class PharmacyReservationService {
       );
   }
 
-  // Supprime une reservation accessible pour la pharmacie connectee.
+  // Supprime une réservation accessible pour la pharmacie connectee.
   delete(id: string): Observable<void> {
     return this.http
       .delete<void>(`${this.baseUrl}/${id}`)
@@ -59,7 +59,7 @@ export class PharmacyReservationService {
       );
   }
 
-  // Met a jour le statut d une reservation.
+  // Met a jour le statut d une réservation.
   mettreAJourStatut(id: string, payload: MettreAJourStatutPayload): Observable<Reservation> {
     return this.http
       .patch<ReservationApiReponse>(`${this.baseUrl}/${id}/status`, payload)

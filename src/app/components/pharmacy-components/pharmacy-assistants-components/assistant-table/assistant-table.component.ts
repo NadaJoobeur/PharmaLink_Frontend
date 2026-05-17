@@ -42,7 +42,7 @@ export class AssistantTableComponent {
     return assistant.status === 'ACTIF';
   }
 
-  // Indique si l assistant est reellement suspendu.
+  // Indique si l assistant est réellement suspendu.
   isSuspendedStatus(assistant: Assistant): boolean {
     return assistant.status === 'SUSPENDU';
   }

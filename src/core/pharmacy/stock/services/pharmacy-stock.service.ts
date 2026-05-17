@@ -71,7 +71,7 @@ export class PharmacyStockService {
         .pipe(
           map((item) => this.toStockAlertItem(item)),
           catchError((error: HttpErrorResponse) =>
-            throwError(() => new Error(this.toErrorMessage(error, 'Impossible d ajouter le medicament.')))
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible d ajouter le médicament.')))
           )
         );
     });
@@ -120,7 +120,7 @@ export class PharmacyStockService {
         .delete<void>(`${this.baseUrl}/${pharmacieId}/stocks/${stockId}`)
         .pipe(
           catchError((error: HttpErrorResponse) =>
-            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le medicament.')))
+            throwError(() => new Error(this.toErrorMessage(error, 'Impossible de supprimer le médicament.')))
           )
         );
     });

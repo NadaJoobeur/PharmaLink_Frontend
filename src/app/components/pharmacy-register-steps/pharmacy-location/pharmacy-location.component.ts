@@ -16,6 +16,9 @@ import {
   Validators,
 } from '@angular/forms';
 
+const STREET_PATTERN = /^[\p{L}\p{M}\p{N}\s'.,-]+$/u;
+const PLACE_PATTERN = /^[\p{L}\p{M}\s'-]+$/u;
+
 @Component({
   selector: 'app-pharmacy-location',
   standalone: true,
@@ -54,7 +57,7 @@ export class PharmacyLocationComponent implements OnInit {
           [
             Validators.required,
             Validators.minLength(3),
-            Validators.pattern(/^[a-zA-Z0-9\u00C0-\u017F\s''\-,.]+$/),
+            Validators.pattern(STREET_PATTERN),
           ],
         ],
         ville: [
@@ -62,7 +65,7 @@ export class PharmacyLocationComponent implements OnInit {
           [
             Validators.required,
             Validators.minLength(2),
-            Validators.pattern(/^[a-zA-Z\u00C0-\u017F\s''\-]+$/),
+            Validators.pattern(PLACE_PATTERN),
           ],
         ],
         codePostal: [
@@ -74,7 +77,7 @@ export class PharmacyLocationComponent implements OnInit {
           [
             Validators.required,
             Validators.minLength(2),
-            Validators.pattern(/^[a-zA-Z\u00C0-\u017F\s''\-]+$/),
+            Validators.pattern(PLACE_PATTERN),
           ],
         ],
         latitude: [null, Validators.required],
@@ -103,6 +106,7 @@ export class PharmacyLocationComponent implements OnInit {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
+        let numeroBatiment = '';
         let rue = '';
         let ville = '';
         let codePostal = '';
@@ -116,6 +120,7 @@ export class PharmacyLocationComponent implements OnInit {
           if (response.ok) {
             const data = (await response.json()) as {
               address?: {
+                house_number?: string;
                 road?: string;
                 pedestrian?: string;
                 suburb?: string;
@@ -127,6 +132,8 @@ export class PharmacyLocationComponent implements OnInit {
                 country?: string;
               };
             };
+
+            numeroBatiment = (data.address?.house_number ?? '').trim();
 
             rue = (
               data.address?.road ??
@@ -157,16 +164,23 @@ export class PharmacyLocationComponent implements OnInit {
           this.locationForm.patchValue({
             latitude,
             longitude,
+            numeroBatiment,
             rue,
             ville,
             codePostal,
             pays,
           });
 
+          this.locationForm.get('numeroBatiment')?.markAsTouched();
+          this.locationForm.get('numeroBatiment')?.markAsDirty();
           this.locationForm.get('rue')?.markAsTouched();
+          this.locationForm.get('rue')?.markAsDirty();
           this.locationForm.get('ville')?.markAsTouched();
+          this.locationForm.get('ville')?.markAsDirty();
           this.locationForm.get('codePostal')?.markAsTouched();
+          this.locationForm.get('codePostal')?.markAsDirty();
           this.locationForm.get('pays')?.markAsTouched();
+          this.locationForm.get('pays')?.markAsDirty();
 
           this.syncLocationState();
           this.locationLoading = false;
@@ -224,16 +238,16 @@ export class PharmacyLocationComponent implements OnInit {
         return 'Le numero doit contenir uniquement des chiffres';
       }
       if (field === 'rue') {
-        return 'La rue peut contenir lettres, chiffres et tirets';
+        return 'La rue peut contenir des lettres, chiffres, espaces et tirets';
       }
       if (field === 'ville') {
-        return 'La ville doit contenir uniquement des lettres';
+        return 'La ville peut contenir des lettres, espaces et tirets';
       }
       if (field === 'codePostal') {
         return 'Code postal invalide (4 chiffres requis)';
       }
       if (field === 'pays') {
-        return 'Le pays doit contenir uniquement des lettres';
+        return 'Le pays peut contenir des lettres, espaces et tirets';
       }
     }
 

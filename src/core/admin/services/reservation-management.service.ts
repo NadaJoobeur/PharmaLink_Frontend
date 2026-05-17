@@ -15,12 +15,12 @@ export class ReservationManagementService {
     return this.repository.getAll().pipe(catchError(() => of([])));
   }
 
-  // Retourne une reservation par id ou null si introuvable.
+  // Retourne une réservation par id ou null si introuvable.
   getReservationById(id: string): Observable<AdminReservation | null> {
     return this.repository.getById(id).pipe(catchError(() => of(null)));
   }
 
-  // Met a jour le statut et retourne la reservation mise a jour ou null si erreur.
+  // Met a jour le statut et retourne la réservation mise a jour ou null si erreur.
   updateReservationStatus(
     id: string,
     statut: StatutReservation,

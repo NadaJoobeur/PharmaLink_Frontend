@@ -76,7 +76,7 @@ export class StockFormModalComponent {
   readonly modalTitle = computed(() => this.isNew() ? 'Ajouter un medicament' : 'Modifier le stock');
   readonly submitLabel = computed(() => this.isNew() ? 'Ajouter' : 'Enregistrer');
 
-  // Synchronise le formulaire avec le medicament courant et l etat du modal.
+  // Synchronise le formulaire avec le médicament courant et l etat du modal.
   constructor() {
     effect(() => {
       const visible = this.visible();

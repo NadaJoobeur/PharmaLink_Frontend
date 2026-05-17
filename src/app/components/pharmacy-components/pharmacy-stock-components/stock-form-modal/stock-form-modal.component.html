@@ -58,7 +58,7 @@
             <select id="forme" class="form-modal__input"
                     [class.is-invalid]="isInvalid('forme')"
                     formControlName="forme">
-              <option value="">Selectionner une forme</option>
+              <option value="">Sélectionner une forme</option>
               @for (option of formeOptions; track option) {
                 <option [value]="option">{{ option }}</option>
               }

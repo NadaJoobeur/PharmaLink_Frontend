@@ -1,508 +1,642 @@
-
-      .patient-reserve {
-        min-height: 100%;
-        background: #f8fffe;
-      }
-
-      header {
-        background: #ffffff;
-        border-bottom: 1px solid #e5e7eb;
-        padding: 16px;
-      }
-
-      header > div {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      header button {
-        border: none;
-        background: transparent;
-        width: 36px;
-        height: 36px;
-        margin-left: -6px;
-        color: #374151;
-      }
-
-      header h3 {
-        margin: 0;
-        color: #111827;
-        font-size: 20px;
-      }
-
-      header p {
-        margin: 2px 0 0;
-        color: #6b7280;
-        font-size: 13px;
-      }
-
-      .patient-reserve__content {
-        padding: 16px 20px 16px;
-      }
-
-      .patient-reserve__pharmacy-card {
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        padding: 14px;
-      }
-
-      .patient-reserve__pharmacy-card > div {
-        display: flex;
-        gap: 10px;
-      }
-
-      .patient-reserve__pharmacy-card span {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: #f0fdfa;
-        color: #0ea5a4;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-
-      .patient-reserve__pharmacy-card h4 {
-        margin: 0;
-        color: #111827;
-        font-size: 15px;
-      }
-
-      .patient-reserve__pharmacy-card p {
-        margin: 4px 0;
-        color: #6b7280;
-        font-size: 13px;
-      }
-
-      .patient-reserve__pharmacy-card small {
-        color: #dc2626;
-        font-size: 12px;
-        display: inline-flex;
-        gap: 4px;
-        align-items: center;
-      }
-
-      .patient-reserve__hours--open {
-        color: #16a34a !important;
-      }
-
-      .patient-reserve__ordonnance {
-        margin-top: 14px;
-        border-radius: 16px;
-        background: #dbeafe;
-        padding: 14px;
-        display: flex;
-        gap: 10px;
-        color: #2563eb;
-      }
-
-      .patient-reserve__ordonnance p {
-        margin: 0;
-        color: #1d4ed8;
-        font-size: 14px;
-      }
-
-      .patient-reserve__ordonnance small {
-        color: #374151;
-        font-size: 13px;
-      }
-
-      .patient-reserve__section {
-        margin: 18px 0 10px;
-        color: #111827;
-        font-size: 17px;
-      }
-
-      .patient-reserve__empty {
-        border-radius: 16px;
-        background: #f3f4f6;
-        padding: 24px;
-        text-align: center;
-        color: #6b7280;
-      }
-
-      .patient-reserve__empty p {
-        margin: 8px 0 0;
-        font-size: 14px;
-      }
-
-      .patient-reserve__meds {
-        display: grid;
-        gap: 8px;
-      }
-
-      .patient-reserve__meds article {
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        padding: 14px;
-      }
-
-      .patient-reserve__meds-top {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .patient-reserve__meds-top p {
-        margin: 0;
-        color: #111827;
-        font-size: 14px;
-      }
-
-      .patient-reserve__meds-top small {
-        color: #6b7280;
-        font-size: 12px;
-      }
-
-      .patient-reserve__stock {
-        border-radius: 999px;
-        padding: 2px 8px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px;
-      }
-
-      .patient-reserve__stock--ok {
-        background: rgba(22, 163, 74, 0.12);
-        color: #16a34a;
-      }
-
-      .patient-reserve__stock--ko {
-        background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
-      }
-
-      .patient-reserve__quantity {
-        margin-top: 10px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .patient-reserve__quantity > span {
-        color: #6b7280;
-        font-size: 13px;
-      }
-
-      .patient-reserve__quantity > div {
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .patient-reserve__quantity button {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #6b7280;
-      }
-
-      .patient-reserve__quantity button:last-child {
-        border-color: rgba(14, 165, 164, 0.3);
-        background: #f0fdfa;
-        color: #0ea5a4;
-      }
-
-      .patient-reserve__quantity strong {
-        min-width: 16px;
-        text-align: center;
-        color: #111827;
-        font-size: 14px;
-      }
-
-      .patient-reserve__add-wrap {
-        margin-top: 14px;
-      }
-
-      .patient-reserve__add-wrap p {
-        margin: 0 0 8px;
-        color: #6b7280;
-        font-size: 13px;
-      }
-
-      .patient-reserve__add-wrap > div {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .patient-reserve__add-wrap button {
-        border-radius: 999px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #374151;
-        padding: 6px 10px;
-        font-size: 13px;
-        display: inline-flex;
-        gap: 4px;
-        align-items: center;
-      }
-
-      .patient-reserve__deadline {
-        margin-top: 16px;
-        border-radius: 16px;
-        background: #eff6ff;
-        color: #2563eb;
-        padding: 14px;
-        display: flex;
-        gap: 10px;
-      }
-
-      .patient-reserve__deadline p {
-        margin: 0;
-        color: #1d4ed8;
-        font-size: 14px;
-      }
-
-      .patient-reserve__deadline small {
-        color: #374151;
-        font-size: 13px;
-      }
-
-      .patient-reserve__warning {
-        margin-top: 14px;
-        border-radius: 16px;
-        background: #fef3c7;
-        color: #92400e;
-        padding: 14px;
-        display: flex;
-        gap: 10px;
-      }
-
-      .patient-reserve__warning p {
-        margin: 0;
-        font-size: 13px;
-      }
-
-      footer {
-        position: sticky;
-        bottom: 0;
-        z-index: 40;
-        background: #ffffff;
-        border-top: 1px solid #e5e7eb;
-        padding: 14px 20px;
-      }
-
-      @media (max-width: 767px) {
-        footer {
-          position: fixed;
-          bottom: calc(66px + env(safe-area-inset-bottom, 0px));
-          left: 0;
-          right: 0;
-        }
-
-        .patient-reserve__content {
-          padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
-        }
-      }
-
-      footer > div {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .patient-reserve__send,
-      .patient-reserve__confirm,
-      .patient-reserve__cancel {
-        border-radius: 12px;
-        padding: 14px;
-      }
-
-      .patient-reserve__send {
-        width: 100%;
-        border: none;
-        background: #0ea5a4;
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-
-      .patient-reserve__send:disabled {
-        opacity: 0.5;
-      }
-
-      .patient-reserve__cancel {
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #374151;
-      }
-
-      .patient-reserve__confirm {
-        border: none;
-        background: #0ea5a4;
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-
-      .patient-reserve__confirm:disabled {
-        opacity: 0.7;
-      }
-
-      .patient-reserve__spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-top-color: #ffffff;
-        border-radius: 999px;
-        animation: spin 1s linear infinite;
-      }
-
-      .patient-reserve-success {
-        min-height: 100%;
-        padding: 32px 20px;
-        background: #f8fffe;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .patient-reserve-success__badge {
-        width: 80px;
-        height: 80px;
-        border-radius: 999px;
-        background: #dcfce7;
-        color: #16a34a;
-        display: grid;
-        place-items: center;
-      }
-
-      .patient-reserve-success h2 {
-        margin: 16px 0 6px;
-        color: #111827;
-        text-align: center;
-      }
-
-      .patient-reserve-success p {
-        margin: 0;
-        color: #6b7280;
-        text-align: center;
-      }
-
-      .patient-reserve-success small {
-        color: #9ca3af;
-        margin-top: 4px;
-        text-align: center;
-      }
-
-      .patient-reserve-success__card {
-        margin: 20px 0;
-        width: min(100%, 520px);
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        padding: 14px;
-      }
-
-      .patient-reserve-success__card > div {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: #374151;
-        font-size: 14px;
-      }
-
-      .patient-reserve-success__card > div + div {
-        margin-top: 8px;
-        color: #6b7280;
-        font-size: 13px;
-      }
-
-      .patient-reserve-success__card > div:last-child {
-        color: #2563eb;
-      }
-
-      .patient-reserve-success__primary,
-      .patient-reserve-success__ghost {
-        width: min(100%, 520px);
-        border-radius: 12px;
-        padding: 14px;
-      }
-
-      .patient-reserve-success__primary {
-        border: none;
-        background: #0ea5a4;
-        color: #ffffff;
-      }
-
-      .patient-reserve-success__ghost {
-        margin-top: 10px;
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #374151;
-      }
-
-      .patient-reserve-empty {
-        min-height: 320px;
-        display: grid;
-        place-items: center;
-        color: #6b7280;
-      }
-
-      button {
-        cursor: pointer;
-      }
-
-      button:focus-visible {
-        outline: 2px solid #0ea5a4;
-        outline-offset: 1px;
-      }
-
-      @media (hover: hover) {
-        .patient-reserve__send:hover:not(:disabled),
-        .patient-reserve__confirm:hover:not(:disabled),
-        .patient-reserve-success__primary:hover {
-          background: #0b8c8b;
-          color: #ffffff;
-        }
-      }
-
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      @media (min-width: 768px) {
-        .patient-reserve__content,
-        .patient-reserve-success {
-          max-width: 960px;
-        }
-      }
-    
-/* MOBILE ONLY */
-@media (max-width: 768px) {
-  .patient-reserve footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-
-    background: #fff; /* ou ton background */
-    padding: 12px 16px;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+.patient-reserve {
+  min-height: 100%;
+  background: #f8fffe;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 16px;
+}
+
+header > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header button {
+  border: none;
+  background: transparent;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  color: #374151;
+}
+
+header h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+}
+
+header p {
+  margin: 2px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-reserve__content {
+  flex: 1;
+  padding: 16px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.patient-reserve__sidebar {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.patient-reserve__pharmacy-card {
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: 14px;
+}
+
+.patient-reserve__pharmacy-card > div {
+  display: flex;
+  gap: 10px;
+}
+
+.patient-reserve__pharmacy-card span {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f0fdfa;
+  color: #0ea5a4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.patient-reserve__pharmacy-card h4 {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+}
+
+.patient-reserve__pharmacy-card p {
+  margin: 4px 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-reserve__pharmacy-card small {
+  color: #dc2626;
+  font-size: 12px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.patient-reserve__hours--open {
+  color: #16a34a !important;
+}
+
+.patient-reserve__ordonnance,
+.patient-reserve__deadline,
+.patient-reserve__ordonnance-upload {
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.patient-reserve__ordonnance {
+  background: #dbeafe;
+  display: flex;
+  gap: 10px;
+  color: #2563eb;
+}
+
+.patient-reserve__ordonnance p {
+  margin: 0;
+  color: #1d4ed8;
+  font-size: 14px;
+}
+
+.patient-reserve__ordonnance small {
+  color: #374151;
+  font-size: 13px;
+}
+
+.patient-reserve__ordonnance-upload {
+  border: 1px solid rgba(14, 165, 164, 0.18);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.patient-reserve__ordonnance-upload-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.patient-reserve__ordonnance-upload-head p {
+  margin: 0;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.patient-reserve__ordonnance-upload-head small {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.patient-reserve__ordonnance-upload-head > span {
+  align-self: flex-start;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: #0f766e;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.patient-reserve__ordonnance-upload-btn {
+  width: 100%;
+  margin-top: 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(14, 165, 164, 0.35);
+  background: #f8fffe;
+  color: #0f766e;
+  padding: 12px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.patient-reserve__ordonnance-upload-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.patient-reserve__ordonnance-upload-state {
+  margin-top: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.patient-reserve__ordonnance-upload-state strong {
+  display: block;
+  color: #111827;
+  font-size: 14px;
+}
+
+.patient-reserve__ordonnance-upload-state small {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.patient-reserve__ordonnance-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.patient-reserve__ordonnance-upload-actions button {
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.patient-reserve__ordonnance-upload-remove {
+  color: #b91c1c !important;
+}
+
+.patient-reserve__ordonnance-upload-error {
+  margin: 10px 0 0;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.patient-reserve__section {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 17px;
+}
+
+.patient-reserve__empty {
+  border-radius: 16px;
+  background: #f3f4f6;
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.patient-reserve__empty p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.patient-reserve__meds {
+  display: grid;
+  gap: 10px;
+}
+
+.patient-reserve__meds article {
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.patient-reserve__meds-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.patient-reserve__meds-top p {
+  margin: 0;
+  color: #111827;
+  font-size: 14px;
+}
+
+.patient-reserve__meds-top small {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.patient-reserve__stock {
+  border-radius: 999px;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.patient-reserve__stock--ok {
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+}
+
+.patient-reserve__stock--ko {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.patient-reserve__quantity {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.patient-reserve__quantity > span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-reserve__quantity > div {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.patient-reserve__quantity button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+}
+
+.patient-reserve__quantity button:last-child {
+  border-color: rgba(14, 165, 164, 0.3);
+  background: #f0fdfa;
+  color: #0ea5a4;
+}
+
+.patient-reserve__quantity strong {
+  min-width: 16px;
+  text-align: center;
+  color: #111827;
+  font-size: 14px;
+}
+
+.patient-reserve__add-wrap {
+  margin-top: 14px;
+}
+
+.patient-reserve__add-wrap p {
+  margin: 0 0 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-reserve__add-wrap > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.patient-reserve__add-wrap button {
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  padding: 6px 10px;
+  font-size: 13px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.patient-reserve__deadline {
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  gap: 10px;
+}
+
+.patient-reserve__deadline p {
+  margin: 0;
+  color: #1d4ed8;
+  font-size: 14px;
+}
+
+.patient-reserve__deadline small {
+  color: #374151;
+  font-size: 13px;
+}
+
+.patient-reserve__actions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.patient-reserve__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.patient-reserve__send,
+.patient-reserve__confirm,
+.patient-reserve__cancel {
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 52px;
+}
+
+.patient-reserve__send {
+  width: 100%;
+  border: none;
+  background: #0ea5a4;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.patient-reserve__send:disabled {
+  opacity: 0.5;
+}
+
+.patient-reserve__cancel {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+}
+
+.patient-reserve__confirm {
+  border: none;
+  background: #0ea5a4;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.patient-reserve__confirm:disabled {
+  opacity: 0.7;
+}
+
+.patient-reserve__fine-print {
+  margin: -2px 0 0;
+  color: #9ca3af;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.patient-reserve__spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 999px;
+  animation: spin 1s linear infinite;
+}
+
+.patient-reserve-success {
+  min-height: 100%;
+  padding: 32px 20px;
+  background: #f8fffe;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.patient-reserve-success__badge {
+  width: 80px;
+  height: 80px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #16a34a;
+  display: grid;
+  place-items: center;
+}
+
+.patient-reserve-success h2 {
+  margin: 16px 0 6px;
+  color: #111827;
+  text-align: center;
+}
+
+.patient-reserve-success p {
+  margin: 0;
+  color: #6b7280;
+  text-align: center;
+}
+
+.patient-reserve-success small {
+  color: #9ca3af;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.patient-reserve-success__card {
+  margin: 20px 0;
+  width: min(100%, 520px);
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.patient-reserve-success__card > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #374151;
+  font-size: 14px;
+}
+
+.patient-reserve-success__card > div + div {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.patient-reserve-success__card > div:last-child {
+  color: #2563eb;
+}
+
+.patient-reserve-success__primary,
+.patient-reserve-success__ghost {
+  width: min(100%, 520px);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.patient-reserve-success__primary {
+  border: none;
+  background: #0ea5a4;
+  color: #ffffff;
+}
+
+.patient-reserve-success__ghost {
+  margin-top: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+}
+
+.patient-reserve-empty {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  color: #6b7280;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #0ea5a4;
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .patient-reserve__send:hover:not(:disabled),
+  .patient-reserve__confirm:hover:not(:disabled),
+  .patient-reserve-success__primary:hover {
+    background: #0b8c8b;
+    color: #ffffff;
   }
 
-  /* IMPORTANT : éviter que le contenu soit caché derrière le bouton */
-  .patient-reserve__content {
-    padding-bottom: 90px; /* ajuste selon hauteur du footer */
+  .patient-reserve__ordonnance-upload-btn:hover:not(:disabled) {
+    background: #f0fdfa;
   }
 }
-.patient-reserve {
-  position: relative;
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .patient-reserve__fine-print {
+    margin-top: -4px;
+  }
+}
+
+@media (min-width: 768px) {
+  header {
+    padding: 22px 32px 18px;
+  }
+
+  .patient-reserve__content {
+    padding: 24px 32px 18px;
+  }
+
+  .patient-reserve-success {
+    padding: 48px 32px;
+  }
+
+  .patient-reserve__main {
+    width: min(100%, 760px);
+    align-self: center;
+  }
+
+  .patient-reserve__actions-wrap {
+    align-items: center;
+  }
+
+  .patient-reserve__send,
+  .patient-reserve__actions {
+    width: min(100%, 360px);
+  }
+
+  .patient-reserve__fine-print {
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .patient-reserve__content {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    gap: 22px;
+  }
+
+  .patient-reserve__actions-wrap {
+    justify-self: center;
+  }
+
+  .patient-reserve__fine-print {
+    justify-self: center;
+  }
+
+  .patient-reserve__meds {
+    gap: 12px;
+  }
 }

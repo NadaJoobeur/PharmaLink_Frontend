@@ -27,7 +27,7 @@ export class ReservationManagementRepository {
       );
   }
 
-  // Charge une reservation par son identifiant.
+  // Charge une réservation par son identifiant.
   getById(id: string): Observable<AdminReservation> {
     return this.http
       .get<AdminReservationApiReponse>(`${this.baseUrl}/${id}`)
@@ -37,7 +37,7 @@ export class ReservationManagementRepository {
       );
   }
 
-  // Met a jour le statut d'une reservation — meme endpoint que le pharmacien.
+  // Met a jour le statut d'une réservation — meme endpoint que le pharmacien.
   updateStatus(id: string, statut: StatutReservation, motifRefus?: string): Observable<AdminReservation> {
     return this.http
       .patch<AdminReservationApiReponse>(`${this.baseUrl}/${id}/status`, {

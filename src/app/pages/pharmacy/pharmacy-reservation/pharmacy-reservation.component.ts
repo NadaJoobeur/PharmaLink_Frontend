@@ -72,7 +72,7 @@ export class PharmacyReservationsComponent implements OnInit {
     cancelled: this.reservations().filter((reservation) => reservation.statut === StatutReservation.Annulee).length,
   }));
 
-  // Ouvre la modale de suppression pour la reservation cible.
+  // Ouvre la modale de suppression pour la réservation cible.
   ouvrirModalSuppression(reservation: Reservation): void {
     this.erreurSuppression.set(null);
     this.reservationASupprimer.set(reservation);
@@ -89,7 +89,7 @@ export class PharmacyReservationsComponent implements OnInit {
     this.reservationASupprimer.set(null);
   }
 
-  // Supprime la reservation puis recharge la liste depuis le backend.
+  // Supprime la réservation puis recharge la liste depuis le backend.
   confirmerSuppression(): void {
     const reservation = this.reservationASupprimer();
 

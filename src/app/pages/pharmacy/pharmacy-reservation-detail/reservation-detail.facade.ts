@@ -64,7 +64,7 @@ export class ReservationDetailFacade {
 
     if (res.statut === StatutReservation.Confirmee) {
       evenements.push({
-        label: 'En attente de recuperation',
+        label: 'En attente de récupération',
         time: 'En cours',
         status: 'current',
         type: 'confirme_actif',

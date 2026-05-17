@@ -105,7 +105,7 @@ export class StockFacade {
     this.activeFilter.set('all');
   }
 
-  // Ouvre le modal de detail pour le medicament selectionne.
+  // Ouvre le modal de detail pour le médicament selectionne.
   openDetail(item: StockAlertItem): void {
     this.selectedMedication.set(item);
     this.showDetailModal.set(true);

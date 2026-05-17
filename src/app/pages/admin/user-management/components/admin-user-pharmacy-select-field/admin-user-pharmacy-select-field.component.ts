@@ -27,7 +27,7 @@ export class AdminUserPharmacySelectFieldComponent {
   readonly pharmacies = input<ReadonlyArray<AdminUserPharmacyOption>>([]);
   readonly loading = input<boolean>(false);
   readonly label = input<string>('Pharmacie');
-  readonly placeholder = input<string>('Selectionner une pharmacie');
+  readonly placeholder = input<string>('Sélectionner une pharmacie');
   readonly loadingMessage = input<string>('Chargement des pharmacies...');
   readonly emptyMessage = input<string>('Aucune pharmacie disponible.');
   readonly requiredErrorMessage = input<string>('La pharmacie est obligatoire.');

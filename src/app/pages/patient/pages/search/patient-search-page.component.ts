@@ -192,7 +192,7 @@ export class PatientSearchPageComponent {
 
     this.facade.setSelectedMedicationQuantities(medicationsWithQuantities);
     this.facade.setSearchQuery(selectedItems.map((item) => item.medication.name).join(', '));
-    this.facade.setHasScannedOrdonnance(false, null);
+    this.facade.clearOrdonnanceAttachment();
     void this.router.navigateByUrl('/patient/search-results');
   }
 

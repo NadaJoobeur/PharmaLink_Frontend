@@ -31,9 +31,7 @@
                   <p>{{ pharmacy.address }}</p>
                   <small><lucide-icon [img]="phoneIcon" [size]="12" />{{ pharmacy.phone }}</small>
                 </div>
-                <button type="button" aria-label="Open navigation">
-                  <lucide-icon [img]="navigationIcon" [size]="16" />
-                </button>
+                
               </div>
             </article>
           }
@@ -84,7 +82,7 @@
 
           @if (canCancel(reservation.status)) {
             <button type="button" class="patient-detail__cancel" (click)="showCancelModal.set(true)">
-              Annuler la reservation
+              Annuler la réservation
             </button>
           }
         </section>
@@ -93,7 +91,7 @@
           <div class="patient-detail__modal-wrap" (click)="showCancelModal.set(false)">
             <section class="patient-detail__modal" (click)="$event.stopPropagation()">
               <div class="patient-detail__modal-head">
-                <h3>Annuler la reservation ?</h3>
+                <h3>Annuler la réservation ?</h3>
                 <button type="button" (click)="showCancelModal.set(false)">
                   <lucide-icon [img]="closeIcon" [size]="20" />
                 </button>

@@ -19,6 +19,10 @@ export class NotificationListItemComponent {
   readonly showDeleteConfirm = signal(false);
   readonly timeAgo = timeAgo;
 
+  private normalizeNotificationText(text: string): string {
+    return text.replace(/\s*\u2014\s*/g, ': ').trim();
+  }
+
   getSenderLabel(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
       reservation: 'Reservations',
@@ -30,14 +34,14 @@ export class NotificationListItemComponent {
   }
 
   getPreview(notification: Notification): string {
-    const title = notification.title.trim();
-    const message = notification.message.trim();
+    const title = this.normalizeNotificationText(notification.title.trim());
+    const message = this.normalizeNotificationText(notification.message.trim());
 
     if (!message) {
       return title;
     }
 
-    return `${title} — ${message}`;
+    return `${title}: ${message}`;
   }
 
   getToggleTooltip(notification: Notification): string {

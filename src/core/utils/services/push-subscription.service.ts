@@ -344,7 +344,7 @@ export class PushSubscriptionService {
     );
   }
 
-  // Filtre les roles reellement supportes par le push.
+  // Filtre les roles réellement supportes par le push.
   private isSupportedRole(user: CurrentUser | null): boolean {
     return user?.role === 'PATIENT'
       || user?.role === 'PHARMACIEN'

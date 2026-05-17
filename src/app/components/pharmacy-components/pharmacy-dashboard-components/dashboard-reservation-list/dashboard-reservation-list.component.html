@@ -54,7 +54,7 @@
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
         </div>
-        <p class="res-list__empty-title">Aucune reservation en attente</p>
+        <p class="res-list__empty-title">Aucune réservation en attente</p>
         <p class="res-list__empty-sub">Toutes les reservations ont deja ete traitees.</p>
       </div>
     } @else {
@@ -79,7 +79,7 @@
                 role="link"
                 (keydown.enter)="navigateToDetail(res.id)"
                 (keydown.space)="navigateToDetail(res.id); $event.preventDefault()"
-                [attr.aria-label]="'Ouvrir la reservation ' + res.id + ' de ' + res.nomPatient"
+                [attr.aria-label]="'Ouvrir la réservation ' + res.id + ' de ' + res.nomPatient"
               >
                 <td class="res-table__patient-cell">
                   <div class="res-patient">

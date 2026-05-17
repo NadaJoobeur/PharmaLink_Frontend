@@ -1,33 +1,74 @@
 <div class="ordonnance-card">
   <h3 class="ordonnance-card__title">
-    <svg class="ordonnance-card__icon" width="16" height="16" viewBox="0 0 24 24"
-         fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12
-               a2 2 0 0 0 2-2V8z"/>
-      <polyline points="14 2 14 8 20 8"/>
+    <svg
+      class="ordonnance-card__icon"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12 a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
     </svg>
     Ordonnance
   </h3>
 
-  <div class="ordonnance-card__preview">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.5"
-         stroke-linecap="round" stroke-linejoin="round"
-         class="ordonnance-card__preview-icon">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12
-               a2 2 0 0 0 2-2V8z"/>
-      <polyline points="14 2 14 8 20 8"/>
-      <line x1="16" y1="13" x2="8" y2="13"/>
-      <line x1="16" y1="17" x2="8" y2="17"/>
-      <polyline points="10 9 9 9 8 9"/>
-    </svg>
-    <p class="ordonnance-card__preview-label">Ordonnance jointe</p>
-    <p class="ordonnance-card__preview-hint">Cliquez pour agrandir et vérifier</p>
+  @if (resolvedOrdonnanceUrl(); as ordonnanceUrl) {
+    <div class="ordonnance-card__preview">
+      <button class="ordonnance-card__image-button" type="button" (click)="openPreview()">
+        <img class="ordonnance-card__image" [src]="ordonnanceUrl" alt="Ordonnance jointe" />
+      </button>
 
-    <!-- TODO back : remplacer href par ordonnanceUrl() une fois disponible -->
-    <button class="ordonnance-card__btn" type="button">
-      Voir l'ordonnance
-    </button>
-  </div>
+      <p class="ordonnance-card__preview-label">Ordonnance jointe</p>
+      <p class="ordonnance-card__preview-hint">Cliquez sur l'image pour l'agrandir et la verifier.</p>
+
+      <div class="ordonnance-card__actions">
+        <button class="ordonnance-card__btn" type="button" (click)="openPreview()">
+          Voir l'ordonnance
+        </button>
+        <a class="ordonnance-card__link" [href]="ordonnanceUrl" target="_blank" rel="noopener noreferrer">
+          Ouvrir dans un nouvel onglet
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="ordonnance-card__preview ordonnance-card__preview--empty">
+      <svg
+        width="40"
+        height="40"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="ordonnance-card__preview-icon"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12 a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+        <polyline points="10 9 9 9 8 9" />
+      </svg>
+      <p class="ordonnance-card__preview-label">Apercu indisponible</p>
+      <p class="ordonnance-card__preview-hint">L'image n'a pas pu etre chargee.</p>
+    </div>
+  }
 </div>
+
+@if (previewOpen()) {
+  @if (resolvedOrdonnanceUrl(); as ordonnanceUrl) {
+    <div class="ordonnance-card__lightbox" (click)="closePreview()">
+      <div class="ordonnance-card__lightbox-content" (click)="$event.stopPropagation()">
+        <button class="ordonnance-card__lightbox-close" type="button" (click)="closePreview()">
+          Fermer
+        </button>
+        <img class="ordonnance-card__lightbox-image" [src]="ordonnanceUrl" alt="Ordonnance agrandie" />
+      </div>
+    </div>
+  }
+}

@@ -41,6 +41,7 @@ const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
 const SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY =
   'patient.selectedMedicationQuantities';
 const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
+type OrdonnanceAttachmentSource = 'scanned' | 'uploaded';
 
 @Injectable({ providedIn: 'root' })
 export class PatientAppFacade {
@@ -72,12 +73,14 @@ export class PatientAppFacade {
     ReadonlyArray<ReservationMedication>
   >(this.readSelectedMedicationQuantities());
   private readonly searchQueryState = signal<string>(this.readSearchQuery());
-  private readonly scannedOrdonnanceState = signal<{
-    readonly hasScanned: boolean;
+  private readonly ordonnanceAttachmentState = signal<{
+    readonly attached: boolean;
     readonly imageUrl: string | null;
+    readonly source: OrdonnanceAttachmentSource | null;
   }>({
-    hasScanned: false,
+    attached: false,
     imageUrl: null,
+    source: null,
   });
 
   private readonly isInitializingState = signal(false);
@@ -99,8 +102,26 @@ export class PatientAppFacade {
     this.selectedMedicationQuantitiesState()
   );
   readonly searchQuery = computed(() => this.searchQueryState());
+  readonly hasAttachedOrdonnance = computed(
+    () =>
+      this.ordonnanceAttachmentState().attached &&
+      Boolean(this.ordonnanceAttachmentState().imageUrl)
+  );
   readonly hasScannedOrdonnance = computed(
-    () => this.scannedOrdonnanceState().hasScanned
+    () =>
+      this.hasAttachedOrdonnance() &&
+      this.ordonnanceAttachmentState().source === 'scanned'
+  );
+  readonly hasUploadedOrdonnance = computed(
+    () =>
+      this.hasAttachedOrdonnance() &&
+      this.ordonnanceAttachmentState().source === 'uploaded'
+  );
+  readonly ordonnanceImageUrl = computed(
+    () => this.ordonnanceAttachmentState().imageUrl
+  );
+  readonly ordonnanceAttachmentSource = computed(
+    () => this.ordonnanceAttachmentState().source
   );
   readonly unreadCount = computed(
     () =>
@@ -257,9 +278,10 @@ export class PatientAppFacade {
     this.selectedMedicationsState.set([]);
     this.selectedMedicationQuantitiesState.set([]);
     this.searchQueryState.set('');
-    this.scannedOrdonnanceState.set({
-      hasScanned: false,
+    this.ordonnanceAttachmentState.set({
+      attached: false,
       imageUrl: null,
+      source: null,
     });
     this.isInitializingState.set(false);
     this.isInitializedState.set(false);
@@ -314,14 +336,45 @@ export class PatientAppFacade {
     value: boolean,
     ordonnanceImageUrl: string | null = null
   ): void {
-    this.scannedOrdonnanceState.set({
-      hasScanned: value,
-      imageUrl: value ? ordonnanceImageUrl : null,
+    if (!value || !ordonnanceImageUrl) {
+      this.clearOrdonnanceAttachment();
+      return;
+    }
+
+    this.ordonnanceAttachmentState.set({
+      attached: true,
+      imageUrl: ordonnanceImageUrl,
+      source: 'scanned',
     });
   }
 
   extractOrdonnanceFromFile(file: File) {
     return this.repository.extractOrdonnanceFromFile(file);
+  }
+
+  uploadOrdonnanceImage(file: File) {
+    return this.repository.uploadOrdonnanceImage(file);
+  }
+
+  setUploadedOrdonnance(ordonnanceImageUrl: string | null): void {
+    if (!ordonnanceImageUrl) {
+      this.clearOrdonnanceAttachment();
+      return;
+    }
+
+    this.ordonnanceAttachmentState.set({
+      attached: true,
+      imageUrl: ordonnanceImageUrl,
+      source: 'uploaded',
+    });
+  }
+
+  clearOrdonnanceAttachment(): void {
+    this.ordonnanceAttachmentState.set({
+      attached: false,
+      imageUrl: null,
+      source: null,
+    });
   }
 
   createReservation(
@@ -332,13 +385,13 @@ export class PatientAppFacade {
       return of<Reservation | null>(null);
     }
 
-    const ordonnanceContext = this.scannedOrdonnanceState();
+    const ordonnanceContext = this.ordonnanceAttachmentState();
 
     const payload: CreateReservationPayload = {
       pharmacyId,
       hasOrdonnance:
-        ordonnanceContext.hasScanned && Boolean(ordonnanceContext.imageUrl),
-      ordonnanceImageUrl: ordonnanceContext.hasScanned
+        ordonnanceContext.attached && Boolean(ordonnanceContext.imageUrl),
+      ordonnanceImageUrl: ordonnanceContext.attached
         ? ordonnanceContext.imageUrl
         : null,
       medicaments: medications,
@@ -347,7 +400,7 @@ export class PatientAppFacade {
     return this.repository.createReservation(payload).pipe(
       tap((reservation) => {
         this.reservationsState.update((current) => [reservation, ...current]);
-        this.setHasScannedOrdonnance(false, null);
+        this.clearOrdonnanceAttachment();
         this.refreshNotifications();
       }),
       map((reservation) => reservation as Reservation | null),

@@ -22,7 +22,7 @@ export class PatientDataService {
 
   readonly dosageUnits: ReadonlyArray<string> = ['mg', 'Âµg', 'g', 'ml', 'UI', '%', 'mg/ml'];
 
-  // Cette methode filtre localement les medicaments selon le texte et les filtres actifs.
+  // Cette methode filtre localement les médicaments selon le texte et les filtres actifs.
   searchMedications(
     medications: ReadonlyArray<Medication>,
     query: string,

@@ -68,7 +68,17 @@
             <span class="patient-notifications__actions">
               <button
                 type="button"
-                class="patient-notifications__delete"
+                class="patient-notifications__action-btn patient-notifications__action-btn--read"
+                [title]="getToggleTooltip(notification)"
+                [attr.aria-label]="getToggleTooltip(notification)"
+                (click)="toggleNotificationReadState($event, notification)"
+              >
+                <lucide-icon [img]="mailIcon" [size]="14" />
+              </button>
+
+              <button
+                type="button"
+                class="patient-notifications__action-btn patient-notifications__action-btn--delete"
                 title="Supprimer la notification"
                 aria-label="Supprimer la notification"
                 (click)="deleteNotification($event, notification.id)"

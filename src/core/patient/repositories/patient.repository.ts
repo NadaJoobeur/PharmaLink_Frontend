@@ -327,6 +327,13 @@ export class PatientRepository {
       .pipe(map((item) => toPatientNotificationFromApi(item)));
   }
 
+  // Marque une notification comme non lue.
+  markNotificationUnread(notificationId: string): Observable<PatientNotification> {
+    return this.http
+      .patch<NotificationApi>(`${this.baseUrl}/api/notifications/${notificationId}/unread`, {})
+      .pipe(map((item) => toPatientNotificationFromApi(item)));
+  }
+
   // Marque toutes les notifications comme lues.
   markAllNotificationsRead(): Observable<ReadonlyArray<PatientNotification>> {
     return this.http

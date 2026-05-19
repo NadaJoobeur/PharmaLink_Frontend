@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Info,
   LucideAngularModule,
+  Mail,
   Trash2
 } from 'lucide-angular';
 
@@ -44,6 +45,7 @@ export class PatientNotificationsPageComponent {
   protected readonly bellOffIcon = BellOff;
   protected readonly trashIcon = Trash2;
   protected readonly checkIcon = Check;
+  protected readonly mailIcon = Mail;
   protected readonly hasUnread = computed(() => this.facade.unreadCount() > 0);
   protected readonly selectedNotification = computed(() => this.selectedNotificationState());
   protected readonly modalVisible = computed(() => this.selectedNotificationState() !== null);
@@ -63,6 +65,25 @@ export class PatientNotificationsPageComponent {
 
   markAllRead(): void {
     this.facade.markAllNotificationsRead();
+  }
+
+  getToggleTooltip(notification: PatientNotification): string {
+    return notification.read ? 'Marquer comme non lu' : 'Marquer comme lu';
+  }
+
+  toggleNotificationReadState(
+    event: MouseEvent,
+    notification: PatientNotification
+  ): void {
+    event.stopPropagation();
+    this.facade.toggleNotificationReadState(notification.id);
+
+    if (this.selectedNotificationState()?.id === notification.id) {
+      this.selectedNotificationState.set({
+        ...notification,
+        read: !notification.read
+      });
+    }
   }
 
   deleteNotification(event: MouseEvent, notificationId: string): void {

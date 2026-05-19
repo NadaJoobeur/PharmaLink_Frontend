@@ -16,11 +16,13 @@ import { environment } from '../../../../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdonnancePreviewCardComponent {
+  readonly reservationId = input<string | null>(null);
   readonly ordonnanceUrl = input<string | null>(null);
   readonly previewOpen = signal(false);
   readonly resolvedOrdonnanceUrl = computed(() =>
-    this.resolveOrdonnanceUrl(this.ordonnanceUrl())
+    this.resolveOrdonnanceUrl(this.ordonnanceUrl(), this.reservationId())
   );
+  readonly imageLoadFailed = signal(false);
 
   openPreview(): void {
     if (!this.resolvedOrdonnanceUrl()) {
@@ -34,8 +36,23 @@ export class OrdonnancePreviewCardComponent {
     this.previewOpen.set(false);
   }
 
-  private resolveOrdonnanceUrl(ordonnanceUrl: string | null): string | null {
+  markImageAsLoaded(): void {
+    this.imageLoadFailed.set(false);
+  }
+
+  markImageAsFailed(): void {
+    this.imageLoadFailed.set(true);
+    this.previewOpen.set(false);
+  }
+
+  private resolveOrdonnanceUrl(
+    ordonnanceUrl: string | null,
+    reservationId: string | null
+  ): string | null {
     if (!ordonnanceUrl?.trim()) {
+      if (reservationId?.trim()) {
+        return `${environment.apiBaseUrl}/api/reservations/${reservationId.trim()}/ordonnance`;
+      }
       return null;
     }
 

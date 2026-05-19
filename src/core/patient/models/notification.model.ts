@@ -64,17 +64,17 @@ function localizeNotificationTitle(title: string, message: string): string {
   const normalizedTitle = title.trim().toLowerCase();
 
   if (normalizedTitle === 'reservation created') {
-    return 'reservation creee';
+    return 'réservation créée';
   }
 
   if (normalizedTitle === 'reservation status updated') {
     return /status\s+is\s+now\s+cancelled\./i.test(message)
-      ? 'reservation annulee'
-      : 'statut de reservation mis a jour';
+      ? 'réservation annulée'
+      : 'statut de réservation mis à jour';
   }
 
   if (normalizedTitle === 'reclamation mise a jour') {
-    return 'reclamation mise a jour';
+    return 'réclamation mise à jour';
   }
 
   return title;

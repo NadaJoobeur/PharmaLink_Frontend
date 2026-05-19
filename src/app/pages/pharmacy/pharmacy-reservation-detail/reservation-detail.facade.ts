@@ -50,12 +50,12 @@ export class ReservationDetailFacade {
     if (!res) return [];
 
     const evenements: TimelineEvent[] = [
-      { label: 'Reservation creee', time: this.formaterDate(res.createdAt), status: 'done', type: 'cree' },
+      { label: 'Réservation créée', time: this.formaterDate(res.createdAt), status: 'done', type: 'cree' },
     ];
 
     if (res.confirmedAt) {
       evenements.push({
-        label: 'Reservation confirmee',
+        label: 'Réservation confirmée',
         time: this.formaterDate(res.confirmedAt),
         status: 'done',
         type: 'confirme',

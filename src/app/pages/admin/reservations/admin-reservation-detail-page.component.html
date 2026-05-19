@@ -61,7 +61,10 @@
         />
 
         @if (reservation.hasOrdonnance) {
-          <app-ordonnance-preview-card [ordonnanceUrl]="reservation.ordonnanceUrl" />
+          <app-ordonnance-preview-card
+            [reservationId]="reservation.id"
+            [ordonnanceUrl]="reservation.ordonnanceUrl"
+          />
         }
       </div>
 

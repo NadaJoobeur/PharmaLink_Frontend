@@ -454,6 +454,48 @@ export class PatientAppFacade {
       });
   }
 
+  markNotificationUnread(notificationId: string): void {
+    this.notificationsState.update((current) =>
+      current.map((notification) =>
+        notification.id === notificationId
+          ? { ...notification, read: false }
+          : notification
+      )
+    );
+
+    this.repository
+      .markNotificationUnread(notificationId)
+      .pipe(catchError(() => of(null)))
+      .subscribe((notification) => {
+        if (!notification) {
+          return;
+        }
+
+        this.notificationsState.update((current) =>
+          current.map((item) =>
+            item.id === notification.id ? notification : item
+          )
+        );
+      });
+  }
+
+  toggleNotificationReadState(notificationId: string): void {
+    const target = this.notificationsState().find(
+      (notification) => notification.id === notificationId
+    );
+
+    if (!target) {
+      return;
+    }
+
+    if (target.read) {
+      this.markNotificationUnread(notificationId);
+      return;
+    }
+
+    this.markNotificationRead(notificationId);
+  }
+
   markAllNotificationsRead(): void {
     const previous = this.notificationsState();
     this.notificationsState.update((current) =>

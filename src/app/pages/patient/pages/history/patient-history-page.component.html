@@ -43,7 +43,7 @@
                 <p class="patient-history__meds">
                   @for (medication of reservation.medications; track medication.medicationId; let idx = $index) {
                     <span>
-                      {{ facade.getMedicationNameById(medication.medicationId) }} x{{ medication.quantity }}
+                      {{ facade.getMedicationNameById(medication.medicationId) }}
                       @if (idx < reservation.medications.length - 1) {, }
                     </span>
                   }

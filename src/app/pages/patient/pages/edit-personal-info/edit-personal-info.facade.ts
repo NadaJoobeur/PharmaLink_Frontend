@@ -219,6 +219,7 @@ export class EditPersonalInfoFacade {
   private readonly destroyRef = inject(DestroyRef);
   private readonly patientFacade = inject(PatientAppFacade);
   private readonly router = inject(Router);
+  private readonly initialValue = this.initialFormValue();
   private profileSuccessToastTimeoutId: number | null = null;
   private loadedProfileValidationState: { city: string; postalCode: string } | null = null;
 
@@ -232,25 +233,25 @@ export class EditPersonalInfoFacade {
   readonly tunisiaCityOptions = TUNISIA_CITY_OPTIONS;
 
   readonly form = this.formBuilder.group<EditPersonalInfoFormControls>({
-    firstName: this.formBuilder.control('', { validators: [Validators.required] }),
-    lastName: this.formBuilder.control('', { validators: [Validators.required] }),
-    email: this.formBuilder.control('', {
+    firstName: this.formBuilder.control(this.initialValue.firstName, { validators: [Validators.required] }),
+    lastName: this.formBuilder.control(this.initialValue.lastName, { validators: [Validators.required] }),
+    email: this.formBuilder.control(this.initialValue.email, {
       validators: [Validators.required, Validators.email]
     }),
-    phone: this.formBuilder.control('', {
+    phone: this.formBuilder.control(this.initialValue.phone, {
       validators: [Validators.required]
     }),
-    birthDate: this.formBuilder.control('', {
+    birthDate: this.formBuilder.control(this.initialValue.birthDate, {
       validators: [Validators.required]
     }),
-    buildingNumber: this.formBuilder.control(''),
-    street: this.formBuilder.control('', {
+    buildingNumber: this.formBuilder.control(this.initialValue.buildingNumber),
+    street: this.formBuilder.control(this.initialValue.street, {
       validators: [Validators.required]
     }),
-    city: this.formBuilder.control('', {
+    city: this.formBuilder.control(this.initialValue.city, {
       validators: [Validators.required, this.createCityValidator()]
     }),
-    postalCode: this.formBuilder.control('', {
+    postalCode: this.formBuilder.control(this.initialValue.postalCode, {
       validators: [Validators.required, this.createPostalCodeValidator()]
     }),
     currentPassword: this.formBuilder.control(''),
@@ -303,6 +304,15 @@ export class EditPersonalInfoFacade {
 
   constructor() {
     this.patientFacade.initialize();
+    const profile = this.patientFacade.profile();
+
+    if (profile) {
+      this.loadedProfileValidationState = {
+        city: profile.city,
+        postalCode: profile.postalCode
+      };
+    }
+
     this.bindPasswordFeedbackReset();
     this.bindProfileToForm();
     this.destroyRef.onDestroy(() => {
@@ -325,6 +335,9 @@ export class EditPersonalInfoFacade {
     }
 
     if (this.form.invalid) {
+      this.passwordError.set(
+        'Impossible d’enregistrer les modifications. Vérifiez surtout la rue, la ville tunisienne et le code postal.'
+      );
       this.form.markAllAsTouched();
       return;
     }
@@ -484,6 +497,10 @@ export class EditPersonalInfoFacade {
       () => {
         const profile = this.patientFacade.profile();
         if (!profile) {
+          return;
+        }
+
+        if (this.form.dirty) {
           return;
         }
 

@@ -83,7 +83,7 @@ function localizeNotificationTitle(title: string, message: string): string {
 function localizeNotificationMessage(message: string): string {
   const createdMatch = /^Your reservation #(\d+) is pending confirmation\.$/i.exec(message.trim());
   if (createdMatch) {
-    return `Votre reservation #${createdMatch[1]} est en attente de confirmation.`;
+    return `Votre r\u00e9servation #${createdMatch[1]} est en attente de confirmation.`;
   }
 
   const statusMatch = /^Your reservation #(\d+) status is now ([a-z_]+)\.$/i.exec(message.trim());
@@ -94,11 +94,11 @@ function localizeNotificationMessage(message: string): string {
   const reservationId = statusMatch[1];
   const statusLabel = toLocalizedReservationStatusLabel(statusMatch[2]);
 
-  if (statusLabel === 'annulee') {
-    return `Votre reservation #${reservationId} a ete annulee.`;
+  if (statusLabel === 'annul\u00e9e') {
+    return `Votre r\u00e9servation #${reservationId} a \u00e9t\u00e9 annul\u00e9e.`;
   }
 
-  return `Le statut de votre reservation #${reservationId} est maintenant ${statusLabel}.`;
+  return `Le statut de votre r\u00e9servation #${reservationId} est maintenant ${statusLabel}.`;
 }
 
 function toLocalizedReservationStatusLabel(status: string): string {
@@ -106,15 +106,15 @@ function toLocalizedReservationStatusLabel(status: string): string {
     case 'pending':
       return 'en attente';
     case 'confirmed':
-      return 'confirmee';
+      return 'confirm\u00e9e';
     case 'refused':
-      return 'refusee';
+      return 'refus\u00e9e';
     case 'cancelled':
-      return 'annulee';
+      return 'annul\u00e9e';
     case 'expired':
-      return 'expiree';
+      return 'expir\u00e9e';
     case 'retrieved':
-      return 'recuperee';
+      return 'r\u00e9cup\u00e9r\u00e9e';
     default:
       return decodeEscapedUnicode(status);
   }
@@ -167,7 +167,7 @@ function toRelativeTime(dateValue: string): string {
   const diffSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
 
   if (Number.isNaN(date.getTime()) || diffSeconds < 60) {
-    return "A l'instant";
+    return "\u00c0 l'instant";
   }
 
   if (diffSeconds < 3600) {

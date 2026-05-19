@@ -18,6 +18,55 @@
     gap: 10px;
   }
 
+  &__admin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+  }
+
+  &__select-wrap {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid $text-secondary;
+      border-bottom: 2px solid $text-secondary;
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+    }
+  }
+
+  &__select {
+    width: 100%;
+    appearance: none;
+    padding: 11px 40px 11px 12px;
+    border-radius: $radius-xl;
+    border: 1px solid $border-color;
+    background: #fff;
+    color: $text-primary;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: $teal-600;
+      box-shadow: 0 0 0 3px rgba($teal-600, 0.14);
+    }
+  }
+
   &__btn {
     width: 100%;
     display: flex;

@@ -41,6 +41,7 @@ const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
 const SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY =
   'patient.selectedMedicationQuantities';
 const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
+const PATIENT_PROFILE_STORAGE_KEY = 'patient.profile';
 type OrdonnanceAttachmentSource = 'scanned' | 'uploaded';
 
 @Injectable({ providedIn: 'root' })
@@ -52,7 +53,9 @@ export class PatientAppFacade {
   private readonly sseClient = inject(AuthenticatedSseClientService);
   private readonly appVisibility = inject(AppVisibilityService);
 
-  private readonly profileState = signal<PatientProfile | null>(null);
+  private readonly profileState = signal<PatientProfile | null>(
+    this.readCachedProfile()
+  );
   private readonly medicationsState = signal<ReadonlyArray<Medication>>([]);
   private readonly pharmaciesState = signal<ReadonlyArray<Pharmacy>>([]);
   private readonly searchResultPharmaciesState = signal<ReadonlyArray<Pharmacy>>(
@@ -213,7 +216,10 @@ export class PatientAppFacade {
     this.repository
       .getProfile()
       .pipe(
-        tap((profile) => this.profileState.set(profile)),
+        tap((profile) => {
+          this.profileState.set(profile);
+          this.writeCachedProfile(profile);
+        }),
         switchMap((profile) =>
           this.systemRulesRepository.getRules().pipe(
             catchError(() => of(DEFAULT_PATIENT_SYSTEM_RULES)),
@@ -286,6 +292,7 @@ export class PatientAppFacade {
     this.isInitializingState.set(false);
     this.isInitializedState.set(false);
     this.loadErrorState.set(null);
+    sessionStorage.removeItem(PATIENT_PROFILE_STORAGE_KEY);
     sessionStorage.removeItem(SELECTED_MEDICATIONS_STORAGE_KEY);
     sessionStorage.removeItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
     sessionStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
@@ -536,7 +543,10 @@ export class PatientAppFacade {
 
   saveProfile(payload: UpdatePatientProfilePayload) {
     return this.repository.updateProfile(payload).pipe(
-      tap((profile) => this.profileState.set(profile)),
+      tap((profile) => {
+        this.profileState.set(profile);
+        this.writeCachedProfile(profile);
+      }),
       map((profile) => profile as PatientProfile | null),
       catchError(() => of<PatientProfile | null>(null))
     );
@@ -546,6 +556,7 @@ export class PatientAppFacade {
     return this.repository.updateLocation(latitude, longitude).pipe(
       tap((profile) => {
         this.profileState.set(profile);
+        this.writeCachedProfile(profile);
         this.refreshPharmacies(
           profile.latitude ?? latitude,
           profile.longitude ?? longitude
@@ -847,6 +858,57 @@ export class PatientAppFacade {
 
   private readSearchQuery(): string {
     return sessionStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? '';
+  }
+
+  private readCachedProfile(): PatientProfile | null {
+    const raw = sessionStorage.getItem(PATIENT_PROFILE_STORAGE_KEY);
+
+    if (!raw) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as Partial<PatientProfile>;
+
+      if (
+        typeof parsed.firstName !== 'string' ||
+        typeof parsed.lastName !== 'string' ||
+        typeof parsed.email !== 'string' ||
+        typeof parsed.phone !== 'string' ||
+        typeof parsed.birthDate !== 'string' ||
+        typeof parsed.buildingNumber !== 'string' ||
+        typeof parsed.street !== 'string' ||
+        typeof parsed.address !== 'string' ||
+        typeof parsed.city !== 'string' ||
+        typeof parsed.postalCode !== 'string'
+      ) {
+        return null;
+      }
+
+      return {
+        firstName: parsed.firstName,
+        lastName: parsed.lastName,
+        email: parsed.email,
+        phone: parsed.phone,
+        birthDate: parsed.birthDate,
+        buildingNumber: parsed.buildingNumber,
+        street: parsed.street,
+        address: parsed.address,
+        city: parsed.city,
+        postalCode: parsed.postalCode,
+        latitude: typeof parsed.latitude === 'number' ? parsed.latitude : null,
+        longitude: typeof parsed.longitude === 'number' ? parsed.longitude : null
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private writeCachedProfile(profile: PatientProfile): void {
+    sessionStorage.setItem(
+      PATIENT_PROFILE_STORAGE_KEY,
+      JSON.stringify(profile)
+    );
   }
 
   private resolveErrorMessage(error: unknown): string {

@@ -21,6 +21,12 @@
       </header>
 
       <form class="edit-personal-info__content" [formGroup]="form" (ngSubmit)="saveClicked.emit()">
+        @if (saveError) {
+          <div class="edit-personal-info__feedback edit-personal-info__feedback--error" role="alert" aria-live="assertive">
+            <p class="edit-personal-info__feedback-text">{{ saveError }}</p>
+          </div>
+        }
+
         <section class="edit-personal-info__section">
           <app-edit-personal-info-section-header
             [icon]="userIcon"
@@ -225,10 +231,11 @@
 
         <div class="edit-personal-info__actions">
           <button
-            type="submit"
+            type="button"
             class="edit-personal-info__save-btn"
             [class.edit-personal-info__save-btn--saving]="isSaving"
             [disabled]="isSaving"
+            (click)="saveClicked.emit()"
           >
             @if (isSaving) {
               Enregistrement&hellip;

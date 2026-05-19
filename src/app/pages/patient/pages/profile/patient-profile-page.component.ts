@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import {
   ChevronRight,
   LucideAngularModule,
+  Mail,
+  MapPin,
+  Phone,
   ShieldCheck,
   User
 } from 'lucide-angular';
@@ -35,6 +38,22 @@ export class PatientProfilePageComponent {
 
   readonly userName = computed(() => this.facade.userName);
   readonly userEmail = computed(() => this.facade.userEmail);
+  readonly userPhone = computed(() => this.facade.profile()?.phone?.trim() || 'Non renseigne');
+  readonly userAddress = computed(() => {
+    const profile = this.facade.profile();
+
+    if (!profile) {
+      return 'Adresse non renseignee';
+    }
+
+    const addressParts = [profile.city, 'Tunisie']
+      .map((value) => value.trim())
+      .filter((value) => value.length > 0);
+
+    return addressParts.length > 0
+      ? addressParts.join(', ')
+      : 'Adresse non renseignee';
+  });
 
   readonly sections: ReadonlyArray<ProfileMenuSection> = [
     {
@@ -43,20 +62,23 @@ export class PatientProfilePageComponent {
         {
           icon: User,
           label: 'Modifier Informations Personnelles',
-          color: '#0EA5A4',
+          color: '#0F766E',
           path: '/patient/edit-personal-info'
         },
         {
           icon: ShieldCheck,
-          label: 'Sécurité du compte',
-          color: '#0B8C8B',
+          label: 'Securite du compte',
+          color: '#0F766E',
           path: '/patient/account-security'
         }
       ]
-    },
+    }
   ];
 
   protected readonly chevronRightIcon = ChevronRight;
+  protected readonly mailIcon = Mail;
+  protected readonly phoneIcon = Phone;
+  protected readonly mapPinIcon = MapPin;
 
   initials(): string {
     return this.facade.userName

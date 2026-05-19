@@ -15,9 +15,9 @@ export class StatCardsRowComponent {
 
   readonly cards: StatCard[] = [
     {
-      label: 'Ã€ traiter',
+      label: '\u00c0 traiter',
       value: 5,
-      subLabel: 'Demandes Ã  valider',
+      subLabel: 'Demandes \u00e0 valider',
       icon: 'clock',
       clickable: true,
       route: '/pharmacy/reservations'

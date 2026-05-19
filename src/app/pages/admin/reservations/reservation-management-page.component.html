@@ -1,7 +1,7 @@
 <div class="reservations-page">
   <app-admin-page-header
-    title="Reservations globales"
-    subtitle="Supervisez toutes les reservations des pharmacies et traitez les demandes en attente."
+    title="Réservations globales"
+    subtitle="Supervisez toutes les réservations des pharmacies et intervenez si nécessaire."
   />
 
   @if (error()) {
@@ -9,7 +9,7 @@
   }
 
   <app-admin-search-filter-bar
-    placeholder="Rechercher par id reservation, email patient ou pharmacie..."
+    placeholder="Rechercher par ID réservation, email patient ou pharmacie..."
     [searchValue]="search()"
     [selectedFilter]="filter()"
     [filters]="filterOptions()"
@@ -19,7 +19,7 @@
 
   <section class="reservations-page__table-card">
     @if (loading()) {
-      <div class="reservations-page__loading">Chargement des reservations...</div>
+      <div class="reservations-page__loading">Chargement des réservations...</div>
     } @else if (filteredReservations().length === 0) {
       <app-admin-empty-state message="Aucune réservation trouvee" />
     } @else {

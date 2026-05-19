@@ -45,26 +45,26 @@ export class AdminReservationDetailFacade {
     if (!r) return [];
 
     const events: TimelineEvent[] = [
-      { label: 'RÃ©servation crÃ©Ã©e', time: this.formatDate(r.createdAt), status: 'done', type: 'cree' },
+      { label: 'R\u00e9servation cr\u00e9\u00e9e', time: this.formatDate(r.createdAt), status: 'done', type: 'cree' },
     ];
 
     if (r.confirmedAt) {
-      events.push({ label: 'RÃ©servation confirmÃ©e', time: this.formatDate(r.confirmedAt), status: 'done', type: 'confirme' });
+      events.push({ label: 'R\u00e9servation confirm\u00e9e', time: this.formatDate(r.confirmedAt), status: 'done', type: 'confirme' });
     }
     if (r.statut === StatutReservation.Confirmee) {
-      events.push({ label: 'En attente de rÃ©cupÃ©ration', time: 'En cours', status: 'current', type: 'confirme_actif' });
+      events.push({ label: 'En attente de r\u00e9cup\u00e9ration', time: 'En cours', status: 'current', type: 'confirme_actif' });
     }
     if (r.statut === StatutReservation.Recuperee) {
-      events.push({ label: 'RÃ©cupÃ©rÃ©e par le patient', time: this.formatDate(r.updatedAt), status: 'done', type: 'recupere' });
+      events.push({ label: 'R\u00e9cup\u00e9r\u00e9e par le patient', time: this.formatDate(r.updatedAt), status: 'done', type: 'recupere' });
     }
     if (r.statut === StatutReservation.Refusee) {
-      events.push({ label: r.motifRefus ? `RefusÃ©e : ${r.motifRefus}` : 'RÃ©servation refusÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'refuse' });
+      events.push({ label: r.motifRefus ? `Refus\u00e9e : ${r.motifRefus}` : 'R\u00e9servation refus\u00e9e', time: this.formatDate(r.updatedAt), status: 'done', type: 'refuse' });
     }
     if (r.statut === StatutReservation.Annulee) {
-      events.push({ label: 'RÃ©servation annulÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'annule' });
+      events.push({ label: 'R\u00e9servation annul\u00e9e', time: this.formatDate(r.updatedAt), status: 'done', type: 'annule' });
     }
     if (r.statut === StatutReservation.Expiree) {
-      events.push({ label: 'RÃ©servation expirÃ©e', time: this.formatDate(r.updatedAt), status: 'done', type: 'expire' });
+      events.push({ label: 'R\u00e9servation expir\u00e9e', time: this.formatDate(r.updatedAt), status: 'done', type: 'expire' });
     }
     if (r.statut === StatutReservation.EnAttente) {
       events.push({ label: 'En attente de traitement', time: 'En cours', status: 'current', type: 'en_attente' });
@@ -93,7 +93,7 @@ export class AdminReservationDetailFacade {
       .subscribe(({ reservation, stock }) => {
         this._loading.set(false);
         if (!reservation) {
-          this._error.set('Cette rÃ©servation est introuvable.');
+          this._error.set('Cette r\u00e9servation est introuvable.');
           return;
         }
         this._reservation.set(reservation);
@@ -105,6 +105,25 @@ export class AdminReservationDetailFacade {
   closeConfirmModal(): void { this._showConfirm.set(false); }
   openRefuseModal():   void { this._showRefuse.set(true);   }
   closeRefuseModal():  void { this._showRefuse.set(false);  }
+
+  handleStatusSelection(statut: StatutReservation): void {
+    const reservation = this._reservation();
+    if (!reservation || reservation.statut === statut) {
+      return;
+    }
+
+    if (statut === StatutReservation.Confirmee) {
+      this.openConfirmModal();
+      return;
+    }
+
+    if (statut === StatutReservation.Refusee) {
+      this.openRefuseModal();
+      return;
+    }
+
+    this.updateStatus(statut);
+  }
 
   // Confirme la rÃ©servation â€” PATCH status: 'confirmed'.
   accept(): void {
@@ -138,7 +157,7 @@ export class AdminReservationDetailFacade {
       .subscribe(updated => {
         this._loading.set(false);
         if (!updated) {
-          this._error.set('Impossible de mettre Ã  jour le statut.');
+          this._error.set('Impossible de mettre \u00e0 jour le statut.');
           return;
         }
         this._reservation.set(updated);

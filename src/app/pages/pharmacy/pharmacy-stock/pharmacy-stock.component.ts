@@ -35,7 +35,7 @@ export class PharmacyStockComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadAll();
-    this.titleService.set('Stock mÃ©dicaments');
+    this.titleService.set('Stock m\u00e9dicaments');
     // Pre-remplit la recherche si on arrive depuis un clic sur un medicament.
     const recherche = this.route.snapshot.queryParamMap.get('search');
     if (recherche) this.facade.setSearchTerm(recherche);

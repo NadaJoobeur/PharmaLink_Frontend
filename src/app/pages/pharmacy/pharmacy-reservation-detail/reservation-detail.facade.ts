@@ -73,7 +73,7 @@ export class ReservationDetailFacade {
 
     if (res.statut === StatutReservation.Recuperee) {
       evenements.push({
-        label: 'Recuperee par le patient',
+        label: 'R\u00e9cup\u00e9r\u00e9e par le patient',
         time: this.formaterDate(res.updatedAt),
         status: 'done',
         type: 'recupere',
@@ -82,7 +82,7 @@ export class ReservationDetailFacade {
 
     if (res.statut === StatutReservation.Refusee) {
       evenements.push({
-        label: res.motifRefus ? `Refusee : ${res.motifRefus}` : 'Reservation refusee par la pharmacie',
+        label: res.motifRefus ? `Refus\u00e9e : ${res.motifRefus}` : 'R\u00e9servation refus\u00e9e par la pharmacie',
         time: this.formaterDate(res.updatedAt),
         status: 'done',
         type: 'refuse',
@@ -91,7 +91,7 @@ export class ReservationDetailFacade {
 
     if (res.statut === StatutReservation.Annulee) {
       evenements.push({
-        label: 'Reservation annulee',
+        label: 'R\u00e9servation annul\u00e9e',
         time: this.formaterDate(res.updatedAt),
         status: 'done',
         type: 'annule',
@@ -100,7 +100,7 @@ export class ReservationDetailFacade {
 
     if (res.statut === StatutReservation.Expiree) {
       evenements.push({
-        label: 'Reservation expiree',
+        label: 'R\u00e9servation expir\u00e9e',
         time: this.formaterDate(res.updatedAt),
         status: 'done',
         type: 'expire',

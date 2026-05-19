@@ -14,7 +14,11 @@ import {
 } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/refuse-reservation-modal/refuse-reservation-modal.component';
 import { ReservationActionsPanelComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/reservation-actions-panel/reservation-actions-panel.component';
 import { ReservationTimelineComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/reservation-timeline/reservation-timeline.component';
-import { getCouleurStatut, getLibelleStatut } from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
+import {
+  StatutReservation,
+  getCouleurStatut,
+  getLibelleStatut
+} from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { AdminReservationDetailFacade } from './admin-reservation-detail.facade';
 
 @Component({
@@ -55,5 +59,9 @@ export class AdminReservationDetailPageComponent implements OnInit {
 
   onRefuse(value: RefusalFormValue): void {
     this.facade.refuse(value);
+  }
+
+  onStatusSelected(status: StatutReservation): void {
+    this.facade.handleStatusSelection(status);
   }
 }

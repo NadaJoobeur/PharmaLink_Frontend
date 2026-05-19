@@ -3,11 +3,11 @@
 export function getStatusLabel(status: ReservationStatus): string {
   const labels: Record<ReservationStatus, string> = {
     [ReservationStatus.EnAttente]: 'En attente',
-    [ReservationStatus.Confirmee]: 'ConfirmÃ©e',
-    [ReservationStatus.Refusee]:   'RefusÃ©e',
-    [ReservationStatus.Recuperee]: 'RÃ©cupÃ©rÃ©e',
-    [ReservationStatus.Expiree]:   'ExpirÃ©e',
-    [ReservationStatus.Annulee]:   'AnnulÃ©e',
+    [ReservationStatus.Confirmee]: 'Confirm\u00e9e',
+    [ReservationStatus.Refusee]:   'Refus\u00e9e',
+    [ReservationStatus.Recuperee]: 'R\u00e9cup\u00e9r\u00e9e',
+    [ReservationStatus.Expiree]:   'Expir\u00e9e',
+    [ReservationStatus.Annulee]:   'Annul\u00e9e',
   };
   return labels[status];
 }
@@ -35,7 +35,7 @@ export function timeAgo(isoDate: string): string {
   const now  = new Date();
   const diff = Math.floor((now.getTime() - new Date(isoDate).getTime()) / 1000);
 
-  if (diff < 60)    return 'Ã€ l\'instant';
+  if (diff < 60)    return '\u00c0 l\'instant';
   if (diff < 3600)  return `Il y a ${Math.floor(diff / 60)} min`;
   if (diff < 86400) return `Il y a ${Math.floor(diff / 3600)} h`;
   return `Il y a ${Math.floor(diff / 86400)} j`;

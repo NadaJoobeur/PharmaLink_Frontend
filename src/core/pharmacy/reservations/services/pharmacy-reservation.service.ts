@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
+import { decodeEscapedUnicode } from '../../../utils/text-encoding.util';
 import {
   MedicamentReservation,
   MettreAJourStatutPayload,
@@ -40,7 +41,7 @@ export class PharmacyReservationService {
         map((reponse) => this.versReservation(reponse)),
         catchError((erreur: HttpErrorResponse) =>
           throwError(() => new Error(
-            this.versMessageErreur(erreur, 'Reservation introuvable.')
+            this.versMessageErreur(erreur, 'Réservation introuvable.')
           ))
         )
       );
@@ -77,9 +78,9 @@ export class PharmacyReservationService {
   private versReservation(api: ReservationApiReponse): Reservation {
     return {
       id: String(api.reservationId),
-      nomPatient: api.patientName,
-      telephonePatient: api.patientPhone ?? null,
-      emailPatient: api.patientEmail ?? null,
+      nomPatient: decodeEscapedUnicode(api.patientName),
+      telephonePatient: api.patientPhone ? decodeEscapedUnicode(api.patientPhone) : null,
+      emailPatient: api.patientEmail ? decodeEscapedUnicode(api.patientEmail) : null,
       medicaments: api.medications.map((medicament) => this.versMedicament(medicament)),
       statut: api.status as StatutReservation,
       hasOrdonnance: api.hasOrdonnance,
@@ -88,7 +89,7 @@ export class PharmacyReservationService {
       updatedAt: api.updatedAt,
       confirmedAt: api.confirmedAt ?? null,
       expiresAt: api.expiresAt ?? null,
-      motifRefus: api.refusalReason ?? null,
+      motifRefus: api.refusalReason ? decodeEscapedUnicode(api.refusalReason) : null,
     };
   }
 
@@ -96,10 +97,10 @@ export class PharmacyReservationService {
   private versMedicament(api: ReservationMedicamentApiReponse): MedicamentReservation {
     return {
       medicamentId: String(api.medicationId),
-      nom: api.medicationName,
-      dci: api.dci ?? null,
-      laboratoire: api.laboratoire ?? null,
-      dosage: api.dosage ?? null,
+      nom: decodeEscapedUnicode(api.medicationName),
+      dci: api.dci ? decodeEscapedUnicode(api.dci) : null,
+      laboratoire: api.laboratoire ? decodeEscapedUnicode(api.laboratoire) : null,
+      dosage: api.dosage ? decodeEscapedUnicode(api.dosage) : null,
       quantite: api.quantity,
     };
   }

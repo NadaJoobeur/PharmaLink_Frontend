@@ -1,7 +1,27 @@
 <div class="actions-panel">
   <h3 class="actions-panel__title">Actions</h3>
 
-  @if (statut() === StatutReservation.EnAttente) {
+  @if (mode() === 'admin') {
+    <div class="actions-panel__admin">
+      <label class="actions-panel__label" for="reservation-status-select">Modifier le statut</label>
+
+      <div class="actions-panel__select-wrap">
+        <select
+          id="reservation-status-select"
+          class="actions-panel__select"
+          #statusSelect
+          (change)="onAdminStatusChange(statusSelect.value); statusSelect.value = ''"
+        >
+          <option value="">Choisir un statut</option>
+          @for (option of adminStatusOptions; track option.value) {
+            @if (option.value !== statut()) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          }
+        </select>
+      </div>
+    </div>
+  } @else if (statut() === StatutReservation.EnAttente) {
     <div class="actions-panel__group">
       <button
         type="button"
@@ -34,7 +54,7 @@
     </div>
   }
 
-  @if (statut() === StatutReservation.Confirmee) {
+  @if (mode() !== 'admin' && statut() === StatutReservation.Confirmee) {
     <button
       type="button"
       class="actions-panel__btn actions-panel__btn--accept"
@@ -51,10 +71,12 @@
   }
 
   @if (
-    statut() === StatutReservation.Refusee   ||
-    statut() === StatutReservation.Recuperee ||
-    statut() === StatutReservation.Expiree   ||
-    statut() === StatutReservation.Annulee
+    mode() !== 'admin' && (
+      statut() === StatutReservation.Refusee   ||
+      statut() === StatutReservation.Recuperee ||
+      statut() === StatutReservation.Expiree   ||
+      statut() === StatutReservation.Annulee
+    )
   ) {
     <div class="actions-panel__closed">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"

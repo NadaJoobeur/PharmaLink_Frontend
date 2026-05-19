@@ -6,7 +6,7 @@
             <lucide-icon [img]="arrowLeftIcon" [size]="22" />
           </button>
           <div class="patient-detail__header-copy">
-            <h3>Detail reservation</h3>
+            <h3>D&eacute;tail r&eacute;servation</h3>
             <p class="patient-detail__reservation-id">ID: {{ reservation.id }}</p>
           </div>
         </header>
@@ -46,11 +46,11 @@
           @if (reservation.status === 'expired') {
             <article class="patient-detail__warning">
               <lucide-icon [img]="warningIcon" [size]="18" />
-              <p>Cette reservation a expire.</p>
+              <p>Cette r&eacute;servation a expir&eacute;.</p>
             </article>
           }
 
-          <h4 class="patient-detail__section">Medicaments</h4>
+          <h4 class="patient-detail__section">M&eacute;dicaments</h4>
           <div class="patient-detail__meds">
             @for (medication of reservation.medications; track medication.medicationId) {
               <article>
@@ -107,7 +107,7 @@
       </div>
     } @else {
       <div class="patient-detail-empty">
-        <p>Reservation introuvable</p>
+        <p>R&eacute;servation introuvable</p>
       </div>
     }
   

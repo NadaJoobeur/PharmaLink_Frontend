@@ -43,7 +43,7 @@ export class PharmacyReservationsComponent implements OnInit {
   readonly suppressionEnCours = signal(false);
 
   ngOnInit(): void {
-    this.titleService.set('Reservations');
+    this.titleService.set('Réservations');
     this.chargerReservations();
   }
 

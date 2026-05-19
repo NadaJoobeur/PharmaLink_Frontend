@@ -42,6 +42,7 @@ export class EditPersonalInfoFormComponent {
   @Input() isSaving = false;
   @Input() showProfileSuccessToast = false;
   @Input() tunisiaCityOptions: ReadonlyArray<string> = [];
+  @Input() saveError: string | null = null;
 
   @Output() readonly saveClicked = new EventEmitter<void>();
   @Output() readonly cancelClicked = new EventEmitter<void>();

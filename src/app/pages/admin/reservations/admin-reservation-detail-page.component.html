@@ -8,7 +8,7 @@
   @if (facade.error() && !facade.isLoading()) {
     <div class="detail-page__error">
       <p class="detail-page__error-text">{{ facade.error() }}</p>
-      <button class="detail-page__error-btn" (click)="facade.navigateBack()">Retour aux reservations</button>
+      <button class="detail-page__error-btn" (click)="facade.navigateBack()">Retour aux réservations</button>
     </div>
   }
 
@@ -30,7 +30,7 @@
       </button>
 
       <div class="detail-header__info">
-        <h1 class="detail-header__title">Reservation #{{ reservation.id.replace('res-', '') }}</h1>
+        <h1 class="detail-header__title">Réservation #{{ reservation.id.replace('res-', '') }}</h1>
         <p class="detail-header__date">{{ reservation.createdAt | date: 'dd MMM yyyy, HH:mm' }}</p>
       </div>
 
@@ -72,9 +72,11 @@
         @if (facade.status(); as status) {
           <app-reservation-actions-panel
             [statut]="$any(status)"
+            mode="admin"
             (ouvrirConfirmation)="facade.openConfirmModal()"
             (ouvrirRefus)="facade.openRefuseModal()"
             (marquerRecuperee)="facade.markPickedUp()"
+            (statusSelected)="onStatusSelected($event)"
           />
         }
 

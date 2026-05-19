@@ -83,15 +83,15 @@ export class PatientReservationDetailPageComponent {
       case 'pending':
         return 'En attente';
       case 'confirmed':
-        return 'Confirmee';
+        return 'Confirm\u00e9e';
       case 'refused':
-        return 'Refusee';
+        return 'Refus\u00e9e';
       case 'cancelled':
-        return 'Annulee';
+        return 'Annul\u00e9e';
       case 'expired':
-        return 'Expiree';
+        return 'Expir\u00e9e';
       case 'retrieved':
-        return 'Recuperee';
+        return 'R\u00e9cup\u00e9r\u00e9e';
       default:
         return status;
     }

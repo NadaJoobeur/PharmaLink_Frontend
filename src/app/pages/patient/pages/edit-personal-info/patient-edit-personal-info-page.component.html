@@ -3,6 +3,7 @@
       [form]="facade.form"
       [isSaving]="facade.isSaving()"
       [showProfileSuccessToast]="facade.profileSuccessToastVisible()"
+      [saveError]="facade.passwordError()"
       [tunisiaCityOptions]="facade.tunisiaCityOptions"
       (saveClicked)="facade.save()"
       (cancelClicked)="facade.cancel()"

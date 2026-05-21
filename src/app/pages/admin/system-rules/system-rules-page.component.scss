@@ -5,7 +5,8 @@
 .system-rules-page {
   display: grid;
   gap: 16px;
-  max-width: 768px;
+  width: min(100%, 768px);
+  margin-inline: auto;
 }
 
 .system-rules-page__toast-overlay {

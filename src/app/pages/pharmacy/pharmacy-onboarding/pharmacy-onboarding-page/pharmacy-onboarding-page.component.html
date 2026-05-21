@@ -11,7 +11,11 @@
       </p>
     </header>
 
-    <div class="pharmacy-onboarding__progress" aria-label="Progression">
+    <div
+      class="pharmacy-onboarding__progress"
+      aria-label="Progression"
+      [style.grid-template-columns]="'repeat(' + totalSteps + ', minmax(0, 1fr))'"
+    >
       @for (step of steps; track step.id) {
         <div
           class="pharmacy-onboarding__segment"

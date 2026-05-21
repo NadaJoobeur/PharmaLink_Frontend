@@ -63,12 +63,12 @@ export class AssistantFormModalComponent {
 
   // Adapte le titre selon le mode creation ou modification.
   readonly modalTitle = computed(() =>
-    this.isNew() ? 'Inviter un assistant' : 'Modifier l assistant'
+    this.isNew() ? 'Inviter un assistant' : 'Modifier l\'assistant'
   );
 
   // Adapte le libelle du bouton principal.
   readonly submitLabel = computed(() =>
-    this.isNew() ? 'Envoyer l invitation' : 'Enregistrer'
+    this.isNew() ? 'Envoyer l\'invitation' : 'Enregistrer'
   );
 
   constructor() {

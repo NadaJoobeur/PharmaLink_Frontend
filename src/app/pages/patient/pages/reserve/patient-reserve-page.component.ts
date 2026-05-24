@@ -190,7 +190,7 @@ export class PatientReservePageComponent {
     }
 
     if (!file.type.startsWith('image/')) {
-      this.ordonnanceUploadError.set('Veuillez Sélectionner une image valide.');
+      this.ordonnanceUploadError.set('Veuillez selectionner une image valide.');
       return;
     }
 
@@ -203,14 +203,14 @@ export class PatientReservePageComponent {
     this.ordonnanceUploadError.set(null);
 
     try {
-      const ordonnanceImageUrl = await firstValueFrom(this.facade.uploadOrdonnanceImage(file));
+      const uploadResult = await firstValueFrom(this.facade.uploadOrdonnanceImage(file));
 
-      if (!ordonnanceImageUrl) {
+      if (!uploadResult?.ordonnanceImageUrl) {
         this.ordonnanceUploadError.set("Impossible de joindre l'ordonnance pour le moment.");
         return;
       }
 
-      this.facade.setUploadedOrdonnance(ordonnanceImageUrl);
+      this.facade.setUploadedOrdonnance(uploadResult);
       this.uploadedOrdonnanceName.set(file.name);
     } catch {
       this.ordonnanceUploadError.set("Impossible de joindre l'ordonnance pour le moment.");

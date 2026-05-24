@@ -225,107 +225,16 @@
       .patient-scan__preview-adjust {
         background: #f3f4f6;
         padding: 24px;
+        display: grid;
+        place-items: center;
       }
 
-      .patient-scan__paper {
+      .patient-scan__preview-image {
         width: 100%;
         height: 100%;
         border-radius: 12px;
-        background: #ffffff;
         box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
-        padding: 14px;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .patient-scan__paper > div:first-child {
-        border-bottom: 1px solid #e5e7eb;
-        padding-bottom: 10px;
-        margin-bottom: 10px;
-      }
-
-      .patient-scan__paper > div i {
-        display: block;
-        border-radius: 999px;
-        background: #e5e7eb;
-      }
-
-      .patient-scan__paper > div:first-child i:first-child {
-        width: 8rem;
-        height: 0.75rem;
-        margin-bottom: 8px;
-      }
-
-      .patient-scan__paper > div:first-child i:nth-child(2) {
-        width: 11rem;
-        height: 0.5rem;
-        margin-bottom: 4px;
-      }
-
-      .patient-scan__paper > div:first-child i:last-child {
-        width: 9rem;
-        height: 0.5rem;
-      }
-
-      .patient-scan__paper > div:nth-child(2),
-      .patient-scan__paper > div:nth-child(3),
-      .patient-scan__paper > div:nth-child(4) {
-        margin-bottom: 10px;
-      }
-
-      .patient-scan__paper > div:nth-child(2) i:first-child,
-      .patient-scan__paper > div:nth-child(3) i:first-child,
-      .patient-scan__paper > div:nth-child(4) i:first-child {
-        height: 0.625rem;
-        background: rgba(14, 165, 164, 0.2);
-        margin-bottom: 4px;
-      }
-
-      .patient-scan__paper > div:nth-child(2) i:first-child {
-        width: 9rem;
-      }
-
-      .patient-scan__paper > div:nth-child(3) i:first-child {
-        width: 11rem;
-      }
-
-      .patient-scan__paper > div:nth-child(4) i:first-child {
-        width: 8rem;
-      }
-
-      .patient-scan__paper > div:nth-child(2) i:last-child,
-      .patient-scan__paper > div:nth-child(3) i:last-child,
-      .patient-scan__paper > div:nth-child(4) i:last-child {
-        height: 0.5rem;
-      }
-
-      .patient-scan__paper > div:nth-child(2) i:last-child {
-        width: 13rem;
-      }
-
-      .patient-scan__paper > div:nth-child(3) i:last-child {
-        width: 12rem;
-      }
-
-      .patient-scan__paper > div:nth-child(4) i:last-child {
-        width: 14rem;
-      }
-
-      .patient-scan__paper > div:last-child {
-        margin-top: auto;
-        border-top: 1px solid #e5e7eb;
-        padding-top: 10px;
-      }
-
-      .patient-scan__paper > div:last-child i:first-child {
-        width: 6rem;
-        height: 0.5rem;
-        margin-bottom: 4px;
-      }
-
-      .patient-scan__paper > div:last-child i:last-child {
-        width: 8rem;
-        height: 0.5rem;
+        object-fit: contain;
       }
 
       .patient-scan__preview-adjust > span {
@@ -380,6 +289,27 @@
         background: #ffffff;
         color: #374151;
         transition: background-color 0.2s ease;
+      }
+
+      .patient-scan__retry-button {
+        position: relative;
+      }
+
+      .patient-scan__retry-button span {
+        position: absolute;
+        left: calc(100% + 10px);
+        top: 50%;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+        font-size: 12px;
+        line-height: 1;
+        padding: 7px 10px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
       }
 
       .patient-scan__adjust-actions button:last-child {
@@ -577,6 +507,11 @@
         .patient-scan__capture-actions button:last-child:hover,
         .patient-scan__adjust-actions button:first-child:hover {
           background: #f3f4f6;
+        }
+
+        .patient-scan__retry-button:hover span,
+        .patient-scan__retry-button:focus-visible span {
+          opacity: 1;
         }
 
         .patient-scan__capture-actions button:first-child:hover,

@@ -30,6 +30,7 @@ import {
   PatientProfile,
   PatientRepository,
   UpdatePatientProfilePayload,
+  UploadOrdonnanceResult,
 } from '../repositories/patient.repository';
 import { PatientSystemRulesRepository } from '../repositories/patient-system-rules.repository';
 import { PatientDataService } from '../services/patient-data.service';
@@ -38,6 +39,8 @@ const DEFAULT_PATIENT_LATITUDE = 36.8065;
 const DEFAULT_PATIENT_LONGITUDE = 10.1815;
 const DEFAULT_PATIENT_RADIUS_KM = 5;
 const SELECTED_MEDICATIONS_STORAGE_KEY = 'patient.selectedMedications';
+const SELECTED_SCAN_MEDICATION_LABELS_STORAGE_KEY =
+  'patient.selectedScanMedicationLabels';
 const SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY =
   'patient.selectedMedicationQuantities';
 const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
@@ -72,16 +75,21 @@ export class PatientAppFacade {
   private readonly selectedMedicationsState = signal<ReadonlyArray<string>>(
     this.readSelectedMedications()
   );
+  private readonly selectedScanMedicationLabelsState = signal<ReadonlyArray<string>>(
+    this.readSelectedScanMedicationLabels()
+  );
   private readonly selectedMedicationQuantitiesState = signal<
     ReadonlyArray<ReservationMedication>
   >(this.readSelectedMedicationQuantities());
   private readonly searchQueryState = signal<string>(this.readSearchQuery());
   private readonly ordonnanceAttachmentState = signal<{
     readonly attached: boolean;
+    readonly ordonnanceId: string | null;
     readonly imageUrl: string | null;
     readonly source: OrdonnanceAttachmentSource | null;
   }>({
     attached: false,
+    ordonnanceId: null,
     imageUrl: null,
     source: null,
   });
@@ -101,6 +109,9 @@ export class PatientAppFacade {
   readonly reservations = computed(() => this.reservationsState());
   readonly notifications = computed(() => this.notificationsState());
   readonly selectedMedications = computed(() => this.selectedMedicationsState());
+  readonly selectedScanMedicationLabels = computed(() =>
+    this.selectedScanMedicationLabelsState()
+  );
   readonly selectedMedicationQuantities = computed(() =>
     this.selectedMedicationQuantitiesState()
   );
@@ -119,6 +130,9 @@ export class PatientAppFacade {
     () =>
       this.hasAttachedOrdonnance() &&
       this.ordonnanceAttachmentState().source === 'uploaded'
+  );
+  readonly ordonnanceId = computed(
+    () => this.ordonnanceAttachmentState().ordonnanceId
   );
   readonly ordonnanceImageUrl = computed(
     () => this.ordonnanceAttachmentState().imageUrl
@@ -282,10 +296,12 @@ export class PatientAppFacade {
     this.notificationsState.set([]);
     this.systemRulesState.set(DEFAULT_PATIENT_SYSTEM_RULES);
     this.selectedMedicationsState.set([]);
+    this.selectedScanMedicationLabelsState.set([]);
     this.selectedMedicationQuantitiesState.set([]);
     this.searchQueryState.set('');
     this.ordonnanceAttachmentState.set({
       attached: false,
+      ordonnanceId: null,
       imageUrl: null,
       source: null,
     });
@@ -294,11 +310,14 @@ export class PatientAppFacade {
     this.loadErrorState.set(null);
     sessionStorage.removeItem(PATIENT_PROFILE_STORAGE_KEY);
     sessionStorage.removeItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+    sessionStorage.removeItem(SELECTED_SCAN_MEDICATION_LABELS_STORAGE_KEY);
     sessionStorage.removeItem(SELECTED_MEDICATION_QUANTITIES_STORAGE_KEY);
     sessionStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
   }
 
   setSelectedMedications(medicationIds: ReadonlyArray<string>): void {
+    this.clearSelectedScanMedicationLabels();
+
     const normalized = this.normalizeSelectedMedicationIds(medicationIds);
     const previousQuantities = new Map(
       this.selectedMedicationQuantitiesState().map((medication) => [
@@ -317,6 +336,8 @@ export class PatientAppFacade {
   setSelectedMedicationQuantities(
     medications: ReadonlyArray<ReservationMedication>
   ): void {
+    this.clearSelectedScanMedicationLabels();
+
     const normalizedQuantities =
       this.normalizeSelectedMedicationQuantities(medications);
     const normalizedIds = normalizedQuantities.map(
@@ -324,6 +345,27 @@ export class PatientAppFacade {
     );
 
     this.writeSelectedMedicationState(normalizedIds, normalizedQuantities);
+  }
+
+  setSelectedScanMedicationLabels(labels: ReadonlyArray<string>): void {
+    const normalized = [
+      ...new Set(
+        labels
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0)
+      ),
+    ];
+
+    this.selectedScanMedicationLabelsState.set(normalized);
+    sessionStorage.setItem(
+      SELECTED_SCAN_MEDICATION_LABELS_STORAGE_KEY,
+      JSON.stringify(normalized)
+    );
+  }
+
+  clearSelectedScanMedicationLabels(): void {
+    this.selectedScanMedicationLabelsState.set([]);
+    sessionStorage.removeItem(SELECTED_SCAN_MEDICATION_LABELS_STORAGE_KEY);
   }
 
   getSelectedMedicationQuantity(medicationId: string): number {
@@ -341,7 +383,8 @@ export class PatientAppFacade {
 
   setHasScannedOrdonnance(
     value: boolean,
-    ordonnanceImageUrl: string | null = null
+    ordonnanceImageUrl: string | null = null,
+    ordonnanceId: string | null = null
   ): void {
     if (!value || !ordonnanceImageUrl) {
       this.clearOrdonnanceAttachment();
@@ -350,6 +393,7 @@ export class PatientAppFacade {
 
     this.ordonnanceAttachmentState.set({
       attached: true,
+      ordonnanceId,
       imageUrl: ordonnanceImageUrl,
       source: 'scanned',
     });
@@ -363,15 +407,16 @@ export class PatientAppFacade {
     return this.repository.uploadOrdonnanceImage(file);
   }
 
-  setUploadedOrdonnance(ordonnanceImageUrl: string | null): void {
-    if (!ordonnanceImageUrl) {
+  setUploadedOrdonnance(result: UploadOrdonnanceResult | null): void {
+    if (!result?.ordonnanceImageUrl) {
       this.clearOrdonnanceAttachment();
       return;
     }
 
     this.ordonnanceAttachmentState.set({
       attached: true,
-      imageUrl: ordonnanceImageUrl,
+      ordonnanceId: result.ordonnanceId ?? null,
+      imageUrl: result.ordonnanceImageUrl,
       source: 'uploaded',
     });
   }
@@ -379,6 +424,7 @@ export class PatientAppFacade {
   clearOrdonnanceAttachment(): void {
     this.ordonnanceAttachmentState.set({
       attached: false,
+      ordonnanceId: null,
       imageUrl: null,
       source: null,
     });
@@ -398,6 +444,9 @@ export class PatientAppFacade {
       pharmacyId,
       hasOrdonnance:
         ordonnanceContext.attached && Boolean(ordonnanceContext.imageUrl),
+      ordonnanceId: ordonnanceContext.attached
+        ? ordonnanceContext.ordonnanceId
+        : null,
       ordonnanceImageUrl: ordonnanceContext.attached
         ? ordonnanceContext.imageUrl
         : null,
@@ -605,6 +654,31 @@ export class PatientAppFacade {
       .subscribe((pharmacies) => this.searchResultPharmaciesState.set(pharmacies));
   }
 
+  loadScanSearchResultPharmacies(radiusKm: number, onlyOpen: boolean): void {
+    const { latitude, longitude } = this.resolveCoordinates();
+    const effectiveRadiusKm = this.normalizeRequestedRadius(
+      radiusKm,
+      this.systemRulesState()
+    );
+    const medicationLabels = this.selectedScanMedicationLabelsState();
+
+    if (medicationLabels.length === 0) {
+      this.searchResultPharmaciesState.set([]);
+      return;
+    }
+
+    this.repository
+      .searchPharmaciesFromScan({
+        radiusKm: effectiveRadiusKm,
+        onlyOpen,
+        medicationLabels,
+        patientLatitude: latitude,
+        patientLongitude: longitude,
+      })
+      .pipe(catchError(() => of([])))
+      .subscribe((pharmacies) => this.searchResultPharmaciesState.set(pharmacies));
+  }
+
   searchSuggestions(query: string) {
     return this.dataService.searchSuggestions(this.medicationsState(), query);
   }
@@ -772,6 +846,23 @@ export class PatientAppFacade {
 
   private readSelectedMedications(): ReadonlyArray<string> {
     const raw = sessionStorage.getItem(SELECTED_MEDICATIONS_STORAGE_KEY);
+
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private readSelectedScanMedicationLabels(): ReadonlyArray<string> {
+    const raw = sessionStorage.getItem(SELECTED_SCAN_MEDICATION_LABELS_STORAGE_KEY);
 
     if (!raw) {
       return [];

@@ -7,9 +7,9 @@
       <div>
         <h3>Pharmacies proches</h3>
         <p>
-          @if (selectedMedicationsView().length > 0) {
-            @for (medication of selectedMedicationsView(); track medication.id; let idx = $index) {
-              <span>{{ medication.name }}@if (idx < selectedMedicationsView().length - 1) {, }</span>
+          @if (displayMedicationContext().length > 0) {
+            @for (label of displayMedicationContext(); track label; let idx = $index) {
+              <span>{{ label }}@if (idx < displayMedicationContext().length - 1) {, }</span>
             }
           } @else {
             Pharmacies proches de votre position
@@ -49,15 +49,6 @@
             <span>{{ maxRadiusKm() }} km</span>
           </div>
         </div>
-
-        <!-- <button
-          type="button"
-          class="patient-results__open-filter"
-          [class.patient-results__open-filter--active]="onlyOpen()"
-          (click)="toggleOnlyOpen()"
-        >
-          Ouvertes maintenant
-        </button> -->
       </div>
     </section>
   }
@@ -67,6 +58,7 @@
       [pharmacies]="filteredPharmacies()"
       [medications]="medicationsView()"
       [selectedMedicationIds]="selectedMedicationIdsView()"
+      [selectedMedicationLabels]="selectedScanMedicationLabelsView()"
       [selectedPharmacyId]="selectedMapPharmacyId()"
       [currentLocation]="currentLocationView()"
       (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
@@ -126,15 +118,28 @@
                 }
               </div>
 
-              @if (matchedSelectedMedications(pharmacy).length > 0) {
-                <div class="patient-results__available-meds">
-                  @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
-                    <span>
-                      <lucide-icon [img]="checkIcon" [size]="11" />
-                      {{ medication.name }}
-                    </span>
-                  }
-                </div>
+              @if (hasScanMedicationContext()) {
+                @if (availableMedicationNames(pharmacy).length > 0) {
+                  <div class="patient-results__available-meds">
+                    @for (name of availableMedicationNames(pharmacy); track name) {
+                      <span>
+                        <lucide-icon [img]="checkIcon" [size]="11" />
+                        {{ name }}
+                      </span>
+                    }
+                  </div>
+                }
+              } @else {
+                @if (matchedSelectedMedications(pharmacy).length > 0) {
+                  <div class="patient-results__available-meds">
+                    @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
+                      <span>
+                        <lucide-icon [img]="checkIcon" [size]="11" />
+                        {{ medication.name }}
+                      </span>
+                    }
+                  </div>
+                }
               }
             }
 

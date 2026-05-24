@@ -47,17 +47,29 @@
       @if (hasMedicationContext()) {
         <p class="patient-map__coverage">{{ coverageSummary(pharmacy).label }} couverts</p>
 
-        @if (matchedSelectedMedications(pharmacy).length > 0) {
-  <div class="patient-map__meds">
-    @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
-      <span>
-        <lucide-icon [img]="checkIcon" [size]="10" />
-        {{ medication.name }}
-      </span>
-    }
-  </div>
-}
-
+        @if (selectedMedicationLabels().length > 0) {
+          @if (availableMedicationNames(pharmacy).length > 0) {
+            <div class="patient-map__meds">
+              @for (name of availableMedicationNames(pharmacy); track name) {
+                <span>
+                  <lucide-icon [img]="checkIcon" [size]="10" />
+                  {{ name }}
+                </span>
+              }
+            </div>
+          }
+        } @else {
+          @if (matchedSelectedMedications(pharmacy).length > 0) {
+            <div class="patient-map__meds">
+              @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
+                <span>
+                  <lucide-icon [img]="checkIcon" [size]="10" />
+                  {{ medication.name }}
+                </span>
+              }
+            </div>
+          }
+        }
       }
 
       <div class="patient-map__detail-foot">

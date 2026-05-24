@@ -32,13 +32,14 @@ interface PatientMapLocation {
   styleUrl: './pharmacy-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-// Cette carte affiche les pharmacies et les details medicaments seulement si la recherche les cible.
+// Cette carte affiche les pharmacies et les details medicaments selon le contexte courant.
 export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;
 
   readonly pharmacies = input.required<ReadonlyArray<Pharmacy>>();
   readonly medications = input.required<ReadonlyArray<Medication>>();
   readonly selectedMedicationIds = input<ReadonlyArray<string>>([]);
+  readonly selectedMedicationLabels = input<ReadonlyArray<string>>([]);
   readonly selectedPharmacyId = input<string | null>(null);
   readonly currentLocation = input<PatientMapLocation | null>(null);
 
@@ -63,7 +64,9 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
   });
 
   readonly hasCurrentLocation = computed(() => this.isValidCoordinate(this.currentLocation()));
-  readonly hasMedicationContext = computed(() => this.selectedMedicationCards().length > 0);
+  readonly hasMedicationContext = computed(
+    () => this.selectedMedicationLabels().length > 0 || this.selectedMedicationCards().length > 0
+  );
 
   // Cette methode recalcule les cartes medicaments selectionnees a partir des IDs stockes.
   readonly selectedMedicationCards = computed(() =>
@@ -84,14 +87,27 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
       const selectedPinId = this.selectedPinState();
       const currentLocation = this.currentLocation();
       const selectedMedicationIds = this.selectedMedicationIds();
+      const selectedMedicationLabels = this.selectedMedicationLabels();
 
-      this.syncMapLayers(pharmacies, selectedPinId, currentLocation, selectedMedicationIds);
+      this.syncMapLayers(
+        pharmacies,
+        selectedPinId,
+        currentLocation,
+        selectedMedicationIds,
+        selectedMedicationLabels
+      );
     });
   }
 
   ngAfterViewInit(): void {
     this.initializeMap();
-    this.syncMapLayers(this.pharmacies(), this.selectedPinState(), this.currentLocation(), this.selectedMedicationIds());
+    this.syncMapLayers(
+      this.pharmacies(),
+      this.selectedPinState(),
+      this.currentLocation(),
+      this.selectedMedicationIds(),
+      this.selectedMedicationLabels()
+    );
   }
 
   ngOnDestroy(): void {
@@ -133,13 +149,32 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
     return this.getAvailableMedicationIds(pharmacy);
   }
 
-  // Cette methode retourne les cartes medicaments effectivement couvertes par la pharmacie.
+  // Cette methode retourne les cartes medicaments couvertes pour la recherche manuelle.
   matchedSelectedMedications(pharmacy: Pharmacy): ReadonlyArray<Medication> {
     return this.selectedMedicationCards().filter((medication) =>
       this.equivalentIds(medication).some((medicationId) =>
         pharmacy.medications.some((stock) => stock.medicationId === medicationId && stock.available)
       )
     );
+  }
+
+  // Cette methode retourne les noms disponibles pour le flux scan.
+  availableMedicationNames(pharmacy: Pharmacy): ReadonlyArray<string> {
+    const names = new Set<string>();
+
+    for (const stock of pharmacy.medications) {
+      if (!stock.available) {
+        continue;
+      }
+
+      const resolvedName = (stock.medicationName?.trim() || this.medicationName(stock.medicationId)).trim();
+
+      if (resolvedName) {
+        names.add(resolvedName);
+      }
+    }
+
+    return [...names];
   }
 
   // Cette methode remonte le clic sur un statut de la legende.
@@ -174,7 +209,8 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
     pharmacies: ReadonlyArray<Pharmacy>,
     selectedPinId: string | null,
     currentLocation: PatientMapLocation | null,
-    selectedMedicationIds: ReadonlyArray<string>
+    selectedMedicationIds: ReadonlyArray<string>,
+    selectedMedicationLabels: ReadonlyArray<string>
   ): void {
     if (!this.map) {
       return;
@@ -219,7 +255,13 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
 
     this.syncCurrentLocationMarker(currentLocation);
 
-    const viewportKey = this.buildViewportKey(pharmacies, currentLocation, selectedMedicationIds);
+    const viewportKey = this.buildViewportKey(
+      pharmacies,
+      currentLocation,
+      selectedMedicationIds,
+      selectedMedicationLabels
+    );
+
     if (viewportKey !== this.lastViewportKey) {
       this.lastViewportKey = viewportKey;
       this.fitMapToContent(pharmacies, currentLocation);
@@ -287,8 +329,19 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  // Cette methode retourne le resume x/y par carte medicament.
+  // Cette methode retourne le resume x/y selon le contexte courant.
   coverageSummary(pharmacy: Pharmacy): { available: number; total: number; label: string } {
+    if (this.selectedMedicationLabels().length > 0) {
+      const total = this.selectedMedicationLabels().length;
+      const available = Math.min(this.availableMedicationNames(pharmacy).length, total);
+
+      return {
+        available,
+        total,
+        label: `${available}/${total}`
+      };
+    }
+
     const selectedMedications = this.selectedMedicationCards();
 
     if (selectedMedications.length === 0) {
@@ -378,14 +431,15 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
   private buildViewportKey(
     pharmacies: ReadonlyArray<Pharmacy>,
     currentLocation: PatientMapLocation | null,
-    selectedMedicationIds: ReadonlyArray<string>
+    selectedMedicationIds: ReadonlyArray<string>,
+    selectedMedicationLabels: ReadonlyArray<string>
   ): string {
     const pharmacyKey = pharmacies.map((pharmacy) => `${pharmacy.id}:${pharmacy.lat}:${pharmacy.lng}`).join('|');
     const locationKey = this.isValidCoordinate(currentLocation)
       ? `${currentLocation.latitude}:${currentLocation.longitude}`
       : 'no-location';
 
-    return `${pharmacyKey}::${locationKey}::${selectedMedicationIds.join(',')}`;
+    return `${pharmacyKey}::${locationKey}::${selectedMedicationIds.join(',')}::${selectedMedicationLabels.join(',')}`;
   }
 
   private focusPharmacyMarker(pharmacyId: string): void {
@@ -435,6 +489,14 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
   }
 
   private getAvailableMedicationIds(pharmacy: Pharmacy): ReadonlyArray<string> {
+    if (this.selectedMedicationLabels().length > 0) {
+      return [...new Set(
+        pharmacy.medications
+          .filter((stock) => stock.available)
+          .map((stock) => stock.medicationId)
+      )];
+    }
+
     const availableIds = new Set<string>();
 
     for (const medication of this.selectedMedicationCards()) {

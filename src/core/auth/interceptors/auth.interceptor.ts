@@ -1,4 +1,9 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+
+import { AuthStorageService } from '../services/auth-storage.service';
 
 const PUBLIC_ENDPOINTS = [
   'http://localhost:8080/api/pharmacie/register',
@@ -10,23 +15,32 @@ const PUBLIC_ENDPOINTS = [
   'http://localhost:8080/api/auth/login',
 ];
 
-// N'ajoute pas le token sur les endpoints publics.
+// Ajoute le JWT sur chaque requete protegee et traite les reponses 401 (token expire).
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const authStorage = inject(AuthStorageService);
+  const router      = inject(Router);
+
   const isPublicRequest = PUBLIC_ENDPOINTS.some((url) => req.url.startsWith(url));
 
   if (isPublicRequest) {
     return next(req);
   }
 
-  const token = localStorage.getItem('token');
+  const token = authStorage.getToken();
 
-  if (token) {
-    const cloned = req.clone({
-      headers: req.headers.set('Authorization', `Bearer ${token}`)
-    });
+  const authReq = token
+    ? req.clone({ headers: req.headers.set('Authorization', `Bearer ${token}`) })
+    : req;
 
-    return next(cloned);
-  }
+  return next(authReq).pipe(
+    catchError((error) => {
+      // Token expire ou invalide -> nettoyer la session et rediriger vers login.
+      if (error?.status === HttpStatusCode.Unauthorized) {
+        authStorage.clearAuth();
+        void router.navigate(['/auth/login']);
+      }
 
-  return next(req);
+      return throwError(() => error);
+    })
+  );
 };

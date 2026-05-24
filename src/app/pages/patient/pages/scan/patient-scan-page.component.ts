@@ -8,7 +8,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  Crop,
   LucideAngularModule,
   Pill,
   Plus,
@@ -25,7 +24,7 @@ const SCAN_STEPS: ReadonlyArray<ScanStep> = ['capture', 'adjust', 'extract', 'va
 
 const STEP_LABELS: Readonly<Record<ScanStep, string>> = {
   capture: 'Capturer',
-  adjust: 'Ajuster',
+  adjust: 'Confirmation',
   extract: 'Extraction',
   validate: 'Validation'
 };
@@ -44,10 +43,13 @@ export class PatientScanPageComponent implements OnDestroy {
   readonly facade = inject(PatientAppFacade);
   private extractTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private readonly selectedFileState = signal<File | null>(null);
+  private readonly selectedFilePreviewUrlState = signal<string | null>(null);
+  private readonly scannedOrdonnanceIdState = signal<string | null>(null);
   private readonly scannedOrdonnanceImageUrlState = signal<string | null>(null);
 
   readonly step = signal<ScanStep>('capture');
   readonly isProcessing = signal(false);
+  readonly extractError = signal<string | null>(null);
   readonly ocrResults = signal<ReadonlyArray<ScanResult>>([]);
   readonly removedIds = signal<ReadonlyArray<string>>([]);
   readonly manualAdd = signal('');
@@ -58,6 +60,7 @@ export class PatientScanPageComponent implements OnDestroy {
   readonly visibleResults = computed(() =>
     this.ocrResults().filter((result) => !this.removedIds().includes(result.id))
   );
+  readonly selectedFilePreviewUrl = computed(() => this.selectedFilePreviewUrlState());
 
   protected readonly arrowLeftIcon = ArrowLeft;
   protected readonly cameraIcon = Camera;
@@ -65,7 +68,6 @@ export class PatientScanPageComponent implements OnDestroy {
   protected readonly shieldIcon = Shield;
   protected readonly checkIcon = Check;
   protected readonly rotateIcon = RotateCcw;
-  protected readonly cropIcon = Crop;
   protected readonly warningIcon = AlertTriangle;
   protected readonly pillIcon = Pill;
   protected readonly closeIcon = X;
@@ -77,6 +79,7 @@ export class PatientScanPageComponent implements OnDestroy {
   }
 
   openFilePicker(input: HTMLInputElement): void {
+    input.value = '';
     input.click();
   }
 
@@ -88,19 +91,25 @@ export class PatientScanPageComponent implements OnDestroy {
       return;
     }
 
+    this.revokeSelectedFilePreviewUrl();
     this.selectedFileState.set(file);
+    this.selectedFilePreviewUrlState.set(URL.createObjectURL(file));
     this.removedIds.set([]);
     this.ocrResults.set([]);
+    this.manualAdd.set('');
+    this.extractError.set(null);
+    this.scannedOrdonnanceIdState.set(null);
     this.scannedOrdonnanceImageUrlState.set(null);
     this.step.set('adjust');
   }
 
-  async adjustAndAnalyze(): Promise<void> {
+  async confirmAndAnalyze(): Promise<void> {
     const selectedFile = this.selectedFileState();
     if (!selectedFile) {
       return;
     }
 
+    this.extractError.set(null);
     this.step.set('extract');
     this.isProcessing.set(true);
 
@@ -112,21 +121,43 @@ export class PatientScanPageComponent implements OnDestroy {
     try {
       const scanResult = await firstValueFrom(this.facade.extractOrdonnanceFromFile(selectedFile));
 
-      if (scanResult) {
-        this.ocrResults.set(scanResult.results);
-        this.scannedOrdonnanceImageUrlState.set(scanResult.ordonnanceImageUrl);
+      if (!scanResult) {
+        throw new Error("Impossible d'analyser l'ordonnance pour le moment.");
       }
-    } catch {
+
+      this.ocrResults.set(scanResult.results);
+      this.scannedOrdonnanceIdState.set(scanResult.ordonnanceId);
+      this.scannedOrdonnanceImageUrlState.set(scanResult.ordonnanceImageUrl);
+      this.step.set('validate');
+    } catch (error) {
       this.ocrResults.set([]);
+      this.scannedOrdonnanceIdState.set(null);
       this.scannedOrdonnanceImageUrlState.set(null);
+      this.extractError.set(
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : "Impossible d'analyser l'ordonnance pour le moment. Veuillez reessayer."
+      );
+      this.step.set('adjust');
     } finally {
       this.isProcessing.set(false);
-      this.step.set('validate');
     }
   }
 
   removeResult(id: string): void {
     this.removedIds.update((current) => [...current, id]);
+  }
+
+  restartScan(): void {
+    this.selectedFileState.set(null);
+    this.revokeSelectedFilePreviewUrl();
+    this.removedIds.set([]);
+    this.ocrResults.set([]);
+    this.manualAdd.set('');
+    this.extractError.set(null);
+    this.scannedOrdonnanceIdState.set(null);
+    this.scannedOrdonnanceImageUrlState.set(null);
+    this.step.set('capture');
   }
 
   onManualInput(event: Event): void {
@@ -135,41 +166,48 @@ export class PatientScanPageComponent implements OnDestroy {
   }
 
   addManual(): void {
-    if (!this.manualAdd().trim()) {
+    const rawValue = this.manualAdd().trim();
+
+    if (!rawValue) {
       return;
     }
 
-    const normalized = this.manualAdd().trim().toLowerCase();
+    const normalized = rawValue.toLowerCase();
     const found = this.facade.medications.find(
       (medication) =>
         medication.name.toLowerCase().includes(normalized) ||
         medication.dci.toLowerCase().includes(normalized)
     );
 
-    if (found) {
-      this.ocrResults.update((current) => [
-        ...current,
-        {
-          id: `manual-${Date.now()}`,
-          name: `${found.name} ${found.dosage}`,
-          matched: true,
-          medicationId: found.id
-        }
-      ]);
-    }
+    this.ocrResults.update((current) => [
+      ...current,
+      {
+        id: `manual-${Date.now()}`,
+        name: rawValue,
+        matched: Boolean(found),
+        medicationId: found ? found.id : ''
+      }
+    ]);
 
     this.manualAdd.set('');
   }
 
   validate(): void {
-    const medicationIds = this.visibleResults()
-      .filter((result) => result.matched)
-      .map((result) => result.medicationId);
+    const medicationLabels = this.visibleResults()
+      .map((result) => result.name.trim())
+      .filter((value) => value.length > 0);
 
-    this.facade.setSelectedMedications(medicationIds);
+    if (medicationLabels.length === 0) {
+      return;
+    }
+
+    this.facade.setSelectedMedications([]);
+    this.facade.setSelectedScanMedicationLabels(medicationLabels);
+    this.facade.setSearchQuery(medicationLabels.join(', '));
     this.facade.setHasScannedOrdonnance(
       Boolean(this.scannedOrdonnanceImageUrlState()),
-      this.scannedOrdonnanceImageUrlState()
+      this.scannedOrdonnanceImageUrlState(),
+      this.scannedOrdonnanceIdState()
     );
     void this.router.navigateByUrl('/patient/search-results');
   }
@@ -179,5 +217,19 @@ export class PatientScanPageComponent implements OnDestroy {
       clearTimeout(this.extractTimeoutId);
       this.extractTimeoutId = null;
     }
+
+    this.revokeSelectedFilePreviewUrl();
+  }
+
+  private revokeSelectedFilePreviewUrl(): void {
+    const previewUrl = this.selectedFilePreviewUrlState();
+
+    if (!previewUrl) {
+      return;
+    }
+
+    // Libere l'URL objet pour eviter une fuite memoire.
+    URL.revokeObjectURL(previewUrl);
+    this.selectedFilePreviewUrlState.set(null);
   }
 }

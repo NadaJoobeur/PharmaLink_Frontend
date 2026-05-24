@@ -2,6 +2,7 @@ export type PharmacyStockLevel = 'high' | 'low' | 'out';
 
 export interface PharmacyMedicationStock {
   readonly medicationId: string;
+  readonly medicationName?: string;
   readonly available: boolean;
   readonly stock: PharmacyStockLevel;
 }

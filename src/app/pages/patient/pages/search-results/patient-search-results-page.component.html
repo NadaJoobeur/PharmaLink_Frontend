@@ -6,15 +6,7 @@
       </button>
       <div>
         <h3>Pharmacies proches</h3>
-        <p>
-          @if (displayMedicationContext().length > 0) {
-            @for (label of displayMedicationContext(); track label; let idx = $index) {
-              <span>{{ label }}@if (idx < displayMedicationContext().length - 1) {, }</span>
-            }
-          } @else {
-            Pharmacies proches de votre position
-          }
-        </p>
+        <p>Pharmacies proches de votre position</p>
       </div>
       <button
         type="button"

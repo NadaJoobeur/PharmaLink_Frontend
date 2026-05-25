@@ -388,8 +388,10 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
 
     return L.divIcon({
       className: 'patient-map-marker leaflet-div-icon',
-      iconSize: [48, 52],
-      iconAnchor: [24, 42],
+      // The SVG pin tip sits higher than the bottom of the visual container,
+      // so the anchor must match the actual tip rather than the outer box.
+      iconSize: [44, 50],
+      iconAnchor: [22, 34],
       html: `
         <button
           class="patient-map-marker__button"

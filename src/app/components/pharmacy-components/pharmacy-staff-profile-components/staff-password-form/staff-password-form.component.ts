@@ -31,6 +31,7 @@ export class StaffPasswordFormComponent {
   readonly isSaving = input<boolean>(false);
   readonly error = input<string | null>(null);
   readonly success = input<boolean>(false);
+  readonly forcedPasswordUpdate = input<boolean>(false);
 
   readonly saveRequested = output<void>();
   readonly resetRequested = output<void>();

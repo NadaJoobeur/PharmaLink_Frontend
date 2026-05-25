@@ -87,6 +87,15 @@
                     <span class="patient-notif-detail__row-label">Type</span>
                     <span class="patient-notif-detail__row-value">{{ claim.claimType }}</span>
                   </div>
+
+                  @if (claim.response) {
+                    <div class="patient-notif-detail__row patient-notif-detail__row--stacked">
+                      <span class="patient-notif-detail__row-label">Reponse de l'administrateur</span>
+                      <span class="patient-notif-detail__row-value patient-notif-detail__row-value--multiline">
+                        {{ claim.response }}
+                      </span>
+                    </div>
+                  }
                 } @else {
                   <p class="patient-notif-detail__state">
                     Impossible de charger les details de la reclamation.

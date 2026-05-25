@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../../../components/pharmacy-components/pharmacy-layout/sidebar/sidebar.component';
 import { TopbarComponent } from '../../../components/pharmacy-components/pharmacy-layout/topbar/topbar.component';
@@ -61,4 +61,3 @@ export class PharmacyLayoutComponent implements OnInit {
     return typeof window !== 'undefined' && window.matchMedia('(min-width: 992px)').matches;
   }
 }
-

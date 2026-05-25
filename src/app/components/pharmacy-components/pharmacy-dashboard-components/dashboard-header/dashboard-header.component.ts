@@ -35,7 +35,6 @@ export class DashboardHeaderComponent {
   });
 
   // Nom dynamique de l'utilisateur connecté.
-  // On garde le prefixe "Dr." uniquement pour un pharmacien.
   readonly pharmacistName = computed(() => {
     const user = this.currentUser();
 
@@ -48,6 +47,11 @@ export class DashboardHeaderComponent {
       return 'Utilisateur';
     }
 
-    return user?.role === 'PHARMACIEN' ? `Dr. ${fullName}` : fullName;
+    return fullName;
+  });
+
+  readonly pharmacyName = computed(() => {
+    const name = this.currentUser()?.pharmacyName?.trim();
+    return name && name.length > 0 ? name : 'Pharmacie non renseignee';
   });
 }

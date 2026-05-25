@@ -1,8 +1,22 @@
-﻿<section class="staff-profile">
+<section class="staff-profile">
+  @if (facade.isForcedPasswordUpdate()) {
+    <div class="staff-profile__toast" role="alert">
+      <div class="staff-profile__toast-copy">
+        <strong>Onboarding incomplet</strong>
+        <span>Vous devez changer votre mot de passe pour terminer votre onboarding.</span>
+      </div>
+    </div>
+  }
+
   <header class="staff-profile__header">
     <div>
       <h1 class="staff-profile__title">Paramètres du profil</h1>
       <p class="staff-profile__subtitle">{{ facade.pageSubtitle() }}</p>
+      @if (facade.isForcedPasswordUpdate()) {
+        <p class="staff-profile__inline-warning">
+          Vous devez changer votre mot de passe avant d'acceder aux autres pages.
+        </p>
+      }
     </div>
   </header>
 
@@ -46,9 +60,9 @@
       [isSaving]="facade.isChangingPassword()"
       [error]="facade.passwordError()"
       [success]="facade.passwordSaveSuccess()"
+      [forcedPasswordUpdate]="facade.isForcedPasswordUpdate()"
       (saveRequested)="onSubmitPassword()"
       (resetRequested)="resetPasswordForm()"
     />
   }
 </section>
-

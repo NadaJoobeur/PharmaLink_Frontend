@@ -49,10 +49,11 @@ export class OrdonnancePreviewCardComponent {
     ordonnanceUrl: string | null,
     reservationId: string | null
   ): string | null {
+    if (reservationId?.trim()) {
+      return `${environment.apiBaseUrl}/api/reservations/${reservationId.trim()}/ordonnance`;
+    }
+
     if (!ordonnanceUrl?.trim()) {
-      if (reservationId?.trim()) {
-        return `${environment.apiBaseUrl}/api/reservations/${reservationId.trim()}/ordonnance`;
-      }
       return null;
     }
 
@@ -62,25 +63,6 @@ export class OrdonnancePreviewCardComponent {
       return rawValue;
     }
 
-    if (rawValue.startsWith('/uploads/')) {
-      return `${environment.apiBaseUrl}${rawValue}`;
-    }
-
-    const normalized = rawValue.replace(/\\/g, '/').replace(/^\/+/, '');
-
-    if (normalized.startsWith('uploads/')) {
-      return `${environment.apiBaseUrl}/${normalized}`;
-    }
-
-    if (normalized.startsWith('storage/')) {
-      const withoutStorage = normalized.slice('storage/'.length);
-      return `${environment.apiBaseUrl}/uploads/${withoutStorage}`;
-    }
-
-    if (normalized.startsWith('ordonnances/')) {
-      return `${environment.apiBaseUrl}/uploads/${normalized}`;
-    }
-
-    return `${environment.apiBaseUrl}/${normalized}`;
+    return `${environment.apiBaseUrl}/${rawValue.replace(/^\/+/, '')}`;
   }
 }

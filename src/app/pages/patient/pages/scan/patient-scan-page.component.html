@@ -1,163 +1,173 @@
+<div class="patient-scan">
+  <header>
+    <div class="patient-scan__top">
+      <button type="button" (click)="goBack()" aria-label="Retour">
+        <lucide-icon [img]="arrowLeftIcon" [size]="22" />
+      </button>
+      <h3>Scanner une ordonnance</h3>
+    </div>
 
-    <div class="patient-scan">
-      <header>
-        <div class="patient-scan__top">
-          <button type="button" (click)="goBack()" aria-label="Retour">
-            <lucide-icon [img]="arrowLeftIcon" [size]="22" />
-          </button>
-          <h3>Scanner une ordonnance</h3>
-        </div>
-
-        <div class="patient-scan__steps">
-          @for (stepName of steps; track stepName; let index = $index) {
-            <div class="patient-scan__step-wrap">
-              <div class="patient-scan__step">
-                <span [class.patient-scan__step--active]="index <= currentStepIndex()">
-                  @if (index < currentStepIndex()) {
-                    <lucide-icon [img]="checkIcon" [size]="12" />
-                  } @else {
-                    {{ index + 1 }}
-                  }
-                </span>
-                <small [class.patient-scan__label--active]="index <= currentStepIndex()">
-                  {{ stepLabels[stepName] }}
-                </small>
-              </div>
-              @if (index < steps.length - 1) {
-                <i [class.patient-scan__line--active]="index < currentStepIndex()"></i>
+    <div class="patient-scan__steps">
+      @for (stepName of steps; track stepName; let index = $index) {
+        <div class="patient-scan__step-wrap">
+          <div class="patient-scan__step">
+            <span [class.patient-scan__step--active]="index <= currentStepIndex()">
+              @if (index < currentStepIndex()) {
+                <lucide-icon [img]="checkIcon" [size]="12" />
+              } @else {
+                {{ index + 1 }}
               }
-            </div>
+            </span>
+            <small [class.patient-scan__label--active]="index <= currentStepIndex()">
+              {{ stepLabels[stepName] }}
+            </small>
+          </div>
+          @if (index < steps.length - 1) {
+            <i [class.patient-scan__line--active]="index < currentStepIndex()"></i>
           }
         </div>
-      </header>
-
-      <section class="patient-scan__content">
-        @if (step() === 'capture') {
-          <div>
-            <input #scanFileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
-
-            <article class="patient-scan__preview-wrap">
-              <div class="patient-scan__preview-capture">
-                <div></div><div></div><div></div><div></div><div></div>
-                <lucide-icon [img]="cameraIcon" [size]="48" />
-                <p>Placez votre ordonnance dans le cadre</p>
-              </div>
-            </article>
-
-            <div class="patient-scan__capture-actions">
-              <button type="button" (click)="openFilePicker(scanFileInput)">
-                <lucide-icon [img]="cameraIcon" [size]="18" />
-                Prendre une photo
-              </button>
-              <button type="button" (click)="openFilePicker(scanFileInput)">
-                <lucide-icon [img]="uploadIcon" [size]="18" />
-              </button>
-            </div>
-
-            <p class="patient-scan__privacy">
-              <lucide-icon [img]="shieldIcon" [size]="14" />
-              Les informations sensibles non nécessaires sont masquées
-            </p>
-          </div>
-        }
-
-        @if (step() === 'adjust') {
-          <div>
-            <article class="patient-scan__preview-wrap">
-              <div class="patient-scan__preview-adjust">
-                <div class="patient-scan__paper">
-                  <div>
-                    <i></i><i></i><i></i>
-                  </div>
-                  <div>
-                    <i></i><i></i>
-                  </div>
-                  <div>
-                    <i></i><i></i>
-                  </div>
-                  <div>
-                    <i></i><i></i>
-                  </div>
-                  <div>
-                    <i></i><i></i>
-                  </div>
-                </div>
-                <span></span><span></span><span></span><span></span>
-              </div>
-            </article>
-
-            <div class="patient-scan__adjust-actions">
-              <button type="button" (click)="step.set('capture')">
-                <lucide-icon [img]="rotateIcon" [size]="18" />
-              </button>
-              <button type="button" (click)="adjustAndAnalyze()">
-                <lucide-icon [img]="cropIcon" [size]="18" />
-                Valider et analyser
-              </button>
-            </div>
-          </div>
-        }
-
-        @if (step() === 'extract' && isProcessing()) {
-          <div class="patient-scan__processing">
-            <div><span></span></div>
-            <h3>Analyse en cours...</h3>
-            <p>Extraction des médicaments de votre ordonnance</p>
-          </div>
-        }
-
-        @if (step() === 'validate') {
-          <div>
-            <article class="patient-scan__warning">
-              <lucide-icon [img]="warningIcon" [size]="18" />
-              <p>
-                Vérifiez les médicaments détectés avant de confirmer.
-                L'OCR peut contenir des erreurs.
-              </p>
-            </article>
-
-            <p class="patient-scan__label">Médicaments détectés</p>
-            <div class="patient-scan__results">
-              @for (result of visibleResults(); track result.id) {
-                <article>
-                  <span><lucide-icon [img]="pillIcon" [size]="18" /></span>
-                  <div>
-                    <p>{{ result.name }}</p>
-                    @if (result.matched) {
-                      <small>✓ Correspondance trouvée</small>
-                    }
-                  </div>
-                  <button type="button" (click)="removeResult(result.id)">
-                    <lucide-icon [img]="closeIcon" [size]="16" />
-                  </button>
-                </article>
-              }
-            </div>
-
-            <div class="patient-scan__manual-add">
-              <input
-                type="text"
-                [value]="manualAdd()"
-                placeholder="Ajouter un médicament..."
-                (input)="onManualInput($event)"
-                (keydown.enter)="addManual()"
-              />
-              <button type="button" (click)="addManual()">
-                <lucide-icon [img]="plusIcon" [size]="18" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              class="patient-scan__validate"
-              [disabled]="visibleResults().length === 0"
-              (click)="validate()"
-            >
-              Rechercher les pharmacies
-              <lucide-icon [img]="chevronRightIcon" [size]="18" />
-            </button>
-          </div>
-        }
-      </section>
+      }
     </div>
-  
+  </header>
+
+  <section class="patient-scan__content">
+    @if (step() === 'capture') {
+      <div>
+        <input #scanFileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+
+        <article class="patient-scan__preview-wrap">
+          <div class="patient-scan__preview-capture">
+            <div></div><div></div><div></div><div></div><div></div>
+            <lucide-icon [img]="cameraIcon" [size]="48" />
+            <p>Placez votre ordonnance dans le cadre</p>
+          </div>
+        </article>
+
+        <div class="patient-scan__capture-actions">
+          <button type="button" (click)="openFilePicker(scanFileInput)">
+            <lucide-icon [img]="cameraIcon" [size]="18" />
+            Prendre une photo
+          </button>
+          <button type="button" (click)="openFilePicker(scanFileInput)">
+            <lucide-icon [img]="uploadIcon" [size]="18" />
+          </button>
+        </div>
+
+        <p class="patient-scan__privacy">
+          <lucide-icon [img]="shieldIcon" [size]="14" />
+          Votre ordonnance est transmise pour analyse et reste accessible uniquement via les espaces autorisés.
+        </p>
+      </div>
+    }
+
+    @if (step() === 'adjust') {
+      <div>
+        <article class="patient-scan__preview-wrap">
+          <div class="patient-scan__preview-adjust">
+            @if (selectedFilePreviewUrl()) {
+              <img
+                class="patient-scan__preview-image"
+                [src]="selectedFilePreviewUrl()!"
+                alt="Aperçu de l'ordonnance importée"
+              />
+            }
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+
+        <article class="patient-scan__warning">
+          <lucide-icon [img]="warningIcon" [size]="18" />
+          <p>
+            Vérifiez simplement que l'ordonnance est bien lisible avant de lancer l'extraction.
+            Cette étape ne modifie pas l'image.
+          </p>
+        </article>
+
+        @if (extractError()) {
+          <article class="patient-scan__warning">
+            <lucide-icon [img]="warningIcon" [size]="18" />
+            <p>{{ extractError() }}</p>
+          </article>
+        }
+
+        <div class="patient-scan__adjust-actions">
+          <button
+            type="button"
+            class="patient-scan__retry-button"
+            aria-label="Reprendre"
+            title="Reprendre"
+            (click)="restartScan()"
+          >
+            <lucide-icon [img]="rotateIcon" [size]="18" />
+            <span>Reprendre</span>
+          </button>
+          <button type="button" (click)="confirmAndAnalyze()">
+            <lucide-icon [img]="checkIcon" [size]="18" />
+            Confirmer et analyser
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'extract' && isProcessing()) {
+      <div class="patient-scan__processing">
+        <div><span></span></div>
+        <h3>Analyse en cours...</h3>
+        <p>Extraction des médicaments de votre ordonnance</p>
+      </div>
+    }
+
+    @if (step() === 'validate') {
+      <div>
+        <article class="patient-scan__warning">
+          <lucide-icon [img]="warningIcon" [size]="18" />
+          <p>
+            Vérifiez les médicaments détectés avant de confirmer.
+            L'OCR peut contenir des erreurs.
+          </p>
+        </article>
+
+        <p class="patient-scan__label">Médicaments détectés</p>
+        <div class="patient-scan__results">
+          @for (result of visibleResults(); track result.id) {
+            <article>
+              <span><lucide-icon [img]="pillIcon" [size]="18" /></span>
+              <div>
+                <p>{{ result.name }}</p>
+                @if (result.matched) {
+                  <small>Correspondance trouvée</small>
+                }
+              </div>
+              <button type="button" (click)="removeResult(result.id)">
+                <lucide-icon [img]="closeIcon" [size]="16" />
+              </button>
+            </article>
+          }
+        </div>
+
+        <div class="patient-scan__manual-add">
+          <input
+            type="text"
+            [value]="manualAdd()"
+            placeholder="Ajouter un médicament..."
+            (input)="onManualInput($event)"
+            (keydown.enter)="addManual()"
+          />
+          <button type="button" (click)="addManual()">
+            <lucide-icon [img]="plusIcon" [size]="18" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="patient-scan__validate"
+          [disabled]="visibleResults().length === 0"
+          (click)="validate()"
+        >
+          Rechercher les pharmacies
+          <lucide-icon [img]="chevronRightIcon" [size]="18" />
+        </button>
+      </div>
+    }
+  </section>
+</div>

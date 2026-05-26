@@ -128,6 +128,7 @@ export class PatientSearchPageComponent {
   viewNearbyPharmacies(): void {
     this.facade.setSelectedMedications([]);
     this.facade.setSearchQuery('');
+    this.facade.clearOrdonnanceAttachment();
     void this.router.navigateByUrl('/patient/search-results');
   }
 

@@ -62,11 +62,17 @@ export class PatientSearchResultsPageComponent {
       const radiusKm = this.radiusKm();
       const onlyOpen = this.onlyOpen();
       this.facade.selectedMedications();
+      this.facade.selectedScanMedicationLabels();
 
       const isInitialized = this.facade.isInitialized();
       const isInitializing = this.facade.isInitializing();
 
       if (isInitializing || !isInitialized) {
+        return;
+      }
+
+      if (this.hasScanMedicationContext()) {
+        this.facade.loadScanSearchResultPharmacies(radiusKm, onlyOpen);
         return;
       }
 
@@ -88,9 +94,18 @@ export class PatientSearchResultsPageComponent {
     this.facade.medications.filter((medication) => this.facade.selectedMedications().includes(medication.id))
   );
 
+  readonly selectedScanMedicationLabelsView = computed(() => this.facade.selectedScanMedicationLabels());
   readonly medicationsView = computed(() => this.facade.medications);
   readonly selectedMedicationIdsView = computed(() => this.facade.selectedMedications());
-  readonly hasMedicationContext = computed(() => this.selectedMedicationsView().length > 0);
+  readonly hasScanMedicationContext = computed(() => this.selectedScanMedicationLabelsView().length > 0);
+  readonly hasMedicationContext = computed(
+    () => this.hasScanMedicationContext() || this.selectedMedicationsView().length > 0
+  );
+  readonly displayMedicationContext = computed(() =>
+    this.hasScanMedicationContext()
+      ? this.selectedScanMedicationLabelsView()
+      : this.selectedMedicationsView().map((medication) => medication.name)
+  );
 
   readonly currentLocationView = computed(() => {
     const profile = this.facade.profile();
@@ -118,7 +133,11 @@ export class PatientSearchResultsPageComponent {
       })
       .map((pharmacy) => ({
         pharmacy,
-        availableCount: hasMedicationContext ? this.matchedSelectedMedications(pharmacy).length : 0
+        availableCount: hasMedicationContext
+          ? this.hasScanMedicationContext()
+            ? Math.min(this.availableMedicationNames(pharmacy).length, this.displayMedicationContext().length)
+            : this.matchedSelectedMedications(pharmacy).length
+          : 0
       }));
 
     ranked.sort((left, right) => {
@@ -185,8 +204,19 @@ export class PatientSearchResultsPageComponent {
     this.setPharmacyStatusFilter('all');
   }
 
-  // Cette methode retourne le resume x/y par carte medicament et non par IDs equivalents.
+  // Cette methode retourne le resume x/y selon le contexte courant.
   coverageSummary(pharmacy: Pharmacy): { available: number; total: number; label: string } {
+    if (this.hasScanMedicationContext()) {
+      const total = this.displayMedicationContext().length;
+      const available = Math.min(this.availableMedicationNames(pharmacy).length, total);
+
+      return {
+        available,
+        total,
+        label: `${available}/${total} médicament${total > 1 ? 's' : ''}`
+      };
+    }
+
     const selectedMedications = this.selectedMedicationsView();
 
     if (selectedMedications.length === 0) {
@@ -206,7 +236,7 @@ export class PatientSearchResultsPageComponent {
     };
   }
 
-  // Cette methode retourne les cartes medicaments effectivement couvertes par la pharmacie.
+  // Cette methode retourne les cartes medicaments couvertes pour la recherche manuelle.
   matchedSelectedMedications(pharmacy: Pharmacy): ReadonlyArray<Medication> {
     return this.selectedMedicationsView().filter((medication) =>
       this.equivalentIds(medication).some((medicationId) =>
@@ -215,8 +245,36 @@ export class PatientSearchResultsPageComponent {
     );
   }
 
-  // Cette methode retourne les IDs techniques disponibles pour la réservation.
+  // Cette methode retourne les noms disponibles pour le flux scan.
+  availableMedicationNames(pharmacy: Pharmacy): ReadonlyArray<string> {
+    const names = new Set<string>();
+
+    for (const stock of pharmacy.medications) {
+      if (!stock.available) {
+        continue;
+      }
+
+      const fallbackName = this.facade.getMedicationNameById(stock.medicationId);
+      const resolvedName = (stock.medicationName?.trim() || fallbackName || stock.medicationId).trim();
+
+      if (resolvedName) {
+        names.add(resolvedName);
+      }
+    }
+
+    return [...names];
+  }
+
+  // Cette methode retourne les IDs disponibles pour la reservation.
   availableMedIds(pharmacy: Pharmacy): ReadonlyArray<string> {
+    if (this.hasScanMedicationContext()) {
+      return [...new Set(
+        pharmacy.medications
+          .filter((stock) => stock.available)
+          .map((stock) => stock.medicationId)
+      )];
+    }
+
     const availableIds = new Set<string>();
 
     for (const medication of this.selectedMedicationsView()) {
@@ -262,10 +320,6 @@ export class PatientSearchResultsPageComponent {
     this.openReserve(pharmacyId, availableMedicationIds);
   }
 
-  getMedicationNameById(medicationId: string): string {
-    return this.facade.getMedicationNameById(medicationId);
-  }
-
   openReserve(pharmacyId: string, medicationIds: ReadonlyArray<string>): void {
     void this.router.navigate(['/patient/reserve', pharmacyId], {
       state: { medicationIds }
@@ -277,4 +331,3 @@ export class PatientSearchResultsPageComponent {
     return medication.equivalentIds?.length ? medication.equivalentIds : [medication.id];
   }
 }
-

@@ -42,17 +42,21 @@ export class StockFacade {
   // Filtre la liste selon la recherche et le niveau de stock selectionne.
   readonly filteredMedications = computed(() => {
     const items = this.medications();
-    const term = this.searchTerm().trim().toLowerCase();
+    const term = this.normalizeSearchTerm(this.searchTerm());
     const filter = this.activeFilter();
 
     return items.filter((item) => {
       const matchesSearch =
         !term ||
-        item.name.toLowerCase().includes(term) ||
-        item.dci.toLowerCase().includes(term) ||
-        item.laboratoire.toLowerCase().includes(term) ||
-        item.forme.toLowerCase().includes(term) ||
-        item.dosage.toLowerCase().includes(term);
+        [
+          item.name,
+          item.dci,
+          item.laboratoire,
+          item.forme,
+          item.dosage,
+          item.dosageAmount,
+          item.dosageUnit
+        ].some((value) => this.normalizeSearchTerm(value).includes(term));
 
       const matchesFilter =
         filter === 'all' || item.stockLevel === filter;
@@ -258,6 +262,19 @@ export class StockFacade {
     return error instanceof Error && error.message.trim().length > 0
       ? error.message
       : fallback;
+  }
+
+  // Normalise le texte de recherche pour accepter les accents, la casse et les champs vides.
+  private normalizeSearchTerm(value: string | null | undefined): string {
+    if (typeof value !== 'string') {
+      return '';
+    }
+
+    return value
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
   }
 }
 

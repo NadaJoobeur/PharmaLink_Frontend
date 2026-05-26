@@ -1,4 +1,4 @@
-export type ScanStep = 'capture' | 'adjust' | 'extract' | 'validate';
+export type ScanStep = 'capture' | 'crop' | 'confirm' | 'extract' | 'validate';
 
 export interface ScanResult {
   readonly id: string;

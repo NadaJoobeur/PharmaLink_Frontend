@@ -29,6 +29,16 @@ interface PushSubscriptionResponse {
   lastSeenAt: string | null;
 }
 
+interface PushPreferencesResponse {
+  enabled: boolean;
+  promptDismissed: boolean;
+}
+
+interface UpdatePushPreferencesRequest {
+  enabled?: boolean;
+  promptDismissed?: boolean;
+}
+
 // Gere permission navigateur, abonnement push et synchronisation backend.
 @Injectable({ providedIn: 'root' })
 export class PushSubscriptionService {
@@ -38,17 +48,19 @@ export class PushSubscriptionService {
   private readonly injector = inject(Injector);
 
   private readonly baseUrl = `${environment.apiBaseUrl}/api/push-subscriptions`;
-  private readonly promptDismissedStorageKey = 'push.notifications.prompt.dismissed';
 
   private initialized = false;
+  private preferenceRequestId = 0;
   private lastSyncedEndpoint: string | null = null;
   private lastSyncedUserKey: string | null = null;
 
   private readonly permissionState = signal<NotificationPermission>(this.readPermissionState());
+  private readonly preferencesLoadedState = signal(false);
+  private readonly preferenceEnabledState = signal(false);
   private readonly syncingState = signal(false);
   private readonly enabledState = signal(false);
   private readonly errorState = signal<string | null>(null);
-  private readonly promptDismissedState = signal(this.readPromptDismissedState());
+  private readonly promptDismissedState = signal(false);
 
   readonly permission = this.permissionState.asReadonly();
   readonly isSyncing = this.syncingState.asReadonly();
@@ -59,14 +71,13 @@ export class PushSubscriptionService {
     this.hasSupportedBrowserApis() && this.hasConfiguredPublicKey()
   );
 
-  readonly canRequestPermission = computed(() =>
-    this.isSupported()
-    && this.permissionState() === 'default'
-    && this.isSupportedRole(this.authStorage.getCurrentUser())
-  );
-
   readonly shouldShowActivationPrompt = computed(() =>
-    this.canRequestPermission() && !this.promptDismissedState()
+    this.isSupported()
+    && this.preferencesLoadedState()
+    && this.isSupportedRole(this.authStorage.currentUser())
+    && this.permissionState() !== 'denied'
+    && !this.enabledState()
+    && !this.promptDismissedState()
   );
 
   // Initialise la synchronisation push du navigateur courant.
@@ -106,21 +117,41 @@ export class PushSubscriptionService {
       return false;
     }
 
-    const permission = await Notification.requestPermission();
+    const currentPermission = this.permissionState();
+
+    if (currentPermission === 'denied') {
+      this.enabledState.set(false);
+      this.errorState.set(
+        'Les notifications sont bloquees dans ce navigateur. Autorisez-les dans les parametres du navigateur pour ce compte.'
+      );
+      return false;
+    }
+
+    const permission = currentPermission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
     this.permissionState.set(permission);
 
     if (permission !== 'granted') {
       this.enabledState.set(false);
-
       if (permission === 'denied') {
-        this.dismissActivationPrompt();
+        this.errorState.set(
+          'Les notifications sont bloquees dans ce navigateur. Autorisez-les dans les parametres du navigateur pour ce compte.'
+        );
       }
-
       return false;
     }
 
-    this.resetPromptDismissal();
-    return this.syncCurrentBrowserSubscription(true, true);
+    const synced = await this.syncCurrentBrowserSubscription(true, true, true);
+
+    if (!synced) {
+      return false;
+    }
+
+    this.preferenceEnabledState.set(true);
+    this.promptDismissedState.set(false);
+    this.preferencesLoadedState.set(true);
+    return true;
   }
 
   // Desactive cote backend l abonnement push du navigateur courant.
@@ -163,16 +194,18 @@ export class PushSubscriptionService {
 
   // Masque le bandeau d activation push.
   dismissActivationPrompt(): void {
+    const previousDismissed = this.promptDismissedState();
     this.promptDismissedState.set(true);
 
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(this.promptDismissedStorageKey, 'true');
-    }
+    void this.updateCurrentUserPreferences(
+      { promptDismissed: true },
+      () => this.promptDismissedState.set(previousDismissed)
+    );
   }
 
   // Synchronise ou cree l abonnement courant si la permission est deja accordee.
   async syncCurrentSubscription(): Promise<boolean> {
-    return this.syncCurrentBrowserSubscription(true, false);
+    return this.syncCurrentBrowserSubscription(true, false, false);
   }
 
   // Reagit au retour au premier plan pour garder l etat push coherent.
@@ -190,33 +223,28 @@ export class PushSubscriptionService {
   // Gere les changements utilisateur sans re-envoyer inutilement la meme souscription.
   private handleCurrentUserChange(user: CurrentUser | null): void {
     this.refreshPermissionState();
+    this.errorState.set(null);
+    this.preferenceRequestId++;
 
     if (!this.isSupportedRole(user)) {
       this.resetLocalSyncState();
-      this.resetPromptDismissal();
+      this.resetPreferenceState();
       return;
     }
 
-    if (this.permissionState() === 'default') {
-      this.promptDismissedState.set(this.readPromptDismissedState());
-    }
-
-    if (!this.shouldSyncForCurrentUser(user)) {
-      this.enabledState.set(false);
-      return;
-    }
-
-    void this.syncCurrentSubscription();
+    this.resetLocalSyncState();
+    void this.loadCurrentUserPreferences(user, this.preferenceRequestId);
   }
 
   // Cree si besoin l abonnement navigateur puis le persiste cote backend.
   private async syncCurrentBrowserSubscription(
     createIfMissing: boolean,
-    forceResync: boolean
+    forceResync: boolean,
+    allowPreferenceBypass: boolean
   ): Promise<boolean> {
     const currentUser = this.authStorage.getCurrentUser();
 
-    if (this.syncingState() || !this.shouldSyncForCurrentUser(currentUser)) {
+    if (this.syncingState() || !this.canSyncCurrentBrowserSubscription(currentUser, allowPreferenceBypass)) {
       return false;
     }
 
@@ -332,6 +360,13 @@ export class PushSubscriptionService {
     this.enabledState.set(false);
   }
 
+  // Nettoie l etat en memoire des preferences push de l utilisateur courant.
+  private resetPreferenceState(): void {
+    this.preferenceEnabledState.set(false);
+    this.promptDismissedState.set(false);
+    this.preferencesLoadedState.set(false);
+  }
+
   // Verifie si l utilisateur courant peut etre gere par le push.
   private shouldSyncForCurrentUser(user: CurrentUser | null): boolean {
     return Boolean(
@@ -341,11 +376,29 @@ export class PushSubscriptionService {
       && this.hasSupportedBrowserApis()
       && this.hasConfiguredPublicKey()
       && this.permissionState() === 'granted'
+      && this.preferencesLoadedState()
+      && this.preferenceEnabledState()
+    );
+  }
+
+  // Autorise une synchro navigateur ponctuelle meme avant que la preference soit confirmee.
+  private canSyncCurrentBrowserSubscription(
+    user: CurrentUser | null,
+    allowPreferenceBypass: boolean
+  ): boolean {
+    return Boolean(
+      user
+      && this.authStorage.getToken()
+      && this.isSupportedRole(user)
+      && this.hasSupportedBrowserApis()
+      && this.hasConfiguredPublicKey()
+      && this.permissionState() === 'granted'
+      && (allowPreferenceBypass || (this.preferencesLoadedState() && this.preferenceEnabledState()))
     );
   }
 
   // Filtre les roles réellement supportes par le push.
-  private isSupportedRole(user: CurrentUser | null): boolean {
+  private isSupportedRole(user: CurrentUser | null): user is CurrentUser {
     return user?.role === 'PATIENT'
       || user?.role === 'PHARMACIEN'
       || user?.role === 'ASSISTANT';
@@ -363,24 +416,6 @@ export class PushSubscriptionService {
     }
 
     return Notification.permission;
-  }
-
-  // Relit l etat local de fermeture du bandeau.
-  private readPromptDismissedState(): boolean {
-    if (typeof localStorage === 'undefined') {
-      return false;
-    }
-
-    return localStorage.getItem(this.promptDismissedStorageKey) === 'true';
-  }
-
-  // Reaffiche le bandeau si besoin.
-  private resetPromptDismissal(): void {
-    this.promptDismissedState.set(false);
-
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(this.promptDismissedStorageKey);
-    }
   }
 
   // Verifie que les APIs navigateur push sont disponibles.
@@ -418,5 +453,73 @@ export class PushSubscriptionService {
     }
 
     return 'Impossible de synchroniser l abonnement push.';
+  }
+
+  // Recharge les preferences push du compte courant depuis la base de donnees.
+  private async loadCurrentUserPreferences(user: CurrentUser, requestId: number): Promise<void> {
+    this.preferencesLoadedState.set(false);
+
+    try {
+      const response = await firstValueFrom(
+        this.http.get<PushPreferencesResponse>(`${this.baseUrl}/preferences`)
+      );
+
+      if (!this.isCurrentPreferenceRequest(user, requestId)) {
+        return;
+      }
+
+      this.preferenceEnabledState.set(response.enabled);
+      this.promptDismissedState.set(response.promptDismissed);
+      this.preferencesLoadedState.set(true);
+    } catch {
+      if (!this.isCurrentPreferenceRequest(user, requestId)) {
+        return;
+      }
+
+      this.resetPreferenceState();
+      this.errorState.set('Impossible de charger les preferences push de ce compte.');
+      return;
+    }
+
+    if (!this.shouldSyncForCurrentUser(user)) {
+      this.enabledState.set(false);
+      return;
+    }
+
+    void this.syncCurrentSubscription();
+  }
+
+  // Persiste une mise a jour partielle des preferences push du compte courant.
+  private async updateCurrentUserPreferences(
+    body: UpdatePushPreferencesRequest,
+    rollback?: () => void
+  ): Promise<boolean> {
+    const currentUser = this.authStorage.getCurrentUser();
+
+    if (!currentUser || !this.authStorage.getToken() || !this.isSupportedRole(currentUser)) {
+      rollback?.();
+      return false;
+    }
+
+    try {
+      const response = await firstValueFrom(
+        this.http.patch<PushPreferencesResponse>(`${this.baseUrl}/preferences`, body)
+      );
+
+      this.preferenceEnabledState.set(response.enabled);
+      this.promptDismissedState.set(response.promptDismissed);
+      this.preferencesLoadedState.set(true);
+      return true;
+    } catch {
+      rollback?.();
+      this.errorState.set('Impossible de mettre a jour les preferences push de ce compte.');
+      return false;
+    }
+  }
+
+  // Verifie qu une reponse async concerne toujours l utilisateur actif.
+  private isCurrentPreferenceRequest(user: CurrentUser, requestId: number): boolean {
+    return requestId === this.preferenceRequestId
+      && this.buildUserKey(this.authStorage.getCurrentUser()) === this.buildUserKey(user);
   }
 }

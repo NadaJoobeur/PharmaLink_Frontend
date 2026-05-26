@@ -222,107 +222,198 @@
         justify-content: center;
       }
 
-      .patient-scan__preview-adjust {
-        background: #f3f4f6;
-        padding: 24px;
+      .patient-scan__adjust-panel {
         display: grid;
-        place-items: center;
+        gap: 16px;
+      }
+
+      .patient-scan__step-note {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .patient-scan__preview-wrap--adjust {
+        position: relative;
+        margin-bottom: 0;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+      }
+
+      .patient-scan__preview-adjust {
+        background: transparent;
+        width: 100%;
+        max-width: 100%;
+        max-height: none;
+        aspect-ratio: auto;
+        min-height: 0;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .patient-scan__crop-stage,
+      .patient-scan__preview-final {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .patient-scan__crop-stage {
+        touch-action: none;
+      }
+
+      .patient-scan__crop-canvas {
+        position: relative;
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        display: inline-block;
+        border-radius: 18px;
+        overflow: hidden;
       }
 
       .patient-scan__preview-image {
-        width: 100%;
-        height: 100%;
-        border-radius: 12px;
-        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
-        object-fit: contain;
+        display: block;
+        max-width: min(100%, calc(100vw - 40px));
+        max-height: min(78vh, calc(100dvh - 220px));
+        width: auto;
+        height: auto;
+        border-radius: 18px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        user-select: none;
+        pointer-events: none;
       }
 
-      .patient-scan__preview-adjust > span {
+      .patient-scan__preview-image--final {
+        max-height: min(78vh, calc(100dvh - 220px));
+      }
+
+      .patient-scan__crop-selection {
         position: absolute;
-        width: 1.5rem;
-        height: 1.5rem;
-        border-color: #0ea5a4;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.08);
+        cursor: grab;
       }
 
-      .patient-scan__preview-adjust > span:nth-child(2) {
-        top: 1rem;
-        left: 1rem;
-        border-top: 3px solid;
-        border-left: 3px solid;
-        border-radius: 0.5rem 0 0 0;
+      .patient-scan__crop-selection:active {
+        cursor: grabbing;
       }
 
-      .patient-scan__preview-adjust > span:nth-child(3) {
-        top: 1rem;
-        right: 1rem;
-        border-top: 3px solid;
-        border-right: 3px solid;
-        border-radius: 0 0.5rem 0 0;
+      .patient-scan__crop-grid {
+        display: none;
       }
 
-      .patient-scan__preview-adjust > span:nth-child(4) {
-        bottom: 1rem;
-        left: 1rem;
-        border-bottom: 3px solid;
-        border-left: 3px solid;
-        border-radius: 0 0 0 0.5rem;
+      .patient-scan__crop-handle {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
       }
 
-      .patient-scan__preview-adjust > span:nth-child(5) {
-        bottom: 1rem;
-        right: 1rem;
-        border-bottom: 3px solid;
-        border-right: 3px solid;
-        border-radius: 0 0 0.5rem 0;
+      .patient-scan__crop-handle--nw {
+        top: 0;
+        left: 0;
+        border-top: 3px solid #0f172a;
+        border-left: 3px solid #0f172a;
+        border-top-left-radius: 4px;
+        cursor: nwse-resize;
+      }
+
+      .patient-scan__crop-handle--ne {
+        top: 0;
+        right: 0;
+        border-top: 3px solid #0f172a;
+        border-right: 3px solid #0f172a;
+        border-top-right-radius: 4px;
+        cursor: nesw-resize;
+      }
+
+      .patient-scan__crop-handle--sw {
+        bottom: 0;
+        left: 0;
+        border-bottom: 3px solid #0f172a;
+        border-left: 3px solid #0f172a;
+        border-bottom-left-radius: 4px;
+        cursor: nesw-resize;
+      }
+
+      .patient-scan__crop-handle--se {
+        right: 0;
+        bottom: 0;
+        border-right: 3px solid #0f172a;
+        border-bottom: 3px solid #0f172a;
+        border-bottom-right-radius: 4px;
+        cursor: nwse-resize;
       }
 
       .patient-scan__adjust-actions {
         display: flex;
-        gap: 12px;
+        justify-content: flex-start;
+        width: 100%;
       }
 
-      .patient-scan__adjust-actions button:first-child {
-        width: 50px;
-        height: 50px;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
+      .patient-scan__adjust-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .patient-scan__icon-action {
+        width: 52px;
+        height: 52px;
+        border: 1px solid #dbe3ea;
+        border-radius: 14px;
         background: #ffffff;
         color: #374151;
-        transition: background-color 0.2s ease;
-      }
-
-      .patient-scan__retry-button {
-        position: relative;
-      }
-
-      .patient-scan__retry-button span {
-        position: absolute;
-        left: calc(100% + 10px);
-        top: 50%;
-        transform: translateY(-50%);
-        border-radius: 999px;
-        background: #111827;
-        color: #ffffff;
-        font-size: 12px;
-        line-height: 1;
-        padding: 7px 10px;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-      }
-
-      .patient-scan__adjust-actions button:last-child {
-        flex: 1;
-        border: none;
-        border-radius: 12px;
-        background: #0ea5a4;
-        color: #ffffff;
-        padding: 14px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .patient-scan__retry-button {
+        border: 1px solid #dbe3ea;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #374151;
+        min-height: 52px;
+        padding: 0 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .patient-scan__adjust-primary {
+        border: none;
+        border-radius: 14px;
+        background: #0ea5a4;
+        color: #ffffff;
+        min-height: 52px;
+        padding: 0 18px;
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
         transition: background-color 0.2s ease;
       }
 
@@ -486,6 +577,11 @@
         opacity: 0.5;
       }
 
+      .patient-scan__validate:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
       button {
         cursor: pointer;
       }
@@ -502,20 +598,23 @@
         }
       }
 
+      @media (max-width: 520px) {
+        .patient-scan__preview-adjust {
+          width: 100%;
+          padding: 12px;
+        }
+      }
+
       @media (hover: hover) {
         .patient-scan__top button:hover,
         .patient-scan__capture-actions button:last-child:hover,
-        .patient-scan__adjust-actions button:first-child:hover {
+        .patient-scan__retry-button:hover,
+        .patient-scan__icon-action:hover {
           background: #f3f4f6;
         }
 
-        .patient-scan__retry-button:hover span,
-        .patient-scan__retry-button:focus-visible span {
-          opacity: 1;
-        }
-
         .patient-scan__capture-actions button:first-child:hover,
-        .patient-scan__adjust-actions button:last-child:hover,
+        .patient-scan__adjust-primary:hover,
         .patient-scan__validate:hover {
           background: #0b8c8b;
         }

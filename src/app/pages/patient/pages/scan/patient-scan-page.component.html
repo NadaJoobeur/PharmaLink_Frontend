@@ -55,32 +55,73 @@
 
         <p class="patient-scan__privacy">
           <lucide-icon [img]="shieldIcon" [size]="14" />
-          Votre ordonnance est transmise pour analyse et reste accessible uniquement via les espaces autorisés.
+          Votre ordonnance est protegee et utilisee uniquement pour votre analyse.
         </p>
       </div>
     }
 
-    @if (step() === 'adjust') {
-      <div>
-        <article class="patient-scan__preview-wrap">
-          <div class="patient-scan__preview-adjust">
-            @if (selectedFilePreviewUrl()) {
-              <img
-                class="patient-scan__preview-image"
-                [src]="selectedFilePreviewUrl()!"
-                alt="Aperçu de l'ordonnance importée"
-              />
-            }
-            <span></span><span></span><span></span><span></span>
-          </div>
-        </article>
+    @if (step() === 'crop') {
+      <div class="patient-scan__adjust-panel">
+        <p class="patient-scan__step-note">Ajustez le cadrage de votre ordonnance.</p>
 
-        <article class="patient-scan__warning">
-          <lucide-icon [img]="warningIcon" [size]="18" />
-          <p>
-            Vérifiez simplement que l'ordonnance est bien lisible avant de lancer l'extraction.
-            Cette étape ne modifie pas l'image.
-          </p>
+        <article class="patient-scan__preview-wrap patient-scan__preview-wrap--adjust">
+          <div class="patient-scan__preview-adjust">
+            <div
+              #cropStage
+              class="patient-scan__crop-stage"
+              (pointermove)="onCropPointerMove($event)"
+              (pointerup)="onCropPointerEnd($event)"
+              (pointercancel)="onCropPointerEnd($event)"
+            >
+              <div class="patient-scan__crop-canvas">
+                @if (selectedFilePreviewUrl()) {
+                  <img
+                    #cropImage
+                    class="patient-scan__preview-image"
+                    [src]="selectedFilePreviewUrl()!"
+                    alt="Apercu de l'ordonnance importee"
+                  />
+                }
+
+                @if (cropRect()) {
+                  <div
+                    class="patient-scan__crop-selection"
+                    [style.left.%]="(cropRect()?.x ?? 0) * 100"
+                    [style.top.%]="(cropRect()?.y ?? 0) * 100"
+                    [style.width.%]="(cropRect()?.width ?? 0) * 100"
+                    [style.height.%]="(cropRect()?.height ?? 0) * 100"
+                    (pointerdown)="onCropPointerStart($event, 'move')"
+                  >
+                    <div class="patient-scan__crop-grid"></div>
+                    <button
+                      type="button"
+                      class="patient-scan__crop-handle patient-scan__crop-handle--nw"
+                      aria-label="Ajuster le coin superieur gauche"
+                      (pointerdown)="onCropPointerStart($event, 'nw')"
+                    ></button>
+                    <button
+                      type="button"
+                      class="patient-scan__crop-handle patient-scan__crop-handle--ne"
+                      aria-label="Ajuster le coin superieur droit"
+                      (pointerdown)="onCropPointerStart($event, 'ne')"
+                    ></button>
+                    <button
+                      type="button"
+                      class="patient-scan__crop-handle patient-scan__crop-handle--sw"
+                      aria-label="Ajuster le coin inferieur gauche"
+                      (pointerdown)="onCropPointerStart($event, 'sw')"
+                    ></button>
+                    <button
+                      type="button"
+                      class="patient-scan__crop-handle patient-scan__crop-handle--se"
+                      aria-label="Ajuster le coin inferieur droit"
+                      (pointerdown)="onCropPointerStart($event, 'se')"
+                    ></button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
         </article>
 
         @if (extractError()) {
@@ -91,20 +132,66 @@
         }
 
         <div class="patient-scan__adjust-actions">
-          <button
-            type="button"
-            class="patient-scan__retry-button"
-            aria-label="Reprendre"
-            title="Reprendre"
-            (click)="restartScan()"
-          >
-            <lucide-icon [img]="rotateIcon" [size]="18" />
-            <span>Reprendre</span>
-          </button>
-          <button type="button" (click)="confirmAndAnalyze()">
-            <lucide-icon [img]="checkIcon" [size]="18" />
-            Confirmer et analyser
-          </button>
+          <div class="patient-scan__adjust-tools">
+            <button
+              type="button"
+              class="patient-scan__icon-action"
+              aria-label="Reprendre"
+              title="Reprendre"
+              (click)="restartScan()"
+            >
+              <lucide-icon [img]="rotateIcon" [size]="18" />
+            </button>
+            <button type="button" class="patient-scan__adjust-primary" (click)="continueToConfirmation()">
+              <lucide-icon [img]="checkIcon" [size]="18" />
+              Continuer
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'confirm') {
+      <div class="patient-scan__adjust-panel">
+        <p class="patient-scan__step-note">Verifiez votre image avant l'analyse.</p>
+
+        <article class="patient-scan__preview-wrap patient-scan__preview-wrap--adjust">
+          <div class="patient-scan__preview-adjust">
+            <div class="patient-scan__preview-final">
+              @if (finalPreviewUrl()) {
+                <img
+                  class="patient-scan__preview-image patient-scan__preview-image--final"
+                  [src]="finalPreviewUrl()!"
+                  alt="Apercu final de l'ordonnance recadree"
+                />
+              }
+            </div>
+          </div>
+        </article>
+
+        @if (extractError()) {
+          <article class="patient-scan__warning">
+            <lucide-icon [img]="warningIcon" [size]="18" />
+            <p>{{ extractError() }}</p>
+          </article>
+        }
+
+        <div class="patient-scan__adjust-actions">
+          <div class="patient-scan__adjust-tools">
+            <button
+              type="button"
+              class="patient-scan__icon-action"
+              aria-label="Modifier le cadrage"
+              title="Modifier le cadrage"
+              (click)="returnToCrop()"
+            >
+              <lucide-icon [img]="rotateIcon" [size]="18" />
+            </button>
+            <button type="button" class="patient-scan__adjust-primary" (click)="confirmAndAnalyze()">
+              <lucide-icon [img]="checkIcon" [size]="18" />
+              Confirmer et analyser
+            </button>
+          </div>
         </div>
       </div>
     }
@@ -113,7 +200,7 @@
       <div class="patient-scan__processing">
         <div><span></span></div>
         <h3>Analyse en cours...</h3>
-        <p>Extraction des médicaments de votre ordonnance</p>
+        <p>Extraction des medicaments de votre ordonnance</p>
       </div>
     }
 
@@ -122,12 +209,12 @@
         <article class="patient-scan__warning">
           <lucide-icon [img]="warningIcon" [size]="18" />
           <p>
-            Vérifiez les médicaments détectés avant de confirmer.
+            Verifiez les medicaments detectes avant de confirmer.
             L'OCR peut contenir des erreurs.
           </p>
         </article>
 
-        <p class="patient-scan__label">Médicaments détectés</p>
+        <p class="patient-scan__label">Medicaments detectes</p>
         <div class="patient-scan__results">
           @for (result of visibleResults(); track result.id) {
             <article>
@@ -135,7 +222,7 @@
               <div>
                 <p>{{ result.name }}</p>
                 @if (result.matched) {
-                  <small>Correspondance trouvée</small>
+                  <small>Correspondance trouvee</small>
                 }
               </div>
               <button type="button" (click)="removeResult(result.id)">
@@ -149,7 +236,7 @@
           <input
             type="text"
             [value]="manualAdd()"
-            placeholder="Ajouter un médicament..."
+            placeholder="Ajouter un medicament..."
             (input)="onManualInput($event)"
             (keydown.enter)="addManual()"
           />

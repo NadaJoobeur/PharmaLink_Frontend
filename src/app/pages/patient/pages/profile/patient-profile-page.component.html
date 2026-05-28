@@ -1,74 +1,76 @@
+<div class="patient-profile">
+  <header class="patient-profile__header">
+    <h2>Profil</h2>
 
-    <div class="patient-profile">
-      <header>
-        <h2>Profil</h2>
+    <div class="patient-profile__hero">
+      <div class="patient-profile__identity">
+        <span class="patient-profile__avatar">{{ initials() }}</span>
 
-        <div class="patient-profile__hero">
-          <div class="patient-profile__identity">
-            <span>{{ initials() }}</span>
-            <div>
-                  <h3>{{ userName() }}</h3>
-                  <p>Vos informations personnelles</p>
-            </div>
-          </div>
+        <div class="patient-profile__identity-copy">
+          <span class="patient-profile__eyebrow">Espace patient</span>
+          <h3>{{ userName() }}</h3>
+          <p>Vos informations personnelles</p>
+        </div>
+      </div>
 
-          <div class="patient-profile__details">
-            <div class="patient-profile__detail-card">
-              <span class="patient-profile__detail-icon patient-profile__detail-icon--email">
-                <lucide-icon [img]="mailIcon" [size]="16" />
-              </span>
-              <div>
-                <small>Email</small>
-                <strong>{{ userEmail() }}</strong>
-              </div>
-            </div>
-
-            <div class="patient-profile__detail-card">
-              <span class="patient-profile__detail-icon patient-profile__detail-icon--phone">
-                <lucide-icon [img]="phoneIcon" [size]="16" />
-              </span>
-              <div>
-                <small>Téléphone</small>
-                <strong>{{ userPhone() }}</strong>
-              </div>
-            </div>
-
-            <div class="patient-profile__detail-card patient-profile__detail-card--address">
-              <span class="patient-profile__detail-icon patient-profile__detail-icon--address">
-                <lucide-icon [img]="mapPinIcon" [size]="16" />
-              </span>
-              <div>
-                <small>Adresse</small>
-                <strong>{{ userAddress() }}</strong>
-              </div>
-            </div>
+      <div class="patient-profile__details">
+        <div class="patient-profile__detail-card">
+          <span class="patient-profile__detail-icon patient-profile__detail-icon--email">
+            <lucide-icon [img]="mailIcon" [size]="15" />
+          </span>
+          <div>
+            <small>Email</small>
+            <strong>{{ userEmail() }}</strong>
           </div>
         </div>
-      </header>
 
-      <section class="patient-profile__body">
-        @for (section of sections; track section.title) {
-          <article class="patient-profile__section">
-            <p class="patient-profile__section-title">{{ section.title }}</p>
-            <div class="patient-profile__menu">
-              @for (item of section.items; track item.label; let idx = $index) {
-                <button
-                  type="button"
-                  [class.patient-profile__menu-item--last]="idx === section.items.length - 1"
-                  (click)="onMenuItemClick(item)"
-                >
-                  <span [style.backgroundColor]="item.color + '15'">
-                    <lucide-icon [img]="item.icon" [size]="16" [style.color]="item.color" />
-                  </span>
-                  <strong>{{ item.label }}</strong>
-                  <lucide-icon [img]="chevronRightIcon" [size]="16" />
-                </button>
-              }
-            </div>
-          </article>
-        }
+        <div class="patient-profile__detail-card">
+          <span class="patient-profile__detail-icon patient-profile__detail-icon--phone">
+            <lucide-icon [img]="phoneIcon" [size]="15" />
+          </span>
+          <div>
+            <small>Téléphone</small>
+            <strong>{{ userPhone() }}</strong>
+          </div>
+        </div>
 
-        <p class="patient-profile__footer">PharmaLink v1.0.0 &mdash; Vos donn&eacute;es sont prot&eacute;g&eacute;es</p>
-      </section>
+        <div class="patient-profile__detail-card patient-profile__detail-card--address">
+          <span class="patient-profile__detail-icon patient-profile__detail-icon--address">
+            <lucide-icon [img]="mapPinIcon" [size]="15" />
+          </span>
+          <div>
+            <small>Adresse</small>
+            <strong>{{ userAddress() }}</strong>
+          </div>
+        </div>
+      </div>
     </div>
-  
+  </header>
+
+  <section class="patient-profile__body">
+    <div class="patient-profile__sections">
+      @for (section of sections; track section.title) {
+        <article class="patient-profile__section">
+          <p class="patient-profile__section-title">{{ section.title }}</p>
+          <div class="patient-profile__menu">
+            @for (item of section.items; track item.label; let idx = $index) {
+              <button
+                type="button"
+                [class.patient-profile__menu-item--last]="idx === section.items.length - 1"
+                (click)="onMenuItemClick(item)"
+              >
+                <span [style.backgroundColor]="item.color + '15'">
+                  <lucide-icon [img]="item.icon" [size]="15" [style.color]="item.color" />
+                </span>
+                <strong>{{ item.label }}</strong>
+                <lucide-icon [img]="chevronRightIcon" [size]="15" />
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <p class="patient-profile__footer">PharmaLink v1.0.0 &mdash; Vos données sont protégées</p>
+  </section>
+</div>

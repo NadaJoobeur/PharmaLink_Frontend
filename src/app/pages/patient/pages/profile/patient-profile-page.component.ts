@@ -38,12 +38,12 @@ export class PatientProfilePageComponent {
 
   readonly userName = computed(() => this.facade.userName);
   readonly userEmail = computed(() => this.facade.userEmail);
-  readonly userPhone = computed(() => this.facade.profile()?.phone?.trim() || 'Non renseigne');
+  readonly userPhone = computed(() => this.facade.profile()?.phone?.trim() || 'Non renseigné');
   readonly userAddress = computed(() => {
     const profile = this.facade.profile();
 
     if (!profile) {
-      return 'Adresse non renseignee';
+      return 'Adresse non renseignée';
     }
 
     const addressParts = [profile.city, 'Tunisie']
@@ -52,7 +52,7 @@ export class PatientProfilePageComponent {
 
     return addressParts.length > 0
       ? addressParts.join(', ')
-      : 'Adresse non renseignee';
+      : 'Adresse non renseignée';
   });
 
   readonly sections: ReadonlyArray<ProfileMenuSection> = [
@@ -61,13 +61,13 @@ export class PatientProfilePageComponent {
       items: [
         {
           icon: User,
-          label: 'Modifier Informations Personnelles',
+          label: 'Modifier les informations personnelles',
           color: '#0F766E',
           path: '/patient/edit-personal-info'
         },
         {
           icon: ShieldCheck,
-          label: 'Securite du compte',
+          label: 'Sécurité du compte',
           color: '#0F766E',
           path: '/patient/account-security'
         }

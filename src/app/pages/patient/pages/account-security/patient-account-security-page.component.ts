@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { ReactiveFormsModule } from '@angular/forms';
 import {
   AlertCircle,
+  Bell,
   CheckCircle2,
   ChevronLeft,
   Eye,
@@ -15,6 +16,7 @@ import { EditPersonalInfoFacade } from '../edit-personal-info/edit-personal-info
 import { EditPersonalInfoFieldComponent } from '../edit-personal-info/components/edit-personal-info-field.component';
 import { EditPersonalInfoInputWrapperComponent } from '../edit-personal-info/components/edit-personal-info-input-wrapper.component';
 import { EditPersonalInfoSectionHeaderComponent } from '../edit-personal-info/components/edit-personal-info-section-header.component';
+import { PushNotificationPreferenceCardComponent } from '../../../../shared/components/push-notification-preference-card/push-notification-preference-card.component';
 
 @Component({
   selector: 'app-patient-account-security-page',
@@ -24,7 +26,8 @@ import { EditPersonalInfoSectionHeaderComponent } from '../edit-personal-info/co
     LucideAngularModule,
     EditPersonalInfoSectionHeaderComponent,
     EditPersonalInfoFieldComponent,
-    EditPersonalInfoInputWrapperComponent
+    EditPersonalInfoInputWrapperComponent,
+    PushNotificationPreferenceCardComponent,
   ],
   providers: [EditPersonalInfoFacade],
   templateUrl: './patient-account-security-page.component.html',
@@ -41,6 +44,7 @@ export class PatientAccountSecurityPageComponent implements OnInit {
   protected readonly eyeOffIcon = EyeOff;
   protected readonly alertCircleIcon = AlertCircle;
   protected readonly checkCircleIcon = CheckCircle2;
+  protected readonly bellIcon = Bell;
 
   ngOnInit(): void {
     this.facade.resetPasswordSection();

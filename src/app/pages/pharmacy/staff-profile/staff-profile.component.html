@@ -45,6 +45,13 @@
       (photoSelected)="onPhotoSelected($event)"
     />
 
+    <app-staff-profile-section-card
+      title="Notifications navigateur"
+      icon="shield"
+    >
+      <app-push-notification-preference-card />
+    </app-staff-profile-section-card>
+
     <app-staff-personal-info-form
       [form]="profileForm"
       [roleLabel]="roleLabel()"

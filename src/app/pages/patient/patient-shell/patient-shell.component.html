@@ -1,6 +1,5 @@
 <div class="patient-shell">
   <app-patient-mobile-header
-    [activeTitle]="activeTitle()"
     [unreadCount]="unreadCount()"
     (menuClicked)="toggleMobileMenu()"
   ></app-patient-mobile-header>
@@ -39,6 +38,9 @@
     @if (shouldShowPushPrompt()) {
       <app-push-activation-banner
         [busy]="isPushSyncing()"
+        [title]="pushPromptTitle()"
+        [message]="pushPromptMessage()"
+        [tone]="pushPromptTone()"
         (activate)="activatePushNotifications()"
         (dismiss)="dismissPushPrompt()"
       />

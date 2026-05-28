@@ -39,15 +39,28 @@ interface UpdatePushPreferencesRequest {
   promptDismissed?: boolean;
 }
 
+interface PushPromptSnoozeState {
+  remainingHiddenSessions: number;
+  lastConsumedSessionMarker: string | null;
+}
+
 // Gere permission navigateur, abonnement push et synchronisation backend.
 @Injectable({ providedIn: 'root' })
 export class PushSubscriptionService {
+  private static readonly promptSnoozeStoragePrefix = 'push.promptSnooze';
+  private static readonly activationOwnerStoragePrefix = 'push.activationOwner';
+  private static readonly browserSessionStorageKey = 'push.browserSessionId';
+  private static readonly reminderHiddenSessions = 2;
+  private static readonly blockedPermissionMessage =
+    'Le navigateur a deja bloque les notifications pour ce site. Autorisez-les dans les parametres du site, puis revenez ici pour terminer l activation.';
+
   private readonly http = inject(HttpClient);
   private readonly authStorage = inject(AuthStorageService);
   private readonly pushServiceWorkerService = inject(PushServiceWorkerService);
   private readonly injector = inject(Injector);
 
   private readonly baseUrl = `${environment.apiBaseUrl}/api/push-subscriptions`;
+  private readonly browserSessionId = this.readOrCreateBrowserSessionId();
 
   private initialized = false;
   private preferenceRequestId = 0;
@@ -61,23 +74,51 @@ export class PushSubscriptionService {
   private readonly enabledState = signal(false);
   private readonly errorState = signal<string | null>(null);
   private readonly promptDismissedState = signal(false);
+  private readonly promptSnoozedState = signal(false);
 
   readonly permission = this.permissionState.asReadonly();
   readonly isSyncing = this.syncingState.asReadonly();
   readonly isEnabled = this.enabledState.asReadonly();
+  readonly isPreferenceEnabled = this.preferenceEnabledState.asReadonly();
+  readonly isPromptDismissed = this.promptDismissedState.asReadonly();
+  readonly isPromptSnoozed = this.promptSnoozedState.asReadonly();
   readonly error = this.errorState.asReadonly();
 
   readonly isSupported = computed(() =>
     this.hasSupportedBrowserApis() && this.hasConfiguredPublicKey()
   );
 
+  readonly canManageCurrentUser = computed(() =>
+    this.isSupportedRole(this.authStorage.currentUser())
+  );
+
+  readonly isPermissionDenied = computed(() => this.permissionState() === 'denied');
+
+  readonly isCurrentBrowserRegistered = computed(() => this.enabledState());
+
+  readonly activationPromptTitle = computed(() =>
+    this.isPermissionDenied()
+      ? 'Notifications bloquees'
+      : 'Activez les notifications navigateur'
+  );
+
+  readonly activationPromptMessage = computed(() =>
+    this.isPermissionDenied()
+      ? 'Le navigateur a memorise un refus pour ce site. Autorisez les notifications dans les parametres du site, puis revenez ici pour terminer l activation.'
+      : 'Recevez vos notifications importantes meme lorsque l application est en arriere-plan.'
+  );
+
+  readonly activationPromptTone = computed<'info' | 'warning'>(() =>
+    this.isPermissionDenied() ? 'warning' : 'info'
+  );
+
   readonly shouldShowActivationPrompt = computed(() =>
     this.isSupported()
     && this.preferencesLoadedState()
     && this.isSupportedRole(this.authStorage.currentUser())
-    && this.permissionState() !== 'denied'
     && !this.enabledState()
-    && !this.promptDismissedState()
+    && (!this.promptDismissedState() || this.permissionState() !== 'granted')
+    && !this.promptSnoozedState()
   );
 
   // Initialise la synchronisation push du navigateur courant.
@@ -107,9 +148,13 @@ export class PushSubscriptionService {
 
   // Demande la permission puis cree ou synchronise l abonnement du navigateur.
   async requestPermissionAndSubscribe(): Promise<boolean> {
-    if (!this.isSupported() || !this.isSupportedRole(this.authStorage.getCurrentUser())) {
+    const currentUser = this.authStorage.getCurrentUser();
+
+    if (!this.isSupported() || !this.isSupportedRole(currentUser)) {
       return false;
     }
+
+    const requestId = this.beginPreferenceMutation();
 
     this.errorState.set(null);
 
@@ -121,9 +166,7 @@ export class PushSubscriptionService {
 
     if (currentPermission === 'denied') {
       this.enabledState.set(false);
-      this.errorState.set(
-        'Les notifications sont bloquees dans ce navigateur. Autorisez-les dans les parametres du navigateur pour ce compte.'
-      );
+      this.errorState.set(PushSubscriptionService.blockedPermissionMessage);
       return false;
     }
 
@@ -135,12 +178,12 @@ export class PushSubscriptionService {
     if (permission !== 'granted') {
       this.enabledState.set(false);
       if (permission === 'denied') {
-        this.errorState.set(
-          'Les notifications sont bloquees dans ce navigateur. Autorisez-les dans les parametres du navigateur pour ce compte.'
-        );
+        this.errorState.set(PushSubscriptionService.blockedPermissionMessage);
       }
       return false;
     }
+
+    await this.waitForSyncIdle();
 
     const synced = await this.syncCurrentBrowserSubscription(true, true, true);
 
@@ -148,10 +191,27 @@ export class PushSubscriptionService {
       return false;
     }
 
-    this.preferenceEnabledState.set(true);
-    this.promptDismissedState.set(false);
-    this.preferencesLoadedState.set(true);
+    const preferencesUpdated = await this.updateCurrentUserPreferences(
+      currentUser,
+      requestId,
+      { enabled: true, promptDismissed: false }
+    );
+
+    if (!preferencesUpdated || !this.isCurrentPreferenceRequest(currentUser, requestId)) {
+      return false;
+    }
+
+    this.persistActivationOwner(currentUser);
+    this.clearCurrentUserPromptSnooze();
+    this.promptSnoozedState.set(false);
     return true;
+  }
+
+  // Active ou desactive les notifications du navigateur courant depuis l ecran de securite.
+  async setCurrentBrowserNotificationsEnabled(enabled: boolean): Promise<boolean> {
+    return enabled
+      ? this.requestPermissionAndSubscribe()
+      : this.disableNotificationsFromSettings();
   }
 
   // Desactive cote backend l abonnement push du navigateur courant.
@@ -160,12 +220,12 @@ export class PushSubscriptionService {
 
     if (!currentUser || !this.authStorage.getToken() || !this.isSupportedRole(currentUser)) {
       this.resetLocalSyncState();
-      return false;
+      return true;
     }
 
     if (!this.hasSupportedBrowserApis()) {
       this.resetLocalSyncState();
-      return false;
+      return true;
     }
 
     try {
@@ -173,7 +233,8 @@ export class PushSubscriptionService {
 
       if (!subscription?.endpoint) {
         this.resetLocalSyncState();
-        return false;
+        this.clearActivationOwner(currentUser);
+        return true;
       }
 
       const body: DisablePushSubscriptionRequest = {
@@ -185,6 +246,7 @@ export class PushSubscriptionService {
       );
 
       this.resetLocalSyncState();
+      this.clearActivationOwner(currentUser);
       return true;
     } catch {
       this.resetLocalSyncState();
@@ -194,13 +256,17 @@ export class PushSubscriptionService {
 
   // Masque le bandeau d activation push.
   dismissActivationPrompt(): void {
-    const previousDismissed = this.promptDismissedState();
-    this.promptDismissedState.set(true);
+    const userKey = this.buildUserKey(this.authStorage.getCurrentUser());
 
-    void this.updateCurrentUserPreferences(
-      { promptDismissed: true },
-      () => this.promptDismissedState.set(previousDismissed)
-    );
+    if (!userKey) {
+      return;
+    }
+
+    this.persistPromptSnoozeState(userKey, {
+      remainingHiddenSessions: PushSubscriptionService.reminderHiddenSessions,
+      lastConsumedSessionMarker: this.buildCurrentSessionMarker()
+    });
+    this.promptSnoozedState.set(true);
   }
 
   // Synchronise ou cree l abonnement courant si la permission est deja accordee.
@@ -233,7 +299,60 @@ export class PushSubscriptionService {
     }
 
     this.resetLocalSyncState();
+    this.resetPreferenceState();
     void this.loadCurrentUserPreferences(user, this.preferenceRequestId);
+  }
+
+  // Desactive explicitement les notifications pour ce navigateur sans toucher aux autres comptes.
+  private async disableNotificationsFromSettings(): Promise<boolean> {
+    const currentUser = this.authStorage.getCurrentUser();
+
+    if (!currentUser || !this.authStorage.getToken() || !this.isSupportedRole(currentUser)) {
+      return false;
+    }
+
+    const requestId = this.beginPreferenceMutation();
+
+    const previousEnabled = this.preferenceEnabledState();
+    const previousDismissed = this.promptDismissedState();
+    const previousSnoozed = this.promptSnoozedState();
+    const previousSnoozeState = this.buildUserKey(currentUser)
+      ? this.readPromptSnoozeState(this.buildUserKey(currentUser)!)
+      : null;
+
+    this.preferenceEnabledState.set(false);
+    this.promptDismissedState.set(true);
+    this.promptSnoozedState.set(false);
+    this.clearCurrentUserPromptSnooze();
+
+    const preferencesUpdated = await this.updateCurrentUserPreferences(
+      currentUser,
+      requestId,
+      { enabled: false, promptDismissed: true },
+      () => {
+        this.preferenceEnabledState.set(previousEnabled);
+        this.promptDismissedState.set(previousDismissed);
+        this.promptSnoozedState.set(previousSnoozed);
+        const userKey = this.buildUserKey(currentUser);
+        if (userKey && previousSnoozeState) {
+          this.persistPromptSnoozeState(userKey, previousSnoozeState);
+        }
+      }
+    );
+
+    if (!preferencesUpdated) {
+      return false;
+    }
+
+    const subscriptionDisabled = await this.disableCurrentBrowserSubscription();
+    if (!subscriptionDisabled) {
+      this.errorState.set(
+        'Impossible de desactiver les notifications pour ce navigateur.'
+      );
+    }
+
+    this.clearActivationOwner(currentUser);
+    return subscriptionDisabled;
   }
 
   // Cree si besoin l abonnement navigateur puis le persiste cote backend.
@@ -253,6 +372,7 @@ export class PushSubscriptionService {
 
     try {
       const registration = await this.pushServiceWorkerService.register();
+      const expectedApplicationServerKey = this.decodeBase64Url(this.readPublicKey());
 
       if (!registration) {
         this.enabledState.set(false);
@@ -261,11 +381,19 @@ export class PushSubscriptionService {
 
       let subscription = await registration.pushManager.getSubscription();
 
+       if (
+        subscription &&
+        !this.matchesApplicationServerKey(subscription, expectedApplicationServerKey)
+      ) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
+
       if (!subscription && createIfMissing) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: this.decodeBase64Url(this.readPublicKey())
-        });
+        subscription = await this.createSubscriptionWithRecovery(
+          registration,
+          expectedApplicationServerKey
+        );
       }
 
       if (!subscription) {
@@ -293,6 +421,42 @@ export class PushSubscriptionService {
       return false;
     } finally {
       this.syncingState.set(false);
+    }
+  }
+
+  // Cree une souscription push et retente une seule fois apres nettoyage du worker.
+  private async createSubscriptionWithRecovery(
+    registration: ServiceWorkerRegistration,
+    applicationServerKey: Uint8Array
+  ): Promise<PushSubscription> {
+    try {
+      return await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey
+      });
+    } catch (error) {
+      await this.waitBeforeSubscriptionRetry();
+
+      try {
+        return await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey
+        });
+      } catch {
+        // La seconde tentative locale echoue aussi, on repart d un worker propre.
+      }
+
+      const recoveredRegistration =
+        await this.pushServiceWorkerService.resetPushRegistration();
+
+      if (!recoveredRegistration) {
+        throw error;
+      }
+
+      return recoveredRegistration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey
+      });
     }
   }
 
@@ -364,7 +528,27 @@ export class PushSubscriptionService {
   private resetPreferenceState(): void {
     this.preferenceEnabledState.set(false);
     this.promptDismissedState.set(false);
+    this.promptSnoozedState.set(false);
     this.preferencesLoadedState.set(false);
+  }
+
+  // Verifie qu une souscription existante correspond bien a la cle VAPID courante.
+  private matchesApplicationServerKey(
+    subscription: PushSubscription,
+    expectedApplicationServerKey: Uint8Array
+  ): boolean {
+    const currentApplicationServerKey = subscription.options?.applicationServerKey;
+
+    if (!currentApplicationServerKey) {
+      return false;
+    }
+
+    const currentBytes = new Uint8Array(currentApplicationServerKey);
+    if (currentBytes.length !== expectedApplicationServerKey.length) {
+      return false;
+    }
+
+    return currentBytes.every((value, index) => value === expectedApplicationServerKey[index]);
   }
 
   // Verifie si l utilisateur courant peut etre gere par le push.
@@ -470,7 +654,18 @@ export class PushSubscriptionService {
 
       this.preferenceEnabledState.set(response.enabled);
       this.promptDismissedState.set(response.promptDismissed);
+      this.promptSnoozedState.set(
+        this.consumePromptSnoozeForCurrentSession(this.buildUserKey(user))
+      );
       this.preferencesLoadedState.set(true);
+
+      if (
+        this.permissionState() === 'granted'
+        && (!response.enabled || response.promptDismissed)
+      ) {
+        void this.recoverExistingBrowserActivation(user);
+        return;
+      }
     } catch {
       if (!this.isCurrentPreferenceRequest(user, requestId)) {
         return;
@@ -489,8 +684,50 @@ export class PushSubscriptionService {
     void this.syncCurrentSubscription();
   }
 
+  // Repare les preferences quand ce navigateur possede deja une souscription active.
+  private async recoverExistingBrowserActivation(user: CurrentUser): Promise<void> {
+    if (!this.isCurrentUserStillActive(user) || this.permissionState() !== 'granted') {
+      return;
+    }
+
+    if (!this.wasActivatedByCurrentUser(user)) {
+      this.enabledState.set(false);
+      return;
+    }
+
+    const hasBrowserSubscription = await this.hasExistingCurrentBrowserSubscription();
+    if (!hasBrowserSubscription) {
+      this.enabledState.set(false);
+      this.clearActivationOwner(user);
+      return;
+    }
+
+    const requestId = this.beginPreferenceMutation();
+    const synced = await this.syncCurrentBrowserSubscription(false, true, true);
+
+    if (!synced || !this.isCurrentPreferenceRequest(user, requestId)) {
+      return;
+    }
+
+    const preferencesUpdated = await this.updateCurrentUserPreferences(
+      user,
+      requestId,
+      { enabled: true, promptDismissed: false }
+    );
+
+    if (!preferencesUpdated || !this.isCurrentPreferenceRequest(user, requestId)) {
+      return;
+    }
+
+    this.persistActivationOwner(user);
+    this.clearCurrentUserPromptSnooze();
+    this.promptSnoozedState.set(false);
+  }
+
   // Persiste une mise a jour partielle des preferences push du compte courant.
   private async updateCurrentUserPreferences(
+    user: CurrentUser,
+    requestId: number,
     body: UpdatePushPreferencesRequest,
     rollback?: () => void
   ): Promise<boolean> {
@@ -505,6 +742,10 @@ export class PushSubscriptionService {
       const response = await firstValueFrom(
         this.http.patch<PushPreferencesResponse>(`${this.baseUrl}/preferences`, body)
       );
+
+      if (!this.isCurrentPreferenceRequest(user, requestId)) {
+        return false;
+      }
 
       this.preferenceEnabledState.set(response.enabled);
       this.promptDismissedState.set(response.promptDismissed);
@@ -521,5 +762,215 @@ export class PushSubscriptionService {
   private isCurrentPreferenceRequest(user: CurrentUser, requestId: number): boolean {
     return requestId === this.preferenceRequestId
       && this.buildUserKey(this.authStorage.getCurrentUser()) === this.buildUserKey(user);
+  }
+
+  // Invalide les chargements plus anciens avant une mutation locale des preferences.
+  private beginPreferenceMutation(): number {
+    this.preferenceRequestId++;
+    return this.preferenceRequestId;
+  }
+
+  // Memorise quel compte a explicitement active ce navigateur.
+  private persistActivationOwner(user: CurrentUser): void {
+    const userKey = this.buildUserKey(user);
+
+    if (!userKey || typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.setItem(this.buildActivationOwnerStorageKey(), userKey);
+  }
+
+  // Supprime le proprietaire memorise apres une desactivation ou un logout.
+  private clearActivationOwner(user: CurrentUser | null): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    const storedOwnerKey = this.readActivationOwner();
+    const userKey = this.buildUserKey(user);
+
+    if (!userKey || storedOwnerKey === userKey) {
+      localStorage.removeItem(this.buildActivationOwnerStorageKey());
+    }
+  }
+
+  // Verifie que la souscription de ce navigateur appartient bien au compte courant.
+  private wasActivatedByCurrentUser(user: CurrentUser): boolean {
+    const userKey = this.buildUserKey(user);
+    return Boolean(userKey && this.readActivationOwner() === userKey);
+  }
+
+  // Lit l identifiant du compte qui a active ce navigateur en dernier.
+  private readActivationOwner(): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    return localStorage.getItem(this.buildActivationOwnerStorageKey());
+  }
+
+  // Construit la cle locale du proprietaire de la souscription navigateur.
+  private buildActivationOwnerStorageKey(): string {
+    return PushSubscriptionService.activationOwnerStoragePrefix;
+  }
+
+  // Confirme qu aucune navigation n a change d utilisateur pendant l operation.
+  private isCurrentUserStillActive(user: CurrentUser): boolean {
+    return this.buildUserKey(this.authStorage.getCurrentUser()) === this.buildUserKey(user);
+  }
+
+  // Verifie si ce navigateur possede deja une souscription push exploitable.
+  private async hasExistingCurrentBrowserSubscription(): Promise<boolean> {
+    const registration = await this.pushServiceWorkerService.register();
+    if (!registration) {
+      return false;
+    }
+
+    const subscription = await registration.pushManager.getSubscription();
+    return Boolean(subscription?.endpoint);
+  }
+
+  // Attend brièvement que le service push navigateur finisse son initialisation.
+  private async waitBeforeSubscriptionRetry(): Promise<void> {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 350);
+    });
+  }
+
+  // Attend la fin d une synchro deja lancee avant une activation explicite.
+  private async waitForSyncIdle(): Promise<void> {
+    if (!this.syncingState()) {
+      return;
+    }
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (!this.syncingState()) {
+        return;
+      }
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
+    }
+  }
+
+  // Lit l etat de report du bandeau pour l utilisateur courant sur ce navigateur.
+  private readPromptSnoozeState(userKey: string): PushPromptSnoozeState | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    const rawState = localStorage.getItem(this.buildPromptSnoozeStorageKey(userKey));
+    if (!rawState) {
+      return null;
+    }
+
+    try {
+      const parsedState = JSON.parse(rawState) as Partial<PushPromptSnoozeState>;
+      const remainingHiddenSessions = Number(parsedState.remainingHiddenSessions);
+
+      if (!Number.isFinite(remainingHiddenSessions) || remainingHiddenSessions < 0) {
+        localStorage.removeItem(this.buildPromptSnoozeStorageKey(userKey));
+        return null;
+      }
+
+      return {
+        remainingHiddenSessions,
+        lastConsumedSessionMarker:
+          typeof parsedState.lastConsumedSessionMarker === 'string'
+            ? parsedState.lastConsumedSessionMarker
+            : null
+      };
+    } catch {
+      localStorage.removeItem(this.buildPromptSnoozeStorageKey(userKey));
+      return null;
+    }
+  }
+
+  // Sauvegarde le report du bandeau pour un seul utilisateur sur ce navigateur.
+  private persistPromptSnoozeState(userKey: string, state: PushPromptSnoozeState): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.setItem(
+      this.buildPromptSnoozeStorageKey(userKey),
+      JSON.stringify(state)
+    );
+  }
+
+  // Supprime le report local du bandeau pour l utilisateur courant.
+  private clearCurrentUserPromptSnooze(): void {
+    const userKey = this.buildUserKey(this.authStorage.getCurrentUser());
+
+    if (!userKey || typeof localStorage === 'undefined') {
+      return;
+    }
+
+    localStorage.removeItem(this.buildPromptSnoozeStorageKey(userKey));
+  }
+
+  // Consomme au maximum une session de report et dit si le bandeau doit rester masque.
+  private consumePromptSnoozeForCurrentSession(userKey: string | null): boolean {
+    if (!userKey) {
+      return false;
+    }
+
+    const currentSessionMarker = this.buildCurrentSessionMarker();
+    const existingState = this.readPromptSnoozeState(userKey);
+
+    if (!existingState) {
+      return false;
+    }
+
+    if (existingState.lastConsumedSessionMarker === currentSessionMarker) {
+      return true;
+    }
+
+    if (existingState.remainingHiddenSessions <= 0) {
+      this.clearCurrentUserPromptSnooze();
+      return false;
+    }
+
+    const nextState: PushPromptSnoozeState = {
+      remainingHiddenSessions: existingState.remainingHiddenSessions - 1,
+      lastConsumedSessionMarker: currentSessionMarker
+    };
+
+    this.persistPromptSnoozeState(userKey, nextState);
+    return true;
+  }
+
+  // Construit la cle locale du report de bandeau pour un utilisateur donne.
+  private buildPromptSnoozeStorageKey(userKey: string): string {
+    return `${PushSubscriptionService.promptSnoozeStoragePrefix}.${userKey}`;
+  }
+
+  // Retourne un identifiant stable pour la session navigateur courante.
+  private readOrCreateBrowserSessionId(): string {
+    if (typeof sessionStorage === 'undefined') {
+      return 'server-session';
+    }
+
+    const existingSessionId = sessionStorage.getItem(
+      PushSubscriptionService.browserSessionStorageKey
+    );
+    if (existingSessionId) {
+      return existingSessionId;
+    }
+
+    const nextSessionId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    sessionStorage.setItem(
+      PushSubscriptionService.browserSessionStorageKey,
+      nextSessionId
+    );
+    return nextSessionId;
+  }
+
+  // Construit le marqueur qui distingue les connexions d un meme utilisateur.
+  private buildCurrentSessionMarker(): string {
+    const currentToken = this.authStorage.getToken() ?? 'no-token';
+    return `${this.browserSessionId}:${currentToken}`;
   }
 }

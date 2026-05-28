@@ -18,6 +18,8 @@ import { passwordStrengthValidator } from '../../../shared/validators/password-s
 import { StaffProfileSummaryCardComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-profile-summary-card/staff-profile-summary-card.component';
 import { StaffPersonalInfoFormComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-personal-info-form/staff-personal-info-form.component';
 import { StaffPasswordFormComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-password-form/staff-password-form.component';
+import { StaffProfileSectionCardComponent } from '../../../components/pharmacy-components/pharmacy-staff-profile-components/staff-profile-section-card/staff-profile-section-card.component';
+import { PushNotificationPreferenceCardComponent } from '../../../shared/components/push-notification-preference-card/push-notification-preference-card.component';
 import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import {
   ChangeMyPasswordCommand,
@@ -60,8 +62,10 @@ type PasswordForm = {
   imports: [
     ReactiveFormsModule,
     StaffProfileSummaryCardComponent,
+    StaffProfileSectionCardComponent,
     StaffPersonalInfoFormComponent,
     StaffPasswordFormComponent,
+    PushNotificationPreferenceCardComponent,
   ],
   templateUrl: './staff-profile.component.html',
   styleUrl: './staff-profile.component.scss',

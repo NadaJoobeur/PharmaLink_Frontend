@@ -11,6 +11,12 @@
   color: #1e3a8a;
 }
 
+.push-activation-banner--warning {
+  border-color: #fcd34d;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+  color: #92400e;
+}
+
 .push-activation-banner__content {
   min-width: 0;
 }
@@ -26,6 +32,10 @@
   font-size: 13px;
   line-height: 1.45;
   color: #1d4ed8;
+}
+
+.push-activation-banner--warning .push-activation-banner__message {
+  color: #b45309;
 }
 
 .push-activation-banner__actions {
@@ -66,6 +76,17 @@
   background: #2563eb;
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+}
+
+.push-activation-banner--warning .push-activation-banner__button--ghost {
+  border-color: #fbbf24;
+  color: #b45309;
+}
+
+.push-activation-banner--warning .push-activation-banner__button--primary {
+  border-color: #d97706;
+  background: #d97706;
+  box-shadow: 0 8px 18px rgba(217, 119, 6, 0.18);
 }
 
 @media (max-width: 768px) {

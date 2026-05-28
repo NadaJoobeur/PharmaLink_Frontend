@@ -16,6 +16,18 @@
   <form class="account-security__content" [formGroup]="facade.form" (ngSubmit)="facade.savePasswordOnly()">
     <section class="account-security__section">
       <app-edit-personal-info-section-header
+        [icon]="bellIcon"
+        title="Notifications navigateur"
+        description="Gerez l activation des alertes sur ce navigateur pour votre compte"
+      />
+
+      <div class="account-security__card account-security__card--notifications">
+        <app-push-notification-preference-card />
+      </div>
+    </section>
+
+    <section class="account-security__section">
+      <app-edit-personal-info-section-header
         [icon]="shieldCheckIcon"
         title="Modifier mot de passe"
         description="Mettez à jour votre mot de passe de connexion"

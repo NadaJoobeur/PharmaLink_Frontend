@@ -30,10 +30,12 @@ export class PatientShellComponent implements OnInit {
   readonly mobileMenuOpen = this.facade.mobileMenuOpen;
   readonly unreadCount = this.facade.unreadCount;
   readonly currentPath = this.facade.currentPath;
-  readonly activeTitle = this.facade.activeTitle;
   readonly shouldShowPushPrompt = this.pushSubscriptionService.shouldShowActivationPrompt;
   readonly isPushSyncing = this.pushSubscriptionService.isSyncing;
   readonly pushSyncError = this.pushSubscriptionService.error;
+  readonly pushPromptTitle = this.pushSubscriptionService.activationPromptTitle;
+  readonly pushPromptMessage = this.pushSubscriptionService.activationPromptMessage;
+  readonly pushPromptTone = this.pushSubscriptionService.activationPromptTone;
 
   ngOnInit(): void {
     this.patientAppFacade.initialize();

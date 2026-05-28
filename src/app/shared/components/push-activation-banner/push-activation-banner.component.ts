@@ -10,6 +10,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 })
 export class PushActivationBannerComponent {
   readonly busy = input<boolean>(false);
+  readonly title = input<string>('Activez les notifications navigateur');
+  readonly message = input<string>(
+    "Recevez vos notifications importantes meme lorsque l'application est en arriere-plan."
+  );
+  readonly tone = input<'info' | 'warning'>('info');
 
   readonly activate = output<void>();
   readonly dismiss = output<void>();

@@ -1,14 +1,13 @@
 <section
   class="push-activation-banner"
+  [class.push-activation-banner--warning]="tone() === 'warning'"
   role="region"
   aria-label="Activation des notifications"
   [attr.aria-busy]="busy()"
 >
   <div class="push-activation-banner__content">
-    <p class="push-activation-banner__title">Activez les notifications navigateur</p>
-    <p class="push-activation-banner__message">
-      Recevez vos notifications importantes même lorsque l'application est en arrière-plan.
-    </p>
+    <p class="push-activation-banner__title">{{ title() }}</p>
+    <p class="push-activation-banner__message">{{ message() }}</p>
   </div>
 
   <div class="push-activation-banner__actions">

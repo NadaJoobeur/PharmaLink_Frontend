@@ -1,0 +1,53 @@
+<div class="push-notification-card">
+  <div class="push-notification-card__toggle-row">
+    <div class="push-notification-card__toggle-copy">
+      <p class="push-notification-card__toggle-title">{{ notificationsStateTitle() }}</p>
+      <p class="push-notification-card__toggle-text">{{ notificationsHelpText() }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="push-notification-card__toggle"
+      role="switch"
+      [class.push-notification-card__toggle--checked]="notificationsToggleChecked()"
+      [class.push-notification-card__toggle--disabled]="notificationsToggleDisabled()"
+      [attr.aria-checked]="notificationsToggleChecked()"
+      [attr.aria-busy]="notificationsBusy()"
+      [disabled]="notificationsToggleDisabled()"
+      (click)="toggleNotifications()"
+    >
+      <span class="push-notification-card__toggle-thumb">
+        @if (notificationsToggleChecked()) {
+          <lucide-icon [img]="checkIcon" [size]="12" />
+        } @else {
+          <lucide-icon [img]="bellOffIcon" [size]="12" />
+        }
+      </span>
+    </button>
+  </div>
+
+  @if (notificationsDenied()) {
+    <div class="push-notification-card__feedback push-notification-card__feedback--warning">
+      <lucide-icon [img]="alertCircleIcon" [size]="15" />
+      <p class="push-notification-card__feedback-text">
+        Le navigateur a deja bloque les notifications pour ce site. Autorisez-les dans les parametres du site, puis revenez ici pour terminer l activation.
+      </p>
+    </div>
+  }
+
+  @if (notificationsToggleChecked()) {
+    <div class="push-notification-card__feedback push-notification-card__feedback--success">
+      <lucide-icon [img]="checkCircleIcon" [size]="15" />
+      <p class="push-notification-card__feedback-text">
+        Les notifications importantes sont actives pour ce navigateur.
+      </p>
+    </div>
+  }
+
+  @if (notificationsError(); as notificationError) {
+    <div class="push-notification-card__feedback push-notification-card__feedback--error">
+      <lucide-icon [img]="alertCircleIcon" [size]="15" />
+      <p class="push-notification-card__feedback-text">{{ notificationError }}</p>
+    </div>
+  }
+</div>

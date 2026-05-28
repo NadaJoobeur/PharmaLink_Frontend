@@ -207,7 +207,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       this.extractError.set(
         error instanceof Error && error.message.trim()
           ? error.message
-          : "Impossible d'analyser l'ordonnance pour le moment. Veuillez reessayer."
+          : "Impossible d'analyser l'ordonnance pour le moment. Veuillez réessayer."
       );
       this.step.set('confirm');
     } finally {
@@ -412,7 +412,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       typeof navigator.mediaDevices.getUserMedia !== 'function'
     ) {
       this.cameraError.set(
-        "La camera n'est pas prise en charge par ce navigateur. Importez une image a la place."
+        "La caméra n'est pas prise en charge par ce navigateur. Importez une image à la place."
       );
       return;
     }
@@ -431,7 +431,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
 
       if (!videoElement) {
         this.stopTracks(stream);
-        throw new Error("Impossible d'initialiser l'apercu camera.");
+        throw new Error("Impossible d'initialiser l'aperçu caméra.");
       }
 
       this.stopCameraStream();
@@ -466,7 +466,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
     const videoElement = this.cameraPreviewRef?.nativeElement;
 
     if (!videoElement || !this.activeCameraStream) {
-      this.cameraError.set("La camera n'est pas encore prete. Veuillez reessayer.");
+      this.cameraError.set("La caméra n'est pas encore prête. Veuillez réessayer.");
       return;
     }
 
@@ -521,7 +521,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    // Libere l'URL objet pour eviter une fuite memoire.
+    // Libère l'URL objet pour éviter une fuite mémoire.
     URL.revokeObjectURL(previewUrl);
     this.selectedFilePreviewUrlState.set(null);
   }
@@ -976,7 +976,7 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       };
       const handleError = () => {
         cleanup();
-        reject(new Error("Le flux camera n'a pas pu etre charge."));
+        reject(new Error("Le flux caméra n'a pas pu être chargé."));
       };
       const cleanup = () => {
         videoElement.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -1051,15 +1051,15 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       switch (error.name) {
         case 'NotAllowedError':
         case 'PermissionDeniedError':
-          return "L'acces a la camera a ete refuse. Autorisez-la dans votre navigateur puis reessayez.";
+          return "L'accès à la caméra a été refusé. Autorisez-la dans votre navigateur puis réessayez.";
         case 'NotFoundError':
         case 'DevicesNotFoundError':
-          return "Aucune camera n'a ete detectee sur cet appareil.";
+          return "Aucune caméra n'a été détectée sur cet appareil.";
         case 'NotReadableError':
         case 'TrackStartError':
-          return "La camera est deja utilisee par une autre application. Fermez-la puis reessayez.";
+          return "La caméra est déjà utilisée par une autre application. Fermez-la puis réessayez.";
         case 'OverconstrainedError':
-          return "Impossible d'utiliser la camera arriere. Reessayez avec une autre camera.";
+          return "Impossible d'utiliser la caméra arrière. Réessayez avec une autre caméra.";
         default:
           break;
       }
@@ -1069,6 +1069,6 @@ export class PatientScanPageComponent implements AfterViewInit, OnDestroy {
       return error.message;
     }
 
-    return "Impossible d'acceder a la camera pour le moment.";
+    return "Impossible d'accéder à la caméra pour le moment.";
   }
 }

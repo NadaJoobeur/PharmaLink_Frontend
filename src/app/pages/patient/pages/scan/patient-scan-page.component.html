@@ -72,7 +72,7 @@
 
         <p class="patient-scan__privacy">
           <lucide-icon [img]="shieldIcon" [size]="14" />
-          Votre ordonnance est protegee et utilisee uniquement pour votre analyse.
+          Votre ordonnance est protégée et utilisée uniquement pour votre analyse.
         </p>
       </div>
     }
@@ -96,7 +96,7 @@
                     #cropImage
                     class="patient-scan__preview-image"
                     [src]="selectedFilePreviewUrl()!"
-                    alt="Apercu de l'ordonnance importee"
+                    alt="Aperçu de l'ordonnance importée"
                   />
                 }
 
@@ -113,25 +113,25 @@
                     <button
                       type="button"
                       class="patient-scan__crop-handle patient-scan__crop-handle--nw"
-                      aria-label="Ajuster le coin superieur gauche"
+                      aria-label="Ajuster le coin supérieur gauche"
                       (pointerdown)="onCropPointerStart($event, 'nw')"
                     ></button>
                     <button
                       type="button"
                       class="patient-scan__crop-handle patient-scan__crop-handle--ne"
-                      aria-label="Ajuster le coin superieur droit"
+                      aria-label="Ajuster le coin supérieur droit"
                       (pointerdown)="onCropPointerStart($event, 'ne')"
                     ></button>
                     <button
                       type="button"
                       class="patient-scan__crop-handle patient-scan__crop-handle--sw"
-                      aria-label="Ajuster le coin inferieur gauche"
+                      aria-label="Ajuster le coin inférieur gauche"
                       (pointerdown)="onCropPointerStart($event, 'sw')"
                     ></button>
                     <button
                       type="button"
                       class="patient-scan__crop-handle patient-scan__crop-handle--se"
-                      aria-label="Ajuster le coin inferieur droit"
+                      aria-label="Ajuster le coin inférieur droit"
                       (pointerdown)="onCropPointerStart($event, 'se')"
                     ></button>
                   </div>
@@ -170,7 +170,7 @@
 
     @if (step() === 'confirm') {
       <div class="patient-scan__adjust-panel">
-        <p class="patient-scan__step-note">Verifiez votre image avant l'analyse.</p>
+        <p class="patient-scan__step-note">Vérifiez votre image avant l'analyse.</p>
 
         <article class="patient-scan__preview-wrap patient-scan__preview-wrap--adjust">
           <div class="patient-scan__preview-adjust">
@@ -179,7 +179,7 @@
                 <img
                   class="patient-scan__preview-image patient-scan__preview-image--final"
                   [src]="finalPreviewUrl()!"
-                  alt="Apercu final de l'ordonnance recadree"
+                  alt="Aperçu final de l'ordonnance recadrée"
                 />
               }
             </div>
@@ -217,7 +217,7 @@
       <div class="patient-scan__processing">
         <div><span></span></div>
         <h3>Analyse en cours...</h3>
-        <p>Extraction des medicaments de votre ordonnance</p>
+        <p>Extraction des médicaments de votre ordonnance</p>
       </div>
     }
 
@@ -226,12 +226,12 @@
         <article class="patient-scan__warning">
           <lucide-icon [img]="warningIcon" [size]="18" />
           <p>
-            Verifiez les medicaments detectes avant de confirmer.
+            Vérifiez les médicaments détectés avant de confirmer.
             L'OCR peut contenir des erreurs.
           </p>
         </article>
 
-        <p class="patient-scan__label">Medicaments detectes</p>
+        <p class="patient-scan__label">Médicaments détectés</p>
         <div class="patient-scan__results">
           @for (result of visibleResults(); track result.id) {
             <article>
@@ -239,7 +239,7 @@
               <div>
                 <p>{{ result.name }}</p>
                 @if (result.matched) {
-                  <small>Correspondance trouvee</small>
+                  <small>Correspondance trouvée</small>
                 }
               </div>
               <button type="button" (click)="removeResult(result.id)">
@@ -253,7 +253,7 @@
           <input
             type="text"
             [value]="manualAdd()"
-            placeholder="Ajouter un medicament..."
+            placeholder="Ajouter un médicament..."
             (input)="onManualInput($event)"
             (keydown.enter)="addManual()"
           />

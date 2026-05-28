@@ -11,7 +11,6 @@ import { Bell, LucideAngularModule, Menu } from 'lucide-angular';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PatientMobileHeaderComponent {
-  readonly activeTitle = input.required<string>();
   readonly unreadCount = input<number>(0);
 
   readonly menuClicked = output<void>();

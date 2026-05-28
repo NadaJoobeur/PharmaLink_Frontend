@@ -25,32 +25,27 @@
         left: 50%;
         transform: translateX(-50%);
         display: inline-flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .patient-mobile-header__brand-text {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: flex-start;
-        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100% - 112px);
       }
 
       .patient-mobile-header__logo {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
         background: #0ea5a4;
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        box-shadow: 0 8px 18px rgba(14, 165, 164, 0.18);
       }
 
       .patient-mobile-header__logo-svg {
-        width: 13px;
-        height: 13px;
+        width: 15px;
+        height: 15px;
         display: block;
       }
 
@@ -79,18 +74,12 @@
 
       .patient-mobile-header__title {
         margin: 0;
+        max-width: 100%;
         color: #0ea5a4;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.15;
-      }
-
-      .patient-mobile-header__context {
-        margin: 2px 0 0;
-        max-width: 140px;
-        color: #64748b;
-        font-size: 11px;
-        line-height: 1.2;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;

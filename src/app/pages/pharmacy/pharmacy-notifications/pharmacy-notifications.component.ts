@@ -1,4 +1,8 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
+
 import { NotificationsFacade } from './notifications.facade';
 import { NotificationFilterTabsComponent } from '../../../components/pharmacy-components/pharmacy-notifications-components/notification-filter-tabs/notification-filter-tabs.component';
 import { NotificationListItemComponent } from '../../../components/pharmacy-components/pharmacy-notifications-components/notification-list-item/notification-list-item.component';
@@ -22,6 +26,35 @@ import { PageTitleService } from '../../../../core/pharmacy/services/page-title.
 export class PharmacyNotificationsComponent implements OnInit {
   readonly facade = inject(NotificationsFacade);
   private readonly titleService = inject(PageTitleService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly routeNotificationId = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('notificationId'))),
+    { initialValue: this.route.snapshot.queryParamMap.get('notificationId') }
+  );
+
+  constructor() {
+    effect(() => {
+      const notificationId = this.routeNotificationId();
+
+      if (!notificationId) {
+        return;
+      }
+
+      const notification = this.facade.findNotificationById(notificationId);
+      if (!notification) {
+        return;
+      }
+
+      this.facade.openDetail(notification);
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { notificationId: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.titleService.set('Notifications');
@@ -40,4 +73,3 @@ export class PharmacyNotificationsComponent implements OnInit {
     this.facade.toggleReadState(id);
   }
 }
-

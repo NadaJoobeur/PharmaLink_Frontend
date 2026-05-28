@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   AlertTriangle,
   Check,
@@ -9,6 +11,7 @@ import {
   Mail,
   Trash2
 } from 'lucide-angular';
+import { map } from 'rxjs';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import {
@@ -40,7 +43,13 @@ const NOTIFICATION_CONFIG: Readonly<Record<NotificationType, NotificationUiConfi
 })
 export class PatientNotificationsPageComponent {
   readonly facade = inject(PatientAppFacade);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly selectedNotificationState = signal<PatientNotification | null>(null);
+  private readonly routeNotificationId = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('notificationId'))),
+    { initialValue: this.route.snapshot.queryParamMap.get('notificationId') }
+  );
 
   protected readonly bellOffIcon = BellOff;
   protected readonly trashIcon = Trash2;
@@ -49,6 +58,29 @@ export class PatientNotificationsPageComponent {
   protected readonly hasUnread = computed(() => this.facade.unreadCount() > 0);
   protected readonly selectedNotification = computed(() => this.selectedNotificationState());
   protected readonly modalVisible = computed(() => this.selectedNotificationState() !== null);
+
+  constructor() {
+    effect(() => {
+      const notificationId = this.routeNotificationId();
+
+      if (!notificationId) {
+        return;
+      }
+
+      const notification = this.facade.notifications().find((item) => item.id === notificationId);
+      if (!notification) {
+        return;
+      }
+
+      this.openNotification(notification);
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { notificationId: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    });
+  }
 
   ui(type: NotificationType): NotificationUiConfig {
     return NOTIFICATION_CONFIG[type];

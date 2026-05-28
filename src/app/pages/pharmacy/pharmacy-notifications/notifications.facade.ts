@@ -115,6 +115,11 @@ export class NotificationsFacade {
     this.notificationService.delete(id).subscribe();
   }
 
+  // Retourne une notification exacte par identifiant pour ouvrir le bon detail.
+  findNotificationById(id: string): Notification | null {
+    return this.notificationService.notifications().find((notification) => notification.id === id) ?? null;
+  }
+
   private buildDisplayedNotifications(notifications: readonly Notification[]): Notification[] {
     const ordered = [...notifications].sort(
       (left, right) =>

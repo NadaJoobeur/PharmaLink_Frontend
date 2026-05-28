@@ -1,5 +1,13 @@
 // Handles browser push events and notification click navigation.
 
+self.addEventListener('install', (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener('push', (event) => {
   event.waitUntil(handlePushEvent(event));
 });
@@ -81,9 +89,13 @@ function buildFallbackTargetUrl(payload) {
       return `/patient/reservation/${referenceId}`;
     }
 
-    // ALERT = reclamation status update from admin — navigate to notifications page.
-    if (type === 'ALERT') {
-      return '/patient/notifications';
+    // ALERT = reclamation status update from admin — open the highlighted claim when possible.
+    if (type === 'ALERT' && referenceId != null) {
+      return `/patient/submit-claim?history=open&highlight=${referenceId}`;
+    }
+
+    if (payload.notificationId != null) {
+      return `/patient/notifications?notificationId=${payload.notificationId}`;
     }
 
     return '/patient/notifications';
@@ -104,9 +116,13 @@ function buildFallbackTargetUrl(payload) {
       return '/pharmacy/stock';
     }
 
-    // RECLAMATION — pharmacy staff navigates to notifications page.
-    if (type === 'RECLAMATION') {
-      return '/pharmacy/notifications';
+    // RECLAMATION — open the highlighted claim when possible.
+    if (type === 'RECLAMATION' && referenceId != null) {
+      return `/pharmacy/reclamations?history=open&highlight=${referenceId}`;
+    }
+
+    if (payload.notificationId != null) {
+      return `/pharmacy/notifications?notificationId=${payload.notificationId}`;
     }
 
     return '/pharmacy/notifications';
@@ -126,7 +142,8 @@ function normalizeTargetUrl(targetUrl) {
 
 // Handles the click by focusing an existing tab or opening a new one.
 async function handleNotificationClick(event) {
-  const targetUrl = resolveTargetUrl(event.notification.data || {});
+  const payload = event.notification.data || {};
+  const targetUrl = resolveTargetUrl(payload);
   const clientList = await self.clients.matchAll({
     type: 'window',
     includeUncontrolled: true
@@ -136,6 +153,7 @@ async function handleNotificationClick(event) {
 
   if (exactClient) {
     await exactClient.focus();
+    exactClient.postMessage(buildNotificationOpenMessage(payload, targetUrl));
     return;
   }
 
@@ -154,8 +172,24 @@ async function handleNotificationClick(event) {
       await appClient.navigate(targetUrl);
     }
 
+    appClient.postMessage(buildNotificationOpenMessage(payload, targetUrl));
+
     return;
   }
 
-  await self.clients.openWindow(targetUrl);
+  const newClient = await self.clients.openWindow(targetUrl);
+
+  if (newClient) {
+    newClient.postMessage(buildNotificationOpenMessage(payload, targetUrl));
+  }
+}
+
+// Construit le message applicatif pour ouvrir la notification exacte dans l UI.
+function buildNotificationOpenMessage(payload, targetUrl) {
+  return {
+    type: 'open-push-notification',
+    targetUrl,
+    notificationId: payload.notificationId ?? null,
+    role: payload.role ?? null
+  };
 }

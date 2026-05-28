@@ -1,3 +1,5 @@
+import { decodeEscapedUnicode } from '../../../utils/text-encoding.util';
+
 // Source de verite pour tous les types UI pharmacie.
 export type NotificationType =
   | 'reservation'
@@ -56,9 +58,9 @@ export function versNotification(api: PharmacyNotificationApiResponse): Notifica
   return {
     id: String(api.id),
     type: TYPE_MAP[api.type] ?? 'stock',
-    title: api.title,
-    message: api.message,
-    details: api.details ?? null,
+    title: decodeEscapedUnicode(api.title),
+    message: decodeEscapedUnicode(api.message),
+    details: api.details ? decodeEscapedUnicode(api.details) : null,
     isRead: api.read,
     referenceId: api.reservationId ?? null,
     createdAt: api.createdAt

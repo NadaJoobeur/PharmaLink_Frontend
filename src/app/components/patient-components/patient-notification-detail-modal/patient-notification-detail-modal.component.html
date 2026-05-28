@@ -2,7 +2,7 @@
   <div class="patient-notif-detail" (click)="close()">
     <div class="patient-notif-detail__dialog" (click)="$event.stopPropagation()">
       <div class="patient-notif-detail__header">
-        <h3 class="patient-notif-detail__header-title">Detail de la notification</h3>
+        <h3 class="patient-notif-detail__header-title">Détail de la notification</h3>
 
         <button
         type="button"
@@ -69,7 +69,7 @@
           @if (notificationKind() === 'reclamation') {
             <div class="patient-notif-detail__rows">
               @if (reclamationState().loading) {
-                <p class="patient-notif-detail__state">Chargement de la reclamation...</p>
+                <p class="patient-notif-detail__state">Chargement de la réclamation...</p>
               } @else {
                 @if (reclamationState().data; as claim) {
                   <div class="patient-notif-detail__row">
@@ -90,7 +90,7 @@
 
                   @if (claim.response) {
                     <div class="patient-notif-detail__row patient-notif-detail__row--stacked">
-                      <span class="patient-notif-detail__row-label">Reponse de l'administrateur</span>
+                      <span class="patient-notif-detail__row-label">Réponse de l'administrateur</span>
                       <span class="patient-notif-detail__row-value patient-notif-detail__row-value--multiline">
                         {{ claim.response }}
                       </span>
@@ -98,7 +98,7 @@
                   }
                 } @else {
                   <p class="patient-notif-detail__state">
-                    Impossible de charger les details de la reclamation.
+                    Impossible de charger les détails de la réclamation.
                   </p>
                 }
               }
@@ -112,7 +112,7 @@
               } @else {
                 @if (reservationState().data; as reservation) {
                   <div class="patient-notif-detail__row">
-                    <span class="patient-notif-detail__row-label">Reference</span>
+                    <span class="patient-notif-detail__row-label">Référence</span>
                     <span class="patient-notif-detail__row-value">#{{ reservation.id }}</span>
                   </div>
 
@@ -128,21 +128,21 @@
                   </div>
 
                   <div class="patient-notif-detail__row">
-                    <span class="patient-notif-detail__row-label">Creee le</span>
+                    <span class="patient-notif-detail__row-label">Créée le</span>
                     <span class="patient-notif-detail__row-value">
                       {{ formatDate(reservation.createdAt) }}
                     </span>
                   </div>
 
                   <div class="patient-notif-detail__row">
-                    <span class="patient-notif-detail__row-label">Echeance</span>
+                    <span class="patient-notif-detail__row-label">Échéance</span>
                     <span class="patient-notif-detail__row-value">
                       {{ formatDate(reservation.deadline) }}
                     </span>
                   </div>
 
                   <div class="patient-notif-detail__row">
-                    <span class="patient-notif-detail__row-label">Medicaments</span>
+                    <span class="patient-notif-detail__row-label">Médicaments</span>
                     <span class="patient-notif-detail__row-value">
                       {{ reservation.medications.length }}
                     </span>
@@ -156,7 +156,7 @@
                   </div>
                 } @else {
                   <p class="patient-notif-detail__state">
-                    Impossible de charger les details de la réservation.
+                    Impossible de charger les détails de la réservation.
                   </p>
                 }
               }
@@ -170,7 +170,7 @@
             class="patient-notif-detail__link-btn patient-notif-detail__link-btn--reclamation"
             (click)="goToReclamation()"
           >
-            Voir la reclamation
+            Voir la réclamation
           </button>
         }
 

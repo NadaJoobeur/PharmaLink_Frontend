@@ -130,15 +130,15 @@ export class PatientNotificationDetailModalComponent {
       case 'pending':
         return 'En attente';
       case 'confirmed':
-        return 'Confirmee';
+        return 'Confirmée';
       case 'refused':
-        return 'Refusee';
+        return 'Refusée';
       case 'cancelled':
-        return 'Annulee';
+        return 'Annulée';
       case 'expired':
-        return 'Expiree';
+        return 'Expirée';
       case 'retrieved':
-        return 'Recuperee';
+        return 'Récupérée';
       default:
         return status;
     }
@@ -183,9 +183,9 @@ export class PatientNotificationDetailModalComponent {
   kindLabel(): string {
     switch (this.notificationKind()) {
       case 'reservation':
-        return 'Reservation';
+        return 'Réservation';
       case 'reclamation':
-        return 'Reclamation';
+        return 'Réclamation';
       default:
         return 'Notification';
     }

@@ -25,7 +25,7 @@ export class NotificationListItemComponent {
 
   getSenderLabel(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
-      reservation: 'Reservations',
+      reservation: 'Réservations',
       stock: 'Stock',
       reclamation: 'Réclamations',
     };

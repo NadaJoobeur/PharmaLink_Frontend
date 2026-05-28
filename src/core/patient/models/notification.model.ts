@@ -61,20 +61,29 @@ export function toPatientNotificationFromApi(
 }
 
 function localizeNotificationTitle(title: string, message: string): string {
-  const normalizedTitle = title.trim().toLowerCase();
+  const normalizedTitle = normalizeForComparison(title);
+  const normalizedMessage = normalizeForComparison(message);
 
   if (normalizedTitle === 'reservation created') {
-    return 'réservation créée';
+    return 'Réservation créée';
   }
 
   if (normalizedTitle === 'reservation status updated') {
     return /status\s+is\s+now\s+cancelled\./i.test(message)
-      ? 'réservation annulée'
-      : 'statut de réservation mis à jour';
+      ? 'Réservation annulée'
+      : 'Statut de réservation mis à jour';
   }
 
   if (normalizedTitle === 'reclamation mise a jour') {
-    return 'réclamation mise à jour';
+    return 'Réclamation mise à jour';
+  }
+
+  if (normalizedTitle === 'reponse admin recue') {
+    return "Réponse de l'administration reçue";
+  }
+
+  if (normalizedMessage.includes('nouveau statut')) {
+    return 'Réclamation mise à jour';
   }
 
   return title;
@@ -138,7 +147,7 @@ function toPatientNotificationKind(
   message: string
 ): PatientNotificationKind {
   const normalizedApiType = (apiType ?? '').trim().toUpperCase();
-  const combined = `${title} ${message}`.toLowerCase();
+  const combined = normalizeForComparison(`${title} ${message}`);
 
   if (normalizedApiType === 'RESERVATION') {
     return 'reservation';
@@ -149,6 +158,15 @@ function toPatientNotificationKind(
   }
 
   return 'generic';
+}
+
+// Normalise le texte pour comparer des variantes avec ou sans accents.
+function normalizeForComparison(value: string): string {
+  return decodeEscapedUnicode(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
 }
 
 function extractHashReference(...candidates: Array<string | null | undefined>): string | undefined {

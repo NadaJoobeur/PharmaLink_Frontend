@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import {
   ADMIN_MEDICATION_FILTER_OPTIONS,
@@ -113,7 +113,12 @@ export class MedicationManagementFacade {
 
     forkJoin({
       medications: this.service.getMedications(),
-      pharmacies: this.service.getPharmacies()
+      pharmacies: this.service.getPharmacies().pipe(
+        catchError((error: unknown) => {
+          this.errorState.set(this.toPharmacyLoadWarningMessage(error));
+          return of([]);
+        })
+      )
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -246,12 +251,24 @@ export class MedicationManagementFacade {
     this.successState.set(null);
   }
 
+  clearError(): void {
+    this.errorState.set(null);
+  }
+
   private toLoadErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
       return error.message;
     }
 
     return 'Impossible de charger les médicaments admin.';
+  }
+
+  private toPharmacyLoadWarningMessage(error: unknown): string {
+    if (error instanceof Error && error.message.trim().length > 0) {
+      return `Medicaments charges, mais ${error.message.toLowerCase()}`;
+    }
+
+    return 'Medicaments charges, mais impossible de charger la liste des pharmacies.';
   }
 
   private toActionErrorMessage(error: unknown, fallback: string): string {

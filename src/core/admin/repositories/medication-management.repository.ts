@@ -5,6 +5,7 @@ import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminPharmacyResponse } from '../models/admin-pharmacy-response.model';
 import {
+  ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS,
   AdminMedication,
   AdminMedicationPayload,
   AdminMedicationPharmacyOption,
@@ -109,6 +110,8 @@ export class MedicationManagementRepository {
   }
 
   private mapMedication(response: BackendAdminMedicationResponse): AdminMedication {
+    const normalizedDosageUnit = this.normalizeDosageUnitFromApi(response.dosageUnit);
+
     return {
       id: String(response.stockId),
       stockId: String(response.stockId),
@@ -120,13 +123,13 @@ export class MedicationManagementRepository {
       dci: this.normalizeLabel(response.dci, '-'),
       dosage: this.formatDosage(response.dosage, response.dosageUnit),
       dosageAmount: this.normalizeLabel(response.dosage, '-'),
-      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
+      dosageUnit: normalizedDosageUnit,
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
       threshold: Number(response.seuilAlerte ?? 0),
       price: Number(response.prixVente ?? 0),
-      stockLevel: this.toFrontendStockLevel(response.statutStock),
+      stockLevel: this.resolveStockLevel(response.statutStock, response.quantite, response.seuilAlerte),
       updatedAt: response.dateMaj
     };
   }
@@ -136,6 +139,7 @@ export class MedicationManagementRepository {
     pharmacyId: string
   ): AdminMedication {
     const pharmacy = this.pharmacyOptionsCache.find((item) => item.id === pharmacyId);
+    const normalizedDosageUnit = this.normalizeDosageUnitFromApi(response.dosageUnit);
 
     return {
       id: String(response.stockId),
@@ -148,7 +152,7 @@ export class MedicationManagementRepository {
       dci: this.normalizeLabel(response.dci, '-'),
       dosage: this.formatDosage(response.dosage, response.dosageUnit),
       dosageAmount: this.normalizeLabel(response.dosage, '-'),
-      dosageUnit: this.normalizeDosageUnit(response.dosageUnit),
+      dosageUnit: normalizedDosageUnit,
       forme: this.toFrontendForme(response.forme),
       laboratoire: this.normalizeLabel(response.laboratoire, '-'),
       quantity: Number(response.quantite ?? 0),
@@ -207,6 +211,20 @@ export class MedicationManagementRepository {
     return mapping[status];
   }
 
+  private resolveStockLevel(
+    status: BackendAdminMedicationStockStatus | string | null | undefined,
+    quantity: number | null | undefined,
+    threshold: number | null | undefined
+  ): AdminMedicationStockLevel {
+    const normalizedStatus = this.normalizeEnum(status);
+
+    if (normalizedStatus === 'DISPONIBLE' || normalizedStatus === 'FAIBLE' || normalizedStatus === 'RUPTURE') {
+      return this.toFrontendStockLevel(normalizedStatus);
+    }
+
+    return this.computeStockLevel(quantity, threshold);
+  }
+
   private computeStockLevel(
     quantity: number | null | undefined,
     threshold: number | null | undefined
@@ -252,6 +270,36 @@ export class MedicationManagementRepository {
     return normalized;
   }
 
+  private normalizeDosageUnitFromApi(value: string | null | undefined): string {
+    const normalized = value?.trim() ?? '';
+
+    if (!normalized) {
+      return ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS[0] ?? 'mg';
+    }
+
+    const asciiNormalized = normalized
+      .replace(/\u00B5/g, 'u')
+      .replace(/\u03BC/g, 'u');
+    const lowerCased = asciiNormalized.toLowerCase();
+    const aliases: Readonly<Record<string, string>> = {
+      iu: 'UI',
+      'mg/ml': 'mg/ml',
+      '%': '%',
+      g: 'g',
+      mg: 'mg',
+      ml: 'ml',
+      ug: 'ug'
+    };
+
+    const aliased = aliases[lowerCased] ?? aliases[asciiNormalized] ?? asciiNormalized;
+
+    if (ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS.includes(aliased as (typeof ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS)[number])) {
+      return aliased;
+    }
+
+    return ADMIN_MEDICATION_DOSAGE_UNIT_OPTIONS[0] ?? 'mg';
+  }
+
   private toBackendForme(value: string): BackendMedicationForme {
     const normalized = this.normalizeEnum(value);
 
@@ -274,7 +322,7 @@ export class MedicationManagementRepository {
     return forme;
   }
 
-  private toFrontendForme(value: BackendMedicationForme): string {
+  private toFrontendForme(value: BackendMedicationForme | string | null | undefined): string {
     const mapping: Record<BackendMedicationForme, string> = {
       COMPRIME: 'Comprime',
       GELULE: 'Gelule',
@@ -285,7 +333,13 @@ export class MedicationManagementRepository {
       SUPPOSITOIRE: 'Suppositoire'
     };
 
-    return mapping[value];
+    const normalized = this.normalizeEnum(value);
+
+    if (normalized === 'CAPSULE') {
+      return 'Gelule';
+    }
+
+    return mapping[normalized as BackendMedicationForme] ?? this.normalizeLabel(value, 'Forme inconnue');
   }
 
   private normalizeEnum(value: string | null | undefined): string {

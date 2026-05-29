@@ -83,20 +83,6 @@
         <div class="admin-topbar__dropdown-name">{{ profile().name }}</div>
         <div class="admin-topbar__dropdown-email">{{ profile().email }}</div>
       </div>
-
-          <div class="topbar-dropdown__section">
-            <a
-              routerLink="/admin/settings"
-              class="topbar-dropdown__item"
-              role="menuitem"
-              (click)="closeProfileMenu.emit()"
-            >
-              <span class="topbar-dropdown__item-icon">
-                <lucide-icon [img]="settingsIcon" [size]="15" />
-              </span>
-              Paramètres du compte
-            </a>
-          </div>
       <a
         routerLink="/admin/settings"
         class="admin-topbar__dropdown-item"

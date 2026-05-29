@@ -16,12 +16,13 @@ import { map } from 'rxjs';
 
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { ReservationStatus } from '../../../../../core/patient/models/reservation.model';
+import { ReservationOrdonnanceViewerComponent } from '../../../../shared/components/reservation-ordonnance-viewer/reservation-ordonnance-viewer.component';
 import { StatusBadgeComponent } from '../../../../shared/components/patient/status-badge/status-badge.component';
 
 @Component({
   selector: 'app-patient-reservation-detail-page',
   standalone: true,
-  imports: [LucideAngularModule, StatusBadgeComponent],
+  imports: [LucideAngularModule, StatusBadgeComponent, ReservationOrdonnanceViewerComponent],
   templateUrl: './patient-reservation-detail-page.component.html',
   styleUrl: './patient-reservation-detail-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

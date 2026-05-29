@@ -8,7 +8,6 @@ import { ActivatedRoute } from '@angular/router';
 import { ReservationDetailFacade } from './reservation-detail.facade';
 import { PatientInfoCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/patient-info-card/patient-info-card.component';
 import { MedicationsListCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/medications-list-card/medications-list-card.component';
-import { OrdonnancePreviewCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/ordonnance-preview-card/ordonnance-preview-card.component';
 import { ActionSuccessBannerComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/action-success-banner/action-success-banner.component';
 import { ReservationActionsPanelComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/reservation-actions-panel/reservation-actions-panel.component';
 import { ReservationTimelineComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/reservation-timeline/reservation-timeline.component';
@@ -23,6 +22,7 @@ import {
   StatutReservation,
 } from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { AdminStatusBadgeComponent } from '../../../shared/components/admin/admin-status-badge/admin-status-badge.component';
+import { ReservationOrdonnanceViewerComponent } from '../../../shared/components/reservation-ordonnance-viewer/reservation-ordonnance-viewer.component';
 
 interface StyleBadge {
   readonly bgClass:   string;
@@ -37,7 +37,7 @@ interface StyleBadge {
     DatePipe,
     PatientInfoCardComponent,
     MedicationsListCardComponent,
-    OrdonnancePreviewCardComponent,
+    ReservationOrdonnanceViewerComponent,
     ActionSuccessBannerComponent,
     ReservationActionsPanelComponent,
     ReservationTimelineComponent,

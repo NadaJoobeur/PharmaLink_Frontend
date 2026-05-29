@@ -64,6 +64,14 @@
             }
           </div>
 
+          @if (reservation.hasOrdonnance) {
+            <app-reservation-ordonnance-viewer
+              [reservationId]="reservation.id"
+              sectionTitle="Ordonnance jointe"
+              helperText="Consultez votre ordonnance si besoin."
+            />
+          }
+
           <h4 class="patient-detail__section">Historique</h4>
           <article class="patient-detail__timeline">
             @for (entry of reservation.statusHistory; track entry.date + entry.status; let last = $last) {

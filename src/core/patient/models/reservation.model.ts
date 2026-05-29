@@ -26,4 +26,5 @@ export interface Reservation {
   readonly deadline: string;
   readonly statusHistory: ReadonlyArray<ReservationHistoryEntry>;
   readonly hasOrdonnance?: boolean;
+  readonly ordonnanceImageUrl?: string | null;
 }

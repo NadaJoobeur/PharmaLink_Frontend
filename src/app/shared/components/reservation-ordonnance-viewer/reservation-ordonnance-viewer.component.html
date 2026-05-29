@@ -1,0 +1,54 @@
+<div class="ordonnance-viewer">
+  <div class="ordonnance-viewer__header">
+    <div class="ordonnance-viewer__title-wrap">
+      <span class="ordonnance-viewer__icon">
+        <lucide-icon [img]="fileTextIcon" [size]="16" />
+      </span>
+      <div>
+        <h3 class="ordonnance-viewer__title">{{ sectionTitle() }}</h3>
+        @if (helperText(); as text) {
+          <p class="ordonnance-viewer__subtitle">{{ text }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="ordonnance-viewer__state">
+      <p>Chargement de l'ordonnance...</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="ordonnance-viewer__state ordonnance-viewer__state--error">
+      <p>{{ loadError() }}</p>
+    </div>
+  } @else if (hasOrdonnance()) {
+    <div class="ordonnance-viewer__content">
+      <div class="ordonnance-viewer__actions">
+        <button class="ordonnance-viewer__btn ordonnance-viewer__btn--primary" type="button" (click)="openPreview()">
+          Voir l'ordonnance
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="ordonnance-viewer__state">
+      <p>Aucune ordonnance disponible.</p>
+    </div>
+  }
+</div>
+
+@if (previewOpen() && ordonnanceObjectUrl(); as ordonnanceUrl) {
+  <div class="ordonnance-lightbox" (click)="closePreview()">
+    <div class="ordonnance-lightbox__dialog" (click)="$event.stopPropagation()">
+      <div class="ordonnance-lightbox__header">
+        <h4>{{ sectionTitle() }}</h4>
+        <button type="button" class="ordonnance-lightbox__close" (click)="closePreview()">
+          Fermer
+        </button>
+      </div>
+
+      <div class="ordonnance-lightbox__body">
+        <img [src]="ordonnanceUrl" alt="Ordonnance" class="ordonnance-lightbox__image" />
+      </div>
+    </div>
+  </div>
+}

@@ -63,9 +63,10 @@
         />
 
         @if (reservation.hasOrdonnance) {
-          <app-ordonnance-preview-card
+          <app-reservation-ordonnance-viewer
             [reservationId]="reservation.id"
-            [ordonnanceUrl]="reservation.ordonnanceUrl"
+            sectionTitle="Ordonnance du patient"
+            helperText="Ouvrez l'ordonnance pour la verifier."
           />
         }
       </div>

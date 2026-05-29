@@ -525,7 +525,8 @@ export class PatientRepository {
       createdAt: reservation.createdAt,
       deadline: reservation.expiresAt,
       statusHistory,
-      hasOrdonnance: Boolean(reservation.hasOrdonnance)
+      hasOrdonnance: Boolean(reservation.hasOrdonnance),
+      ordonnanceImageUrl: reservation.ordonnanceImageUrl ?? null
     };
   }
 

@@ -6,7 +6,6 @@ import { ActionSuccessBannerComponent } from '../../../components/pharmacy-compo
 import { ConfirmReservationModalComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/confirm-reservation-modal/confirm-reservation-modal.component';
 import { ExpirationInfoCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/expiration-info-card/expiration-info-card.component';
 import { MedicationsListCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/medications-list-card/medications-list-card.component';
-import { OrdonnancePreviewCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/ordonnance-preview-card/ordonnance-preview-card.component';
 import { PatientInfoCardComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/patient-info-card/patient-info-card.component';
 import {
   RefusalFormValue,
@@ -20,6 +19,7 @@ import {
   getLibelleStatut
 } from '../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { AdminReservationDetailFacade } from './admin-reservation-detail.facade';
+import { ReservationOrdonnanceViewerComponent } from '../../../shared/components/reservation-ordonnance-viewer/reservation-ordonnance-viewer.component';
 
 @Component({
   selector: 'app-admin-reservation-detail-page',
@@ -28,7 +28,7 @@ import { AdminReservationDetailFacade } from './admin-reservation-detail.facade'
     DatePipe,
     PatientInfoCardComponent,
     MedicationsListCardComponent,
-    OrdonnancePreviewCardComponent,
+    ReservationOrdonnanceViewerComponent,
     ActionSuccessBannerComponent,
     ReservationActionsPanelComponent,
     ReservationTimelineComponent,

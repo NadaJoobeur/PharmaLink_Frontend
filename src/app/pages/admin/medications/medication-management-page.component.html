@@ -1,15 +1,28 @@
 ﻿<div class="medication-page">
-  <app-admin-success-toast
-    [visible]="!!success()"
-    [message]="success() ?? ''"
-    [durationMs]="3500"
-    (closed)="clearSuccess()"
-  />
-
   <app-admin-page-header
     title="Medicaments"
     subtitle="Visualisez l'inventaire global et effectuez des opérations CRUD sur tous les médicaments."
   />
+
+  @if (success() || error()) {
+    <div class="medication-page__banner-row" aria-live="polite" aria-atomic="true">
+      <div class="medication-page__banner-shell">
+        <app-admin-alert-banner
+          class="medication-page__banner"
+          [type]="success() ? 'success' : 'error'"
+          [message]="success() ?? error() ?? ''"
+        />
+        <button
+          type="button"
+          class="medication-page__banner-close"
+          aria-label="Fermer la bannière"
+          (click)="dismissBanner()"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  }
 
   <div class="medication-page__toolbar">
     <button type="button" class="medication-page__add-btn" (click)="openCreate()">+ Ajouter un médicament</button>
@@ -23,10 +36,6 @@
     (searchChange)="setSearch($event)"
     (filterChange)="setFilter($event)"
   />
-
-  @if (error()) {
-    <div class="medication-page__error-banner" role="alert">{{ error() }}</div>
-  }
 
   <section class="medication-page__table-card">
     @if (loading()) {

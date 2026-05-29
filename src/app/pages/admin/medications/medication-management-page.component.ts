@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, effect, inject } from '@angular/core';
 
 import {
   ADMIN_MEDICATION_FILTER_OPTIONS,
@@ -7,10 +7,10 @@ import {
 } from '../../../../core/admin/models/medication-management.model';
 import { MedicationManagementFacade } from '../../../../core/admin/facades/medication-management.facade';
 import { AdminConfirmModalComponent } from '../../../shared/components/admin/admin-confirm-modal/admin-confirm-modal.component';
+import { AdminAlertBannerComponent } from '../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminEmptyStateComponent } from '../../../shared/components/admin/admin-empty-state/admin-empty-state.component';
 import { AdminPageHeaderComponent } from '../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { AdminSearchFilterBarComponent } from '../../../shared/components/admin/admin-search-filter-bar/admin-search-filter-bar.component';
-import { AdminSuccessToastComponent } from '../../../shared/components/admin/admin-success-toast/admin-success-toast.component';
 import { MedicationFormModalComponent } from './components/medication-form-modal.component';
 import { MedicationManagementTableComponent } from './components/medication-management-table.component';
 
@@ -19,10 +19,10 @@ import { MedicationManagementTableComponent } from './components/medication-mana
   standalone: true,
   imports: [
     AdminConfirmModalComponent,
+    AdminAlertBannerComponent,
     AdminEmptyStateComponent,
     AdminPageHeaderComponent,
     AdminSearchFilterBarComponent,
-    AdminSuccessToastComponent,
     MedicationFormModalComponent,
     MedicationManagementTableComponent
   ],
@@ -32,6 +32,7 @@ import { MedicationManagementTableComponent } from './components/medication-mana
 })
 export class MedicationManagementPageComponent implements OnInit {
   private readonly facade = inject(MedicationManagementFacade);
+  private readonly bannerDurationMs = 3500;
 
   readonly search = this.facade.search;
   readonly filter = this.facade.filter;
@@ -44,6 +45,21 @@ export class MedicationManagementPageComponent implements OnInit {
   readonly pharmacies = this.facade.pharmacies;
   readonly filterOptions = this.facade.filterOptions;
   readonly filteredMedications = this.facade.filteredMedications;
+
+  constructor() {
+    effect((onCleanup) => {
+      const activeBanner = this.success() ?? this.error();
+      if (!activeBanner) {
+        return;
+      }
+
+      const timeoutId = window.setTimeout(() => {
+        this.dismissBanner();
+      }, this.bannerDurationMs);
+
+      onCleanup(() => window.clearTimeout(timeoutId));
+    });
+  }
 
   ngOnInit(): void {
     this.facade.loadData();
@@ -89,6 +105,15 @@ export class MedicationManagementPageComponent implements OnInit {
 
   clearSuccess(): void {
     this.facade.clearSuccess();
+  }
+
+  clearError(): void {
+    this.facade.clearError();
+  }
+
+  dismissBanner(): void {
+    this.clearSuccess();
+    this.clearError();
   }
 }
 

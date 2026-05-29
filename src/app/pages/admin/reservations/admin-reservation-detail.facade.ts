@@ -106,25 +106,6 @@ export class AdminReservationDetailFacade {
   openRefuseModal():   void { this._showRefuse.set(true);   }
   closeRefuseModal():  void { this._showRefuse.set(false);  }
 
-  handleStatusSelection(statut: StatutReservation): void {
-    const reservation = this._reservation();
-    if (!reservation || reservation.statut === statut) {
-      return;
-    }
-
-    if (statut === StatutReservation.Confirmee) {
-      this.openConfirmModal();
-      return;
-    }
-
-    if (statut === StatutReservation.Refusee) {
-      this.openRefuseModal();
-      return;
-    }
-
-    this.updateStatus(statut);
-  }
-
   // Confirme la rÃ©servation â€” PATCH status: 'confirmed'.
   accept(): void {
     this.updateStatus(StatutReservation.Confirmee);

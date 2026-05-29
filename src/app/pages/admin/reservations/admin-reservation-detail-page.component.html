@@ -73,11 +73,9 @@
         @if (facade.status(); as status) {
           <app-reservation-actions-panel
             [statut]="$any(status)"
-            mode="admin"
             (ouvrirConfirmation)="facade.openConfirmModal()"
             (ouvrirRefus)="facade.openRefuseModal()"
             (marquerRecuperee)="facade.markPickedUp()"
-            (statusSelected)="onStatusSelected($event)"
           />
         }
 

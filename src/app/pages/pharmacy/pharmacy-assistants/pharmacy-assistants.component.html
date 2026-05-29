@@ -1,9 +1,19 @@
 <div class="assistants-page">
+  @if (facade.success(); as success) {
+    <app-action-success-banner
+      class="assistants-page__success-banner"
+      [message]="success"
+      [subMessage]="null"
+      [closable]="true"
+      (closed)="dismissSuccess()"
+    />
+  }
+
   <div class="assistants-page__header">
     <div>
       <h1 class="assistants-page__title">Gestion des assistants</h1>
       <p class="assistants-page__subtitle">
-        Creez et gerez les comptes de vos assistants
+        Cr&eacute;ez et g&eacute;rez les comptes de vos assistants
       </p>
     </div>
 
@@ -20,13 +30,9 @@
     <div class="assistants-page__error">{{ err }}</div>
   }
 
-  @if (facade.success(); as success) {
-    <div class="assistants-page__success">{{ success }}</div>
-  }
-
   @if (!facade.isLoading() && facade.isEmpty()) {
     <div class="assistants-page__info">
-      Les assistants apparaîtront ici après avoir activé leur compte via le lien email.
+      Les assistants appara&icirc;tront ici apr&egrave;s avoir activ&eacute; leur compte via le lien email.
     </div>
   }
 
@@ -51,9 +57,9 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
-        <p class="assistants-page__empty-title">Aucun assistant activé</p>
+        <p class="assistants-page__empty-title">Aucun assistant activ&eacute;</p>
         <p class="assistants-page__empty-sub">
-          Ajoutez un assistant puis attendez qu’il active son compte pour le voir apparaître ici.
+          Ajoutez un assistant puis attendez qu&rsquo;il active son compte pour le voir appara&icirc;tre ici.
         </p>
       </div>
     }

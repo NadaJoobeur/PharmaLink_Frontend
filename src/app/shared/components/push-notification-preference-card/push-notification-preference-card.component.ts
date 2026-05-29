@@ -49,15 +49,15 @@ export class PushNotificationPreferenceCardComponent {
     }
 
     if (this.notificationsDenied()) {
-      return 'Notifications bloquees';
+      return 'Notifications bloqu\u00E9es';
     }
 
     if (this.notificationsPromptDismissed()) {
-      return 'Notifications desactivees';
+      return 'Notifications d\u00E9sactiv\u00E9es';
     }
 
     if (this.notificationsPromptSnoozed()) {
-      return 'Rappel reporte';
+      return 'Rappel report\u00E9';
     }
 
     if (this.notificationsEnabledPreference()) {
@@ -73,26 +73,26 @@ export class PushNotificationPreferenceCardComponent {
     }
 
     if (this.notificationsToggleChecked()) {
-      return 'Les alertes importantes seront envoyees dans ce navigateur pour votre compte.';
+      return 'Les alertes importantes seront envoy\u00E9es dans ce navigateur pour votre compte.';
     }
 
     if (this.notificationsDenied()) {
-      return 'Le navigateur a deja bloque les notifications pour ce site. Autorisez-les dans les parametres du site, puis revenez ici pour terminer l activation.';
+      return 'Le navigateur a d\u00E9j\u00E0 bloqu\u00E9 les notifications pour ce site. Autorisez-les dans les param\u00E8tres du site, puis revenez ici pour terminer l\u2019activation.';
     }
 
     if (this.notificationsPromptDismissed()) {
-      return 'Vous avez desactive les rappels automatiques. Vous pouvez les reactiver a tout moment avec ce toggle.';
+      return 'Vous avez d\u00E9sactiv\u00E9 les rappels automatiques. Vous pouvez les r\u00E9activer \u00E0 tout moment avec ce bouton.';
     }
 
     if (this.notificationsPromptSnoozed()) {
-      return 'Le rappel a ete reporte pour ce compte sur ce navigateur, mais vous pouvez activer les notifications ici des maintenant.';
+      return 'Le rappel a \u00E9t\u00E9 report\u00E9 pour ce compte sur ce navigateur, mais vous pouvez activer les notifications ici d\u00E8s maintenant.';
     }
 
     if (this.notificationsEnabledPreference()) {
-      return 'Le compte autorise deja les notifications, mais ce navigateur doit encore terminer son activation.';
+      return 'Le compte autorise d\u00E9j\u00E0 les notifications, mais ce navigateur doit encore terminer son activation.';
     }
 
-    return 'Activez les notifications pour recevoir les changements importants sans garder l application ouverte.';
+    return 'Activez les notifications pour recevoir les changements importants sans garder l\u2019application ouverte.';
   });
 
   protected readonly notificationsToggleDisabled = computed(() =>

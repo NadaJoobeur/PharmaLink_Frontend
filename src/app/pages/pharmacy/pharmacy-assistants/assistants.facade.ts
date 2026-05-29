@@ -1,4 +1,4 @@
-﻿import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Assistant } from '../../../../core/pharmacy/assistants/models/assistant.model';
 import { AssistantFormValue } from '../../../../core/pharmacy/assistants/models/assistant-form.model';
 import { AssistantService } from '../../../../core/pharmacy/assistants/services/assistant.service';
@@ -6,7 +6,6 @@ import { AssistantService } from '../../../../core/pharmacy/assistants/services/
 // Gere l'etat local de la page assistants et orchestre les appels backend.
 @Injectable()
 export class AssistantsFacade {
-
   private readonly assistantService = inject(AssistantService);
 
   private readonly _assistants = signal<Assistant[]>([]);
@@ -73,7 +72,6 @@ export class AssistantsFacade {
   openEdit(assistant: Assistant): void {
     this._error.set(null);
     this._success.set(null);
-
     this._selectedAssistant.set(assistant);
     this._showEditModal.set(true);
   }
@@ -104,7 +102,12 @@ export class AssistantsFacade {
     this._success.set(null);
   }
 
-  // Cree un assistant ou met a jour les informations metier de l assistant selectionne.
+  // Efface uniquement le message de succes actif.
+  clearSuccess(): void {
+    this._success.set(null);
+  }
+
+  // Cree un assistant ou met a jour les informations metier de l'assistant selectionne.
   save(value: AssistantFormValue): void {
     const selected = this._selectedAssistant();
     const isNew = !selected;
@@ -123,7 +126,7 @@ export class AssistantsFacade {
         },
         error: (err) => {
           this._isLoading.set(false);
-          this._error.set(err?.error?.message || "Erreur lors de la création de l'assistant.");
+          this._error.set(err?.error?.message || "Erreur lors de la cr\u00E9ation de l'assistant.");
         },
       });
 
@@ -139,24 +142,18 @@ export class AssistantsFacade {
             assistant.id === updatedAssistant.id ? updatedAssistant : assistant
           )
         );
-        this._success.set(
-          updatedAssistant.status === 'ACTIF'
-            ? 'Assistant réactivé avec succès.'
-            : 'Assistant suspendu avec succès.'
-        );
-        this._success.set('Assistant mis a jour avec succes.');
+        this._success.set('Assistant mis \u00E0 jour avec succ\u00E8s.');
         this._isLoading.set(false);
         this.closeEdit();
       },
       error: (err) => {
         this._isLoading.set(false);
-        this._error.set(err?.error?.message || "Erreur lors de la mise à jour du statut de l'assistant.");
-        this._error.set(err?.error?.message || 'Erreur lors de la mise a jour de l assistant.');
+        this._error.set(err?.error?.message || "Erreur lors de la mise \u00E0 jour de l'assistant.");
       },
     });
   }
 
-  // Supprime l assistant selectionne puis nettoie la liste locale.
+  // Supprime l'assistant selectionne puis nettoie la liste locale.
   confirmDelete(): void {
     const selected = this._selectedAssistant();
 
@@ -180,9 +177,8 @@ export class AssistantsFacade {
       },
       error: (err) => {
         this._isLoading.set(false);
-        this._error.set(err?.error?.message || 'Erreur lors de la suppression de l assistant.');
+        this._error.set(err?.error?.message || "Erreur lors de la suppression de l'assistant.");
       },
     });
   }
 }
-

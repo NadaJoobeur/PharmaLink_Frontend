@@ -6,6 +6,10 @@
   flex-direction: column;
   gap: $spacing-lg;
 
+  &__success-banner {
+    display: block;
+  }
+
   &__header {
     display: flex;
     align-items: center;
@@ -42,7 +46,9 @@
     flex-shrink: 0;
     transition: background 0.2s;
 
-    &:hover { background: $teal-700; }
+    &:hover {
+      background: $teal-700;
+    }
   }
 
   &__loading {
@@ -95,5 +101,7 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

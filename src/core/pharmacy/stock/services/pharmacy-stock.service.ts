@@ -222,6 +222,7 @@ export class PharmacyStockService {
 
     const mapping: Record<string, BackendFormeGalenique> = {
       COMPRIME: 'COMPRIME',
+      CAPSULE: 'GELULE',
       GELULE: 'GELULE',
       POUDRE: 'POUDRE',
       SIROP: 'SIROP',
@@ -243,7 +244,7 @@ export class PharmacyStockService {
   private toFrontendForme(value: BackendFormeGalenique): string {
     const mapping: Record<BackendFormeGalenique, string> = {
       COMPRIME: 'Comprime',
-      GELULE: 'Gelule',
+      GELULE: 'Capsule',
       POUDRE: 'Poudre',
       SIROP: 'Sirop',
       INJECTABLE: 'Injectable',
@@ -290,9 +291,13 @@ export class PharmacyStockService {
     }
 
     const backendError = error.error as { message?: string } | string | null;
+    const technicalDeleteConflict =
+      'Row was updated or deleted by another transaction (or unsaved-value mapping was incorrect)';
 
     if (typeof backendError === 'string' && backendError.trim().length > 0) {
-      return backendError;
+      return backendError.includes(technicalDeleteConflict)
+        ? 'Ce médicament a déjà été supprimé ou n est plus disponible.'
+        : backendError;
     }
 
     if (
@@ -301,7 +306,9 @@ export class PharmacyStockService {
       backendError.message &&
       backendError.message.trim().length > 0
     ) {
-      return backendError.message;
+      return backendError.message.includes(technicalDeleteConflict)
+        ? 'Ce médicament a déjà été supprimé ou n est plus disponible.'
+        : backendError.message;
     }
 
     return fallback;

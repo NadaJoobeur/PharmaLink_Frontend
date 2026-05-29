@@ -8,6 +8,7 @@ import { StockTableComponent } from '../../../components/pharmacy-components/pha
 import { StockDetailModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-detail-modal/stock-detail-modal.component';
 import { StockDeleteConfirmModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-delete-confirm-modal/stock-delete-confirm-modal.component';
 import { StockFormModalComponent } from '../../../components/pharmacy-components/pharmacy-stock-components/stock-form-modal/stock-form-modal.component';
+import { ActionSuccessBannerComponent } from '../../../components/pharmacy-components/pharmacy-reservation-detail-components/action-success-banner/action-success-banner.component';
 import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 
 @Component({
@@ -21,6 +22,7 @@ import { PageTitleService } from '../../../../core/pharmacy/services/page-title.
     StockDetailModalComponent,
     StockDeleteConfirmModalComponent,
     StockFormModalComponent,
+    ActionSuccessBannerComponent,
   ],
   templateUrl: './pharmacy-stock.component.html',
   styleUrl: './pharmacy-stock.component.scss',

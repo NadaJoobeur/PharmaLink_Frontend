@@ -64,6 +64,11 @@
     cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 
+    &:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
     &--cancel {
       background: $surface;
       color: $gray-600;
@@ -71,6 +76,10 @@
 
       &:hover {
         background: $gray-50;
+      }
+
+      &:disabled:hover {
+        background: $surface;
       }
     }
 
@@ -80,6 +89,10 @@
 
       &:hover {
         background: $red-600;
+      }
+
+      &:disabled:hover {
+        background: $warn;
       }
     }
   }

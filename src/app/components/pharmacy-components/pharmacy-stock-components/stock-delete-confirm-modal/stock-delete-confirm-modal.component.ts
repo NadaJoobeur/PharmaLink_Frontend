@@ -11,6 +11,7 @@ import { StockAlertItem } from '../../../../../core/pharmacy/stock/models/stock.
 })
 export class StockDeleteConfirmModalComponent {
   readonly visible = input<boolean>(false);
+  readonly busy = input<boolean>(false);
   readonly medication = input<StockAlertItem | null>(null);
 
   readonly cancelled = output<void>();

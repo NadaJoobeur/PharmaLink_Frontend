@@ -1,5 +1,5 @@
-﻿@if (visible() && medication(); as med) {
-  <div class="delete-confirm" (click)="cancelled.emit()">
+@if (visible() && medication(); as med) {
+  <div class="delete-confirm" (click)="!busy() && cancelled.emit()">
     <div class="delete-confirm__dialog" (click)="$event.stopPropagation()">
       <div class="delete-confirm__icon-wrap">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -39,6 +39,7 @@
         <button
           type="button"
           class="delete-confirm__btn delete-confirm__btn--cancel"
+          [disabled]="busy()"
           (click)="cancelled.emit()"
         >
           Annuler
@@ -47,12 +48,12 @@
         <button
           type="button"
           class="delete-confirm__btn delete-confirm__btn--confirm"
+          [disabled]="busy()"
           (click)="confirmed.emit()"
         >
-          Supprimer
+          {{ busy() ? 'Suppression...' : 'Supprimer' }}
         </button>
       </div>
     </div>
   </div>
 }
-

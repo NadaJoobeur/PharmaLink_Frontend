@@ -14,7 +14,7 @@ export type StockFilter = 'all' | 'disponible' | 'faible' | 'rupture';
 
 export const STOCK_FORME_OPTIONS = [
   'Comprime',
-  'Gelule',
+  'Capsule',
   'Poudre',
   'Sirop',
   'Injectable',

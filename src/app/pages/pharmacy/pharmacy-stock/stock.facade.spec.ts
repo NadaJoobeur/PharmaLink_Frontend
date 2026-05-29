@@ -68,6 +68,17 @@ describe('StockFacade', () => {
     expect(() => facade.filteredMedications()).not.toThrow();
     expect(facade.filteredMedications().map((item) => item.name)).toEqual(['Ibuprofene']);
   });
+
+  it('ignores a second delete request while one is already running', () => {
+    stockService.delete.and.returnValue(of(void 0));
+    facade.selectedMedication.set(createStockItem({ id: '7', name: 'Doliprane' }));
+
+    facade.deleteSelected();
+    facade.deleteSelected();
+
+    expect(stockService.delete).toHaveBeenCalledTimes(1);
+    expect(stockService.delete).toHaveBeenCalledWith('7');
+  });
 });
 
 function createStockItem(overrides: Partial<StockAlertItem> = {}): StockAlertItem {

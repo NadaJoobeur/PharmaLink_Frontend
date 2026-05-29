@@ -25,7 +25,6 @@ export class StockFacade {
   readonly loading = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
-  readonly feedbackTone = signal<'success' | 'danger'>('success');
 
   // Calcule les compteurs affiches dans les filtres de stock.
   readonly stockCounts = computed(() => {
@@ -166,7 +165,7 @@ export class StockFacade {
           this.showFormModal.set(false);
           this.selectedMedication.set(createdItem);
           this.loading.set(false);
-          this.showFeedback('Le nouveau stock a été enregistré avec succès.', 'success');
+          this.showFeedback('Le nouveau stock a été enregistré avec succès.');
         },
         error: (error: unknown) => {
           this.error.set(this.toUiError(error, "Impossible d'ajouter le médicament."));
@@ -193,7 +192,7 @@ export class StockFacade {
         this.selectedMedication.set(updatedItem);
         this.showFormModal.set(false);
         this.loading.set(false);
-        this.showFeedback(`Le stock de ${updatedItem.name} a été modifié avec succès.`, 'success');
+        this.showFeedback(`Le stock de ${updatedItem.name} a été modifié avec succès.`);
       },
       error: (error: unknown) => {
         this.error.set(this.toUiError(error, 'Impossible de modifier le stock.'));
@@ -204,6 +203,10 @@ export class StockFacade {
 
   // Supprime le stock selectionne puis met a jour la liste locale.
   deleteSelected(): void {
+    if (this.loading()) {
+      return;
+    }
+
     const selected = this.selectedMedication();
 
     if (!selected) {
@@ -227,7 +230,7 @@ export class StockFacade {
         this.showFormModal.set(false);
         this.showDeleteModal.set(false);
         this.loading.set(false);
-        this.showFeedback(`Le stock de ${deletedName} a été supprimé avec succès.`, 'danger');
+        this.showFeedback(`Le stock de ${deletedName} a été supprimé avec succès.`);
       },
       error: (error: unknown) => {
         this.error.set(this.toUiError(error, 'Impossible de supprimer le stock.'));
@@ -247,14 +250,13 @@ export class StockFacade {
   }
 
   // Affiche un popup de feedback pendant quelques secondes.
-  private showFeedback(message: string, tone: 'success' | 'danger'): void {
+  private showFeedback(message: string): void {
     this.clearFeedback();
-    this.feedbackTone.set(tone);
     this.feedbackMessage.set(message);
     this.feedbackTimer = setTimeout(() => {
       this.feedbackMessage.set(null);
       this.feedbackTimer = null;
-    }, 3200);
+    }, 3500);
   }
 
   // Convertit une erreur inconnue en message affichable par l interface.

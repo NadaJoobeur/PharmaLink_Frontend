@@ -1,32 +1,4 @@
-﻿<div class="stock-page">
-
-  @if (facade.feedbackMessage(); as feedbackMessage) {
-    <div
-      class="stock-page__toast"
-      [class.stock-page__toast--success]="facade.feedbackTone() === 'success'"
-      [class.stock-page__toast--danger]="facade.feedbackTone() === 'danger'"
-      role="alert"
-      aria-live="assertive"
-    >
-      <div class="stock-page__toast-content">
-        <span class="stock-page__toast-text">{{ feedbackMessage }}</span>
-        <button
-          type="button"
-          class="stock-page__toast-close"
-          aria-label="Fermer"
-          (click)="facade.clearFeedback()"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  }
-
+<div class="stock-page">
   <div class="stock-page__header">
     <div>
       <h1 class="stock-page__title">Stock médicaments</h1>
@@ -43,6 +15,15 @@
       Ajouter
     </button>
   </div>
+
+  @if (facade.feedbackMessage(); as feedbackMessage) {
+    <app-action-success-banner
+      [message]="feedbackMessage"
+      [subMessage]="null"
+      [closable]="true"
+      (closed)="facade.clearFeedback()"
+    />
+  }
 
   @if (facade.error(); as errorMessage) {
     <div class="stock-page__error">{{ errorMessage }}</div>
@@ -97,10 +78,9 @@
 
   <app-stock-delete-confirm-modal
     [visible]="facade.showDeleteModal()"
+    [busy]="facade.loading()"
     [medication]="facade.selectedMedication()"
     (cancelled)="facade.closeDelete()"
     (confirmed)="facade.deleteSelected()"
   />
-
 </div>
-

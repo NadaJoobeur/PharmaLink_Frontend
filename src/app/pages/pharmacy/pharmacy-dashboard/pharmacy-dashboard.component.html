@@ -1,4 +1,4 @@
-﻿<div class="dashboard">
+<div class="dashboard">
   <app-dashboard-header />
 
   <div class="dashboard__top-grid">
@@ -17,13 +17,22 @@
   </div>
 
   <div class="dashboard__grid">
-    <app-dashboard-reservation-list />
-    <app-alert-reclamations />
+    @if (canViewReservations()) {
+      <app-dashboard-reservation-list />
+    }
+
+    @if (canViewReclamations()) {
+      <app-alert-reclamations />
+    }
   </div>
 
   <div class="dashboard__bottom-grid">
-    <app-stock-alerts [items]="stockAlerts()" />
-    <app-notif-panel />
+    @if (canViewStock()) {
+      <app-stock-alerts [items]="stockAlerts()" />
+    }
+
+    @if (canViewNotifications()) {
+      <app-notif-panel />
+    }
   </div>
 </div>
-

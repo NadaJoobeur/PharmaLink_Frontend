@@ -6,6 +6,8 @@
   inject,
   signal
 } from '@angular/core';
+import { AuthStorageService } from '../../../../core/auth/services/auth-storage.service';
+import { canAccessPharmacyFeature } from '../../../../core/auth/utils/pharmacy-feature-access.util';
 import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { StockAlertItem } from '../../../../core/pharmacy/stock/models/stock.model';
 import { PharmacyStockService } from '../../../../core/pharmacy/stock/services/pharmacy-stock.service';
@@ -47,12 +49,26 @@ import {
 })
 export class PharmacyDashboardComponent implements OnInit {
   private readonly titleService = inject(PageTitleService);
+  private readonly authStorage = inject(AuthStorageService);
   private readonly reservationService = inject(PharmacyReservationService);
   private readonly pharmacyStockService = inject(PharmacyStockService);
 
   readonly reservations = signal<Reservation[]>([]);
   readonly stockAlerts = signal<StockAlertItem[]>([]);
   readonly selectedLifecycleDate = signal<Date>(this.startOfDay(new Date()));
+  readonly currentUser = this.authStorage.currentUser;
+  readonly canViewReservations = computed(() =>
+    canAccessPharmacyFeature(this.currentUser(), 'RESERVATIONS')
+  );
+  readonly canViewStock = computed(() =>
+    canAccessPharmacyFeature(this.currentUser(), 'STOCK')
+  );
+  readonly canViewNotifications = computed(() =>
+    canAccessPharmacyFeature(this.currentUser(), 'NOTIFICATIONS')
+  );
+  readonly canViewReclamations = computed(() =>
+    canAccessPharmacyFeature(this.currentUser(), 'RECLAMATIONS')
+  );
 
   readonly pendingCount = computed(() =>
     this.reservations().filter((r) => r.statut === StatutReservation.EnAttente).length
@@ -149,23 +165,27 @@ export class PharmacyDashboardComponent implements OnInit {
   ngOnInit(): void {
     this.titleService.set('Tableau de bord');
 
-    this.reservationService.getAll().subscribe({
-      next: (data) => {
-        this.reservations.set([...data]);
-      },
-      error: () => {
-        this.reservations.set([]);
-      }
-    });
+    if (this.canViewReservations()) {
+      this.reservationService.getAll().subscribe({
+        next: (data) => {
+          this.reservations.set([...data]);
+        },
+        error: () => {
+          this.reservations.set([]);
+        }
+      });
+    }
 
-    this.pharmacyStockService.getAlerts().subscribe({
-      next: (items) => {
-        this.stockAlerts.set(items);
-      },
-      error: () => {
-        this.stockAlerts.set([]);
-      }
-    });
+    if (this.canViewStock()) {
+      this.pharmacyStockService.getAlerts().subscribe({
+        next: (items) => {
+          this.stockAlerts.set(items);
+        },
+        error: () => {
+          this.stockAlerts.set([]);
+        }
+      });
+    }
   }
 
   setLifecycleDate(value: string): void {

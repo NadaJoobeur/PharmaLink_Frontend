@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from '../../../core/auth/guards/auth.guard';
 import { onboardingEnforcementGuard } from '../../../core/auth/guards/onboarding-enforcement.guard';
+import { pharmacyFeatureGuard } from '../../../core/auth/guards/pharmacy-feature.guard';
 import { PharmacyLayoutComponent } from './pharmacy-layout/pharmacy-layout.component';
 import { PharmacyDashboardComponent } from './pharmacy-dashboard/pharmacy-dashboard.component';
 import { PharmacyReservationsComponent } from './pharmacy-reservation/pharmacy-reservation.component';
@@ -39,14 +40,17 @@ export const PharmacyRoutes: Routes = [
       {
         path: 'reservations',
         component: PharmacyReservationsComponent,
+        canActivate: [pharmacyFeatureGuard('RESERVATIONS')],
       },
       {
         path: 'reservations/:id',
         component: PharmacyReservationDetailComponent,
+        canActivate: [pharmacyFeatureGuard('RESERVATIONS')],
       },
       {
         path: 'stock',
         component: PharmacyStockComponent,
+        canActivate: [pharmacyFeatureGuard('STOCK')],
       },
       {
         path: 'notifications',
@@ -55,6 +59,7 @@ export const PharmacyRoutes: Routes = [
       {
         path: 'reclamations',
         component: PharmacySubmitClaimComponent,
+        canActivate: [pharmacyFeatureGuard('RECLAMATIONS')],
       },
       {
         path: 'assistants',

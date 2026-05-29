@@ -16,6 +16,7 @@ import {
 } from '../../../../../core/auth/models/current-user.model';
 import { AuthService } from '../../../../../core/auth/services/auth.service';
 import { AuthStorageService } from '../../../../../core/auth/services/auth-storage.service';
+import { canAccessPharmacyFeature } from '../../../../../core/auth/utils/pharmacy-feature-access.util';
 import { PharmacyReservationService } from '../../../../../core/pharmacy/reservations/services/pharmacy-reservation.service';
 import { StatutReservation } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { PharmacyNotificationService } from '../../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
@@ -66,15 +67,17 @@ export class SidebarComponent {
   private readonly _unreadNotifCount = signal(0);
 
   constructor() {
-    this.reservationService.getAll()
-      .pipe(takeUntilDestroyed())
-      .subscribe((reservations) => {
-        const compteur = reservations.filter(
-          (reservation) => reservation.statut === StatutReservation.EnAttente
-        ).length;
+    if (canAccessPharmacyFeature(this.currentUser(), 'RESERVATIONS')) {
+      this.reservationService.getAll()
+        .pipe(takeUntilDestroyed())
+        .subscribe((reservations) => {
+          const compteur = reservations.filter(
+            (reservation) => reservation.statut === StatutReservation.EnAttente
+          ).length;
 
-        this._compteurEnAttente.set(compteur);
-      });
+          this._compteurEnAttente.set(compteur);
+        });
+    }
 
     this.notificationService.getAll()
       .pipe(takeUntilDestroyed())
@@ -128,10 +131,10 @@ export class SidebarComponent {
     return items.filter((item) => {
       if (item.route === '/pharmacy/dashboard') return true;
       if (item.route === '/pharmacy/staff-profile') return true;
-      if (item.route === '/pharmacy/reservations') return this.aPermission(user.permissions, 'RESERVATIONS');
-      if (item.route === '/pharmacy/stock') return this.aPermission(user.permissions, 'STOCK');
+      if (item.route === '/pharmacy/reservations') return canAccessPharmacyFeature(user, 'RESERVATIONS');
+      if (item.route === '/pharmacy/stock') return canAccessPharmacyFeature(user, 'STOCK');
       if (item.route === '/pharmacy/notifications') return this.aPermission(user.permissions, 'NOTIFICATIONS');
-      if (item.route === '/pharmacy/reclamations') return this.aPermission(user.permissions, 'RECLAMATIONS');
+      if (item.route === '/pharmacy/reclamations') return canAccessPharmacyFeature(user, 'RECLAMATIONS');
 
       return false;
     });

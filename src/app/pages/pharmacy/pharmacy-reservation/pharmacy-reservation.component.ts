@@ -1,4 +1,4 @@
-﻿import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { PageTitleService } from '../../../../core/pharmacy/services/page-title.service';
 import { PharmacyReservationService } from '../../../../core/pharmacy/reservations/services/pharmacy-reservation.service';
 import {
@@ -27,9 +27,12 @@ import { ReservationDeleteConfirmModalComponent } from '../../../components/phar
   styleUrl: './pharmacy-reservation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PharmacyReservationsComponent implements OnInit {
+export class PharmacyReservationsComponent implements OnInit, OnDestroy {
+  private static readonly SUCCESS_BANNER_DURATION_MS = 3500;
+
   private readonly reservationService = inject(PharmacyReservationService);
   private readonly titleService = inject(PageTitleService);
+  private successBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   readonly recherche = signal('');
   readonly filtreActif = signal<FiltreStatutReservation>('all');
@@ -41,10 +44,15 @@ export class PharmacyReservationsComponent implements OnInit {
   readonly voirModalSuppression = signal(false);
   readonly erreurSuppression = signal<string | null>(null);
   readonly suppressionEnCours = signal(false);
+  readonly succesSuppression = signal<string | null>(null);
 
   ngOnInit(): void {
     this.titleService.set('Réservations');
     this.chargerReservations();
+  }
+
+  ngOnDestroy(): void {
+    this.effacerMinuterieSucces();
   }
 
   readonly reservationsFiltrees = computed(() => {
@@ -105,6 +113,9 @@ export class PharmacyReservationsComponent implements OnInit {
         this.suppressionEnCours.set(false);
         this.voirModalSuppression.set(false);
         this.reservationASupprimer.set(null);
+        this.afficherSuccesSuppression(
+          `La réservation de ${reservation.nomPatient} a été supprimée avec succès.`
+        );
         this.chargerReservations();
       },
       error: (error: Error) => {
@@ -112,6 +123,11 @@ export class PharmacyReservationsComponent implements OnInit {
         this.suppressionEnCours.set(false);
       }
     });
+  }
+
+  fermerBanniereSucces(): void {
+    this.effacerMinuterieSucces();
+    this.succesSuppression.set(null);
   }
 
   // Recharge la liste visible des reservations pharmacie.
@@ -130,5 +146,20 @@ export class PharmacyReservationsComponent implements OnInit {
       },
     });
   }
-}
 
+  private afficherSuccesSuppression(message: string): void {
+    this.effacerMinuterieSucces();
+    this.succesSuppression.set(message);
+    this.successBannerTimeoutId = setTimeout(() => {
+      this.succesSuppression.set(null);
+      this.successBannerTimeoutId = null;
+    }, PharmacyReservationsComponent.SUCCESS_BANNER_DURATION_MS);
+  }
+
+  private effacerMinuterieSucces(): void {
+    if (this.successBannerTimeoutId) {
+      clearTimeout(this.successBannerTimeoutId);
+      this.successBannerTimeoutId = null;
+    }
+  }
+}

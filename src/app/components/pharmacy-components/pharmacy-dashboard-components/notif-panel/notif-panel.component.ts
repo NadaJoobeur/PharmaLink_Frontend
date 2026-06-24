@@ -34,7 +34,6 @@ export class NotifPanelComponent {
   );
 
   readonly unreadCount = this.notificationService.unreadCount;
-
   readonly hasNotifications = computed(() => this.unreadNotifications().length > 0);
 
   constructor() {
@@ -44,6 +43,7 @@ export class NotifPanelComponent {
   getSenderLabel(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
       reservation: 'Reservations',
+      approvisionnement: 'Approvisionnements',
       stock: 'Stock',
       reclamation: 'Reclamations',
     };
@@ -73,9 +73,7 @@ export class NotifPanelComponent {
 
     if (!notification.isRead) {
       this.notificationService.markAsRead(notification.id).subscribe({
-        error: () => {
-          // Le service restaure l'etat en cas d'erreur.
-        }
+        error: () => {}
       });
     }
 
@@ -90,9 +88,7 @@ export class NotifPanelComponent {
       : this.notificationService.markAsRead(notification.id);
 
     request$.subscribe({
-      error: () => {
-        // Le service restaure l'etat en cas d'erreur.
-      }
+      error: () => {}
     });
   }
 
@@ -133,6 +129,18 @@ export class NotifPanelComponent {
   private navigateFromNotification(notification: Notification): void {
     if (notification.type === 'reservation' && notification.referenceId) {
       this.router.navigate(['/pharmacy/reservations', notification.referenceId]);
+      return;
+    }
+
+    if (notification.type === 'approvisionnement') {
+      if (notification.referenceId != null) {
+        void this.router.navigateByUrl(
+          `/pharmacy/approvisionnements?approvisionnementId=${encodeURIComponent(String(notification.referenceId))}`
+        );
+        return;
+      }
+
+      void this.router.navigateByUrl('/pharmacy/approvisionnements');
       return;
     }
 

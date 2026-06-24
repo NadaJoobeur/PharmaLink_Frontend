@@ -14,32 +14,26 @@ interface FilterTab {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationFilterTabsComponent {
-  // Filtre actuellement actif reçu depuis la page parente.
   readonly activeFilter = input.required<NotificationFilter>();
-  // Nombre de notifications non lues pour afficher le compteur.
-  readonly unreadCount  = input.required<number>();
-  // Événement émis quand l'utilisateur clique sur un onglet.
+  readonly unreadCount = input.required<number>();
   readonly filterChange = output<NotificationFilter>();
 
-  // Onglets statiques hors "Non lues" (calculé dynamiquement).
   readonly filters: FilterTab[] = [
-    { value: 'all',         label: 'Toutes'       },
-    { value: 'reservation', label: 'Réservations' },
-    { value: 'stock',       label: 'Stock'        },
-    { value: 'reclamation', label: 'Réclamations' },
+    { value: 'all', label: 'Toutes' },
+    { value: 'reservation', label: 'Reservations' },
+    { value: 'approvisionnement', label: 'Approvisionnements' },
+    { value: 'stock', label: 'Stock' },
+    { value: 'reclamation', label: 'Reclamations' },
   ];
 
-  // Onglet "Non lues" avec compteur dynamique.
   get unreadTab(): FilterTab {
     return { value: 'unread', label: `Non lues (${this.unreadCount()})` };
   }
 
-  // Liste complète des onglets dans l'ordre d'affichage.
   get allTabs(): FilterTab[] {
     return [this.filters[0], this.unreadTab, ...this.filters.slice(1)];
   }
 
-  // Émet le filtre sélectionné vers la page parente.
   select(value: NotificationFilter): void {
     this.filterChange.emit(value);
   }

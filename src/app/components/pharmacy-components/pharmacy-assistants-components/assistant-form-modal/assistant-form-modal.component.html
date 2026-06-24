@@ -103,6 +103,24 @@
                     </label>
                   }
 
+                  @case ('approvisionnements') {
+                    <label
+                      class="ast-modal__perm-item"
+                      [class.ast-modal__perm-item--checked]="form.controls.permissionApprovisionnements.value"
+                    >
+                      <input
+                        type="checkbox"
+                        class="ast-modal__checkbox"
+                        formControlName="permissionApprovisionnements"
+                        (change)="permissionError = false"
+                      />
+                      <div class="ast-modal__perm-info">
+                        <span class="ast-modal__perm-label">{{ perm.label }}</span>
+                        <span class="ast-modal__perm-desc">{{ perm.desc }}</span>
+                      </div>
+                    </label>
+                  }
+
                   @case ('notifications') {
                     <label
                       class="ast-modal__perm-item"

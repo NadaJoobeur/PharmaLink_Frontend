@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AdminUserAdminCreateFormComponentTsComponent } from './admin-user-admin-create-form.component';
+import { AdminUserAdminCreateFormComponent } from './admin-user-admin-create-form.component';
 
-describe('AdminUserAdminCreateFormComponentTsComponent', () => {
-  let component: AdminUserAdminCreateFormComponentTsComponent;
-  let fixture: ComponentFixture<AdminUserAdminCreateFormComponentTsComponent>;
+describe('AdminUserAdminCreateFormComponent', () => {
+  let component: AdminUserAdminCreateFormComponent;
+  let fixture: ComponentFixture<AdminUserAdminCreateFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminUserAdminCreateFormComponentTsComponent]
+      imports: [AdminUserAdminCreateFormComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AdminUserAdminCreateFormComponentTsComponent);
+    fixture = TestBed.createComponent(AdminUserAdminCreateFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

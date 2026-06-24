@@ -10,12 +10,13 @@ import { AssistantMessageResponse } from '../models/assistant-message-response.m
 import { AssistantFormValue } from '../models/assistant-form.model';
 import { Assistant, Permission } from '../models/assistant.model';
 import { AssistantResponse } from '../models/assistant-response.model';
+import { environment } from '../../../../environments/environment';
 
 // Service assistant qui prepare les payloads et adapte les reponses backend vers le modele UI.
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/api/pharmacien/assistants';
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/pharmacien/assistants`;
 
   // Charge tous les assistants de la pharmacie, y compris ceux en attente d'activation.
   getAll(): Observable<Assistant[]> {
@@ -109,6 +110,8 @@ export class AssistantService {
         return 'RESERVATIONS';
       case 'stock':
         return 'STOCK';
+      case 'approvisionnements':
+        return 'APPROVISIONNEMENTS';
       case 'notifications':
         return 'NOTIFICATIONS';
       case 'reclamations':
@@ -123,6 +126,8 @@ export class AssistantService {
         return 'reservations';
       case 'STOCK':
         return 'stock';
+      case 'APPROVISIONNEMENTS':
+        return 'approvisionnements';
       case 'NOTIFICATIONS':
         return 'notifications';
       case 'RECLAMATIONS':

@@ -1,0 +1,58 @@
+@import '../../../../assets/styles/variables';
+
+:host {
+  display: block;
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 1.2rem;
+  background: $surface;
+  border: 1px solid $gray-200;
+  padding: 0 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: $teal-500;
+    box-shadow: 0 0 0 2px rgba($teal-500, 0.1);
+  }
+}
+
+.search-bar__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $gray-400;
+  margin-right: 0.5rem;
+}
+
+.search-bar__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: $gray-800;
+
+  &::placeholder {
+    color: $gray-400;
+  }
+}
+
+.search-bar__clear {
+  border: none;
+  background: transparent;
+  color: $gray-400;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0.25rem;
+
+  &:hover {
+    color: $gray-600;
+  }
+}

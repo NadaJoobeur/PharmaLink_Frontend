@@ -1,0 +1,205 @@
+@if (visible() && demande(); as item) {
+  <div class="appro-process-modal" (click)="fermer()">
+    <div class="appro-process-modal__dialog" (click)="$event.stopPropagation()">
+
+      <div class="appro-process-modal__header">
+        <div class="appro-process-modal__meta">
+          <div class="appro-process-modal__avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <p class="appro-process-modal__title">Traiter la demande</p>
+            <span class="appro-process-modal__badge">Approvisionnement</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="appro-process-modal__close"
+          [disabled]="loading()"
+          (click)="fermer()"
+          aria-label="Fermer"
+        >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="appro-process-modal__body">
+
+        <div class="appro-process-modal__summary">
+          <div class="appro-process-modal__row">
+            <span class="appro-process-modal__label">Patient</span>
+            <strong class="appro-process-modal__value">{{ patientNomComplet() }}</strong>
+          </div>
+
+          <div class="appro-process-modal__row">
+            <span class="appro-process-modal__label">Médicament</span>
+            <div class="appro-process-modal__value-group">
+              <strong class="appro-process-modal__value appro-process-modal__value--medicine">{{ item.nomMedicament }}</strong>
+              @if (productDetails()) {
+                <small class="appro-process-modal__meta">{{ productDetails() }}</small>
+              }
+            </div>
+          </div>
+
+          <div class="appro-process-modal__row">
+            <span class="appro-process-modal__label">Reçue le</span>
+            <strong class="appro-process-modal__value">{{ formatDate(item.createdAt) }}</strong>
+          </div>
+
+          <div class="appro-process-modal__row">
+            <span class="appro-process-modal__label">Statut</span>
+            <span
+              class="appro-process-modal__status"
+              [class.appro-process-modal__status--pending]="statutTone() === 'pending'"
+              [class.appro-process-modal__status--accepted]="statutTone() === 'accepted'"
+              [class.appro-process-modal__status--available]="statutTone() === 'available'"
+              [class.appro-process-modal__status--refused]="statutTone() === 'refused'"
+              [class.appro-process-modal__status--cancelled]="statutTone() === 'cancelled'"
+            >
+              {{ statutLabel() }}
+            </span>
+          </div>
+        </div>
+
+        @if (item.message) {
+          <div class="appro-process-modal__block">
+            <span class="appro-process-modal__label">Message du patient</span>
+            <p>{{ item.message }}</p>
+          </div>
+        }
+
+        @if (item.delaiEstime || item.notePharmacien) {
+          <div class="appro-process-modal__block appro-process-modal__block--trace">
+            <span class="appro-process-modal__label">Traitement enregistré</span>
+
+            @if (item.delaiEstime) {
+              <div class="appro-process-modal__trace-row">
+                <span>Délai estimé</span>
+                <strong>{{ item.delaiEstime }}</strong>
+              </div>
+            }
+
+            @if (item.notePharmacien) {
+              <div class="appro-process-modal__trace-note">
+                <span>Note</span>
+                <p>{{ item.notePharmacien }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        @if (item.ordonnanceId) {
+          <div class="appro-process-modal__ordonnance">
+            <span class="appro-process-modal__label">Ordonnance jointe</span>
+
+            <button type="button" class="appro-process-modal__ordonnance-btn" (click)="ordonnanceRequested.emit()">
+              Voir l'ordonnance
+            </button>
+          </div>
+        }
+
+        @if (actionsDisponibles().length > 0) {
+          <div class="appro-process-modal__action-switch">
+            @for (action of actionsDisponibles(); track action.type) {
+              <button
+                type="button"
+                class="appro-process-modal__action-pill"
+                [class.appro-process-modal__action-pill--active]="actionSelectionnee() === action.type"
+                [class.appro-process-modal__action-pill--success]="action.tone === 'success'"
+                [class.appro-process-modal__action-pill--danger]="action.tone === 'danger'"
+                (click)="selectionnerAction(action.type)"
+              >
+                {{ action.label }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (actionSelectionnee() === 'accepter') {
+          <div class="appro-process-modal__field">
+            <label class="appro-process-modal__field-label" for="appro-delai">
+              Délai estimé <span class="appro-process-modal__required">*</span>
+            </label>
+            <input
+              id="appro-delai"
+              type="text"
+              class="appro-process-modal__input"
+              placeholder="Ex. : sous 3 jours"
+              maxlength="100"
+              [value]="delaiEstime()"
+              (input)="onDelaiInput($event)"
+            />
+          </div>
+        }
+
+        @if (actionSelectionnee() === 'accepter' || actionSelectionnee() === 'refuser') {
+          <div class="appro-process-modal__field">
+            <label class="appro-process-modal__field-label" for="appro-note">
+              Note pour le patient
+              @if (actionSelectionnee() === 'accepter') {
+                <span class="appro-process-modal__optional">(optionnelle)</span>
+              }
+            </label>
+            <textarea
+              id="appro-note"
+              class="appro-process-modal__textarea"
+              rows="3"
+              maxlength="500"
+              [value]="notePharmacien()"
+              [placeholder]="actionSelectionnee() === 'refuser' ? 'Motif du refus...' : 'Information complémentaire...'"
+              (input)="onNoteInput($event)"
+            ></textarea>
+          </div>
+        }
+
+        @if (actionSelectionnee() === 'disponible') {
+          <div class="appro-process-modal__block appro-process-modal__block--confirm">
+            <span class="appro-process-modal__label">Confirmation de disponibilité</span>
+            <p>Le médicament est prêt. Le patient sera notifié pour venir le récupérer.</p>
+          </div>
+        }
+
+        @if (validationError()) {
+          <div class="appro-process-modal__error">{{ validationError() }}</div>
+        }
+
+        @if (errorMessage()) {
+          <div class="appro-process-modal__error">{{ errorMessage() }}</div>
+        }
+
+      </div>
+
+      @if (actionSelectionnee()) {
+        <div class="appro-process-modal__actions">
+          <button
+            type="button"
+            class="appro-process-modal__btn appro-process-modal__btn--secondary"
+            [disabled]="loading()"
+            (click)="fermer()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="appro-process-modal__btn"
+            [class.appro-process-modal__btn--danger]="actionSelectionnee() === 'refuser'"
+            [class.appro-process-modal__btn--primary]="actionSelectionnee() !== 'refuser'"
+            [disabled]="loading()"
+            (click)="confirmer()"
+          >
+            @if (loading()) { Traitement... } @else { {{ libelleConfirmation() }} }
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

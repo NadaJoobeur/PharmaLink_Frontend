@@ -33,9 +33,15 @@ export class ReclamationResponseModalComponent {
     nextStatus: this.formBuilder.control<Exclude<ReclamationStatus, 'nouvelle'>>('en_cours', [Validators.required])
   });
 
-  readonly submitLabel = computed(() =>
-    this.form.controls.nextStatus.value === 'traitee' ? 'Envoyer et clôturer' : 'Envoyer la réponse'
-  );
+  readonly isResolved = computed(() => this.reclamation()?.status === 'traitee');
+
+  readonly submitLabel = computed(() => {
+    if (this.isResolved()) {
+      return 'Mettre à jour la réponse';
+    }
+
+    return this.form.controls.nextStatus.value === 'traitee' ? 'Envoyer et clôturer' : 'Envoyer la réponse';
+  });
 
   constructor() {
     effect(() => {
@@ -61,7 +67,7 @@ export class ReclamationResponseModalComponent {
 
     this.sendResponse.emit({
       response: this.form.controls.response.getRawValue().trim(),
-      nextStatus: this.form.controls.nextStatus.getRawValue()
+      nextStatus: this.isResolved() ? 'traitee' : this.form.controls.nextStatus.getRawValue()
     });
   }
 

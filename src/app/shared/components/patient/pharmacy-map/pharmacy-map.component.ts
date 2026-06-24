@@ -42,6 +42,8 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
   readonly selectedMedicationLabels = input<ReadonlyArray<string>>([]);
   readonly selectedPharmacyId = input<string | null>(null);
   readonly currentLocation = input<PatientMapLocation | null>(null);
+  readonly actionLabel = input('Reserver');
+  readonly actionMode = input<'contextual' | 'always' | 'none'>('contextual');
 
   readonly selectPharmacy = output<{ pharmacyId: string; availableMedicationIds: ReadonlyArray<string> }>();
   readonly legendAction = output<'open' | 'closed' | 'you'>();
@@ -444,6 +446,26 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
     return `${pharmacyKey}::${locationKey}::${selectedMedicationIds.join(',')}::${selectedMedicationLabels.join(',')}`;
   }
 
+  triggerAction(pharmacy: Pharmacy): void {
+    this.selectPharmacy.emit({
+      pharmacyId: pharmacy.id,
+      availableMedicationIds: this.getAvailableMedicationIds(pharmacy)
+    });
+  }
+
+  canTriggerAction(): boolean {
+    const mode = this.actionMode();
+    if (mode === 'none') {
+      return false;
+    }
+
+    if (mode === 'always') {
+      return true;
+    }
+
+    return this.hasMedicationContext();
+  }
+
   private focusPharmacyMarker(pharmacyId: string): void {
     const marker = this.pharmacyMarkers.get(pharmacyId);
 
@@ -492,11 +514,13 @@ export class PharmacyMapComponent implements AfterViewInit, OnDestroy {
 
   private getAvailableMedicationIds(pharmacy: Pharmacy): ReadonlyArray<string> {
     if (this.selectedMedicationLabels().length > 0) {
-      return [...new Set(
-        pharmacy.medications
-          .filter((stock) => stock.available)
-          .map((stock) => stock.medicationId)
-      )];
+      return [
+        ...new Set(
+          pharmacy.medications
+            .filter((stock) => stock.available)
+            .map((stock) => stock.medicationId)
+        )
+      ];
     }
 
     const availableIds = new Set<string>();

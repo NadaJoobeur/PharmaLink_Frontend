@@ -1,8 +1,8 @@
 import { decodeEscapedUnicode } from '../../../utils/text-encoding.util';
 
-// Source de verite pour tous les types UI pharmacie.
 export type NotificationType =
   | 'reservation'
+  | 'approvisionnement'
   | 'stock'
   | 'reclamation';
 
@@ -10,6 +10,7 @@ export type NotificationFilter =
   | 'all'
   | 'unread'
   | 'reservation'
+  | 'approvisionnement'
   | 'stock'
   | 'reclamation';
 
@@ -27,11 +28,13 @@ export interface Notification {
 export interface PharmacyNotificationApiResponse {
   readonly id: number;
   readonly type: string;
+  readonly category?: string | null;
   readonly title: string;
   readonly message: string;
   readonly details: string | null;
   readonly read: boolean;
   readonly reservationId: number | null;
+  readonly approvisionnementId?: number | null;
   readonly createdAt: string;
 }
 
@@ -50,19 +53,35 @@ const TYPE_MAP: Record<string, NotificationType> = {
   RESERVATION_EXPIREE: 'reservation',
   RESERVATION_ANNULEE: 'reservation',
   RECLAMATION: 'reclamation',
-  ALERT: 'reclamation'
+  ALERT: 'reclamation',
+  APPROVISIONNEMENT: 'approvisionnement'
 };
 
-// Convertit une reponse API brute en modele UI.
+function resolveNotificationType(api: PharmacyNotificationApiResponse): NotificationType {
+  if (TYPE_MAP[api.type]) {
+    return TYPE_MAP[api.type];
+  }
+
+  if (api.type?.startsWith('APPROVISIONNEMENT')) {
+    return 'approvisionnement';
+  }
+
+  if (api.category === 'APPROVISIONNEMENT') {
+    return 'approvisionnement';
+  }
+
+  return 'stock';
+}
+
 export function versNotification(api: PharmacyNotificationApiResponse): Notification {
   return {
     id: String(api.id),
-    type: TYPE_MAP[api.type] ?? 'stock',
+    type: resolveNotificationType(api),
     title: decodeEscapedUnicode(api.title),
     message: decodeEscapedUnicode(api.message),
     details: api.details ? decodeEscapedUnicode(api.details) : null,
     isRead: api.read,
-    referenceId: api.reservationId ?? null,
+    referenceId: api.approvisionnementId ?? api.reservationId ?? null,
     createdAt: api.createdAt
   };
 }

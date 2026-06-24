@@ -67,7 +67,7 @@
     border-radius: $radius-lg;
     @include flex-center;
     flex-shrink: 0;
-
+    &--approvisionnement { background: #ecfeff; color: #0f766e; }
     &--reservation { background: $blue-50;   color: $blue-600; }
     &--stock       { background: $warning-bg; color: $warning;  }
     &--reclamation { background: #FAEEDA;     color: #854F0B;   }
@@ -85,7 +85,7 @@
     font-weight: 500;
     padding: 2px 8px;
     border-radius: 999px;
-
+    &--approvisionnement { background: #ecfeff; color: #0f766e; }
     &--reservation { background: $blue-50;   color: $blue-600; }
     &--stock       { background: $warning-bg; color: $warning;  }
     &--reclamation { background: #FAEEDA;     color: #854F0B;   }
@@ -180,7 +180,16 @@
       background: $amber-100;
       border-color: $amber-600;
     }
+    &--approvisionnement {
+  border-color: #0f766e;
+  background: #ecfeff;
+  color: #0f766e;
 
+  &:hover {
+    background: #ccfbf1;
+    border-color: #115e59;
+  }
+}
     // Variante réservation — couleur bleue.
     &--reservation {
       border-color: $blue-600;

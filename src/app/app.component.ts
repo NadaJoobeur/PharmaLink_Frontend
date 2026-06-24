@@ -37,7 +37,7 @@ export class AppComponent {
         return;
       }
 
-      const targetUrl = this.extractApplicationTarget(data.targetUrl);
+      const targetUrl = this.resolvePushNavigationTarget(data);
       if (!targetUrl) {
         return;
       }
@@ -61,5 +61,26 @@ export class AppComponent {
     } catch {
       return null;
     }
+  }
+
+  private resolvePushNavigationTarget(data: {
+    targetUrl: string;
+    role?: unknown;
+    notificationType?: unknown;
+    referenceId?: unknown;
+  }): string | null {
+    const role = String(data.role ?? '').trim().toUpperCase();
+    const notificationType = String(data.notificationType ?? '').trim().toUpperCase();
+    const referenceId = data.referenceId;
+
+    if (
+      (role === 'PHARMACIEN' || role === 'ASSISTANT')
+      && notificationType === 'APPROVISIONNEMENT_EN_ATTENTE'
+      && referenceId != null
+    ) {
+      return `/pharmacy/approvisionnements?approvisionnementId=${encodeURIComponent(String(referenceId))}`;
+    }
+
+    return this.extractApplicationTarget(data.targetUrl);
   }
 }

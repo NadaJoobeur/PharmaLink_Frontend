@@ -2,6 +2,7 @@
 export type Permission =
   | 'reservations'
   | 'stock'
+  | 'approvisionnements'
   | 'notifications'
   | 'reclamations';
 
@@ -26,6 +27,11 @@ export const ALL_PERMISSIONS: readonly PermissionOption[] = [
     key: 'stock',
     label: 'Stock',
     desc: 'Mettre a jour la disponibilite des medicaments.',
+  },
+  {
+    key: 'approvisionnements',
+    label: 'Approvisionnements',
+    desc: 'Consulter et traiter les demandes d approvisionnement des patients.',
   },
   {
     key: 'notifications',

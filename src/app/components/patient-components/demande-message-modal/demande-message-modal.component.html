@@ -1,0 +1,146 @@
+<div class="demande-message-modal" (click)="fermer()">
+  <div class="demande-message-modal__dialog" (click)="$event.stopPropagation()">
+    <div class="demande-message-modal__header">
+      <div class="demande-message-modal__header-icon">
+        <lucide-icon [img]="packageSearchIcon" [size]="18" />
+      </div>
+      <div class="demande-message-modal__header-text">
+        <h3>{{ titre() }}</h3>
+        <p>{{ context().nom }}</p>
+      </div>
+      <button
+        type="button"
+        class="demande-message-modal__close"
+        (click)="fermer()"
+        aria-label="Fermer"
+      >
+        <lucide-icon [img]="closeIcon" [size]="18" />
+      </button>
+    </div>
+
+    @if (etape() === 'message') {
+      <div class="demande-message-modal__body">
+        <div class="demande-message-modal__selected-pharmacy">
+          <lucide-icon [img]="mapPinIcon" [size]="13" />
+          <span>{{ pharmacy().name }}</span>
+        </div>
+
+        <label class="demande-message-modal__label" for="demande-message">
+          Message pour la pharmacie <span class="demande-message-modal__optional">(optionnel)</span>
+        </label>
+        <textarea
+          id="demande-message"
+          class="demande-message-modal__textarea"
+          [ngModel]="message()"
+          (ngModelChange)="message.set($event)"
+          placeholder="Ex. : J’ai une ordonnance, pouvez-vous me le commander ?"
+          maxlength="500"
+          rows="4"
+        ></textarea>
+        <span class="demande-message-modal__char-count">{{ message().length }}/500</span>
+
+        <div class="demande-message-modal__upload">
+          <div class="demande-message-modal__upload-head">
+            <div>
+              <label class="demande-message-modal__label" for="demande-ordonnance">
+                Ordonnance <span class="demande-message-modal__optional">(optionnelle)</span>
+              </label>
+              <small>Ajoutez une image de l’ordonnance pour aider la pharmacie.</small>
+            </div>
+            <span>Image</span>
+          </div>
+
+          @if (hasUploadedOrdonnance()) {
+            <div class="demande-message-modal__upload-state">
+              <div class="demande-message-modal__upload-file">
+                <span class="demande-message-modal__upload-icon">
+                  <lucide-icon [img]="fileTextIcon" [size]="16" />
+                </span>
+                <div>
+                  <strong>{{ uploadedOrdonnanceName() || 'Ordonnance jointe' }}</strong>
+                  <small>Transmise avec cette demande</small>
+                </div>
+              </div>
+              <div class="demande-message-modal__upload-actions">
+                <button type="button" (click)="openOrdonnancePicker(ordonnanceInput)">
+                  Remplacer
+                </button>
+                <button
+                  type="button"
+                  class="demande-message-modal__upload-remove"
+                  (click)="removeUploadedOrdonnance()"
+                >
+                  Retirer
+                </button>
+              </div>
+            </div>
+          } @else {
+            <button
+              type="button"
+              id="demande-ordonnance"
+              class="demande-message-modal__upload-btn"
+              [disabled]="isUploadingOrdonnance() || enEnvoi()"
+              (click)="openOrdonnancePicker(ordonnanceInput)"
+            >
+              <lucide-icon [img]="uploadIcon" [size]="16" />
+              @if (isUploadingOrdonnance()) {
+                Téléversement...
+              } @else {
+                Ajouter une ordonnance
+              }
+            </button>
+          }
+
+          @if (ordonnanceUploadError()) {
+            <p class="demande-message-modal__upload-error">{{ ordonnanceUploadError() }}</p>
+          }
+
+          <input
+            #ordonnanceInput
+            type="file"
+            accept="image/*"
+            class="demande-message-modal__file-input"
+            (change)="onOrdonnanceSelected($event)"
+          />
+        </div>
+
+        @if (erreurMessage()) {
+          <div class="demande-message-modal__error">{{ erreurMessage() }}</div>
+        }
+
+        <div class="demande-message-modal__actions">
+          <button type="button" class="demande-message-modal__btn-secondary" (click)="fermer()">
+            Annuler
+          </button>
+          <button
+            type="button"
+            class="demande-message-modal__btn-primary"
+            [disabled]="enEnvoi()"
+            (click)="envoyerDemande()"
+          >
+            @if (enEnvoi()) {
+              Envoi en cours...
+            } @else {
+              Envoyer
+            }
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (etape() === 'succes') {
+      <div class="demande-message-modal__body demande-message-modal__body--succes">
+        <div class="demande-message-modal__success-icon">
+          <lucide-icon [img]="checkIcon" [size]="32" />
+        </div>
+        <p class="demande-message-modal__success-title">Demande envoyée avec succès</p>
+        <p class="demande-message-modal__success-sub">
+          La <strong>{{ pharmacy().name }}</strong> a reçu votre demande.
+        </p>
+        <button type="button" class="demande-message-modal__btn-primary" (click)="fermer()">
+          Fermer
+        </button>
+      </div>
+    }
+  </div>
+</div>

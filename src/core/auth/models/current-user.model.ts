@@ -4,7 +4,8 @@ export type AssistantPermissionCode =
   | 'RESERVATIONS'
   | 'STOCK'
   | 'NOTIFICATIONS'
-  | 'RECLAMATIONS';
+  | 'RECLAMATIONS'
+  | 'APPROVISIONNEMENTS';
 
 // Decrit l utilisateur connecte conserve dans le contexte auth du frontend.
 export interface CurrentUser {

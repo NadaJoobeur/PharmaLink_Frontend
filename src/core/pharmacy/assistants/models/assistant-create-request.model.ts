@@ -1,6 +1,7 @@
 export type AssistantBackendPermission =
   | 'RESERVATIONS'
   | 'STOCK'
+  | 'APPROVISIONNEMENTS'
   | 'NOTIFICATIONS'
   | 'RECLAMATIONS';
 

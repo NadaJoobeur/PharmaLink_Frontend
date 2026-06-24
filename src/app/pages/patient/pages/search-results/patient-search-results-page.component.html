@@ -1,153 +1,69 @@
-<div class="patient-results">
-  <header class="patient-results__head">
-    <div class="patient-results__top-row">
-      <button type="button" class="patient-results__back" (click)="goBack()">
-        <lucide-icon [img]="arrowLeftIcon" [size]="22" />
-      </button>
-      <div>
-        <h3>Pharmacies proches</h3>
-        <p>Pharmacies proches de votre position</p>
+<div class="patient-results-page">
+  <app-pharmacy-results-browser
+    title="Pharmacies proches"
+    subtitle="Pharmacies proches de votre position"
+    [showFilters]="showFilters()"
+    [radiusKm]="radiusKm()"
+    [minRadiusKm]="minRadiusKm()"
+    [maxRadiusKm]="maxRadiusKm()"
+    [rangeTrack]="rangeTrack()"
+    [pharmacies]="filteredPharmacies()"
+    [medications]="medicationsView()"
+    [selectedMedicationIds]="selectedMedicationIdsView()"
+    [selectedMedicationLabels]="selectedScanMedicationLabelsView()"
+    [selectedMapPharmacyId]="selectedMapPharmacyId()"
+    [currentLocation]="currentLocationView()"
+    [actionLabel]="resultsActionLabel()"
+    [hideEmptyState]="showScanSignalementBlock()"
+    mapActionMode="contextual"
+    (back)="goBack()"
+    (filtersToggle)="toggleFilters()"
+    (radiusInput)="onRadiusInput($event)"
+    (pharmacyCardClick)="onPharmacyCardClick($event)"
+    (mapPharmacySelected)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
+    (mapLegendAction)="onMapLegendAction($event)"
+  />
+
+  @if (showScanSignalementBlock()) {
+    <p class="patient-results__scan-hint">
+      Essayez d élargir votre rayon de recherche avant de signaler votre demande.
+    </p>
+
+    <div class="patient-results__demande-banner patient-results__demande-banner--centered">
+      <span class="patient-results__demande-icon">
+        <lucide-icon [img]="packageSearchIcon" [size]="20" />
+      </span>
+      <div class="patient-results__demande-content">
+        <p>Médicament non trouvé</p>
+        <small>Envoyez une demande à une pharmacie proche.</small>
       </div>
       <button
         type="button"
-        class="patient-results__filters-toggle"
-        [class.patient-results__filters-toggle--active]="showFilters()"
-        (click)="toggleFilters()"
+        class="patient-results__demande-btn"
+        (click)="ouvrirDemandeApprovisionnement()"
       >
-        <lucide-icon [img]="filtersIcon" [size]="18" />
+        Signaler
       </button>
     </div>
-  </header>
-
-  @if (showFilters()) {
-    <section class="patient-results__filters-section">
-      <div class="patient-results__filters">
-        <div>
-          <div class="patient-results__label-row">
-            <p>Rayon de recherche</p>
-            <span>{{ radiusKm() }} km</span>
-          </div>
-          <input
-            type="range"
-            [min]="minRadiusKm()"
-            [max]="maxRadiusKm()"
-            [step]="1"
-            [value]="radiusKm()"
-            [style.background]="rangeTrack()"
-            (input)="onRadiusInput($event)"
-          />
-          <div class="patient-results__scale">
-            <span>{{ minRadiusKm() }} km</span>
-            <span>{{ maxRadiusKm() }} km</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  }
-
-  <section class="patient-results__map">
-    <app-pharmacy-map
-      [pharmacies]="filteredPharmacies()"
-      [medications]="medicationsView()"
-      [selectedMedicationIds]="selectedMedicationIdsView()"
-      [selectedMedicationLabels]="selectedScanMedicationLabelsView()"
-      [selectedPharmacyId]="selectedMapPharmacyId()"
-      [currentLocation]="currentLocationView()"
-      (selectPharmacy)="onMapPharmacySelected($event.pharmacyId, $event.availableMedicationIds)"
-      (legendAction)="onMapLegendAction($event)"
-    />
-  </section>
-
-  <section class="patient-results__list">
-    <div class="patient-results__list-head">
-      <lucide-icon [img]="listIcon" [size]="14" />
-      <p>
-        {{ filteredPharmacies().length }} pharmacie@if (filteredPharmacies().length > 1) {s} trouvée@if (filteredPharmacies().length > 1) {s}
-      </p>
-    </div>
-
-    @if (filteredPharmacies().length === 0) {
-      <div class="patient-results__empty">
-        <span><lucide-icon [img]="mapPinIcon" [size]="28" /></span>
-        <p>Aucune pharmacie trouvée</p>
-        <small>Essayez d'élargir le rayon de recherche</small>
-      </div>
-    } @else {
-      <div class="patient-results__grid">
-        @for (pharmacy of filteredPharmacies(); track pharmacy.id) {
-          <button
-            type="button"
-            class="patient-results__card"
-            (click)="onPharmacyCardClick(pharmacy)"
-          >
-            <div class="patient-results__card-head">
-              <div>
-                <h4>{{ pharmacy.name }}</h4>
-                <p>
-                  <lucide-icon [img]="mapPinIcon" [size]="13" />
-                  <span>{{ pharmacy.distance }}</span>
-                </p>
-              </div>
-              <span [class.patient-results__state--open]="pharmacy.openNow">
-                <lucide-icon [img]="clockIcon" [size]="10" />
-                {{ pharmacy.openNow ? 'Ouvert' : 'Fermé' }}
-              </span>
-            </div>
-
-            <p class="patient-results__address">{{ pharmacy.address }}</p>
-
-            @if (hasMedicationContext()) {
-              <div class="patient-results__coverage">
-                <span class="patient-results__coverage-badge">
-                  {{ coverageSummary(pharmacy).label }}
-                </span>
-
-                @if (
-                  coverageSummary(pharmacy).total > 0 &&
-                  coverageSummary(pharmacy).available === coverageSummary(pharmacy).total
-                ) {
-                  <span class="patient-results__coverage-note">Couverture complete</span>
-                }
-              </div>
-
-              @if (hasScanMedicationContext()) {
-                @if (availableMedicationNames(pharmacy).length > 0) {
-                  <div class="patient-results__available-meds">
-                    @for (name of availableMedicationNames(pharmacy); track name) {
-                      <span>
-                        <lucide-icon [img]="checkIcon" [size]="11" />
-                        {{ name }}
-                      </span>
-                    }
-                  </div>
-                }
-              } @else {
-                @if (matchedSelectedMedications(pharmacy).length > 0) {
-                  <div class="patient-results__available-meds">
-                    @for (medication of matchedSelectedMedications(pharmacy); track medication.id) {
-                      <span>
-                        <lucide-icon [img]="checkIcon" [size]="11" />
-                        {{ medication.name }}
-                      </span>
-                    }
-                  </div>
-                }
-              }
-            }
-
-            <div class="patient-results__card-foot">
-              <span>
-                <lucide-icon [img]="clockIcon" [size]="12" />
-                {{ pharmacy.hours }}
-              </span>
-              <span>
-                {{ hasMedicationContext() ? 'Réserver' : 'Voir sur la carte' }}
-                <lucide-icon [img]="chevronRightIcon" [size]="14" />
-              </span>
-            </div>
-          </button>
-        }
+  } @else {
+    @if (filteredPharmacies().length === 0 && hasMedicationContext()) {
+      <div class="patient-results__demande-banner patient-results__demande-banner--inline">
+        <lucide-icon [img]="packageSearchIcon" [size]="18" />
+        <span>Ce medicament n est pas disponible pres de vous.</span>
+        <button type="button" class="patient-results__demande-btn" (click)="ouvrirDemandeApprovisionnement()">
+          Signaler mon besoin a une pharmacie proche
+        </button>
       </div>
     }
-  </section>
+
+    @if (noCoverageAcrossAllPharmacies() && filteredPharmacies().length > 0) {
+      <div class="patient-results__demande-banner patient-results__demande-banner--inline">
+        <lucide-icon [img]="packageSearchIcon" [size]="18" />
+        <span>Aucune pharmacie proche ne dispose de ce medicament en stock.</span>
+        <button type="button" class="patient-results__demande-btn" (click)="ouvrirDemandeApprovisionnement()">
+          Signaler mon besoin a une pharmacie proche
+        </button>
+      </div>
+    }
+  }
 </div>

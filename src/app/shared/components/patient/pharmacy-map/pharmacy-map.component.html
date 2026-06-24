@@ -77,9 +77,9 @@
           <lucide-icon [img]="clockIcon" [size]="11" />
           <span>{{ pharmacy.hours }}</span>
         </span>
-        @if (hasMedicationContext()) {
-          <button type="button" class="patient-map__cta" (click)="reserve(pharmacy)">
-            Reserver <lucide-icon [img]="chevronRightIcon" [size]="14" />
+        @if (canTriggerAction()) {
+          <button type="button" class="patient-map__cta" (click)="triggerAction(pharmacy)">
+            {{ actionLabel() }} <lucide-icon [img]="chevronRightIcon" [size]="14" />
           </button>
         }
       </div>

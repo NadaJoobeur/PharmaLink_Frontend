@@ -2,25 +2,19 @@
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  List,
   LucideAngularModule,
-  MapPin,
-  SlidersHorizontal
+  PackageSearch
 } from 'lucide-angular';
 
+import { PharmacyResultsBrowserComponent } from '../../../../components/patient-components/pharmacy-results-browser/pharmacy-results-browser.component';
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { Medication } from '../../../../../core/patient/models/medication.model';
 import { Pharmacy } from '../../../../../core/patient/models/pharmacy.model';
-import { PharmacyMapComponent } from '../../../../shared/components/patient/pharmacy-map/pharmacy-map.component';
 
 @Component({
   selector: 'app-patient-search-results-page',
   standalone: true,
-  imports: [LucideAngularModule, PharmacyMapComponent],
+  imports: [LucideAngularModule, PharmacyResultsBrowserComponent],
   templateUrl: './patient-search-results-page.component.html',
   styleUrl: './patient-search-results-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -155,13 +149,45 @@ export class PatientSearchResultsPageComponent {
     return ranked.map((item) => item.pharmacy);
   });
 
-  protected readonly arrowLeftIcon = ArrowLeft;
-  protected readonly filtersIcon = SlidersHorizontal;
-  protected readonly listIcon = List;
-  protected readonly mapPinIcon = MapPin;
-  protected readonly clockIcon = Clock;
-  protected readonly checkIcon = CheckCircle2;
-  protected readonly chevronRightIcon = ChevronRight;
+  protected readonly packageSearchIcon = PackageSearch;
+  readonly resultsActionLabel = computed(() =>
+    this.hasMedicationContext() ? 'Reserver' : 'Voir sur la carte'
+  );
+
+  // Vrai si le contexte médicament existe mais aucune pharmacie ne couvre la demande.
+  readonly noCoverageAcrossAllPharmacies = computed(() => {
+    if (!this.hasMedicationContext()) return false;
+    if (this.filteredPharmacies().length === 0) return true;
+    return this.filteredPharmacies().every(
+      (pharmacy) => this.coverageSummary(pharmacy).available === 0
+    );
+  });
+  readonly showScanSignalementBlock = computed(
+    () => this.hasScanMedicationContext() && this.noCoverageAcrossAllPharmacies()
+  );
+
+  readonly signalementContext = computed(() => {
+    if (this.hasScanMedicationContext()) {
+      const labels = this.selectedScanMedicationLabelsView();
+      return labels.length > 0
+        ? { nomMedicamentLibre: labels[0], nom: labels[0], medicamentId: undefined, source: 'scan' as const }
+        : null;
+    }
+    const meds = this.selectedMedicationsView();
+    return meds.length > 0
+      ? { medicamentId: Number(meds[0].id), nom: meds[0].name, nomMedicamentLibre: undefined, source: 'search-results' as const }
+      : null;
+  });
+
+  ouvrirDemandeApprovisionnement(): void {
+    const context = this.signalementContext();
+    if (!context) {
+      return;
+    }
+
+    this.facade.setSignalementContext(context);
+    void this.router.navigateByUrl('/patient/signalement-results');
+  }
 
   toggleFilters(): void {
     this.showFilters.update((value) => !value);

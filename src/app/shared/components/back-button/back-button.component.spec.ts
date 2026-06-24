@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BackButtonComponent } from './back-button.component';
+import { AdminBackButtonComponent } from './back-button.component';
 
-describe('BackButtonComponent', () => {
-  let component: BackButtonComponent;
-  let fixture: ComponentFixture<BackButtonComponent>;
+describe('AdminBackButtonComponent', () => {
+  let component: AdminBackButtonComponent;
+  let fixture: ComponentFixture<AdminBackButtonComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BackButtonComponent]
+      imports: [AdminBackButtonComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BackButtonComponent);
+    fixture = TestBed.createComponent(AdminBackButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

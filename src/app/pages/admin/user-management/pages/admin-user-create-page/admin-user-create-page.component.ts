@@ -1,15 +1,15 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { AdminAlertBannerComponent } from '../../../../../shared/components/admin/admin-alert-banner/admin-alert-banner.component';
 import { AdminPageHeaderComponent } from '../../../../../shared/components/admin/admin-page-header/admin-page-header.component';
 import { AdminBackButtonComponent } from '../../../../../shared/components/back-button/back-button.component';
-import { AdminSuccessToastComponent } from '../../../../../shared/components/admin/admin-success-toast/admin-success-toast.component';
 import { AdminUserCreationTypePickerComponent } from '../../components/admin-user-creation-type-picker/admin-user-creation-type-picker.component';
 import { AdminUserBasicAccountCreateFormComponent } from '../../components/admin-user-basic-account-create-form/admin-user-basic-account-create-form.component';
 import { AdminUserAssistantCreateFormComponent } from '../../components/admin-user-assistant-create-form/admin-user-assistant-create-form.component';
@@ -18,10 +18,10 @@ import { AdminUserCreationType } from '../../../../../../core/admin/models/admin
 import {
   AdminCreateAdminPayload,
   AdminCreateAssistantPayload,
-  AdminManagedUserCreateBasePayload,
   AdminCreatePatientPayload,
   AdminCreatePharmacienForExistingPharmacyPayload,
   AdminCreatePharmacienWithNewPharmacyPayload,
+  AdminManagedUserCreateBasePayload,
 } from '../../../../../../core/admin/models/admin-user-create.model';
 
 interface AdminUserCreateToastContext {
@@ -36,7 +36,6 @@ interface AdminUserCreateToastContext {
     AdminAlertBannerComponent,
     AdminPageHeaderComponent,
     AdminBackButtonComponent,
-    AdminSuccessToastComponent,
     AdminUserCreationTypePickerComponent,
     AdminUserBasicAccountCreateFormComponent,
     AdminUserAssistantCreateFormComponent,
@@ -47,10 +46,17 @@ interface AdminUserCreateToastContext {
   providers: [AdminUserCreateFacade],
 })
 export class AdminUserCreatePageComponent implements OnDestroy {
+  private static readonly SUCCESS_BANNER_DURATION_MS = 3500;
+
   readonly facade = inject(AdminUserCreateFacade);
   readonly formSwitching = signal(false);
+
   private readonly successToastContext =
     signal<AdminUserCreateToastContext | null>(null);
+
+  private switchTimer: number | null = null;
+  private successBannerTimer: number | null = null;
+
   readonly successToastMessage = computed(() => {
     if (!this.facade.success()) {
       return '';
@@ -64,7 +70,19 @@ export class AdminUserCreatePageComponent implements OnDestroy {
 
     return 'Le compte a été créé avec succès.';
   });
-  private switchTimer: number | null = null;
+
+  constructor() {
+    effect(() => {
+      const success = this.facade.success();
+
+      if (!success) {
+        this.clearSuccessBannerTimer();
+        return;
+      }
+
+      this.restartSuccessBannerTimer();
+    });
+  }
 
   protected submitBasicForm(
     payload:
@@ -116,10 +134,13 @@ export class AdminUserCreatePageComponent implements OnDestroy {
         : ['Une invitation a été envoyée par e-mail.'];
     }
 
-    return ["Le compte a été créé, mais l'invitation par e-mail n'a pas pu être envoyée."];
+    return [
+      "Le compte a été créé, mais l'invitation par e-mail n'a pas pu être envoyée.",
+    ];
   }
 
   protected clearSuccessToast(): void {
+    this.clearSuccessBannerTimer();
     this.successToastContext.set(null);
     this.facade.clearSuccess();
   }
@@ -146,6 +167,8 @@ export class AdminUserCreatePageComponent implements OnDestroy {
     if (this.switchTimer !== null) {
       window.clearTimeout(this.switchTimer);
     }
+
+    this.clearSuccessBannerTimer();
   }
 
   private storeSuccessToastContext(
@@ -160,5 +183,18 @@ export class AdminUserCreatePageComponent implements OnDestroy {
   private buildFullName(prenom: string, nom: string): string {
     return [prenom.trim(), nom.trim()].filter(Boolean).join(' ');
   }
-}
 
+  private restartSuccessBannerTimer(): void {
+    this.clearSuccessBannerTimer();
+    this.successBannerTimer = window.setTimeout(() => {
+      this.clearSuccessToast();
+    }, AdminUserCreatePageComponent.SUCCESS_BANNER_DURATION_MS);
+  }
+
+  private clearSuccessBannerTimer(): void {
+    if (this.successBannerTimer !== null) {
+      window.clearTimeout(this.successBannerTimer);
+      this.successBannerTimer = null;
+    }
+  }
+}

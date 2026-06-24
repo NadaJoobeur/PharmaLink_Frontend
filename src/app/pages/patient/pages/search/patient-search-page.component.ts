@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Info,
   LucideAngularModule,
+  PackageSearch,
   Pill,
   Plus,
   ScanLine,
@@ -16,7 +17,6 @@ import {
   SlidersHorizontal,
   X
 } from 'lucide-angular';
-
 import { PatientAppFacade } from '../../../../../core/patient/facades/patient-app.facade';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
@@ -98,6 +98,27 @@ export class PatientSearchPageComponent {
   readonly hasResults = computed(() => this.query().trim() !== '' || this.hasActiveFilters());
   readonly selectedMedicationCount = computed(() => this.selectedMedications().length);
   readonly completion = computed(() => this.resolveCompletion(this.query(), this.suggestions()));
+  // Affiche la banniere quand la recherche est complete, sans resultat, saisie significative.
+  readonly showBannerDemande = computed(() => {
+    const qLen = this.query().trim().length;
+    const hasQuery = qLen !== 0 && qLen !== 1 && qLen !== 2;
+    return this.hasResults() && this.results().length === 0 && !this.isSearching() && hasQuery;
+  });
+
+  // Contexte medicament base sur la saisie libre du patient.
+  readonly demandeContext = computed(() => {
+    const q = this.query().trim();
+    if (q.length === 0 || q.length === 1 || q.length === 2) { return null; }
+    return {
+      nom: q,
+      nomMedicamentLibre: q,
+      formePharmaceutique: this.selectedForm().trim() || undefined,
+      dose: this.dosageAmount().trim() || undefined,
+      unite: this.dosageAmount().trim() ? this.dosageUnit().trim() : undefined,
+      source: 'search' as const
+    };
+  });
+
 
   protected readonly searchIcon = Search;
   protected readonly arrowLeftIcon = ArrowLeft;
@@ -110,6 +131,17 @@ export class PatientSearchPageComponent {
   protected readonly infoIcon = Info;
   protected readonly chevronRightIcon = ChevronRight;
   protected readonly pillIcon = Pill;
+  protected readonly packageSearchIcon = PackageSearch;
+
+  signalerBesoin(): void {
+    const context = this.demandeContext();
+    if (!context) {
+      return;
+    }
+
+    this.facade.setSignalementContext(context);
+    void this.router.navigateByUrl('/patient/signalement-results');
+  }
 
   goBack(): void {
     this.location.back();

@@ -1,62 +1,152 @@
+<div class="patient-history">
+  <header>
+    <h2>Historique</h2>
 
-    <div class="patient-history">
-      <header>
-        <h2>Historique</h2>
-        <div class="patient-history__filters">
-          @for (option of filterOptions; track option.value) {
-            <button
-              type="button"
-              [class.patient-history__filter--active]="selectedFilter() === option.value"
-              (click)="selectedFilter.set(option.value)"
-            >
-              {{ option.label }}
+    <div class="patient-history__tabs">
+      <button
+        type="button"
+        class="patient-history__tab"
+        [class.patient-history__tab--active]="ongletActif() === 'reservations'"
+        (click)="ongletActif.set('reservations')"
+      >
+        <lucide-icon [img]="packageIcon" [size]="14" />
+        Réservations
+      </button>
+
+      <button
+        type="button"
+        class="patient-history__tab"
+        [class.patient-history__tab--active]="ongletActif() === 'demandes'"
+        (click)="ongletActif.set('demandes')"
+      >
+        <lucide-icon [img]="packageSearchIcon" [size]="14" />
+        Demandes
+      </button>
+    </div>
+
+    @if (ongletActif() === 'reservations') {
+      <div class="patient-history__filters">
+        @for (option of filterOptions; track option.value) {
+          <button
+            type="button"
+            [class.patient-history__filter--active]="selectedFilter() === option.value"
+            (click)="selectedFilter.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (ongletActif() === 'demandes') {
+      <div class="patient-history__filters">
+        @for (option of demandeFilterOptions; track option.value) {
+          <button
+            type="button"
+            [class.patient-history__filter--active]="selectedDemandeFilter() === option.value"
+            (click)="selectedDemandeFilter.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  <section class="patient-history__body">
+    @if (ongletActif() === 'reservations') {
+      @if (filteredReservations().length === 0) {
+        <div class="patient-history__empty">
+          <span><lucide-icon [img]="inboxIcon" [size]="28" /></span>
+          <p>Aucune reservation</p>
+          <small>
+            @if (selectedFilter() === 'all') {
+              Vos reservations apparaitront ici
+            } @else {
+              Aucune reservation avec ce statut
+            }
+          </small>
+        </div>
+      } @else {
+        <div class="patient-history__grid">
+          @for (reservation of filteredReservations(); track reservation.id) {
+            <button type="button" class="patient-history__card" (click)="openReservation(reservation.id)">
+              <div class="patient-history__head">
+                <div>
+                  <lucide-icon [img]="packageIcon" [size]="16" />
+                  <span>{{ facade.getPharmacyNameById(reservation.pharmacyId) }}</span>
+                </div>
+                <app-status-badge [status]="reservation.status" size="sm" />
+              </div>
+
+              <p class="patient-history__meds">
+                @for (medication of reservation.medications; track medication.medicationId; let idx = $index) {
+                  <span>
+                    {{ facade.getMedicationNameById(medication.medicationId) }}
+                    @if (idx < reservation.medications.length - 1) {, }
+                  </span>
+                }
+              </p>
+
+              <div class="patient-history__foot">
+                <span><lucide-icon [img]="clockIcon" [size]="12" />{{ formatDate(reservation.createdAt) }}</span>
+                <lucide-icon [img]="chevronRightIcon" [size]="16" class="patient-history__arrow" />
+              </div>
             </button>
           }
         </div>
-      </header>
+      }
+    }
 
-      <section class="patient-history__body">
-        @if (filteredReservations().length === 0) {
-          <div class="patient-history__empty">
-            <span><lucide-icon [img]="inboxIcon" [size]="28" /></span>
-            <p>Aucune r&eacute;servation</p>
-            <small>
-              @if (selectedFilter() === 'all') {
-                Vos r&eacute;servations appara&icirc;tront ici
-              } @else {
-                Aucune r&eacute;servation avec ce statut
-              }
-            </small>
-          </div>
-        } @else {
-          <div class="patient-history__grid">
-            @for (reservation of filteredReservations(); track reservation.id) {
-              <button type="button" class="patient-history__card" (click)="openReservation(reservation.id)">
-                <div class="patient-history__head">
-                  <div>
-                    <lucide-icon [img]="packageIcon" [size]="16" />
-                    <span>{{ facade.getPharmacyNameById(reservation.pharmacyId) }}</span>
-                  </div>
-                  <app-status-badge [status]="reservation.status" size="sm" />
-                </div>
-
-                <p class="patient-history__meds">
-                  @for (medication of reservation.medications; track medication.medicationId; let idx = $index) {
-                    <span>
-                      {{ facade.getMedicationNameById(medication.medicationId) }}
-                      @if (idx < reservation.medications.length - 1) {, }
-                    </span>
-                  }
-                </p>
-
-                <div class="patient-history__foot">
-                  <span><lucide-icon [img]="clockIcon" [size]="12" />{{ formatDate(reservation.createdAt) }}</span>
-                  <lucide-icon [img]="chevronRightIcon" [size]="16" class="patient-history__arrow" />
-                </div>
-              </button>
+    @if (ongletActif() === 'demandes') {
+      @if (demandesFiltrees().length === 0) {
+        <div class="patient-history__empty">
+          <span><lucide-icon [img]="packageSearchIcon" [size]="28" /></span>
+          <p>Aucune demande</p>
+          <small>
+            @if (selectedDemandeFilter() === 'all') {
+              Vos demandes d'approvisionnement apparaitront ici
+            } @else {
+              Aucune demande avec ce statut
             }
-          </div>
-        }
-      </section>
-    </div>
-  
+          </small>
+        </div>
+      } @else {
+        <div class="patient-history__grid">
+          @for (demande of demandesFiltrees(); track demande.id) {
+            <button type="button" class="patient-history__card" (click)="ouvrirDemande(demande)">
+              <div class="patient-history__head">
+                <div>
+                  <lucide-icon [img]="packageSearchIcon" [size]="16" />
+                  <span>{{ demande.pharmacieNom }}</span>
+                </div>
+                <span class="patient-history__statut-badge" [class]="statutClass(demande.statut)">
+                  {{ statutLabel(demande.statut) }}
+                </span>
+              </div>
+
+              <p class="patient-history__meds">{{ demande.nomMedicament }}</p>
+
+              @if (formatDemandeDetails(demande); as details) {
+                <p class="patient-history__demande-meta">{{ details }}</p>
+              }
+
+              <div class="patient-history__foot">
+                <span><lucide-icon [img]="clockIcon" [size]="12" />{{ formatDate(demande.createdAt) }}</span>
+                <lucide-icon [img]="chevronRightIcon" [size]="16" class="patient-history__arrow" />
+              </div>
+            </button>
+          }
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<app-patient-approvisionnement-detail-modal
+  [visible]="demandeSelectionnee() !== null"
+  [demande]="demandeSelectionnee()"
+  [cancelling]="enAnnulation() === demandeSelectionnee()?.id"
+  (closed)="fermerDemandeDetails()"
+  (cancelRequested)="annulerDemande($event)"
+/>

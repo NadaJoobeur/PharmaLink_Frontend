@@ -1,0 +1,38 @@
+<div class="patient-signalement-results">
+  <app-pharmacy-results-browser
+    [title]="title()"
+    [subtitle]="subtitle()"
+    [showFilters]="showFilters()"
+    [radiusKm]="radiusKm()"
+    [minRadiusKm]="minRadiusKm()"
+    [maxRadiusKm]="maxRadiusKm()"
+    [rangeTrack]="rangeTrack()"
+    [pharmacies]="filteredPharmacies()"
+    [selectedMapPharmacyId]="selectedMapPharmacyId()"
+    [currentLocation]="currentLocationView()"
+    actionLabel="Signaler"
+    mapActionMode="always"
+    [emptyTitle]="emptyTitle()"
+    [emptySubtitle]="emptySubtitle()"
+    [emptyVariant]="isScanFlow() ? 'banner' : 'default'"
+    [emptyActionLabel]="emptyActionLabel()"
+    [emptyActionHint]="emptyActionHint()"
+    (back)="goBack()"
+    (filtersToggle)="toggleFilters()"
+    (radiusInput)="onRadiusInput($event)"
+    (pharmacyCardClick)="onPharmacyCardClick($event)"
+    (mapPharmacySelected)="onMapPharmacySelected($event)"
+    (mapLegendAction)="onMapLegendAction($event)"
+    (emptyAction)="elargirRayon()"
+  />
+
+  @if (showMessageModal() && selectedPharmacy(); as pharmacy) {
+    @if (context(); as demandeContext) {
+      <app-demande-message-modal
+        [pharmacy]="pharmacy"
+        [context]="demandeContext"
+        (closed)="fermerMessageModal()"
+      />
+    }
+  }
+</div>

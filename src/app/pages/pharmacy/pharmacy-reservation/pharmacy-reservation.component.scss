@@ -34,3 +34,31 @@
   color: #b91c1c;
   font-size: 13px;
 }
+
+.pharmacy-reservations__success {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 12px 14px;
+  border-radius: $radius-lg;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #166534;
+  font-size: 13px;
+}
+
+.pharmacy-reservations__success-close {
+  border: none;
+  background: transparent;
+  color: #166534;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.pharmacy-reservations__success-close:hover {
+  opacity: 1;
+}

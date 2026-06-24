@@ -1,86 +1,126 @@
 @if (visible() && notification(); as notif) {
   <div class="notif-modal" (click)="closed.emit()">
     <div class="notif-modal__dialog" (click)="$event.stopPropagation()">
-
-      <!-- Header -->
       <div class="notif-modal__header">
-        <h3 class="notif-modal__title">Détail de la notification</h3>
+        <h3 class="notif-modal__title">Detail de la notification</h3>
         <button type="button" class="notif-modal__close" (click)="closed.emit()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
 
-      <!-- Body -->
       <div class="notif-modal__body">
-
-        <!-- Type + titre -->
         <div class="notif-modal__meta">
-          <div class="notif-modal__avatar"
-               [class]="'notif-modal__avatar ' + getAvatarClass(notif.type)">
+          <div
+            class="notif-modal__avatar"
+            [class]="'notif-modal__avatar ' + getAvatarClass(notif.type)"
+          >
             @if (notif.type === 'reservation') {
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-                <circle cx="12" cy="16" r="2"/>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <circle cx="12" cy="16" r="2" />
+              </svg>
+            } @else if (notif.type === 'approvisionnement') {
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
               </svg>
             } @else if (notif.type === 'reclamation') {
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
             } @else {
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
                          l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4
-                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
               </svg>
             }
           </div>
+
           <div>
             <p class="notif-modal__notif-title">{{ normalizeNotificationText(notif.title) }}</p>
-            <span class="notif-modal__type-badge"
-                  [class]="'notif-modal__type-badge ' + getAvatarClass(notif.type)">
+            <span
+              class="notif-modal__type-badge"
+              [class]="'notif-modal__type-badge ' + getAvatarClass(notif.type)"
+            >
               {{ getTypeLabel(notif.type) }}
             </span>
           </div>
         </div>
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- Bloc STOCK                                              -->
-        <!-- ═══════════════════════════════════════════════════════ -->
         @if (notif.type === 'stock') {
           @let stockState = _stockState();
 
-          <!-- Spinner pendant le chargement -->
           @if (stockState.loading) {
             <div class="notif-modal__loading">
               <span class="notif-modal__spinner"></span>
-              <span>Chargement du stock…</span>
+              <span>Chargement du stock...</span>
             </div>
           }
 
-          <!-- Carte complète des données du stock -->
           @if (!stockState.loading && stockState.data; as stockItem) {
             <div class="notif-modal__detail-card">
-
-              <!-- Niveau d'alerte — info critique en premier -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Niveau</span>
-                  <span class="notif-modal__statut-badge"
-                        [class]="'notif-modal__statut-badge ' + getStockNiveauBadge(stockItem).cssClass">
+                  <span
+                    class="notif-modal__statut-badge"
+                    [class]="'notif-modal__statut-badge ' + getStockNiveauBadge(stockItem).cssClass"
+                  >
                     {{ getStockNiveauBadge(stockItem).label }}
                   </span>
                 </div>
@@ -88,10 +128,9 @@
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Identité du médicament -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
-                  <span class="notif-modal__row-label">Médicament</span>
+                  <span class="notif-modal__row-label">Medicament</span>
                   <span class="notif-modal__row-value">{{ stockItem.name }}</span>
                 </div>
                 <div class="notif-modal__row">
@@ -114,109 +153,129 @@
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Chiffres du stock -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
-                  <span class="notif-modal__row-label">Quantité disponible</span>
+                  <span class="notif-modal__row-label">Quantite disponible</span>
                   <span class="notif-modal__row-value notif-modal__row-value--emphasis">
-                    {{ stockItem.quantity }} unité(s)
+                    {{ stockItem.quantity }} unite(s)
                   </span>
                 </div>
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Seuil d'alerte</span>
-                  <span class="notif-modal__row-value">{{ stockItem.threshold }} unité(s)</span>
+                  <span class="notif-modal__row-value">{{ stockItem.threshold }} unite(s)</span>
                 </div>
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Prix de vente</span>
                   <span class="notif-modal__row-value">{{ formatPrix(stockItem.price) }}</span>
                 </div>
               </div>
-
             </div>
 
-            <!-- Lien vers la gestion du stock -->
             <button type="button" class="notif-modal__link-btn" (click)="goToStock()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
                          l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4
-                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
               </svg>
-              Gérer le stock
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+              Gerer le stock
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
           }
 
-          <!-- Fallback si fetch échoué ou referenceId absent -->
           @if (!stockState.loading && !stockState.data) {
             <div class="notif-modal__detail-card">
               <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
             </div>
+
             <button type="button" class="notif-modal__link-btn" (click)="goToStock()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0
                          l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4
-                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                         a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
               </svg>
-              Gérer le stock
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+              Gerer le stock
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
           }
         }
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- Bloc RÉSERVATION                                        -->
-        <!-- ═══════════════════════════════════════════════════════ -->
         @if (notif.type === 'reservation') {
           @let resaState = _reservationState();
 
-          <!-- Spinner pendant le chargement -->
           @if (resaState.loading) {
             <div class="notif-modal__loading">
               <span class="notif-modal__spinner"></span>
-              <span>Chargement de la réservation…</span>
+              <span>Chargement de la reservation...</span>
             </div>
           }
 
-          <!-- Carte complète — le "as resaData" narrow le type à Reservation (non-null) -->
           @if (!resaState.loading && resaState.data; as resaData) {
             <div class="notif-modal__detail-card">
-
-              <!-- Message résumé de la notification -->
               <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Identité patient + référence réservation -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Patient</span>
                   <span class="notif-modal__row-value">{{ resaData.nomPatient }}</span>
                 </div>
                 <div class="notif-modal__row">
-                  <span class="notif-modal__row-label">Réservation N°</span>
+                  <span class="notif-modal__row-label">Reservation N°</span>
                   <span class="notif-modal__row-value">#{{ resaData.id }}</span>
                 </div>
               </div>
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Ligne(s) médicament -->
               @for (med of resaData.medicaments; track med.medicamentId; let last = $last) {
                 <div class="notif-modal__rows">
                   <div class="notif-modal__row">
-                    <span class="notif-modal__row-label">Médicament</span>
+                    <span class="notif-modal__row-label">Medicament</span>
                     <span class="notif-modal__row-value">{{ med.nom }}</span>
                   </div>
                   @if (med.dci) {
@@ -238,10 +297,11 @@
                     </div>
                   }
                   <div class="notif-modal__row">
-                    <span class="notif-modal__row-label">Quantité</span>
+                    <span class="notif-modal__row-label">Quantite</span>
                     <span class="notif-modal__row-value">{{ med.quantite }}</span>
                   </div>
                 </div>
+
                 @if (!last) {
                   <div class="notif-modal__divider"></div>
                 }
@@ -249,101 +309,130 @@
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Statut actuel -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Statut actuel</span>
-                  <span class="notif-modal__statut-badge notif-modal__statut-badge--resa"
-                        [style.background]="getStatutBadgeStyle(resaData.statut).background"
-                        [style.color]="getStatutBadgeStyle(resaData.statut).color">
+                  <span
+                    class="notif-modal__statut-badge notif-modal__statut-badge--resa"
+                    [style.background]="getStatutBadgeStyle(resaData.statut).background"
+                    [style.color]="getStatutBadgeStyle(resaData.statut).color"
+                  >
                     {{ getStatutLabel(resaData.statut) }}
                   </span>
                 </div>
               </div>
-
             </div>
 
-            <!-- Lien vers le détail de la réservation -->
-            <button type="button" class="notif-modal__link-btn notif-modal__link-btn--reservation"
-                    (click)="goToReservation(notif.referenceId)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
+            <button
+              type="button"
+              class="notif-modal__link-btn notif-modal__link-btn--reservation"
+              (click)="goToReservation(notif.referenceId)"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              Voir la réservation
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+              Voir la reservation
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
           }
 
-          <!-- Fallback si chargement échoué ou referenceId absent -->
           @if (!resaState.loading && !resaState.data) {
             <div class="notif-modal__detail-card">
               <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
+
               @if (notif.referenceId) {
                 <div class="notif-modal__divider"></div>
                 <div class="notif-modal__rows">
                   <div class="notif-modal__row">
-                    <span class="notif-modal__row-label">Référence</span>
+                    <span class="notif-modal__row-label">Reference</span>
                     <span class="notif-modal__row-value">#{{ notif.referenceId }}</span>
                   </div>
                 </div>
               }
             </div>
+
             @if (notif.referenceId) {
-              <button type="button" class="notif-modal__link-btn notif-modal__link-btn--reservation"
-                      (click)="goToReservation(notif.referenceId)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
+              <button
+                type="button"
+                class="notif-modal__link-btn notif-modal__link-btn--reservation"
+                (click)="goToReservation(notif.referenceId)"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-                Voir la réservation
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2.5"
-                     stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                Voir la reservation
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
             }
           }
         }
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- Bloc RÉCLAMATION                                        -->
-        <!-- ═══════════════════════════════════════════════════════ -->
         @if (notif.type === 'reclamation') {
           @let reclState = _reclamationState();
 
-          <!-- Spinner pendant le chargement -->
           @if (reclState.loading) {
             <div class="notif-modal__loading">
               <span class="notif-modal__spinner"></span>
-              <span>Chargement de la réclamation…</span>
+              <span>Chargement de la reclamation...</span>
             </div>
           }
 
-          <!-- Carte complète si les données sont disponibles -->
           @if (!reclState.loading && reclState.data; as recl) {
             <div class="notif-modal__detail-card">
-
-              <!-- Statut + type en en-tête -->
               <div class="notif-modal__rows">
                 <div class="notif-modal__row">
                   <span class="notif-modal__row-label">Statut</span>
-                  <span class="notif-modal__statut-badge notif-modal__statut-badge--resa"
-                        [style.background]="getReclamationStatutBadge(recl.status).background"
-                        [style.color]="getReclamationStatutBadge(recl.status).color">
+                  <span
+                    class="notif-modal__statut-badge notif-modal__statut-badge--resa"
+                    [style.background]="getReclamationStatutBadge(recl.status).background"
+                    [style.color]="getReclamationStatutBadge(recl.status).color"
+                  >
                     {{ getReclamationStatutBadge(recl.status).label }}
                   </span>
                 </div>
@@ -357,17 +446,15 @@
 
               <div class="notif-modal__divider"></div>
 
-              <!-- Description saisie par l'expéditeur -->
               <div class="notif-modal__recl-block">
                 <span class="notif-modal__recl-label">Description</span>
                 <p class="notif-modal__recl-text">{{ recl.message }}</p>
               </div>
 
-              <!-- Réponse admin — affichée uniquement si renseignée -->
               @if (recl.response) {
                 <div class="notif-modal__divider"></div>
                 <div class="notif-modal__recl-block notif-modal__recl-block--response">
-                  <span class="notif-modal__recl-label">Réponse</span>
+                  <span class="notif-modal__recl-label">Reponse</span>
                   <p class="notif-modal__recl-text">{{ recl.response }}</p>
                   @if (recl.respondedAt) {
                     <span class="notif-modal__recl-date">
@@ -376,65 +463,209 @@
                   }
                 </div>
               }
-
             </div>
 
-            <!-- Lien vers la page réclamations -->
-            <button type="button" class="notif-modal__link-btn notif-modal__link-btn--reclamation"
-                    (click)="goToReclamation()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <button
+              type="button"
+              class="notif-modal__link-btn notif-modal__link-btn--reclamation"
+              (click)="goToReclamation()"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
-              Voir mes réclamations
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+              Voir mes reclamations
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
           }
 
-          <!-- Fallback si referenceId absent ou fetch échoué -->
           @if (!reclState.loading && !reclState.data) {
             <div class="notif-modal__detail-card">
               <p class="notif-modal__message">{{ normalizeNotificationText(notif.message) }}</p>
             </div>
-            <button type="button" class="notif-modal__link-btn notif-modal__link-btn--reclamation"
-                    (click)="goToReclamation()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+
+            <button
+              type="button"
+              class="notif-modal__link-btn notif-modal__link-btn--reclamation"
+              (click)="goToReclamation()"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
-              Voir mes réclamations
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2.5"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+              Voir mes reclamations
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
           }
         }
 
-        <!-- Date -->
-        <p class="notif-modal__date">{{ formatDate(notif.createdAt) }}</p>
+        @if (notif.type === 'approvisionnement') {
+          @let approState = _approvisionnementState();
 
+          @if (approState.loading) {
+            <div class="notif-modal__loading">
+              <span class="notif-modal__spinner"></span>
+              <span>Chargement…</span>
+            </div>
+          }
+
+          @if (!approState.loading && approState.data; as approData) {
+            <div class="notif-modal__detail-card">
+              <div class="notif-modal__rows">
+                <div class="notif-modal__row">
+                  <span class="notif-modal__row-label">Patient</span>
+                  <span class="notif-modal__row-value">
+                    {{ approData.patientPrenom }} {{ approData.patientNom }}
+                  </span>
+                </div>
+                <div class="notif-modal__row">
+                  <span class="notif-modal__row-label">Médicament</span>
+                  <span class="notif-modal__row-value">{{ approData.nomMedicament }}</span>
+                </div>
+                @if (getApprovisionnementDetails(approData)) {
+                  <div class="notif-modal__row">
+                    <span class="notif-modal__row-label">Forme</span>
+                    <span class="notif-modal__row-value">{{ getApprovisionnementDetails(approData) }}</span>
+                  </div>
+                }
+                <div class="notif-modal__row">
+                  <span class="notif-modal__row-label">Statut</span>
+                  <span
+                    class="notif-modal__statut-badge notif-modal__statut-badge--resa"
+                    [style.background]="getApprovisionnementStatutBadge(approData.statut).background"
+                    [style.color]="getApprovisionnementStatutBadge(approData.statut).color"
+                  >
+                    {{ getApprovisionnementStatutBadge(approData.statut).label }}
+                  </span>
+                </div>
+              </div>
+
+              @if (approData.message) {
+                <div class="notif-modal__divider"></div>
+                <div class="notif-modal__recl-block">
+                  <span class="notif-modal__recl-label">Message du patient</span>
+                  <p class="notif-modal__recl-text">{{ approData.message }}</p>
+                </div>
+              }
+
+              @if (approData.delaiEstime || approData.notePharmacien) {
+                <div class="notif-modal__divider"></div>
+                <div class="notif-modal__recl-block notif-modal__recl-block--response">
+                  <span class="notif-modal__recl-label">Réponse de la pharmacie</span>
+                  @if (approData.delaiEstime) {
+                    <div class="notif-modal__row" style="margin-top: 4px;">
+                      <span class="notif-modal__row-label">Délai estimé</span>
+                      <span class="notif-modal__row-value">{{ approData.delaiEstime }}</span>
+                    </div>
+                  }
+                  @if (approData.notePharmacien) {
+                    <p class="notif-modal__recl-text">{{ approData.notePharmacien }}</p>
+                  }
+                </div>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="notif-modal__link-btn notif-modal__link-btn--approvisionnement"
+              (click)="goToApprovisionnement(notif.referenceId, approData.id)"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              Voir la demande
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          }
+
+          @if (!approState.loading && !approState.data) {
+            <button
+              type="button"
+              class="notif-modal__link-btn notif-modal__link-btn--approvisionnement"
+              (click)="goToApprovisionnement(notif.referenceId)"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              Voir la demande
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          }
+        }
+
+        <p class="notif-modal__date">{{ formatDate(notif.createdAt) }}</p>
       </div>
 
-      <!-- Actions -->
       <div class="notif-modal__actions">
-        <button type="button" class="notif-modal__btn notif-modal__btn--delete"
-                (click)="onDelete()">
+        <button
+          type="button"
+          class="notif-modal__btn notif-modal__btn--delete"
+          (click)="onDelete()"
+        >
           Supprimer
         </button>
-        <button type="button" class="notif-modal__btn notif-modal__btn--close"
-                (click)="closed.emit()">
+        <button
+          type="button"
+          class="notif-modal__btn notif-modal__btn--close"
+          (click)="closed.emit()"
+        >
           Fermer
         </button>
       </div>
-
     </div>
   </div>
 }

@@ -24,76 +24,115 @@
         <small>Vous serez notifié ici des mises a jour</small>
       </div>
     } @else {
-      <div class="patient-notifications__grid">
-        @for (notification of facade.notifications(); track notification.id) {
-          <div
-            class="patient-notifications__card"
-            [class.patient-notifications__card--new]="!notification.read"
-            (click)="openNotification(notification)"
-            role="button"
-            tabindex="0"
-            (keydown.enter)="openNotification(notification)"
-            (keydown.space)="$event.preventDefault(); openNotification(notification)"
+      <div class="patient-notifications__filters" role="tablist" aria-label="Filtrer les notifications">
+        @for (filter of filters; track filter.value) {
+          <button
+            type="button"
+            class="patient-notifications__filter-btn"
+            [class.patient-notifications__filter-btn--active]="activeFilter() === filter.value"
+            [attr.aria-pressed]="activeFilter() === filter.value"
+            (click)="setActiveFilter(filter.value)"
           >
-            <span
-              class="patient-notifications__icon"
-              [style.backgroundColor]="ui(notification.type).background"
-            >
-              <lucide-icon
-                [img]="ui(notification.type).icon"
-                [size]="18"
-                [style.color]="ui(notification.type).color"
-              />
-            </span>
+            {{ filter.label }}
+          </button>
+        }
+      </div>
 
-            <span class="patient-notifications__content">
-              <span class="patient-notifications__title-row">
-                <span
-                  class="patient-notifications__title"
-                  [class.patient-notifications__title--unread]="!notification.read"
-                >
-                  {{ notification.title }}
+      @if (filteredNotifications().length === 0) {
+        <div class="patient-notifications__empty patient-notifications__empty--filtered">
+          <span><lucide-icon [img]="bellOffIcon" [size]="28" /></span>
+          <p>Aucune notification dans ce filtre</p>
+          <small>Essayez un autre type pour voir les autres notifications.</small>
+        </div>
+      } @else {
+        <div class="patient-notifications__grid">
+          @for (notification of filteredNotifications(); track notification.id) {
+            <div
+              class="patient-notifications__card"
+              [class.patient-notifications__card--new]="!notification.read"
+              (click)="openNotification(notification)"
+              role="button"
+              tabindex="0"
+              (keydown.enter)="openNotification(notification)"
+              (keydown.space)="$event.preventDefault(); openNotification(notification)"
+            >
+              <span
+                class="patient-notifications__icon"
+                [style.backgroundColor]="notification.kind === 'approvisionnement' ? '#ccfbf1' : ui(notification.type).background"
+              >
+                @if (notification.kind === 'approvisionnement') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                       stroke="#0d9488" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                } @else {
+                  <lucide-icon
+                    [img]="ui(notification.type).icon"
+                    [size]="18"
+                    [style.color]="ui(notification.type).color"
+                  />
+                }
+              </span>
+
+              <span class="patient-notifications__content">
+                <span class="patient-notifications__title-row">
+                  <span
+                    class="patient-notifications__title"
+                    [class.patient-notifications__title--unread]="!notification.read"
+                  >
+                    {{ notification.title }}
+                  </span>
+                </span>
+
+                <span class="patient-notifications__message">
+                  {{ notification.message }}
+                </span>
+
+                <span class="patient-notifications__time">
+                  {{ notification.time }}
                 </span>
               </span>
 
-              <span class="patient-notifications__message">
-                {{ notification.message }}
+              <span class="patient-notifications__actions">
+                <button
+                  type="button"
+                  class="patient-notifications__action-btn patient-notifications__action-btn--read"
+                  [title]="getToggleTooltip(notification)"
+                  [attr.aria-label]="getToggleTooltip(notification)"
+                  (click)="toggleNotificationReadState($event, notification)"
+                >
+                  <lucide-icon [img]="mailIcon" [size]="14" />
+                </button>
+
+                <button
+                  type="button"
+                  class="patient-notifications__action-btn patient-notifications__action-btn--delete"
+                  title="Supprimer la notification"
+                  aria-label="Supprimer la notification"
+                  (click)="deleteNotification($event, notification.id)"
+                >
+                  <lucide-icon [img]="trashIcon" [size]="14" />
+                </button>
               </span>
-
-              <span class="patient-notifications__time">
-                {{ notification.time }}
-              </span>
-            </span>
-
-            <span class="patient-notifications__actions">
-              <button
-                type="button"
-                class="patient-notifications__action-btn patient-notifications__action-btn--read"
-                [title]="getToggleTooltip(notification)"
-                [attr.aria-label]="getToggleTooltip(notification)"
-                (click)="toggleNotificationReadState($event, notification)"
-              >
-                <lucide-icon [img]="mailIcon" [size]="14" />
-              </button>
-
-              <button
-                type="button"
-                class="patient-notifications__action-btn patient-notifications__action-btn--delete"
-                title="Supprimer la notification"
-                aria-label="Supprimer la notification"
-                (click)="deleteNotification($event, notification.id)"
-              >
-                <lucide-icon [img]="trashIcon" [size]="14" />
-              </button>
-            </span>
-          </div>
-        }
-      </div>
+            </div>
+          }
+        </div>
+      }
     }
   </section>
 
   <app-patient-notification-detail-modal
-    [visible]="modalVisible()"
+    [visible]="modalVisible() && !isApprovisionnementNotification()"
+    [notification]="selectedNotification()"
+    (closed)="closeNotificationDetails()"
+    (deleted)="deleteSelectedNotification($event)"
+  />
+
+  <app-patient-approvisionnement-notification-modal
+    [visible]="modalVisible() && isApprovisionnementNotification()"
     [notification]="selectedNotification()"
     (closed)="closeNotificationDetails()"
     (deleted)="deleteSelectedNotification($event)"

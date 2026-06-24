@@ -39,6 +39,8 @@ export class NotificationsFacade {
         return all.filter((n) => !n.isRead);
       case 'reservation':
         return all.filter((n) => n.type === 'reservation');
+      case 'approvisionnement':
+        return all.filter((n) => n.type === 'approvisionnement');
       case 'stock':
         return all.filter((n) => n.type === 'stock');
       case 'reclamation':
@@ -74,17 +76,13 @@ export class NotificationsFacade {
 
   markAsRead(id: string): void {
     this.notificationService.markAsRead(id).subscribe({
-      next: () => {
-        // Etat deja synchronise par le service.
-      }
+      next: () => {}
     });
   }
 
   markAsUnread(id: string): void {
     this.notificationService.markAsUnread(id).subscribe({
-      next: () => {
-        // Etat deja synchronise par le service.
-      }
+      next: () => {}
     });
   }
 
@@ -115,7 +113,6 @@ export class NotificationsFacade {
     this.notificationService.delete(id).subscribe();
   }
 
-  // Retourne une notification exacte par identifiant pour ouvrir le bon detail.
   findNotificationById(id: string): Notification | null {
     return this.notificationService.notifications().find((notification) => notification.id === id) ?? null;
   }

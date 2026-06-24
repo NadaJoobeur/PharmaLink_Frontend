@@ -1,12 +1,4 @@
 <section class="admin-user-create-page">
-  <app-admin-success-toast
-    [visible]="!!facade.success()"
-    [message]="successToastMessage()"
-    [details]="successToastDetails()"
-    [durationMs]="3500"
-    (closed)="clearSuccessToast()"
-  />
-
   <div class="admin-user-create-page__header">
     <app-admin-back-button
       [ariaLabel]="'Retour vers les utilisateurs'"
@@ -15,6 +7,35 @@
 
     <app-admin-page-header title="Nouveau compte" />
   </div>
+
+  @if (facade.success()) {
+    <section
+      class="admin-user-create-page__success-banner"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="admin-user-create-page__success-copy">
+        <p class="admin-user-create-page__success-title">
+          {{ successToastMessage() }}
+        </p>
+
+        @for (detail of successToastDetails(); track detail) {
+          <p class="admin-user-create-page__success-detail">
+            {{ detail }}
+          </p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="admin-user-create-page__success-close"
+        aria-label="Fermer la bannière"
+        (click)="clearSuccessToast()"
+      >
+        ×
+      </button>
+    </section>
+  }
 
   @if (facade.error()) {
     <app-admin-alert-banner

@@ -1,0 +1,78 @@
+@import '../../../../assets/styles/variables';
+
+.appro-ordonnance-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.appro-ordonnance-viewer__dialog {
+  width: min(100%, 860px);
+  max-height: 90dvh;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+}
+
+.appro-ordonnance-viewer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid $gray-200;
+
+  h3 {
+    margin: 0;
+    color: $gray-900;
+    font-size: 16px;
+  }
+
+  button {
+    border: 1px solid $gray-300;
+    background: #ffffff;
+    color: $gray-700;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.appro-ordonnance-viewer__body {
+  padding: 18px;
+  overflow: auto;
+  background: #f8fafc;
+}
+
+.appro-ordonnance-viewer__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.appro-ordonnance-viewer__state {
+  padding: 2rem;
+  border-radius: 14px;
+  background: #ffffff;
+  color: $gray-600;
+  text-align: center;
+  font-size: 14px;
+}
+
+.appro-ordonnance-viewer__state--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}

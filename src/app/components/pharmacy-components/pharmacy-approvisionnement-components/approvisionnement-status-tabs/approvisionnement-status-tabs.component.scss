@@ -1,0 +1,77 @@
+@import '../../../../assets/styles/variables';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.status-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.status-tabs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid $gray-200;
+  border-radius: $radius-lg;
+  background-color: $surface;
+  color: $gray-500;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+
+  &:hover:not(.stock-filter-tabs__btn--active) {
+    background-color: $gray-50;
+    border-color: $gray-300;
+  }
+
+  &--active {
+    border-color: $teal-100;
+    background-color: $teal-50;
+    color: $teal-700;
+    font-weight: 600;
+  }
+}
+
+.status-tabs__item--active {
+  background: $teal-50;
+  color: $teal-700;
+  border-color: rgba($teal-600, 0.35);
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba($teal-600, 0.08);
+}
+
+.status-tabs__label {
+  line-height: 1;
+}
+
+.status-tabs__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background-color: $gray-100;
+  color: $gray-600;
+
+  &--active {
+    background-color: $gray-100;
+    color: $gray-600;
+  }
+}

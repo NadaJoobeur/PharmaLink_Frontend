@@ -25,9 +25,10 @@ export class NotificationListItemComponent {
 
   getSenderLabel(type: NotificationType): string {
     const map: Record<NotificationType, string> = {
-      reservation: 'Réservations',
+      reservation: 'Reservations',
+      approvisionnement: 'Approvisionnements',
       stock: 'Stock',
-      reclamation: 'Réclamations',
+      reclamation: 'Reclamations',
     };
 
     return map[type] ?? 'Notifications';
@@ -75,4 +76,3 @@ export class NotificationListItemComponent {
     this.delete.emit(this.notification().id);
   }
 }
-

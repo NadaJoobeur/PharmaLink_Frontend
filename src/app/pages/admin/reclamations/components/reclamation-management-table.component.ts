@@ -50,6 +50,16 @@ export class ReclamationManagementTableComponent {
     return { bgClass: 'status-blue-bg', textClass: 'status-blue-text' };
   }
 
+  getActionLabel(status: ReclamationStatus): string {
+    return status === 'traitee' ? 'Voir' : 'Traiter';
+  }
+
+  getActionAriaLabel(reclamation: AdminReclamation): string {
+    return reclamation.status === 'traitee'
+      ? 'Consulter la reclamation ' + reclamation.id
+      : 'Traiter la reclamation ' + reclamation.id;
+  }
+
   getRoleClass(role: ReclamationSourceRole): string {
     if (role === 'patient') {
       return 'reclamation-management-table__role reclamation-management-table__role--patient';

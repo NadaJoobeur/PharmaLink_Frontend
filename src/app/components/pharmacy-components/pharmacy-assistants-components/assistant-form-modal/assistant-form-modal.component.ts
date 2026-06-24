@@ -20,6 +20,7 @@ interface AssistantForm {
   isActive: FormControl<boolean>;
   permissionReservations: FormControl<boolean>;
   permissionStock: FormControl<boolean>;
+  permissionApprovisionnements: FormControl<boolean>;
   permissionNotifications: FormControl<boolean>;
   permissionReclamations: FormControl<boolean>;
 }
@@ -57,6 +58,7 @@ export class AssistantFormModalComponent {
     isActive: this.fb.nonNullable.control(true),
     permissionReservations: this.fb.nonNullable.control(false),
     permissionStock: this.fb.nonNullable.control(false),
+    permissionApprovisionnements: this.fb.nonNullable.control(false),
     permissionNotifications: this.fb.nonNullable.control(false),
     permissionReclamations: this.fb.nonNullable.control(false),
   });
@@ -92,6 +94,7 @@ export class AssistantFormModalComponent {
           isActive: true,
           permissionReservations: false,
           permissionStock: false,
+          permissionApprovisionnements: false,
           permissionNotifications: false,
           permissionReclamations: false,
         });
@@ -108,6 +111,7 @@ export class AssistantFormModalComponent {
         isActive: ast.status === 'ACTIF',
         permissionReservations: ast.permissions.includes('reservations'),
         permissionStock: ast.permissions.includes('stock'),
+        permissionApprovisionnements: ast.permissions.includes('approvisionnements'),
         permissionNotifications: ast.permissions.includes('notifications'),
         permissionReclamations: ast.permissions.includes('reclamations'),
       });
@@ -183,6 +187,10 @@ export class AssistantFormModalComponent {
 
     if (raw.permissionStock) {
       permissions.push('stock');
+    }
+
+    if (raw.permissionApprovisionnements) {
+      permissions.push('approvisionnements');
     }
 
     if (raw.permissionNotifications) {

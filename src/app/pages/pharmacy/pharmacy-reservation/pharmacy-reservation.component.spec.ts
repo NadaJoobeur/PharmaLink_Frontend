@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PharmacyReservationComponent } from './pharmacy-reservation.component';
+import { PharmacyReservationsComponent } from './pharmacy-reservation.component';
 
-describe('PharmacyReservationComponent', () => {
-  let component: PharmacyReservationComponent;
-  let fixture: ComponentFixture<PharmacyReservationComponent>;
+describe('PharmacyReservationsComponent', () => {
+  let component: PharmacyReservationsComponent;
+  let fixture: ComponentFixture<PharmacyReservationsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PharmacyReservationComponent]
+      imports: [PharmacyReservationsComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PharmacyReservationComponent);
+    fixture = TestBed.createComponent(PharmacyReservationsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

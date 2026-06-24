@@ -36,6 +36,13 @@ export const patientRoutes: Routes = [
           )
       },
       {
+        path: 'signalement-results',
+        loadComponent: () =>
+          import('./pages/signalement-results/patient-signalement-results-page.component').then(
+            (m) => m.PatientSignalementResultsPageComponent
+          )
+      },
+      {
         path: 'pharmacies',
         loadComponent: () =>
           import('./pages/pharmacies/patient-pharmacies-page.component').then(

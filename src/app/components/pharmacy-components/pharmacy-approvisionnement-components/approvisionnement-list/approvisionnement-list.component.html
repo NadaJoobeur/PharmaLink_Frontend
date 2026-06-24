@@ -1,0 +1,167 @@
+<div class="approvisionnement-list">
+  @if (demandes().length > 0) {
+    <div class="approvisionnement-table-wrapper">
+      <table class="approvisionnement-table">
+        <thead class="approvisionnement-table__head">
+          <tr>
+            <th>Patient</th>
+            <th>Medicament</th>
+            <th>Message</th>
+            <th>Ordonnance</th>
+            <th>Statut</th>
+            <th>Recue depuis</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="approvisionnement-table__body">
+          @for (demande of demandes(); track demande.id) {
+            <tr
+              class="approvisionnement-table__row approvisionnement-table__row--clickable"
+              tabindex="0"
+              role="button"
+              (click)="ouvrirDetails(demande)"
+              (keydown.enter)="ouvrirDetails(demande)"
+            >
+              <td class="approvisionnement-table__patient-cell">
+                <div class="approvisionnement-patient">
+                  <div class="approvisionnement-patient__content">
+                    <span class="approvisionnement-patient__name">{{ patientNomComplet(demande) }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td class="approvisionnement-table__medication-cell">
+                <span class="approvisionnement-table__medication">{{ demande.nomMedicament }}</span>
+                @if (getMedicationSecondaryLine(demande); as details) {
+                  <span class="approvisionnement-table__medication-meta">{{ details }}</span>
+                }
+              </td>
+
+              <td class="approvisionnement-table__message-cell">
+                <span class="approvisionnement-table__message">{{ getMessageResume(demande) }}</span>
+              </td>
+
+              <td class="approvisionnement-table__ordonnance-cell">
+                @if (demande.ordonnanceId) {
+                  <button
+                    type="button"
+                    class="approvisionnement-ordonnance approvisionnement-ordonnance--yes"
+                    (click)="stopRowClick($event); voirOrdonnance.emit(demande)"
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    {{ getLibelleOrdonnance(true) }}
+                  </button>
+                } @else {
+                  <span class="approvisionnement-ordonnance approvisionnement-ordonnance--no">
+                    {{ getLibelleOrdonnance(false) }}
+                  </span>
+                }
+              </td>
+
+              <td class="approvisionnement-table__status-cell">
+                <app-admin-status-badge
+                  [label]="getStatutLabel(demande.statut)"
+                  [bgClass]="getStatusStyle(demande.statut).bgClass"
+                  [textClass]="getStatusStyle(demande.statut).textClass"
+                />
+              </td>
+
+              <td class="approvisionnement-table__time-cell">
+                <span class="approvisionnement-table__time">{{ tempsEcoule(demande.createdAt) }}</span>
+              </td>
+
+              <td class="approvisionnement-table__actions-cell">
+                <div class="approvisionnement-table__actions" (click)="stopRowClick($event)">
+                  <button
+                    type="button"
+                    class="approvisionnement-table__action-btn approvisionnement-table__action-btn--delete"
+                    data-tooltip="Supprimer"
+                    aria-label="Supprimer"
+                    (click)="supprimer.emit(demande)"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                    </svg>
+                  </button>
+
+                  @if (peutTraiter(demande)) {
+                    <button
+                      type="button"
+                      class="approvisionnement-table__action-btn approvisionnement-table__action-btn--process"
+                      data-tooltip="Traiter"
+                      aria-label="Traiter"
+                      (click)="traiter.emit(demande)"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                      </svg>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="approvisionnement-list__empty">
+      <div class="approvisionnement-list__empty-icon">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+      </div>
+
+      <p class="approvisionnement-list__empty-title">Aucune demande trouvee</p>
+      <p class="approvisionnement-list__empty-subtitle">Essayez de modifier vos filtres de recherche</p>
+    </div>
+  }
+</div>

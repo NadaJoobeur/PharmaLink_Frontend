@@ -48,5 +48,8 @@ Thumbs.db
 /Figma-Pharmalink-Pharmacies-Admin-main
 /Figma-Pharmalink-patient-app-main
 
-.claude/*
-.CLAUDE_PROJECT_CONSIGNES.md
+
+# Deployment / infrastructure locale
+/.dockerignore
+/Dockerfile
+/nginx.conf

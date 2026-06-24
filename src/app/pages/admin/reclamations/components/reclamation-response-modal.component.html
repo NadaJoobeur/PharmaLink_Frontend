@@ -24,32 +24,42 @@
             rows="6"
             formControlName="response"
             [class.is-invalid]="isInvalid('response')"
+            [readOnly]="isResolved()"
             placeholder="Saisissez une réponse claire et actionnable..."
           ></textarea>
         </label>
 
-        <fieldset class="reclamation-response-modal__status">
-          <legend>Statut après réponse</legend>
+        @if (isResolved()) {
+          <div class="reclamation-response-modal__resolved-note" role="status" aria-live="polite">
+            <strong>Réclamation clôturée</strong>
+            <p>Cette réclamation est déjà traitée. Son statut ne peut plus être remis en cours.</p>
+          </div>
+        } @else {
+          <fieldset class="reclamation-response-modal__status">
+            <legend>Statut après réponse</legend>
 
-          <label>
-            <input type="radio" value="en_cours" formControlName="nextStatus" />
-            Marquer en cours
-          </label>
+            <label>
+              <input type="radio" value="en_cours" formControlName="nextStatus" />
+              Marquer en cours
+            </label>
 
-          <label>
-            <input type="radio" value="traitee" formControlName="nextStatus" />
-            Marquer traitée
-          </label>
-        </fieldset>
+            <label>
+              <input type="radio" value="traitee" formControlName="nextStatus" />
+              Marquer traitée
+            </label>
+          </fieldset>
+        }
 
         <div class="reclamation-response-modal__actions">
           <button type="button" class="reclamation-response-modal__btn reclamation-response-modal__btn--cancel" (click)="close()">
             Annuler
           </button>
-          <button type="submit" class="reclamation-response-modal__btn reclamation-response-modal__btn--submit">
-            <lucide-icon [img]="sendIcon" [size]="14" />
-            {{ submitLabel() }}
-          </button>
+          @if (!isResolved()) {
+            <button type="submit" class="reclamation-response-modal__btn reclamation-response-modal__btn--submit">
+              <lucide-icon [img]="sendIcon" [size]="14" />
+              {{ submitLabel() }}
+            </button>
+          }
         </div>
       </form>
     </div>

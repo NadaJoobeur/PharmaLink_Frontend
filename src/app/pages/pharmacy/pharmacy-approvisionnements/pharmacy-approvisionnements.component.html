@@ -1,0 +1,78 @@
+<div class="pharmacy-approvisionnements">
+  <app-approvisionnement-page-header
+    title="Approvisionnements"
+    subtitle="Gerez les demandes de vos patients"
+  />
+
+  <div class="pharmacy-approvisionnements__toolbar">
+    <app-approvisionnement-search-bar
+      [value]="recherche()"
+      (valueChange)="recherche.set($event)"
+    />
+
+    <app-approvisionnement-status-tabs
+      [filtreActif]="filtreActif()"
+      [compteurs]="compteursStatuts()"
+      (changementFiltre)="filtreActif.set($event)"
+    />
+  </div>
+
+  @if (erreurChargement()) {
+    <div class="pharmacy-approvisionnements__error">
+      {{ erreurChargement() }}
+    </div>
+  }
+
+  @if (erreurSuppression()) {
+    <div class="pharmacy-approvisionnements__error">
+      {{ erreurSuppression() }}
+    </div>
+  }
+
+  @if (chargement()) {
+    <div class="pharmacy-approvisionnements__loading">
+      Chargement des demandes...
+    </div>
+  } @else {
+    <app-approvisionnement-list
+      [demandes]="demandesFiltrees()"
+      (details)="ouvrirDetail($event)"
+      (traiter)="ouvrirTraitement($event)"
+      (supprimer)="ouvrirSuppression($event)"
+      (voirOrdonnance)="ouvrirOrdonnance($event)"
+    />
+  }
+
+  <app-approvisionnement-detail-modal
+    [visible]="demandeEnDetail() !== null"
+    [demande]="demandeEnDetail()"
+    (closed)="fermerDetail()"
+    (ordonnanceRequested)="ouvrirOrdonnanceDepuisDetail()"
+  />
+
+  <app-approvisionnement-process-modal
+    [visible]="demandeATraiter() !== null"
+    [demande]="demandeATraiter()"
+    [loading]="enTraitement()"
+    [errorMessage]="erreurAction()"
+    (closed)="fermerTraitement()"
+    (confirmed)="confirmerTraitement($event)"
+    (ordonnanceRequested)="ouvrirOrdonnanceDepuisTraitement()"
+  />
+
+  <app-approvisionnement-delete-confirm-modal
+    [visible]="demandeASupprimer() !== null"
+    [demande]="demandeASupprimer()"
+    [loading]="suppressionEnCours()"
+    (cancelled)="fermerSuppression()"
+    (confirmed)="confirmerSuppression()"
+  />
+
+  <app-approvisionnement-ordonnance-viewer-modal
+    [visible]="voirOrdonnanceModal()"
+    [loading]="chargementOrdonnance()"
+    [imageUrl]="ordonnancePreviewUrl()"
+    [errorMessage]="erreurOrdonnance()"
+    (closed)="fermerOrdonnance()"
+  />
+</div>

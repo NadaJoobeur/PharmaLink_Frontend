@@ -3,8 +3,8 @@
     <thead>
       <tr>
         <th>ID</th>
-        <th>EXPÉDITEUR</th>
-        <th>TYPE DE RÉCLAMATION</th>
+        <th>EXPEDITEUR</th>
+        <th>TYPE DE RECLAMATION</th>
         <th>PHARMACIE</th>
         <th>DATE</th>
         <th>STATUT</th>
@@ -42,11 +42,11 @@
             <button
               type="button"
               class="reclamation-management-table__action"
-              [attr.aria-label]="'Traiter la réclamation ' + reclamation.id"
+              [attr.aria-label]="getActionAriaLabel(reclamation)"
               (click)="treat.emit(reclamation.id)"
             >
               <lucide-icon [img]="actionIcon" [size]="15" />
-              Traiter
+              {{ getActionLabel(reclamation.status) }}
             </button>
           </td>
         </tr>

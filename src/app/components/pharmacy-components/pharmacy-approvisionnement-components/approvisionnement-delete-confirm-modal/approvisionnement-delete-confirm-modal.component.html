@@ -1,0 +1,63 @@
+@if (visible() && demande(); as item) {
+  <div class="delete-confirm" (click)="cancelled.emit()">
+    <div class="delete-confirm__dialog" (click)="$event.stopPropagation()">
+      <div class="delete-confirm__icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" />
+          <path d="M8 6V4h8v2" />
+          <path d="M19 6l-1 14H6L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+        </svg>
+      </div>
+
+      <h3 class="delete-confirm__title">Supprimer cette demande ?</h3>
+
+      <p class="delete-confirm__desc">
+        Cette action est irreversible. La demande ne sera plus visible dans la liste de la pharmacie.
+      </p>
+
+      <div class="appro-delete-summary">
+        <p class="appro-delete-summary__row">
+          <span class="appro-delete-summary__label">Patient</span>
+          <span class="appro-delete-summary__value">{{ patientNomComplet(item) }}</span>
+        </p>
+
+        <p class="appro-delete-summary__row">
+          <span class="appro-delete-summary__label">Medicament</span>
+          <span class="appro-delete-summary__value">{{ getProduitLabel(item) }}</span>
+        </p>
+
+        <p class="appro-delete-summary__row">
+          <span class="appro-delete-summary__label">Ordonnance</span>
+          <span class="appro-delete-summary__value">{{ getOrdonnanceLabel(item) }}</span>
+        </p>
+
+        <p class="appro-delete-summary__row">
+          <span class="appro-delete-summary__label">Statut</span>
+          <span class="appro-delete-summary__value">{{ getStatutLabel(item.statut) }}</span>
+        </p>
+      </div>
+
+      <div class="delete-confirm__actions">
+        <button
+          type="button"
+          class="delete-confirm__btn delete-confirm__btn--cancel"
+          [disabled]="loading()"
+          (click)="cancelled.emit()"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="button"
+          class="delete-confirm__btn delete-confirm__btn--confirm"
+          [disabled]="loading()"
+          (click)="confirmed.emit()"
+        >
+          @if (loading()) { Suppression... } @else { Supprimer }
+        </button>
+      </div>
+    </div>
+  </div>
+}

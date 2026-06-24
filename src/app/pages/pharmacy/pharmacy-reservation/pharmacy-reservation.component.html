@@ -1,6 +1,20 @@
 <div class="pharmacy-reservations">
   <app-reservation-page-header />
 
+  @if (succesSuppression()) {
+    <div class="pharmacy-reservations__success" role="status" aria-live="polite">
+      <span>{{ succesSuppression() }}</span>
+      <button
+        type="button"
+        class="pharmacy-reservations__success-close"
+        aria-label="Fermer la bannière"
+        (click)="fermerBanniereSucces()"
+      >
+        ×
+      </button>
+    </div>
+  }
+
   <div class="pharmacy-reservations__toolbar">
     <app-reservation-search-bar
       [value]="recherche()"

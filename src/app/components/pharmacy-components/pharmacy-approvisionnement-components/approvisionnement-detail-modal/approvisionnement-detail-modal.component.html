@@ -1,0 +1,103 @@
+@if (visible() && demande(); as item) {
+  <div class="appro-detail" (click)="close()">
+    <div class="appro-detail__dialog" (click)="$event.stopPropagation()">
+
+      <div class="appro-detail__header">
+        <div class="appro-detail__meta">
+          <div class="appro-detail__avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <p class="appro-detail__header-title">Détail de la demande</p>
+            <span [class]="statutClass()">{{ statutLabel() }}</span>
+          </div>
+        </div>
+
+        <button type="button" class="appro-detail__close" (click)="close()" aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="appro-detail__body">
+
+        <div class="appro-detail__summary">
+          <div class="appro-detail__row">
+            <span class="appro-detail__label">Patient</span>
+            <strong>{{ patientNomComplet() }}</strong>
+          </div>
+
+          <div class="appro-detail__row">
+            <span class="appro-detail__label">Médicament</span>
+            <div class="appro-detail__row-value-group">
+              <strong>{{ item.nomMedicament }}</strong>
+              @if (produitDetails()) {
+                <small class="appro-detail__medicine-meta">{{ produitDetails() }}</small>
+              }
+            </div>
+          </div>
+
+          <div class="appro-detail__row">
+            <span class="appro-detail__label">Reçue le</span>
+            <strong>{{ formatDate(item.createdAt) }}</strong>
+          </div>
+
+          <div class="appro-detail__row">
+            <span class="appro-detail__label">Ordonnance</span>
+            <strong>{{ item.ordonnanceId ? 'Jointe' : 'Non fournie' }}</strong>
+          </div>
+        </div>
+
+        @if (item.message?.trim()) {
+          <div class="appro-detail__block">
+            <span class="appro-detail__label">Message du patient</span>
+            <p>{{ item.message }}</p>
+          </div>
+        }
+
+        @if (hasTraceStaff()) {
+          <div class="appro-detail__block appro-detail__block--trace">
+            <span class="appro-detail__label">Réponse de la pharmacie</span>
+
+            @if (item.delaiEstime?.trim()) {
+              <div class="appro-detail__trace-row">
+                <span>Délai estimé</span>
+                <strong>{{ item.delaiEstime }}</strong>
+              </div>
+            }
+
+            @if (item.notePharmacien?.trim()) {
+              <p class="appro-detail__trace-note">{{ item.notePharmacien }}</p>
+            }
+          </div>
+        }
+
+        @if (item.ordonnanceId) {
+          <div class="appro-detail__block appro-detail__block--ordonnance">
+            <span class="appro-detail__label">Pièce jointe</span>
+            <button
+              type="button"
+              class="appro-detail__ordonnance-btn"
+              (click)="ordonnanceRequested.emit()"
+            >
+              Voir l'ordonnance
+            </button>
+          </div>
+        }
+
+      </div>
+
+      <div class="appro-detail__actions">
+        <button type="button" class="appro-detail__btn appro-detail__btn--primary" (click)="close()">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

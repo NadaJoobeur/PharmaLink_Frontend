@@ -1,0 +1,57 @@
+@import '../../../assets/styles/variables';
+@import '../../../assets/styles/mixins';
+
+:host {
+  display: block;
+}
+
+.pharmacy-approvisionnements {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pharmacy-approvisionnements__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  app-approvisionnement-search-bar {
+    flex: 0 0 320px;
+  }
+
+  app-approvisionnement-status-tabs {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.pharmacy-approvisionnements__error {
+  padding: 12px 14px;
+  border-radius: $radius-lg;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.pharmacy-approvisionnements__loading {
+  padding: 2rem 1rem;
+  border-radius: 1rem;
+  background: rgba(244, 249, 248, 0.82);
+  border: 1px solid rgba(223, 232, 230, 0.95);
+  color: $gray-600;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .pharmacy-approvisionnements__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+
+    app-approvisionnement-search-bar {
+      flex: 1 1 auto;
+    }
+  }
+}

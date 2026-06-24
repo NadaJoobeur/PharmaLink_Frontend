@@ -34,6 +34,7 @@ async function handlePushEvent(event) {
       notificationId: payload.notificationId ?? null,
       type: payload.type ?? null,
       role: payload.role ?? null,
+      referenceId: extractNotificationReferenceId(payload),
       createdAt: payload.createdAt ?? null
     }
   });
@@ -69,6 +70,12 @@ function buildNotificationTag(payload) {
 
 // Resolves the click target from payload data or business fallbacks.
 function resolveTargetUrl(payload) {
+  const businessTarget = buildBusinessTargetUrl(payload);
+
+  if (businessTarget) {
+    return normalizeTargetUrl(businessTarget);
+  }
+
   const explicitTarget = typeof payload.targetUrl === 'string' ? payload.targetUrl.trim() : '';
 
   if (explicitTarget.length > 0) {
@@ -78,11 +85,55 @@ function resolveTargetUrl(payload) {
   return normalizeTargetUrl(buildFallbackTargetUrl(payload));
 }
 
+function buildBusinessTargetUrl(payload) {
+  const role = String(payload.role || '').trim().toUpperCase();
+  const type = String(payload.type || '').trim().toUpperCase();
+  const referenceId = extractNotificationReferenceId(payload);
+
+  if (role === 'PATIENT') {
+    if (type === 'RESERVATION' && referenceId != null) {
+      return `/patient/reservation/${referenceId}`;
+    }
+
+    if (type === 'ALERT' && referenceId != null) {
+      return `/patient/submit-claim?history=open&highlight=${referenceId}`;
+    }
+
+    return null;
+  }
+
+  if (role === 'PHARMACIEN' || role === 'ASSISTANT') {
+    if (
+      (type === 'RESERVATION_EN_ATTENTE'
+        || type === 'RESERVATION_CONFIRMEE'
+        || type === 'RESERVATION_EXPIREE'
+        || type === 'RESERVATION_ANNULEE')
+      && referenceId != null
+    ) {
+      return `/pharmacy/reservations/${referenceId}`;
+    }
+
+    if (type === 'APPROVISIONNEMENT_EN_ATTENTE' && referenceId != null) {
+      return `/pharmacy/approvisionnements?approvisionnementId=${encodeURIComponent(String(referenceId))}`;
+    }
+
+    if (type === 'STOCK_FAIBLE' || type === 'STOCK_RUPTURE') {
+      return '/pharmacy/stock';
+    }
+
+    if (type === 'RECLAMATION' && referenceId != null) {
+      return `/pharmacy/reclamations?history=open&highlight=${referenceId}`;
+    }
+  }
+
+  return null;
+}
+
 // Builds a safe fallback route when targetUrl is missing.
 function buildFallbackTargetUrl(payload) {
   const role = String(payload.role || '').trim().toUpperCase();
   const type = String(payload.type || '').trim().toUpperCase();
-  const referenceId = payload.referenceId ?? payload.reservationId ?? null;
+  const referenceId = extractNotificationReferenceId(payload);
 
   if (role === 'PATIENT') {
     if (type === 'RESERVATION' && referenceId != null) {
@@ -129,6 +180,10 @@ function buildFallbackTargetUrl(payload) {
   }
 
   return '/';
+}
+
+function extractNotificationReferenceId(payload) {
+  return payload.referenceId ?? payload.reservationId ?? payload.approvisionnementId ?? null;
 }
 
 // Resolves the target URL against the current application origin.
@@ -190,6 +245,8 @@ function buildNotificationOpenMessage(payload, targetUrl) {
     type: 'open-push-notification',
     targetUrl,
     notificationId: payload.notificationId ?? null,
-    role: payload.role ?? null
+    role: payload.role ?? null,
+    notificationType: payload.type ?? null,
+    referenceId: extractNotificationReferenceId(payload)
   };
 }

@@ -173,11 +173,30 @@
       </section>
     }
 
-    @if (hasResults() && results().length === 0) {
+    @if (hasResults() && results().length === 0 && !isSearching()) {
       <section class="patient-search__empty">
-        <span><lucide-icon [img]="searchIcon" [size]="28" /></span>
-        <p>Aucun résultat</p>
-        <small>Vérifiez l'orthographe ou essayez d'autres filtres</small>
+        @if (showBannerDemande()) {
+          <p class="patient-search__empty-label">Aucun médicament trouvé</p>
+          <div class="patient-search__demande-banner">
+            <span class="patient-search__demande-icon">
+              <lucide-icon [img]="packageSearchIcon" [size]="20" />
+            </span>
+            <div class="patient-search__demande-content">
+              <p>Médicament non trouvé</p>
+              <small>Envoyez une demande à une pharmacie proche.</small>
+            </div>
+            <button
+              type="button"
+              class="patient-search__demande-btn"
+              (click)="signalerBesoin()"
+            >
+              Signaler
+            </button>
+          </div>
+        } @else {
+          <p>Aucun résultat</p>
+          <small>Vérifiez l'orthographe ou essayez d'autres filtres</small>
+        }
       </section>
     }
   </section>

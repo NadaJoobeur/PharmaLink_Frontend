@@ -20,6 +20,7 @@ import { canAccessPharmacyFeature } from '../../../../../core/auth/utils/pharmac
 import { PharmacyReservationService } from '../../../../../core/pharmacy/reservations/services/pharmacy-reservation.service';
 import { StatutReservation } from '../../../../../core/pharmacy/reservations/models/pharmacy-reservation.model';
 import { PharmacyNotificationService } from '../../../../../core/pharmacy/notifications/services/pharmacy-notification.service';
+import { PharmacyApprovisionnementService } from '../../../../../core/pharmacy/approvisionnements/services/pharmacy-approvisionnement.service';
 
 export type NavIcon =
   | 'dashboard'
@@ -27,6 +28,7 @@ export type NavIcon =
   | 'stock'
   | 'notifications'
   | 'reclamations'
+  | 'approvisionnements'
   | 'pharmacy'
   | 'assistants'
   | 'profile';
@@ -53,6 +55,7 @@ export class SidebarComponent {
   private readonly authStorage = inject(AuthStorageService);
   private readonly reservationService = inject(PharmacyReservationService);
   private readonly notificationService = inject(PharmacyNotificationService);
+  private readonly approvisionnementService = inject(PharmacyApprovisionnementService);
 
   readonly isOpen = input<boolean>(false);
   readonly isCompact = input<boolean>(false);
@@ -63,6 +66,8 @@ export class SidebarComponent {
 
   // Compteur dynamique des reservations en attente.
   private readonly _compteurEnAttente = signal(0);
+  // Compteur dynamique des approvisionnements en attente.
+  private readonly _compteurApproEnAttente = signal(0);
   // Compteur dynamique des notifications non lues.
   private readonly _unreadNotifCount = signal(0);
 
@@ -76,6 +81,23 @@ export class SidebarComponent {
           ).length;
 
           this._compteurEnAttente.set(compteur);
+        });
+    }
+
+    if (canAccessPharmacyFeature(this.currentUser(), 'APPROVISIONNEMENTS')) {
+      this.approvisionnementService.getDemandes()
+        .pipe(takeUntilDestroyed())
+        .subscribe({
+          next: (demandes) => {
+            const compteur = demandes.filter(
+              (demande) => demande.statut === 'en_attente'
+            ).length;
+
+            this._compteurApproEnAttente.set(compteur);
+          },
+          error: () => {
+            this._compteurApproEnAttente.set(0);
+          }
         });
     }
 
@@ -94,6 +116,7 @@ export class SidebarComponent {
     { label: 'Stock', route: '/pharmacy/stock', icon: 'stock' },
     { label: 'Notifications', route: '/pharmacy/notifications', icon: 'notifications' },
     { label: 'Reclamations', route: '/pharmacy/reclamations', icon: 'reclamations' },
+    { label: 'Approvisionnements', route: '/pharmacy/approvisionnements', icon: 'approvisionnements' },
     { label: 'Ma pharmacie', route: '/pharmacy/settings', icon: 'pharmacy' },
     { label: 'Profil', route: '/pharmacy/staff-profile', icon: 'profile' },
     { label: 'Assistants', route: '/pharmacy/assistants', icon: 'assistants' },
@@ -102,6 +125,7 @@ export class SidebarComponent {
   readonly navItems = computed(() => {
     const user = this.currentUser();
     const compteur = this._compteurEnAttente();
+    const compteurAppro = this._compteurApproEnAttente();
     const unreadNotifs = this._unreadNotifCount();
 
     const items = this.tousLesNavItems.map((item) => {
@@ -111,6 +135,10 @@ export class SidebarComponent {
 
       if (item.route === '/pharmacy/notifications') {
         return { ...item, badge: unreadNotifs > 0 ? String(unreadNotifs) : undefined };
+      }
+
+      if (item.route === '/pharmacy/approvisionnements') {
+        return { ...item, badge: compteurAppro > 0 ? String(compteurAppro) : undefined };
       }
 
       return item;
@@ -135,6 +163,7 @@ export class SidebarComponent {
       if (item.route === '/pharmacy/stock') return canAccessPharmacyFeature(user, 'STOCK');
       if (item.route === '/pharmacy/notifications') return this.aPermission(user.permissions, 'NOTIFICATIONS');
       if (item.route === '/pharmacy/reclamations') return canAccessPharmacyFeature(user, 'RECLAMATIONS');
+      if (item.route === '/pharmacy/approvisionnements') return canAccessPharmacyFeature(user, 'APPROVISIONNEMENTS');
 
       return false;
     });
@@ -157,7 +186,7 @@ export class SidebarComponent {
     this.notificationService.disconnect();
     this.authService.logout();
     this.closeSidebar.emit();
-    this.router.navigate(['/auth/login']);
+    void this.router.navigate(['/auth/login']);
   }
 
   private aPermission(

@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { environment } from '../../../../environments/environment';
 import { PharmacyRegisterForm } from '../models/pharmacy-register-form.model';
 import { PharmacyRegisterRequest } from '../models/pharmacy-register-request.model';
 import { PharmacyResponse } from '../models/pharmacy-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class PharmacyRegisterService {
-  private readonly baseUrl = 'http://localhost:8080/api/pharmacie';
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/pharmacie`;
 
   constructor(private readonly http: HttpClient) {}
 

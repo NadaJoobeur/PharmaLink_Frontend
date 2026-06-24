@@ -1,0 +1,263 @@
+@import '../../../../assets/styles/variables';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.approvisionnement-list {
+  background: $surface;
+  border: 1px solid $pharmacy-card-border;
+  border-radius: 1.05rem;
+  overflow: hidden;
+  box-shadow: $pharmacy-card-shadow;
+}
+
+.approvisionnement-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.approvisionnement-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.approvisionnement-table__head th {
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $gray-500;
+  background: rgba(244, 249, 248, 0.82);
+  border-bottom: 1px solid rgba(223, 232, 230, 0.95);
+}
+
+.approvisionnement-table__row {
+  &:not(:last-child) {
+    border-bottom: 1px solid rgba(241, 245, 244, 0.95);
+  }
+
+  &:hover {
+    background: rgba(244, 249, 248, 0.88);
+  }
+}
+
+.approvisionnement-table__row td {
+  padding: 0.95rem 1.1rem;
+  vertical-align: middle;
+}
+
+.approvisionnement-table__patient-cell {
+  width: 18%;
+}
+
+.approvisionnement-table__medication-cell {
+  width: 17%;
+}
+
+.approvisionnement-table__message-cell {
+  width: 21%;
+}
+
+.approvisionnement-table__ordonnance-cell {
+  width: 18%;
+}
+
+.approvisionnement-table__status-cell {
+  width: 13%;
+}
+
+.approvisionnement-table__time-cell {
+  width: 10%;
+}
+
+.approvisionnement-table__actions-cell {
+  width: 8%;
+}
+
+.approvisionnement-patient__name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: $gray-900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.approvisionnement-table__medication {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: $gray-900;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.approvisionnement-table__medication-meta {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 11px;
+  line-height: 1.45;
+  color: $gray-500;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.approvisionnement-table__message {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #72848d;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.approvisionnement-ordonnance {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1;
+
+  &--yes {
+    background: $teal-50;
+    color: $teal-700;
+    border-color: rgba(20, 184, 166, 0.16);
+    cursor: pointer;
+    appearance: none;
+  }
+
+  &--no {
+    background: $gray-100;
+    color: $gray-600;
+    border-color: $gray-200;
+  }
+}
+
+.approvisionnement-table__time {
+  font-size: 12px;
+  font-weight: 500;
+  color: #80919a;
+  white-space: nowrap;
+}
+
+.approvisionnement-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.approvisionnement-table__action-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #667982;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(2px);
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: #1f2937;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  &--process:hover {
+    background: $teal-50;
+    color: $teal-600;
+  }
+
+  &--delete:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+}
+
+.approvisionnement-list__empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.approvisionnement-list__empty-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 999px;
+  background: $gray-50;
+  color: $gray-300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.approvisionnement-list__empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: $gray-900;
+}
+
+.approvisionnement-list__empty-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 12px;
+  color: $gray-400;
+}
+
+@media (max-width: 640px) {
+  .approvisionnement-table__head th,
+  .approvisionnement-table__row td {
+    padding-left: 0.95rem;
+    padding-right: 0.95rem;
+  }
+}
+.approvisionnement-table__row--clickable {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgba(13, 148, 136, 0.35);
+    outline-offset: -2px;
+  }
+}

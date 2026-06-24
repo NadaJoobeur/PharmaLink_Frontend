@@ -1,0 +1,426 @@
+@import '../../../../assets/styles/variables';
+
+:host {
+  display: block;
+}
+
+.appro-process-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.appro-process-modal__dialog {
+  width: min(100%, 620px);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: $surface;
+  border: 1px solid $pharmacy-card-border;
+  border-radius: 1.2rem;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.appro-process-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem 0.9rem;
+}
+
+.appro-process-modal__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.appro-process-modal__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ccfbf1;
+  color: #0d9488;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.appro-process-modal__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: $gray-900;
+}
+
+.appro-process-modal__badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.appro-process-modal__close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: $gray-500;
+  border-radius: 8px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+  &:hover:not(:disabled) { background: $gray-100; color: $gray-900; }
+  &:active:not(:disabled) { background: $gray-200; transform: scale(0.96); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid $gray-400; outline-offset: 2px; }
+}
+
+// ── Body ──────────────────────────────────────────────────────────────────────
+
+.appro-process-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0 1.35rem 0.85rem;
+}
+
+.appro-process-modal__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  background: rgba(244, 249, 248, 0.88);
+  border: 1px solid rgba(223, 232, 230, 0.95);
+}
+
+.appro-process-modal__row {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.appro-process-modal__label {
+  display: block;
+  color: $gray-500;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.appro-process-modal__value-group {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.appro-process-modal__value {
+  color: $gray-900;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.appro-process-modal__value--medicine {
+  color: $teal-800;
+}
+
+.appro-process-modal__meta {
+  color: $teal-700;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+// ── Status badges ─────────────────────────────────────────────────────────────
+
+.appro-process-modal__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.appro-process-modal__status--pending   { background: #fff7ed; color: #c2410c; }
+.appro-process-modal__status--accepted  { background: #ecfdf5; color: #166534; }
+.appro-process-modal__status--available { background: #eff6ff; color: #1d4ed8; }
+.appro-process-modal__status--refused   { background: #fef2f2; color: #b91c1c; }
+.appro-process-modal__status--cancelled { background: #f3f4f6; color: #4b5563; }
+
+// ── Blocks ────────────────────────────────────────────────────────────────────
+
+.appro-process-modal__block,
+.appro-process-modal__ordonnance {
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(223, 232, 230, 0.95);
+  background: $surface;
+}
+
+.appro-process-modal__block p,
+.appro-process-modal__ordonnance p {
+  margin: 0.35rem 0 0;
+  color: $gray-700;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.appro-process-modal__block--trace {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.appro-process-modal__block--confirm {
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  border-color: rgba(147, 197, 253, 0.65);
+}
+
+.appro-process-modal__trace-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  color: $gray-700;
+  font-size: 13px;
+
+  strong {
+    color: $gray-900;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.appro-process-modal__trace-note {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.25rem;
+
+  span {
+    color: $gray-600;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  p { margin: 0; }
+}
+
+.appro-process-modal__ordonnance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+  border-color: rgba(20, 184, 166, 0.22);
+}
+
+.appro-process-modal__ordonnance-btn {
+  border: 1px solid rgba(20, 184, 166, 0.22);
+  background: $teal-50;
+  color: $teal-700;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover { background: #ccfbf1; border-color: rgba(13, 148, 136, 0.28); }
+}
+
+// ── Action pills ──────────────────────────────────────────────────────────────
+
+.appro-process-modal__action-switch {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.appro-process-modal__action-pill {
+  border: 1px solid $gray-200;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  background: $surface;
+  color: $gray-600;
+}
+
+.appro-process-modal__action-pill--success {
+  background: #ecfdf5;
+  border-color: rgba(22, 163, 74, 0.2);
+  color: #166534;
+
+  &:hover { background: #dcfce7; border-color: rgba(22, 163, 74, 0.3); }
+}
+
+.appro-process-modal__action-pill--danger {
+  background: #fef2f2;
+  border-color: rgba(220, 38, 38, 0.2);
+  color: #b91c1c;
+
+  &:hover { background: #fee2e2; border-color: rgba(220, 38, 38, 0.34); }
+}
+
+.appro-process-modal__action-pill--active {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+// ── Form fields ───────────────────────────────────────────────────────────────
+
+.appro-process-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.appro-process-modal__field-label {
+  color: $gray-700;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.appro-process-modal__required { color: $warn; }
+
+.appro-process-modal__optional {
+  color: $gray-500;
+  font-weight: 500;
+}
+
+.appro-process-modal__input,
+.appro-process-modal__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid $gray-200;
+  border-radius: 0.9rem;
+  background: #fcfefe;
+  padding: 0.75rem 0.95rem;
+  color: $gray-900;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+
+  &:focus {
+    outline: none;
+    border-color: $teal-500;
+    box-shadow: 0 0 0 2px rgba($teal-500, 0.08);
+  }
+}
+
+.appro-process-modal__textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+// ── Error ─────────────────────────────────────────────────────────────────────
+
+.appro-process-modal__error {
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.9rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+.appro-process-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1.35rem 1.25rem;
+}
+
+.appro-process-modal__btn {
+  border-radius: 999px;
+  padding: 0.72rem 1.25rem;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+
+  &:active { transform: scale(0.98); }
+  &:disabled { opacity: 0.72; cursor: not-allowed; }
+}
+
+.appro-process-modal__btn--secondary {
+  border: 1px solid $gray-200;
+  background: $gray-100;
+  color: $gray-700;
+
+  &:hover:not(:disabled) { background: $gray-200; border-color: $gray-300; }
+}
+
+.appro-process-modal__btn--primary {
+  border: 1px solid transparent;
+  background: $teal-600;
+  color: #fff;
+
+  &:hover:not(:disabled) { background: $teal-700; }
+  &:focus-visible { outline: 2px solid $teal-500; outline-offset: 2px; }
+}
+
+.appro-process-modal__btn--danger {
+  border: 1px solid rgba(220, 38, 38, 0.15);
+  background: #dc2626;
+  color: #fff;
+
+  &:hover:not(:disabled) { background: #b91c1c; }
+}
+
+// ── Mobile ────────────────────────────────────────────────────────────────────
+
+@media (max-width: 640px) {
+  .appro-process-modal__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .appro-process-modal__ordonnance,
+  .appro-process-modal__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .appro-process-modal__trace-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}

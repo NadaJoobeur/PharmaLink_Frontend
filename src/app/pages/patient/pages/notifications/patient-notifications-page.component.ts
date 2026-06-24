@@ -18,12 +18,20 @@ import {
   NotificationType,
   PatientNotification
 } from '../../../../../core/patient/models/notification.model';
+import { PatientApprovisionnementNotificationModalComponent } from '../../../../components/patient-components/patient-approvisionnement-notification-modal/patient-approvisionnement-notification-modal.component';
 import { PatientNotificationDetailModalComponent } from '../../../../components/patient-components/patient-notification-detail-modal/patient-notification-detail-modal.component';
 
 interface NotificationUiConfig {
   readonly icon: typeof CheckCircle2;
   readonly color: string;
   readonly background: string;
+}
+
+type PatientNotificationFilter = 'all' | 'reservation' | 'approvisionnement' | 'reclamation';
+
+interface NotificationFilterOption {
+  readonly value: PatientNotificationFilter;
+  readonly label: string;
 }
 
 const NOTIFICATION_CONFIG: Readonly<Record<NotificationType, NotificationUiConfig>> = {
@@ -33,10 +41,21 @@ const NOTIFICATION_CONFIG: Readonly<Record<NotificationType, NotificationUiConfi
   error: { icon: AlertTriangle, color: '#DC2626', background: '#FEE2E2' }
 };
 
+const NOTIFICATION_FILTERS: ReadonlyArray<NotificationFilterOption> = [
+  { value: 'all', label: 'Tous' },
+  { value: 'reservation', label: 'R\u00e9servations' },
+  { value: 'approvisionnement', label: 'Demandes' },
+  { value: 'reclamation', label: 'R\u00e9clamations' }
+];
+
 @Component({
   selector: 'app-patient-notifications-page',
   standalone: true,
-  imports: [LucideAngularModule, PatientNotificationDetailModalComponent],
+  imports: [
+    LucideAngularModule,
+    PatientNotificationDetailModalComponent,
+    PatientApprovisionnementNotificationModalComponent
+  ],
   templateUrl: './patient-notifications-page.component.html',
   styleUrl: './patient-notifications-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -46,6 +65,7 @@ export class PatientNotificationsPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly selectedNotificationState = signal<PatientNotification | null>(null);
+  private readonly activeFilterState = signal<PatientNotificationFilter>('all');
   private readonly routeNotificationId = toSignal(
     this.route.queryParamMap.pipe(map((params) => params.get('notificationId'))),
     { initialValue: this.route.snapshot.queryParamMap.get('notificationId') }
@@ -55,9 +75,24 @@ export class PatientNotificationsPageComponent {
   protected readonly trashIcon = Trash2;
   protected readonly checkIcon = Check;
   protected readonly mailIcon = Mail;
+  protected readonly filters = NOTIFICATION_FILTERS;
+  protected readonly activeFilter = this.activeFilterState.asReadonly();
   protected readonly hasUnread = computed(() => this.facade.unreadCount() > 0);
+  protected readonly filteredNotifications = computed(() => {
+    const filter = this.activeFilterState();
+    const notifications = this.facade.notifications();
+
+    if (filter === 'all') {
+      return notifications;
+    }
+
+    return notifications.filter((notification) => notification.kind === filter);
+  });
   protected readonly selectedNotification = computed(() => this.selectedNotificationState());
   protected readonly modalVisible = computed(() => this.selectedNotificationState() !== null);
+  protected readonly isApprovisionnementNotification = computed(
+    () => this.selectedNotificationState()?.kind === 'approvisionnement'
+  );
 
   constructor() {
     effect(() => {
@@ -84,6 +119,10 @@ export class PatientNotificationsPageComponent {
 
   ui(type: NotificationType): NotificationUiConfig {
     return NOTIFICATION_CONFIG[type];
+  }
+
+  setActiveFilter(filter: PatientNotificationFilter): void {
+    this.activeFilterState.set(filter);
   }
 
   openNotification(notification: PatientNotification): void {

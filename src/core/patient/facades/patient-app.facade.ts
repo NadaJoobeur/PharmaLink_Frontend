@@ -47,6 +47,16 @@ const SEARCH_QUERY_STORAGE_KEY = 'patient.searchQuery';
 const PATIENT_PROFILE_STORAGE_KEY = 'patient.profile';
 type OrdonnanceAttachmentSource = 'scanned' | 'uploaded';
 
+export interface SignalementContext {
+  readonly nom: string;
+  readonly nomMedicamentLibre?: string;
+  readonly medicamentId?: number;
+  readonly formePharmaceutique?: string;
+  readonly dose?: string;
+  readonly unite?: string;
+  readonly source: 'search' | 'search-results' | 'scan';
+}
+
 @Injectable({ providedIn: 'root' })
 export class PatientAppFacade {
   private readonly repository = inject(PatientRepository);
@@ -93,6 +103,9 @@ export class PatientAppFacade {
     imageUrl: null,
     source: null,
   });
+
+  private readonly signalementContextState = signal<SignalementContext | null>(null);
+  readonly signalementContext = this.signalementContextState.asReadonly();
 
   private readonly isInitializingState = signal(false);
   private readonly isInitializedState = signal(false);
@@ -1000,6 +1013,10 @@ export class PatientAppFacade {
       PATIENT_PROFILE_STORAGE_KEY,
       JSON.stringify(profile)
     );
+  }
+
+  setSignalementContext(context: SignalementContext): void {
+    this.signalementContextState.set(context);
   }
 
   private resolveErrorMessage(error: unknown): string {

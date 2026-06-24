@@ -13,6 +13,7 @@ import { PharmacyAssistantsComponent } from './pharmacy-assistants/pharmacy-assi
 import { PharmacySettingsComponent } from './pharmacy-settings/pharmacy-settings.component';
 import { PharmacySubmitClaimComponent } from './pharmacy-submit-claim/pharmacy-submit-claim.component';
 import { StaffProfileComponent } from './staff-profile/staff-profile.component';
+import { PharmacyApprovisionnementsComponent } from './pharmacy-approvisionnements/pharmacy-approvisionnements.component';
 
 export const PharmacyRoutes: Routes = [
   {
@@ -72,6 +73,11 @@ export const PharmacyRoutes: Routes = [
       {
         path: 'staff-profile',
         component: StaffProfileComponent,
+      },
+      {
+        path: 'approvisionnements',
+        component: PharmacyApprovisionnementsComponent,
+        canActivate: [pharmacyFeatureGuard('APPROVISIONNEMENTS')],
       },
     ],
   },

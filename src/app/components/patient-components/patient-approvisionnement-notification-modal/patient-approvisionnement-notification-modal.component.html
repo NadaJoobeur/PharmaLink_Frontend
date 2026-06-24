@@ -1,0 +1,126 @@
+@if (visible() && notification(); as notif) {
+  <div class="patient-appro-notif" (click)="close()">
+    <div class="patient-appro-notif__dialog" (click)="$event.stopPropagation()">
+      <div class="patient-appro-notif__header">
+        <div class="patient-appro-notif__meta">
+          <div class="patient-appro-notif__avatar">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <p class="patient-appro-notif__header-title">Notification d'approvisionnement</p>
+            <span class="patient-appro-notif__badge">Approvisionnement</span>
+          </div>
+        </div>
+
+        <button type="button" class="patient-appro-notif__close" (click)="close()" aria-label="Fermer">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="patient-appro-notif__body">
+        <p class="patient-appro-notif__date">{{ formatDate(notif.createdAt) }}</p>
+
+        @if (demandeState().loading) {
+          <div class="patient-appro-notif__state">Chargement de la demande...</div>
+        } @else {
+          @if (demande(); as demandeData) {
+            <div class="patient-appro-notif__detail-card">
+              <div class="patient-appro-notif__rows">
+                <div class="patient-appro-notif__row">
+                  <span class="patient-appro-notif__row-label">Pharmacie</span>
+                  <span class="patient-appro-notif__row-value">{{ demandeData.pharmacieNom }}</span>
+                </div>
+
+                <div class="patient-appro-notif__row">
+                  <span class="patient-appro-notif__row-label">Médicament</span>
+                  <span class="patient-appro-notif__row-value">{{ demandeData.nomMedicament }}</span>
+                </div>
+
+                @if (produitDetails(demandeData)) {
+                  <div class="patient-appro-notif__row">
+                    <span class="patient-appro-notif__row-label">Détails</span>
+                    <span class="patient-appro-notif__row-value">{{ produitDetails(demandeData) }}</span>
+                  </div>
+                }
+
+                <div class="patient-appro-notif__row">
+                  <span class="patient-appro-notif__row-label">Statut</span>
+                  <span class="patient-appro-notif__status" [class]="statutClass(demandeData.statut)">
+                    {{ statutLabel(demandeData.statut) }}
+                  </span>
+                </div>
+
+                @if (demandeData.delaiEstime) {
+                  <div class="patient-appro-notif__row">
+                    <span class="patient-appro-notif__row-label">Délai estimé</span>
+                    <span class="patient-appro-notif__row-value">{{ demandeData.delaiEstime }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (demandeData.notePharmacien) {
+              <div class="patient-appro-notif__block">
+                <span class="patient-appro-notif__row-label">Note de la pharmacie</span>
+                <p class="patient-appro-notif__block-text">{{ demandeData.notePharmacien }}</p>
+              </div>
+            }
+
+            @if (hasOrdonnance()) {
+              <div class="patient-appro-notif__block">
+                <span class="patient-appro-notif__row-label">Ordonnance</span>
+
+                @if (ordonnanceState().loading) {
+                  <p class="patient-appro-notif__block-text">Chargement de l'ordonnance...</p>
+                } @else {
+                  @if (ordonnanceState().previewUrl; as ordonnanceUrlValue) {
+                    <button
+                      type="button"
+                      class="patient-appro-notif__ordonnance-btn"
+                      (click)="openOrdonnanceViewer()"
+                    >
+                      Voir l'ordonnance
+                    </button>
+                  } @else {
+                    <p class="patient-appro-notif__block-text">Impossible d'afficher l'ordonnance.</p>
+                  }
+                }
+              </div>
+            }
+          } @else {
+            <div class="patient-appro-notif__state">
+              Impossible de charger les détails de cette demande.
+            </div>
+          }
+        }
+      </div>
+
+      <div class="patient-appro-notif__actions">
+        <button type="button" class="patient-appro-notif__btn patient-appro-notif__btn--close" (click)="close()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <app-patient-ordonnance-viewer-modal
+    [visible]="viewerVisible()"
+    [imageUrl]="ordonnanceState().previewUrl"
+    [loading]="ordonnanceState().loading"
+    [errorMessage]="ordonnanceErrorMessage()"
+    (closed)="closeOrdonnanceViewer()"
+  />
+}

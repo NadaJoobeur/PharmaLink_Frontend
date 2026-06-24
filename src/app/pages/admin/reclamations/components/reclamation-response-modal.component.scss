@@ -5,7 +5,10 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(0 0 0 / 0.45);
+  background:
+    radial-gradient(circle at top, rgb(15 23 42 / 0.18), transparent 55%),
+    rgb(15 23 42 / 0.52);
+  backdrop-filter: blur(3px);
 }
 
 .reclamation-response-modal__dialog {
@@ -13,9 +16,12 @@
   max-height: 92vh;
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #dbe4ea;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  box-shadow:
+    0 24px 60px rgb(15 23 42 / 0.18),
+    0 8px 20px rgb(15 23 42 / 0.08);
   overflow: hidden;
 }
 
@@ -23,8 +29,9 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
-  border-bottom: 1px solid #f3f4f6;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eef2f7;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 }
 
 .reclamation-response-modal__header h3 {
@@ -48,18 +55,30 @@
   background: transparent;
   color: #6b7280;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .reclamation-response-modal__close:hover {
-  background: #f3f4f6;
+  background: #eef2f7;
+  color: #111827;
+}
+
+.reclamation-response-modal__close:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.35);
 }
 
 .reclamation-response-modal__context {
-  margin: 16px 18px 0;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
+  margin: 18px 20px 0;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid #e6edf5;
+  background: linear-gradient(180deg, #f8fbfd 0%, #f5f7fb 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
 }
 
 .reclamation-response-modal__context h4 {
@@ -80,7 +99,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px 18px 18px;
+  padding: 18px 20px 20px;
   overflow-y: auto;
 }
 
@@ -96,11 +115,16 @@
 .reclamation-response-modal__form textarea {
   width: 100%;
   border: 1px solid #d1d5db;
-  border-radius: 10px;
-  padding: 10px;
+  border-radius: 12px;
+  padding: 12px;
   font-size: 13px;
   resize: vertical;
   min-height: 120px;
+  background: #ffffff;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
 }
 
 .reclamation-response-modal__form textarea:focus {
@@ -114,10 +138,17 @@
   background: #fff7f7;
 }
 
+.reclamation-response-modal__form textarea[readonly] {
+  resize: none;
+  color: #4b5563;
+  background: linear-gradient(180deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
 .reclamation-response-modal__status {
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
 }
 
 .reclamation-response-modal__status legend {
@@ -135,6 +166,29 @@
   margin-top: 6px;
 }
 
+.reclamation-response-modal__resolved-note {
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid #c7ead8;
+  background: linear-gradient(180deg, #effcf4 0%, #e6f7ed 100%);
+  color: #14532d;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 10px 24px rgb(34 197 94 / 0.08);
+}
+
+.reclamation-response-modal__resolved-note strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reclamation-response-modal__resolved-note p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 .reclamation-response-modal__actions {
   display: flex;
   gap: 10px;
@@ -142,18 +196,33 @@
 
 .reclamation-response-modal__btn {
   flex: 1;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 0;
   padding: 10px 12px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .reclamation-response-modal__btn--cancel {
   background: #f9fafb;
   color: #4b5563;
   border: 1px solid #e5e7eb;
+}
+
+.reclamation-response-modal__btn--cancel:hover {
+  background: #f3f4f6;
+  box-shadow: 0 8px 18px rgb(148 163 184 / 0.12);
+}
+
+.reclamation-response-modal__btn--cancel:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.28);
 }
 
 .reclamation-response-modal__btn--submit {
@@ -163,8 +232,14 @@
   gap: 6px;
   background: #0ea5a4;
   color: #ffffff;
+  box-shadow: 0 12px 22px rgb(14 165 164 / 0.24);
 }
 
 .reclamation-response-modal__btn--submit:hover {
   background: #0b8c8b;
+}
+
+.reclamation-response-modal__btn--submit:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 6px 14px rgb(14 165 164 / 0.18);
 }

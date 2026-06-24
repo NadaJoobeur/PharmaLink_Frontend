@@ -1,0 +1,24 @@
+@if (visible()) {
+  <div class="patient-ordonnance-viewer" (click)="closed.emit()">
+    <div class="patient-ordonnance-viewer__dialog" (click)="$event.stopPropagation()">
+      <div class="patient-ordonnance-viewer__header">
+        <h3>Ordonnance</h3>
+        <button type="button" (click)="closed.emit()">Fermer</button>
+      </div>
+
+      <div class="patient-ordonnance-viewer__body">
+        @if (loading()) {
+          <div class="patient-ordonnance-viewer__state">Chargement de l'ordonnance...</div>
+        } @else if (errorMessage()) {
+          <div class="patient-ordonnance-viewer__state patient-ordonnance-viewer__state--error">
+            {{ errorMessage() }}
+          </div>
+        } @else if (imageUrl()) {
+          <img [src]="imageUrl()" alt="Ordonnance" class="patient-ordonnance-viewer__image" />
+        } @else {
+          <div class="patient-ordonnance-viewer__state">Aucune ordonnance à afficher.</div>
+        }
+      </div>
+    </div>
+  </div>
+}
